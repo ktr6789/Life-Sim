@@ -1,6 +1,16 @@
 import { test, expect } from "@playwright/test";
 test("resume offline, then start a named life", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto("./");
+  await expect(page.getByText("Skip to 18")).toBeVisible();
+  const scope = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    const manifest = await fetch(
+      document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!.href,
+    );
+    const { start_url } = await manifest.json();
+    return [registration.scope, new URL(start_url, manifest.url).href];
+  });
+  expect(scope).toEqual([page.url(), page.url()]);
   await page.getByText("Skip to 18").click();
   await page.getByText("Choose your path").click();
   await page.getByText("Study software engineering").click();

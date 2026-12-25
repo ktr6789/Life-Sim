@@ -32,8 +32,8 @@ writeFileSync(
 // A second entry point for opening the built game directly from disk.
 // Keep the normal PWA and its cache independent of this duplicate bundle.
 const html = readFileSync("dist/index.html", "utf8");
-const script = /<script\b[^>]*src="(\/assets\/[^"]+\.js)"[^>]*><\/script>/;
-const style = /<link\b[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/;
+const script = /<script\b[^>]*src="\.?(\/assets\/[^"]+\.js)"[^>]*><\/script>/;
+const style = /<link\b[^>]*href="\.?(\/assets\/[^"]+\.css)"[^>]*>/;
 if (!script.test(html) || !style.test(html)) {
   throw new Error("Missing entry script or stylesheet for standalone play");
 }
@@ -47,8 +47,8 @@ function dataUrl(path, type) {
 }
 const standalone = html
   .replace(/<link rel="manifest"[^>]*>/, "")
-  .replace("/book.svg", dataUrl("/book.svg", "image/svg+xml"))
-  .replace("/licenses.txt", dataUrl("/licenses.txt", "text/plain"))
+  .replace(/\.?\/book\.svg/, dataUrl("/book.svg", "image/svg+xml"))
+  .replace(/\.?\/licenses\.txt/, dataUrl("/licenses.txt", "text/plain"))
   .replace(style, (_, path) => "<style>" + inlineFile(path) + "</style>")
   .replace(
     script,

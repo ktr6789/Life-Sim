@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import v1 from "./fixtures/v1.json" with { type: "json" };
 
 async function installSave(page: Page, row: unknown) {
-  await page.goto("/book.svg");
+  await page.goto("./book.svg");
   await page.evaluate(
     (data) =>
       new Promise<void>((resolve, reject) => {
@@ -22,7 +22,7 @@ async function installSave(page: Page, row: unknown) {
       }),
     row,
   );
-  await page.goto("/");
+  await page.goto("./");
 }
 
 test("a damaged v1 current life recovers the previous adult year", async ({

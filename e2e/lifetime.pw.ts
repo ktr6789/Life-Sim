@@ -19,7 +19,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
       ).toBeVisible();
     }
   };
-  await page.goto("/");
+  await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });

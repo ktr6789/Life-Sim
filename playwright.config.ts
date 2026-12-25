@@ -4,12 +4,13 @@ export default defineConfig({
   testMatch: "**/*.pw.ts",
   use: {
     channel: "chrome",
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: "http://127.0.0.1:4173/Life-Sim/",
     viewport: { width: 360, height: 760 },
   },
   webServer: {
-    command: "npm run preview -- --host 127.0.0.1 --port 4173 --strictPort",
-    url: "http://127.0.0.1:4173",
+    command:
+      "npm run preview -- --host 127.0.0.1 --port 4173 --strictPort --base /Life-Sim/",
+    url: "http://127.0.0.1:4173/Life-Sim/",
     reuseExistingServer: true,
   },
 });

@@ -404,5 +404,5 @@ if (
   "serviceWorker" in navigator
 )
   navigator.serviceWorker
-    .register("/sw.js")
+    .register("./sw.js")
     .catch((error) => console.warn("Offline mode unavailable", error));

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 test("a private entry is hidden after changing settings, including after reload", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("Skip to 18");
@@ -37,7 +37,7 @@ test("a private entry is hidden after changing settings, including after reload"
 test("corrupt current save falls back to previous decision", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByText("Skip to 18").click();
   await page.getByText("Choose your path").click();
   await page.getByText("Study software engineering").click();

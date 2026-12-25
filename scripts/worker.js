@@ -1,5 +1,7 @@
+const scope = self.registration.scope;
+const assets = urls.map((path) => new URL(path.slice(1), scope).href);
 self.addEventListener("install", (event) =>
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(urls))),
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets))),
 );
 self.addEventListener("activate", (event) =>
   event.waitUntil(
@@ -14,8 +16,9 @@ self.addEventListener("activate", (event) =>
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin || event.request.method !== "GET") return;
-  const path = url.pathname === "/" ? "/index.html" : url.pathname;
-  if (urls.includes(path))
+  url.search = "";
+  const path = url.href === scope ? new URL("index.html", scope).href : url.href;
+  if (assets.includes(path))
     event.respondWith(
       caches
         .open(cacheName)

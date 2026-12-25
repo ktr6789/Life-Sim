@@ -4,7 +4,7 @@ test("a long name and enlarged text still leave room for the journal", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByText("New life").click();
   const name = "W".repeat(30);
@@ -27,7 +27,7 @@ test("first day stays playable offline by keyboard at 320px and 200% text", asyn
   context,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
+  await page.goto("./");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await expect(page.getByRole("heading", { name: "Birth" })).toBeVisible();
