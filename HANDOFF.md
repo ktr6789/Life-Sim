@@ -24,6 +24,8 @@ Open People at birth to meet both parents. At age 8 try a night market outing wi
 
 ## Next task and checks
 
+The tracked `context.graph.json` links the confirmed deployment and relationship priorities to code. Query `@github-pages` or `@relationship-priority` in Context Graph. The generated `.context-graph/` cache stays ignored.
+
 Check the layout and installation on a physical phone. Next proposed relationship task under D133 is a parent or friend initiating a request with a later consequence. Decide how to interrupt quiet-year skips and handle another pending event. Start at `src/life.ts#advance`. With Context Graph installed, run `node "$env:USERPROFILE\.agents\skills\context-graph\scripts\graph.cjs" . context "src/people.ts#socialOptions" --depth 1 --limit 10 --budget 2000` in PowerShell. Keep the generated cache local. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.

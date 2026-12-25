@@ -1,0 +1,18 @@
+{
+  "topics": {
+    "github-pages": "Run checks on pull requests and main, then publish the tested main build to GitHub Pages so the game works on phones without a local server.",
+    "relationship-priority": "Start relationship development with family and childhood interactions, because other gameplay depends on people the player knows."
+  },
+  "links": [
+    [
+      "@github-pages",
+      "governs",
+      "vite.config.ts"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/people.ts#createPeople"
+    ]
+  ]
+}
