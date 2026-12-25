@@ -257,6 +257,13 @@ For Q704–709, try a small modular cartoon face opening profile stats, sparse t
 | D130 | 26 December 2026. Begin development after reviewing the local guides. | Start with one playable life and verify persistence and delayed choices before expanding careers. |
 | D131 | Include sex as an optional, non-graphic action between consenting adults. | Both participants can decline. Prototype defaults to off and hides private text when disabled. |
 
+## Development on 26 December 2026
+
+| ID | Decision | Design consequence |
+| --- | --- | --- |
+| D132 | Use GitHub Actions to test changes and publish the tested game automatically on GitHub Pages. | Provide a phone-accessible URL independent of the development computer. Publish only production files from main. |
+| D133 | Start the relationship system with family and childhood interactions. | Give known people distinct responses and lasting histories before broadening careers. D34 and D40–D46 remain the longer-term targets. |
+
 ## Open for review
 
 These are draft defaults. Record an accepted choice above with its date and rationale, then remove that question here.

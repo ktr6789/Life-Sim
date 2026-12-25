@@ -240,6 +240,17 @@ dialog::backdrop {
   padding: 14px 0;
   border-radius: 0;
 }
+.contact small {
+  font-weight: 400;
+  margin-top: 2px;
+}
+.sheet .back {
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.sheet > small {
+  margin-top: 12px;
+}
 label {
   display: block;
   font-weight: 600;

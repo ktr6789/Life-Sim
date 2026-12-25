@@ -1,0 +1,82 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+import { contacts, known, socialOptions, type Contact } from "./people";
+import type { Life } from "./life";
+
+type Props = {
+  life: Life;
+  buttons: (keys: string[], labels: Record<string, string>) => ReactNode;
+};
+export function PeoplePanel({ life, buttons }: Props) {
+  const [selected, select] = useState<Contact | null>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const rows = useRef<Partial<Record<Contact, HTMLButtonElement | null>>>({});
+  const previous = useRef<Contact | null>(null);
+  useEffect(() => {
+    if (selected) back.current?.focus();
+    else if (previous.current) rows.current[previous.current]?.focus();
+    previous.current = selected;
+  }, [selected]);
+  const role = (id: Contact) => {
+    if (id === "mum" || id === "dad") return id === "mum" ? "Mum" : "Dad";
+    if (id === "friend") return "School friend";
+    return life.dating
+      ? "Partner"
+      : life.people.peer.closeness >= 40
+        ? "Friend"
+        : "Acquaintance";
+  };
+  const details = (id: Contact) => {
+    if (id === "mum" || id === "dad") {
+      const parent = life.people[id];
+      if (life.age >= parent.lostAt) return "In memory";
+      if (life.age < 18) return parent.strict ? "Cautious" : "Easygoing";
+    }
+    return life.people[id].trust < 45
+      ? "Guarded"
+      : life.people[id].closeness >= 75
+        ? "Very close"
+        : "";
+  };
+  if (!selected)
+    return (
+      <>
+        {contacts
+          .filter((id) => known(life, id))
+          .map((id) => (
+            <button
+              className="row contact"
+              key={id}
+              ref={(el) => {
+                rows.current[id] = el;
+              }}
+              onClick={() => select(id)}
+            >
+              <span>
+                {life.people[id].name}
+                <small>
+                  {[role(id), details(id)].filter(Boolean).join(" · ")}
+                </small>
+              </span>
+              <ArrowRight size={17} />
+            </button>
+          ))}
+      </>
+    );
+  const person = life.people[selected];
+  const choices = socialOptions(life, selected);
+  return (
+    <>
+      <button ref={back} className="back" onClick={() => select(null)}>
+        ← All people
+      </button>
+      <strong>
+        {person.name} · {role(selected)}
+      </strong>
+      <p>
+        Trust {person.trust} · Closeness {person.closeness}
+      </p>
+      {buttons(Object.keys(choices), choices)}
+    </>
+  );
+}

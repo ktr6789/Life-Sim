@@ -4,7 +4,9 @@
 
 ## Fresh chat
 
-Open this same working directory. Check `git status --short` before editing. The prototype and planning changes were local and uncommitted at handoff. A fresh clone may lack them. Preserve existing edits. [AGENTS.md](AGENTS.md) routes tasks to the relevant project guides. [README.md](README.md) indexes the documents and run commands.
+Check `git status --short --branch` before editing. [GitHub main](https://github.com/ktr6789/Life-Sim) holds the published source. The original Windows checkout had read-only Git metadata at 6d475e3. Commits made through the GitHub app do not advance that local HEAD. Compare local files against current remote main before publishing, preserve any new edits and avoid forced updates. A fresh clone is the easiest synced starting point. [AGENTS.md](AGENTS.md) routes tasks to the relevant project guides. [README.md](README.md) indexes the documents and run commands.
+
+Play at [Years Between](https://ktr6789.github.io/Life-Sim/). [Actions](https://github.com/ktr6789/Life-Sim/actions/workflows/game.yml) checks pull requests and main, then publishes successful main builds. Run `npm test`, `npm run build` and `npm run test:ui` in order. Chrome tests use the Pages subpath. If the shell cannot tear down a test server, start Vite preview on 127.0.0.1 port 4173 with `--base /Life-Sim/` before the tests and close it afterwards.
 
 - Use [DECISIONS.md](DECISIONS.md) for agreed direction and open questions, [GAME_DESIGN.md](GAME_DESIGN.md) for detailed design and [ROADMAP.md](ROADMAP.md) for milestone scope. These summarise the planning rounds. Planned systems are not necessarily playable.
 - The owner prefers simple text-led second-person play, minimal art, small avatars, a bottom menu, stats off the main screen, modest memory use and no paywalls. Keep one life compelling. During planning, “rd” accepts the recommendations in the answered round, with any stated exceptions.
@@ -16,13 +18,15 @@ Open this same working directory. Check `git status --short` before editing. The
 
 D130 authorises development. New lives begin at birth (D23), with skippable early milestones (D33) and an optional fixed recap to 18. School decisions at 5, 9, 12, 15 and 17 affect later opportunities. Try athletics, bakery shifts and the relay, then return to the fair at 25 and mentor at 48. The time capsule at 70 remembers that choice. The separate spare-room story runs at 20 and 23. Optional adult content defaults off and requires an eligible partner after meeting a peer at 19.
 
-From 28 through 69, skipping quiet years repeats the ordinary birthday rules and stops at choices or retirement (D16). Adjacent savings entries share a range. Slot v2 upgrades the current and previous v1 snapshots automatically. The original preview port can hold an existing life. Use an isolated browser to try childhood without replacing it.
+From 28 through 69, skipping quiet years repeats the ordinary birthday rules and stops at choices or retirement (D16). Adjacent savings entries share a range. Slot v3 upgrades both v1 and v2 snapshots automatically. Use an isolated browser to try childhood without replacing a life.
+
+Open People at birth to meet both parents. At age 8 try a night market outing with the cautious parent. In a separate life, compare keeping and sharing your friend's secret before offering the spare room. See `src/people.ts`, `src/PeoplePanel.tsx`, [simulation cases](tests/people.test.ts) and [offline keyboard checks](e2e/people.pw.ts). Contact IDs, financial limits, parent lifespans and effect sizes are prototype choices. The four contacts do not cover the full D34 and D40–D46 designs.
 
 ## Next task and checks
 
-Review the provisional layout and offline installation on a physical phone. The next proposed coding task is portable save export and safe restore for [M1](ROADMAP.md). Decide how a player can preview and cancel a restore without losing their current life. Start with `src/save.ts#resume` and `src/save.ts#commit`. With Context Graph installed, run `node "$env:USERPROFILE\.agents\skills\context-graph\scripts\graph.cjs" . context "src/save.ts#resume" --depth 1 --limit 10 --budget 2000` in PowerShell. Keep the generated cache local.
+Check the layout and installation on a physical phone. Next proposed relationship task under D133 is a parent or friend initiating a request with a later consequence. Decide how to interrupt quiet-year skips and handle another pending event. Start at `src/life.ts#advance`. With Context Graph installed, run `node "$env:USERPROFILE\.agents\skills\context-graph\scripts\graph.cjs" . context "src/people.ts#socialOptions" --depth 1 --limit 10 --budget 2000` in PowerShell. Keep the generated cache local. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
-Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 migration and recovery, and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
+Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 
 ## Art and publishing
 

@@ -1,4 +1,14 @@
 import { schoolYear } from "./childhood";
+import {
+  contacts,
+  createPeople,
+  clamp,
+  socialOptions,
+  interact,
+  eligible,
+  familyBirthday,
+  type People,
+} from "./people";
 
 export type Choice = {
   title: string;
@@ -15,10 +25,7 @@ export type Life = {
   cash: number;
   pay: number;
   home: string;
-  friend: string;
-  trust: number;
-  partner: string;
-  love: number;
+  people: People;
   dating: boolean;
   nsfw: boolean;
   used: string[];
@@ -60,10 +67,7 @@ export function start(seed: number, name: string, age: 0 | 18 = 0): Life {
     cash: age === 0 ? 0 : 2400,
     pay: 0,
     home: "Family home",
-    friend: ["Maya", "Leo", "Riley"][seed % 3],
-    partner: ["Alex", "Sam", "Jamie"][Math.floor(seed / 3) % 3],
-    trust: 60,
-    love: 20,
+    people: createPeople(seed),
     dating: false,
     nsfw: false,
     used: [],
@@ -88,7 +92,7 @@ export function start(seed: number, name: string, age: 0 | 18 = 0): Life {
       age: 6,
       text:
         "You met " +
-        s.friend +
+        s.people.friend.name +
         " on the school bus. You shared a seat for the next twelve years.",
     },
     { age: 15, text: "You saved your weekend wages for a second-hand laptop." },
@@ -96,7 +100,7 @@ export function start(seed: number, name: string, age: 0 | 18 = 0): Life {
       age: 17,
       text:
         "You and " +
-        s.friend +
+        s.people.friend.name +
         " made a game for the school fair. Three people played it. One came back twice.",
     },
     {
@@ -134,7 +138,6 @@ export const cost = (s: Life) =>
       : s.home === "Studio"
         ? 3000
         : 1900;
-const clamp = (n: number) => Math.min(100, Math.max(0, n));
 function note(s: Life, text: string) {
   s.log.push({ age: s.age, text });
 }
@@ -155,14 +158,14 @@ function recordSavings(s: Life, amount: number) {
 function workOnGame(s: Life) {
   s.project++;
   if (s.project < 3) {
-    note(s, "You designed a level with " + s.friend + ".");
+    note(s, "You designed a level with " + s.people.friend.name + ".");
     return;
   }
-  const sales = 500 + s.skill * 50 + s.trust * 10;
+  const sales = 500 + s.skill * 50 + s.people.friend.trust * 10;
   s.cash += sales;
   note(
     s,
-    `You released a game with ${s.friend}. Your cut was ${money(sales)}.`,
+    `You released a game with ${s.people.friend.name}. Your cut was ${money(sales)}.`,
   );
   s.project = 0;
 }
@@ -199,8 +202,9 @@ function advance(s: Life) {
   const net = s.pay - cost(s);
   s.cash += 12 * net;
   s.age++;
-  s.trust = clamp(s.trust - 1);
-  if (s.dating && !s.used.includes("date")) s.love = clamp(s.love - 3);
+  s.people.friend.trust = clamp(s.people.friend.trust - 1);
+  if (s.dating && !s.used.includes("date"))
+    s.people.peer.closeness = clamp(s.people.peer.closeness - 3);
   s.fitness = clamp(s.fitness - 1);
   s.used = [];
   if (s.age === s.end) {
@@ -228,7 +232,7 @@ function advance(s: Life) {
   } else {
     const lines = [
       "You and " +
-        s.friend +
+        s.people.friend.name +
         " watched the sun rise over Coogee after missing the last bus home.",
       s.memories.includes("fairGame")
         ? "You found your old school game on a hard drive. It still runs."
@@ -236,21 +240,22 @@ function advance(s: Life) {
       "Your neighbours started a Sunday lunch tradition. You brought dessert.",
       "You took the long way home along the harbour.",
       "Your family spent a rainy weekend sorting through old photos.",
-      "You got a handwritten birthday card from " + s.friend + ".",
-      "You finally beat " + s.friend + " at chess.",
+      "You got a handwritten birthday card from " + s.people.friend.name + ".",
+      "You finally beat " + s.people.friend.name + " at chess.",
       "You spent your birthday swimming at Bronte.",
       "You helped a neighbour move into the flat next door.",
       "You caught up with an old schoolmate on the ferry.",
     ];
     note(s, lines[(s.age + s.seed) % lines.length]);
   }
+  familyBirthday(s);
   if (s.age === 19)
-    note(s, "You met " + s.partner + " at a friend's housewarming.");
+    note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
   if (s.age === 20)
     s.choice = {
       title: "A spare key",
       text:
-        s.friend +
+        s.people.friend.name +
         " needs somewhere to stay for a few weeks. Your family has a spare room.",
       options: {
         host: "Offer the spare room",
@@ -259,15 +264,15 @@ function advance(s: Life) {
     };
   if (s.age === 23) {
     const share: Record<string, string> = {};
-    if (s.helped && s.trust >= 60)
-      share.share = "Move in with " + s.friend + " · $1,900/mo";
+    if (s.helped && s.people.friend.trust >= 60)
+      share.share = "Move in with " + s.people.friend.name + " · $1,900/mo";
     s.choice = {
       title: "Moving out",
       text:
         "Your family is downsizing." +
         (share.share
           ? " " +
-            s.friend +
+            s.people.friend.name +
             " remembers the spare room and offers you one in return."
           : ""),
       options: {
@@ -285,7 +290,7 @@ function advance(s: Life) {
         : "games booth";
     s.choice = {
       title: "Back at the fair",
-      text: `${s.friend} passed your name on to your old school. They remember the ${event} and want to pay you to run it again this weekend.`,
+      text: `${s.people.friend.name} passed your name on to your old school. They remember the ${event} and want to pay you to run it again this weekend.`,
       options: {
         returnFair: "Run the event · earn $500",
         passFair: "Keep the weekend free",
@@ -296,8 +301,8 @@ function advance(s: Life) {
     s.choice = {
       title: "One more play",
       text: s.memories.includes("fairGame")
-        ? `${s.friend} found a local games night. Want to revive your school project together?`
-        : `${s.friend} found a local games night. Want to enter something together?`,
+        ? `${s.people.friend.name} found a local games night. Want to revive your school project together?`
+        : `${s.people.friend.name} found a local games night. Want to enter something together?`,
       options: { build: "Work on the game", rest: "Just go along for fun" },
     };
   if (s.age === 48 && s.memories.includes("returnFair"))
@@ -314,9 +319,9 @@ function advance(s: Life) {
       title: "The time capsule",
       text: s.memories.includes("mentor")
         ? "The kids you coached have dug up the school time capsule. They want you there when they open it."
-        : `${s.friend} sends a photo of a rusty tin. Your old school is opening its time capsule on Friday.`,
+        : `${s.people.friend.name} sends a photo of a rusty tin. Your old school is opening its time capsule on Friday.`,
       options: {
-        reunion: `Go back with ${s.friend}`,
+        reunion: `Go back with ${s.people.friend.name}`,
         letter: "Write to the next class instead",
       },
     };
@@ -326,8 +331,16 @@ export function canSkipYears(s: Life) {
 }
 
 export function act(prev: Life, id: string): Life {
-  if (id === "skipSchool" && prev.age === 0)
-    return { ...start(prev.seed, prev.name, 18), nsfw: prev.nsfw };
+  if (id === "skipSchool" && prev.age === 0) {
+    const next = start(prev.seed, prev.name, 18);
+    return {
+      ...next,
+      people: prev.people,
+      mood: prev.mood,
+      log: [...prev.log, ...next.log.slice(1)],
+      nsfw: prev.nsfw,
+    };
+  }
   if (id === "toggle")
     return {
       ...prev,
@@ -353,24 +366,28 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (interact(s, id)) return s;
     switch (id) {
       case "map":
         s.skill = clamp(s.skill + 5);
         note(
           s,
-          `You drew a winding map. ${s.friend} buried a biscuit at the X.`,
+          `You drew a winding map. ${s.people.friend.name} buried a biscuit at the X.`,
         );
         break;
       case "race":
         s.fitness = clamp(s.fitness + 5);
         note(
           s,
-          `You raced ${s.friend} around the fig tree until the bell rang.`,
+          `You raced ${s.people.friend.name} around the fig tree until the bell rang.`,
         );
         break;
       case "team":
-        s.trust = clamp(s.trust + 10);
-        note(s, `You and ${s.friend} ran the busiest stall at the fête.`);
+        s.people.friend.trust = clamp(s.people.friend.trust + 10);
+        note(
+          s,
+          `You and ${s.people.friend.name} ran the busiest stall at the fête.`,
+        );
         break;
       case "lead":
         s.skill = clamp(s.skill + 5);
@@ -412,8 +429,11 @@ export function act(prev: Life, id: string): Life {
         );
         break;
       case "fairFood":
-        s.trust = clamp(s.trust + 10);
-        note(s, `You and ${s.friend} sold out of toasties before noon.`);
+        s.people.friend.trust = clamp(s.people.friend.trust + 10);
+        note(
+          s,
+          `You and ${s.people.friend.name} sold out of toasties before noon.`,
+        );
         break;
       case "tech":
       case "food":
@@ -423,11 +443,14 @@ export function act(prev: Life, id: string): Life {
         break;
       case "host":
         s.helped = true;
-        s.trust = clamp(s.trust + 20);
-        note(s, "You gave " + s.friend + " a spare key.");
+        s.people.friend.trust = clamp(s.people.friend.trust + 20);
+        note(s, "You gave " + s.people.friend.name + " a spare key.");
         break;
       case "decline":
-        note(s, "You helped " + s.friend + " find a short-term rental.");
+        note(
+          s,
+          "You helped " + s.people.friend.name + " find a short-term rental.",
+        );
         break;
       case "share":
       case "stay":
@@ -436,7 +459,7 @@ export function act(prev: Life, id: string): Life {
           id === "stay"
             ? "Family home"
             : id === "share"
-              ? "Flat with " + s.friend
+              ? "Flat with " + s.people.friend.name
               : "Studio";
         note(
           s,
@@ -473,10 +496,10 @@ export function act(prev: Life, id: string): Life {
         );
         break;
       case "reunion":
-        s.trust = clamp(s.trust + 15);
+        s.people.friend.trust = clamp(s.people.friend.trust + 15);
         note(
           s,
-          `You and ${s.friend} found your names side by side in the old class roll.`,
+          `You and ${s.people.friend.name} found your names side by side in the old class roll.`,
         );
         break;
       case "letter":
@@ -499,13 +522,18 @@ export function act(prev: Life, id: string): Life {
           age: s.age,
           text:
             "You and " +
-            s.partner +
+            s.people.peer.name +
             " had sex after talking about what you both wanted.",
           private: true,
         });
         break;
       case "wait":
-        note(s, "You stayed up talking with " + s.partner + " until sunrise.");
+        note(
+          s,
+          "You stayed up talking with " +
+            s.people.peer.name +
+            " until sunrise.",
+        );
         break;
       default:
         return prev;
@@ -516,17 +544,18 @@ export function act(prev: Life, id: string): Life {
     if (!Object.hasOwn(actions(s), id)) return prev;
     s.used.push(id);
     s.energy -= 20;
+    if (interact(s, id)) return s;
     switch (id) {
       case "study":
         s.skill = clamp(s.skill + 5);
         note(s, "You stayed after class until the tricky bits made sense.");
         break;
       case "ask":
-        if (s.love < 40 + (s.seed % 3) * 10)
+        if (s.people.peer.closeness < 40 + (s.seed % 3) * 10)
           s.log.push({
             age: s.age,
             text:
-              s.partner +
+              s.people.peer.name +
               " said they weren’t ready for sex. You respected that and watched a movie together.",
             private: true,
           });
@@ -534,7 +563,7 @@ export function act(prev: Life, id: string): Life {
           s.choice = {
             title: "A night together",
             text:
-              s.partner +
+              s.people.peer.name +
               " says they’d like to have sex with you. How do you feel?",
             options: { sex: "Have sex", wait: "Just spend time together" },
           };
@@ -544,19 +573,22 @@ export function act(prev: Life, id: string): Life {
           s,
           s.dating
             ? "You took " +
-                s.partner +
+                s.people.peer.name +
                 " to the little restaurant where you first got together."
-            : "Over dinner, you and " + s.partner + " decided to start dating.",
+            : "Over dinner, you and " +
+                s.people.peer.name +
+                " decided to start dating.",
         );
         s.dating = true;
-        s.love = clamp(s.love + 25);
+        s.people.peer.closeness = clamp(s.people.peer.closeness + 25);
         break;
       case "visit":
-        s.trust = clamp(s.trust + 12);
+        s.people.friend.closeness = clamp(s.people.friend.closeness + 8);
+        s.people.friend.trust = clamp(s.people.friend.trust + 12);
         note(
           s,
           "You made dumplings with " +
-            s.friend +
+            s.people.friend.name +
             " and took the leftovers home.",
         );
         break;
@@ -585,8 +617,6 @@ export function act(prev: Life, id: string): Life {
   }
   return s;
 }
-// The only romantic contact in this slice is a peer of the same age.
-const eligible = (s: Life) => s.nsfw && s.age >= 19 && s.dating;
 export function display(entry: Life["log"][number], nsfw: boolean) {
   return entry.private && !nsfw
     ? "You spent a quiet evening together."
@@ -594,12 +624,10 @@ export function display(entry: Life["log"][number], nsfw: boolean) {
 }
 export function actions(s: Life) {
   const options: Record<string, string> = {};
-  if (s.age < 5 || s.choice || s.age >= s.end || s.energy < 20) return options;
-  options.visit = "Catch up with " + s.friend;
+  if (s.choice || s.age >= s.end || s.energy < 20) return options;
+  for (const id of contacts) Object.assign(options, socialOptions(s, id));
+  if (s.age < 5) return options;
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
-  if (s.age >= 19)
-    options.date = (s.dating ? "Go on a date with " : "Ask out ") + s.partner;
-  if (eligible(s)) options.ask = "Talk about sex";
   if (s.age >= 18 && s.age < 65) {
     if (s.skill < 100) options.practice = "Take a course";
     if (s.rank < 3 && (s.track === "food" || s.age >= 22))

@@ -17,7 +17,9 @@
 
 **Already playable.** Primary and high school include five decisions. The fair can lead to paid work at 25, mentoring at 48 and a callback at 70. A new life can use a chosen name and a random seed. Later years support optional skips and grouped savings. The city and initial household are still fixed.
 
-**Remaining work includes** portable backups, deeper job progression, relationship and housing alternatives and more varied stories. The list below describes the whole target.
+**First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. Childhood includes family permission, pocket money, advice, secrets and apologies. Adult contact continues into later life. The game is available on GitHub Pages.
+
+**Remaining work includes** portable backups, deeper job progression, varied family structures, autonomous contact, relationship and housing alternatives and more varied stories. The list below describes the whole target.
 
 - One city, random and custom starts, two school stages, one degree and one apprenticeship.
 - Three job ladders of three ranks each in hospitality, trades and technology. Verify that promotion changes both pay and at least one responsibility. Include job loss, reapplication and retirement.

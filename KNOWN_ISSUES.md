@@ -2,7 +2,9 @@
 
 ## Prototype limitations
 
-There is one local save, a previous snapshot and a v1 to v2 upgrade. Clearing site data still loses both snapshots. Export and restore are pending. Filtering hides private text in the interface. It does not encrypt or erase the underlying journal. The age-18 shortcut uses the same fixed recap as v1. Other starts share the same school setting and several quiet stretches in adulthood. Verify actual phone installation, storage pressure, screen reader use and long-session pacing before release.
+There is one local save, a previous snapshot and upgrades from v1 and v2 to v3. Clearing site data still loses both snapshots. Export and restore are pending. Filtering hides private text in the interface. It does not encrypt or erase the underlying journal. The age-18 shortcut uses the same fixed recap as v1. Other starts share the same school setting and several quiet stretches in adulthood. Verify actual phone installation, storage pressure, screen reader use and long-session pacing before release.
+
+All prototype families have two parents. Their names, strictness and years of death are seeded. Existing late-life saves gain family records without rewriting the old journal. The four contacts are a starting cast. Wider social circles, independent schedules and fully two-way feelings are still planned. A quiet-year skip records bereavements in the journal without a separate pause.
 
 ## Reproduced and fixed
 

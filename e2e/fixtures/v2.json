@@ -1,0 +1,186 @@
+{
+  "id": 1,
+  "version": 2,
+  "revision": 11,
+  "current": {
+    "seed": 42,
+    "name": "Arun Das",
+    "age": 12,
+    "job": "High school",
+    "track": "",
+    "rank": 0,
+    "cash": 0,
+    "pay": 0,
+    "home": "Family home",
+    "friend": "Maya",
+    "partner": "Jamie",
+    "trust": 70,
+    "love": 20,
+    "dating": false,
+    "nsfw": false,
+    "used": [],
+    "memories": ["map", "team"],
+    "helped": false,
+    "skill": 5,
+    "fitness": 68,
+    "mood": 80,
+    "energy": 85,
+    "project": 0,
+    "choice": {
+      "title": "Tuesday afternoons",
+      "text": "Two clubs meet on the same afternoon. Both put on an event at the Year 12 fair.",
+      "options": {
+        "coding": "Make games in coding club",
+        "athletics": "Train with the relay team"
+      }
+    },
+    "log": [
+      {
+        "age": 0,
+        "text": "You were born in Sydney, Australia, on a rainy Sunday morning."
+      },
+      {
+        "age": 1,
+        "text": "You took your first steps towards the cat. The cat moved."
+      },
+      {
+        "age": 2,
+        "text": "You learnt to say “again” and used it six times on the same bedtime story."
+      },
+      {
+        "age": 3,
+        "text": "You insisted on wearing gumboots to the beach. They came home full of sand."
+      },
+      {
+        "age": 4,
+        "text": "You practised writing your name on the kitchen wall."
+      },
+      {
+        "age": 5,
+        "text": "On your first day of school, you met Maya under the big fig tree."
+      },
+      {
+        "age": 5,
+        "text": "You drew a winding map. Maya buried a biscuit at the X."
+      },
+      {
+        "age": 6,
+        "text": "You lost a front tooth in the pool. Your note to the tooth fairy included a diagram."
+      },
+      {
+        "age": 7,
+        "text": "Your class took the ferry to the zoo. You spent the whole trip looking for sharks."
+      },
+      {
+        "age": 8,
+        "text": "You borrowed the same library book so often the librarian let you stamp it yourself."
+      },
+      {
+        "age": 9,
+        "text": "Your teacher asked for ideas for the school fête."
+      },
+      {
+        "age": 9,
+        "text": "You and Maya ran the busiest stall at the fête."
+      },
+      {
+        "age": 10,
+        "text": "You slept in a tent at school camp. By sunrise, you knew six new ways to scare yourself."
+      },
+      {
+        "age": 11,
+        "text": "On your last day of primary school, everyone signed your shirt. Even the principal."
+      },
+      {
+        "age": 12,
+        "text": "You started high school. Maya was in a different class for the first time."
+      }
+    ],
+    "end": 84
+  },
+  "backup": {
+    "seed": 42,
+    "name": "Arun Das",
+    "age": 11,
+    "job": "Primary school",
+    "track": "",
+    "rank": 0,
+    "cash": 0,
+    "pay": 0,
+    "home": "Family home",
+    "friend": "Maya",
+    "partner": "Jamie",
+    "trust": 70,
+    "love": 20,
+    "dating": false,
+    "nsfw": false,
+    "used": [],
+    "memories": ["map", "team"],
+    "helped": false,
+    "skill": 5,
+    "fitness": 68,
+    "mood": 80,
+    "energy": 85,
+    "project": 0,
+    "choice": null,
+    "log": [
+      {
+        "age": 0,
+        "text": "You were born in Sydney, Australia, on a rainy Sunday morning."
+      },
+      {
+        "age": 1,
+        "text": "You took your first steps towards the cat. The cat moved."
+      },
+      {
+        "age": 2,
+        "text": "You learnt to say “again” and used it six times on the same bedtime story."
+      },
+      {
+        "age": 3,
+        "text": "You insisted on wearing gumboots to the beach. They came home full of sand."
+      },
+      {
+        "age": 4,
+        "text": "You practised writing your name on the kitchen wall."
+      },
+      {
+        "age": 5,
+        "text": "On your first day of school, you met Maya under the big fig tree."
+      },
+      {
+        "age": 5,
+        "text": "You drew a winding map. Maya buried a biscuit at the X."
+      },
+      {
+        "age": 6,
+        "text": "You lost a front tooth in the pool. Your note to the tooth fairy included a diagram."
+      },
+      {
+        "age": 7,
+        "text": "Your class took the ferry to the zoo. You spent the whole trip looking for sharks."
+      },
+      {
+        "age": 8,
+        "text": "You borrowed the same library book so often the librarian let you stamp it yourself."
+      },
+      {
+        "age": 9,
+        "text": "Your teacher asked for ideas for the school fête."
+      },
+      {
+        "age": 9,
+        "text": "You and Maya ran the busiest stall at the fête."
+      },
+      {
+        "age": 10,
+        "text": "You slept in a tent at school camp. By sunrise, you knew six new ways to scare yourself."
+      },
+      {
+        "age": 11,
+        "text": "On your last day of primary school, everyone signed your shirt. Even the principal."
+      }
+    ],
+    "end": 84
+  }
+}

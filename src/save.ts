@@ -1,5 +1,6 @@
 import Dexie from "dexie";
 import { start, type Life } from "./life";
+import { contacts, createPeople } from "./people";
 const db = new Dexie("years-between");
 db.version(1).stores({ slots: "id" });
 type Slot = {
@@ -10,12 +11,32 @@ type Slot = {
   backup: Life;
 };
 const slots = db.table<Slot, number>("slots");
-const version = 2;
-// Every v1 life began with the same school fair in its prologue.
-function upgradeV1(s: Life): Life {
-  return { ...s, memories: ["fairGame"] };
+const version = 3;
+type OldLife = Omit<Life, "people"> & {
+  friend: string;
+  partner: string;
+  trust: number;
+  love: number;
+};
+function upgrade(snapshot: Life | OldLife, from: number): Life | null {
+  if (!snapshot || typeof snapshot !== "object") return null;
+  if (from === version) return "people" in snapshot ? snapshot : null;
+  if (
+    "people" in snapshot ||
+    !Number.isInteger(snapshot.seed) ||
+    (from === 1 && snapshot.age < 18)
+  )
+    return null;
+  const { friend, partner, trust, love, ...s } = snapshot;
+  const people = createPeople(s.seed);
+  people.friend.name = friend;
+  people.friend.trust = trust;
+  people.peer.name = partner;
+  people.peer.closeness = love;
+  // Every v1 life began with the same school fair in its prologue.
+  return { ...s, memories: from === 1 ? ["fairGame"] : s.memories, people };
 }
-function valid(s: Life) {
+function valid(s: Life | null): s is Life {
   if (!s || typeof s !== "object") return false;
   const baseline = start(42, "Arun");
   return (
@@ -23,6 +44,20 @@ function valid(s: Life) {
       ([k, v]) => typeof s[k as keyof Life] === typeof v,
     ) &&
     Array.isArray(s.used) &&
+    contacts.every((id) => {
+      const person = s.people?.[id];
+      return (
+        typeof person?.name === "string" &&
+        person.name.length > 0 &&
+        [person.trust, person.closeness].every(
+          (n) => Number.isInteger(n) && n >= 0 && n <= 100,
+        ) &&
+        (id === "friend" ||
+          id === "peer" ||
+          (typeof s.people[id].strict === "boolean" &&
+            Number.isInteger(s.people[id].lostAt)))
+      );
+    }) &&
     Array.isArray(s.memories) &&
     s.memories.every((id) => typeof id === "string") &&
     Array.isArray(s.log) &&
@@ -70,33 +105,35 @@ export async function resume() {
       await slots.add(initial);
       return { slot: initial, message: "" };
     }
-    if (row.version !== version && row.version !== 1)
+    if (![1, 2, version].includes(row.version))
       throw Error("Unsupported save version. Your save has been left intact.");
-    const legacy = row.version === 1;
-    const current = legacy ? upgradeV1(row.current) : row.current;
-    const backup = legacy ? upgradeV1(row.backup) : row.backup;
-    const recovered = !valid(current) || (legacy && current.age < 18);
-    if (!legacy && !recovered) return { slot: row, message: "" };
-    const usableBackup = valid(backup) && (!legacy || backup.age >= 18);
-    if (recovered && !usableBackup)
+    const current = upgrade(row.current, row.version);
+    if (row.version === version && valid(current))
+      return { slot: row, message: "" };
+    const backup = upgrade(row.backup, row.version);
+    let playable: Life;
+    let message = "";
+    if (valid(current)) playable = current;
+    else if (valid(backup)) {
+      playable = {
+        ...backup,
+        nsfw: false,
+        choice: backup.choice?.options.sex ? null : backup.choice,
+      };
+      message = "Recovered your previous save.";
+    } else
       throw Error(
         "Unable to read either save. Your data has been left intact.",
       );
     const slot = {
       ...row,
       version,
-      backup: usableBackup ? backup : current,
-      current: recovered
-        ? {
-            ...backup,
-            nsfw: false,
-            choice: backup.choice?.options.sex ? null : backup.choice,
-          }
-        : current,
+      backup: valid(backup) ? backup : playable,
+      current: playable,
       revision: row.revision + 1,
     };
     await slots.put(slot);
-    return { slot, message: recovered ? "Recovered your previous save." : "" };
+    return { slot, message };
   });
 }
 export async function commit(slot: Slot, current: Life) {

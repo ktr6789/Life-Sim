@@ -17,7 +17,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin || event.request.method !== "GET") return;
   url.search = "";
-  const path = url.href === scope ? new URL("index.html", scope).href : url.href;
+  const path =
+    url.href === scope ? new URL("index.html", scope).href : url.href;
   if (assets.includes(path))
     event.respondWith(
       caches

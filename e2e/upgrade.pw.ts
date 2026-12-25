@@ -1,5 +1,22 @@
 import { test, expect, type Page } from "@playwright/test";
 import v1 from "./fixtures/v1.json" with { type: "json" };
+import v2 from "./fixtures/v2.json" with { type: "json" };
+
+test("a v2 school decision and previous friendship survive the contact upgrade", async ({
+  page,
+}) => {
+  await installSave(page, v2);
+  await page.getByRole("button", { name: "Decide" }).click();
+  await page.getByRole("button", { name: "Make games in coding club" }).click();
+  await expect(page.getByText(/magpie/)).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "People" }).click();
+  await expect(page.getByRole("button", { name: /Mum/ })).toBeVisible({
+    timeout: 2000,
+  });
+  await page.getByRole("button", { name: /Maya/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Trust 70");
+});
 
 async function installSave(page: Page, row: unknown) {
   await page.goto("./book.svg");

@@ -22,6 +22,7 @@ import {
   type Life,
 } from "./life";
 import { resume, commit } from "./save";
+import { PeoplePanel } from "./PeoplePanel";
 import "./style.css";
 
 function Face() {
@@ -57,6 +58,7 @@ function App() {
   const [message, notify] = useState("");
   const [panel, open] = useState("");
   const modal = useRef<HTMLDialogElement>(null),
+    closeButton = useRef<HTMLButtonElement>(null),
     journal = useRef<HTMLElement>(null),
     ageButton = useRef<HTMLButtonElement>(null),
     nextDecision = useRef<HTMLButtonElement>(null),
@@ -71,7 +73,10 @@ function App() {
       .catch((e) => notify("Local storage unavailable. " + e.message));
   }, []);
   useEffect(() => {
-    if (panel) modal.current?.showModal();
+    if (panel && modal.current?.open) {
+      modal.current.scrollTop = 0;
+      closeButton.current?.focus();
+    } else if (panel) modal.current?.showModal();
     else modal.current?.close();
   }, [panel]);
   useEffect(() => {
@@ -100,7 +105,8 @@ function App() {
         ["startSchool", "skipSchool", "new", "skipYears"].includes(id);
       set(saved);
       notify("");
-      if (id !== "toggle") open(id === "ask" && next.choice ? "Decision" : "");
+      if (id !== "toggle")
+        open(panel === "People" && next.choice ? "Decision" : "");
     } catch (e) {
       notify(
         "Change not saved. " +
@@ -257,7 +263,11 @@ function App() {
         <section className="sheet">
           <div className="top">
             <h3 id="title">{panel === "Decision" ? c?.title : panel}</h3>
-            <button aria-label="Close" onClick={() => open("")}>
+            <button
+              ref={closeButton}
+              aria-label="Close"
+              onClick={() => open("")}
+            >
               <X />
             </button>
           </div>
@@ -371,26 +381,13 @@ function App() {
               {buttons(["practice", "raise"])}
             </>
           )}
-          {early && (panel === "People" || panel === "Activities") && (
+          {early && panel === "Activities" && (
             <p>You'll have more to do when you start school at 5.</p>
           )}
-          {!early && panel === "People" && (
-            <>
-              <p>
-                {s.friend} · School friend · Trust {s.trust}
-              </p>
-              {s.age >= 19 && (
-                <p>
-                  {s.partner} · {s.dating ? "Partner" : "Acquaintance"} ·
-                  Closeness {s.love}
-                </p>
-              )}
-              {buttons(["visit", "date", "ask"])}
-            </>
-          )}
+          {panel === "People" && <PeoplePanel life={s} buttons={buttons} />}
           {!early && panel === "Activities" && buttons(["run", "game"])}
           {["School", "Work", "People", "Activities"].includes(panel) &&
-            !early &&
+            (!early || panel === "People") &&
             !ended && <small>{s.energy} energy left · 20 per action</small>}
         </section>
       </dialog>

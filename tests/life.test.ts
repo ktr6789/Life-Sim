@@ -7,7 +7,7 @@ it("starts at birth with no bills, future memories or adult actions, and can jum
   expect(baby.log.map((entry) => entry.age)).toEqual([0]);
   expect(baby.cash).toBe(0);
   expect(cost(baby)).toBe(0);
-  expect(actions(baby)).toEqual({});
+  expect(Object.keys(actions(baby))).toEqual(["mum:time", "dad:time"]);
   expect(act(baby, "food")).toBe(baby);
   expect(act(baby, "skipSchool")).toEqual(start(42, "Arun", 18));
 });
@@ -19,7 +19,7 @@ it("a guest can offer housing years later, provided you kept in touch", () => {
   s = act(s, "host");
   for (let i = 0; i < 3; i++) s = act(s, "age");
   expect(s.choice?.options.share).toBeTruthy();
-  expect(act(s, "share").home).toContain(s.friend);
+  expect(act(s, "share").home).toContain(s.people.friend.name);
 });
 it("requires opt-in and mutual agreement, and hides past entries when off", () => {
   let s = act(act(act(start(42, "Arun", 18), "trade"), "age"), "date");
@@ -109,7 +109,7 @@ it("groups quiet years without double counting savings or swallowing player acti
     { age: 35, fromAge: 31, text: expect.stringContaining("$147,000") },
   ]);
   s = act(act(s, "visit"), "age");
-  expect(s.log.at(-2)?.text).toContain(s.friend);
+  expect(s.log.at(-2)?.text).toContain(s.people.friend.name);
   expect(s.log.at(-1)?.text).toContain("$29,400");
 });
 

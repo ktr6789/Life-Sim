@@ -15,7 +15,7 @@ const milestones: Record<number, string> = {
 };
 
 export function schoolYear(s: Life): { text: string; choice?: Choice } {
-  const { friend } = s;
+  const friend = s.people.friend.name;
   if (s.age === 5) {
     s.job = "Primary school";
     return {

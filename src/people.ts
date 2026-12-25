@@ -1,0 +1,278 @@
+import type { Life } from "./life";
+
+export const contacts = ["mum", "dad", "friend", "peer"] as const;
+export type Contact = (typeof contacts)[number];
+type Person = { name: string; closeness: number; trust: number };
+type Parent = Person & { strict: boolean; lostAt: number };
+export type People = { mum: Parent; dad: Parent; friend: Person; peer: Person };
+export const clamp = (n: number) => Math.min(100, Math.max(0, n));
+
+export function createPeople(seed: number): People {
+  const parent = (name: string, strict: boolean, lostAt: number): Parent => ({
+    name,
+    strict,
+    lostAt,
+    trust: 60,
+    closeness: 65,
+  });
+  return {
+    mum: parent(
+      ["Priya", "Grace", "Nadia"][seed % 3],
+      seed % 2 === 0,
+      57 + (seed % 8),
+    ),
+    dad: parent(
+      ["Dev", "James", "Omar"][Math.floor(seed / 3) % 3],
+      seed % 2 !== 0,
+      50 + (seed % 7),
+    ),
+    friend: {
+      name: ["Maya", "Leo", "Riley"][seed % 3],
+      trust: 60,
+      closeness: 50,
+    },
+    peer: {
+      name: ["Alex", "Sam", "Jamie"][Math.floor(seed / 3) % 3],
+      trust: 40,
+      closeness: 20,
+    },
+  };
+}
+
+export function known(s: Life, id: Contact) {
+  if (id === "friend") return s.age >= 5;
+  if (id === "peer") return s.age >= 19;
+  return true;
+}
+export const eligible = (s: Life) => s.nsfw && s.age >= 19 && s.dating;
+
+export function socialOptions(s: Life, id: Contact) {
+  const options: Record<string, string> = {};
+  if (!known(s, id) || s.choice || s.age >= s.end || s.energy < 20)
+    return options;
+  if (id === "friend") {
+    options.visit = "Catch up with " + s.people.friend.name;
+    options["friend:talk"] = "Have a heart-to-heart";
+    if (s.memories.includes("betrayed") && !s.memories.includes("apologised"))
+      options["friend:repair"] = "Apologise for sharing the secret";
+  }
+  if (id === "peer") {
+    options["peer:chat"] = s.dating
+      ? "Talk about your future"
+      : "Get to know each other";
+    options.date =
+      (s.dating ? "Go on a date with " : "Ask out ") + s.people.peer.name;
+    if (eligible(s)) options.ask = "Talk about sex";
+  }
+  if (id === "mum" || id === "dad") {
+    const person = s.people[id];
+    if (s.age >= person.lostAt) {
+      if (!s.used.includes(id + ":remember"))
+        options[id + ":remember"] = "Revisit a memory";
+      return options;
+    }
+    options[id + ":time"] =
+      s.age < 2
+        ? "Reach for a cuddle"
+        : s.age < 18
+          ? "Spend time together"
+          : "Visit for lunch";
+    if (s.age >= 5)
+      options[id + ":advice"] =
+        s.age < 18 ? "Ask for help with school" : "Ask for career advice";
+    const asked = (action: string) =>
+      s.used.includes("mum:" + action) || s.used.includes("dad:" + action);
+    if (s.age >= 6 && s.age < 18 && !asked("money"))
+      options[id + ":money"] = "Ask for $20 pocket money";
+    if (s.age >= 8 && s.age < 18 && !asked("outing"))
+      options[id + ":outing"] = "Ask to go to the night market";
+    if (person.trust < 60)
+      options[id + ":repair"] = "Apologise and make amends";
+  }
+  for (const key of s.used) delete options[key];
+  return options;
+}
+
+export function interact(s: Life, command: string): boolean {
+  const [id, action] = command.split(":");
+  const note = (text: string) => s.log.push({ age: s.age, text });
+  const friend = s.people.friend;
+  if (command === "peer:chat") {
+    const peer = s.people.peer;
+    peer.trust = clamp(peer.trust + 8);
+    peer.closeness = clamp(peer.closeness + 10);
+    note(
+      s.dating
+        ? `You and ${peer.name} talked about what you each want from the next few years.`
+        : `You and ${peer.name} went for a walk and traded embarrassing stories from school.`,
+    );
+    return true;
+  }
+  if (id === "friend") {
+    switch (action) {
+      case "talk":
+        if (friend.trust < 45)
+          note(
+            `${friend.name} changed the subject. It might take a few more visits to feel comfortable talking again.`,
+          );
+        else if (
+          s.memories.includes("keptSecret") ||
+          s.memories.includes("betrayed")
+        ) {
+          friend.closeness = clamp(friend.closeness + 8);
+          note(
+            s.memories.includes("keptSecret")
+              ? `${friend.name} let you read another story. This time, your name was in the dedication.`
+              : `${friend.name} showed you a new notebook. You waited for an invitation before opening it.`,
+          );
+        } else
+          s.choice = {
+            title: "For your eyes only",
+            text: `${friend.name} hands you a notebook full of stories. “Nobody else knows I write. Can we keep it that way?”`,
+            options: {
+              "friend:keep": "Read one together and keep it private",
+              "friend:betray": "Show someone your favourite page anyway",
+            },
+          };
+        return true;
+      case "keep":
+        friend.trust = clamp(friend.trust + 12);
+        friend.closeness = clamp(friend.closeness + 8);
+        s.memories.push("keptSecret");
+        note(
+          `You kept ${friend.name}’s stories private. You were the first person to hear the ending.`,
+        );
+        return true;
+      case "betray":
+        friend.trust = clamp(friend.trust - 45);
+        friend.closeness = clamp(friend.closeness - 15);
+        s.memories.push("betrayed");
+        note(
+          `Word got back to ${friend.name}. “I only gave that notebook to you.”`,
+        );
+        return true;
+      case "repair":
+        friend.trust = clamp(friend.trust + 10);
+        s.memories.push("apologised");
+        note(
+          `You told ${friend.name} you were wrong to share the story. “Thanks. I still need time.”`,
+        );
+        return true;
+    }
+  }
+  if (id !== "mum" && id !== "dad") return false;
+  const who = id === "mum" ? "Mum" : "Dad";
+  const person = s.people[id];
+  switch (action) {
+    case "advice":
+      s.skill = clamp(s.skill + 5);
+      person.closeness = clamp(person.closeness + 4);
+      note(
+        s.age < 18
+          ? `${who} helped you practise a class presentation. The kitchen chairs stood in for your classmates.`
+          : person.strict
+            ? `${who} talked you through asking for a raise. You practised until you stopped apologising for asking.`
+            : `${who} told you about a terrible first job and taught you how to spot a bad offer.`,
+      );
+      return true;
+    case "remember":
+      s.mood = clamp(s.mood + 5);
+      note(
+        s.memories.includes(id + ":boats")
+          ? `You floated a paper boat down the gutter, just like you used to with ${who}.`
+          : `You found ${who}’s handwriting on the back of a family photo and sat with it for a while.`,
+      );
+      return true;
+    case "money":
+      if (person.trust < 50)
+        note(`${who} wants to rebuild trust before handing you money again.`);
+      else {
+        s.cash += 20;
+        note(`${who} gave you $20 to spend however you like.`);
+      }
+      return true;
+    case "outing": {
+      const allowed =
+        person.trust >= 55 &&
+        (!person.strict || s.age >= 14 || person.trust >= 75);
+      s.choice = {
+        title: "The night market",
+        text: allowed
+          ? `${who} says you and ${friend.name} can go if you're home by nine.`
+          : `${who} is worried about you and ${friend.name} coming home after dark. “Not on your own.”`,
+        options: allowed
+          ? {
+              [id + ":go"]: "Go and be home by nine",
+              [id + ":stay"]: "Stay home together",
+            }
+          : {
+              [id + ":negotiate"]: `Ask ${who} to come too`,
+              [id + ":stay"]: "Stay home together",
+              [id + ":sneak"]: "Sneak out and risk losing trust",
+            },
+      };
+      return true;
+    }
+    case "go":
+    case "negotiate":
+      friend.closeness = clamp(friend.closeness + 8);
+      person.trust = clamp(person.trust + 6);
+      note(
+        action === "go"
+          ? `You shared hot doughnuts with ${friend.name} and made it home at 8:59. ${who} noticed.`
+          : `${who} agreed to come along. You and ${friend.name} lost sight of the stalls while ${who} tried every free sample.`,
+      );
+      return true;
+    case "stay":
+      person.closeness = clamp(person.closeness + 6);
+      note(`You stayed in with ${who} and made your own market noodles.`);
+      return true;
+    case "sneak": {
+      const caught = (s.seed + s.age) % 3 !== 1 || person.strict;
+      friend.closeness = clamp(friend.closeness + 10);
+      if (caught) person.trust = clamp(person.trust - 25);
+      note(
+        caught
+          ? `You slipped out. ${who} was waiting at the bus stop when you got back. “I thought we had a deal.”`
+          : `You and ${friend.name} caught the last bus home. ${who} never found out.`,
+      );
+      return true;
+    }
+    case "repair":
+      person.trust = Math.min(60, person.trust + 12);
+      note(
+        `You apologised to ${who} and agreed to check in next time. It helped, but trust takes time.`,
+      );
+      return true;
+  }
+  if (action === "time") {
+    if (s.age >= 5 && s.age < 18 && !s.memories.includes(id + ":boats"))
+      s.memories.push(id + ":boats");
+    person.closeness = clamp(person.closeness + 8);
+    s.mood = clamp(s.mood + 5);
+    note(
+      s.age < 2
+        ? `${who} held you against a shoulder and hummed until you fell asleep.`
+        : s.age < 5
+          ? `You made a blanket fort with ${who}. You insisted on a doorbell.`
+          : s.age < 18
+            ? `You and ${who} spent the afternoon folding paper boats and racing them down the gutter.`
+            : `You had lunch with ${who} and left with enough leftovers for a week.`,
+    );
+    return true;
+  }
+  return false;
+}
+
+export function familyBirthday(s: Life) {
+  for (const id of ["mum", "dad"] as const) {
+    const parent = s.people[id];
+    if (s.age !== parent.lostAt) continue;
+    s.mood = clamp(s.mood - 12);
+    const who = id === "mum" ? "Mum" : "Dad";
+    s.log.push({
+      age: s.age,
+      text: `${who} passed away. ${parent.closeness >= 80 ? "You kept reaching for the phone to share little bits of your day." : "The family gathered to sort through old photographs."}`,
+    });
+  }
+}
