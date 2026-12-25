@@ -1,22 +1,44 @@
 # Life Sim known issues
 
-## Confirmed defects
+## Prototype limitations
 
-None recorded. The project is in design review and there is no runnable build. No gameplay or device tests have run.
+There is one local save, a previous snapshot and a v1 to v2 upgrade. Clearing site data still loses both snapshots. Export and restore are pending. Filtering hides private text in the interface. It does not encrypt or erase the underlying journal. The age-18 shortcut uses the same fixed recap as v1. Other starts share the same school setting and several quiet stretches in adulthood. Verify actual phone installation, storage pressure, screen reader use and long-session pacing before release.
+
+## Reproduced and fixed
+
+| ID | Reproduction and expected result | Resolution |
+| --- | --- | --- |
+| YB-01 | In the original prototype, use seed 42, trade, host, stay, then work on your game at 25 and 26. Choose build at 30. The third step added progress but failed to release the game. | Both routes now settle the release on step three. The [simulation regression](tests/life.test.ts) declines the new fair offer at 25 before following those steps. |
+| YB-02 | In the school prototype at 320 × 640 with 200% text, start a life with 30 W characters in the name. The journal shrank to 60 px, making decisions hard to read. | The header truncates the name, Profile shows it in full and navigation reflows. The [phone regression](e2e/school.pw.ts) checks usable journal space and reachable controls. |
 
 ## Risks to test during development
+
+- Change NSFW to off during an adult storyline. Reload, open the inbox, inspect earlier entries and finish the life. Show neutral alternatives, preserve decisions and never strand a pending choice.
+- Check age and eligibility at event selection and resolution, including rewinds, custom starts and memories. Adult-only content must stay unavailable if anyone involved was under 18 at the event.
+- Check a celebrity rumour across the press, a confidant and an uninvolved NPC. Public speculation must not give everyone knowledge of a private fact.
 
 These are predictions from the draft design. Use them to plan tests and record actual failures separately.
 
 | Risk | Check | Expected result |
 | --- | --- | --- |
+| Long play requires repetitive inputs | Play the same start quickly, normally and in depth. Record active time and decisions that changed later options | A rushed run can finish within 15 minutes. A typical run lasts 30-60 minutes. An involved run can sustain 2+ hours through meaningful choices |
+| Sport slows ordinary lives | Compare an 80-year spectator life with a player and manager career on a phone. Measure peak memory, save size and season skip time | Background leagues stay affordable. Set measured limits before adding more leagues |
+| Sporting history changes with detail | Compare season skip with match-by-match advancement using identical decisions and seed. Buy a previously distant club, save and reload | Tables, awards, known results and transfers agree. Previously untracked metrics stay unavailable |
+| Unused occupations slow ordinary lives | Replay a fixed life with extra ineligible jobs and events. Compare load time, turn time, peak memory and save size separately | Unused jobs do not add per-job updates or duplicate definitions in saves. Profile loading costs separately |
+| Every absence creates the same relationship penalty | Replay a posting with different prior agreements, partner preferences and family events, holding luck fixed | Both a stable relationship and a strained one are possible, with reasons tied to the circumstances |
 | NPC history overwhelms a phone | Track peak memory, save size and turn duration over a long life with many acquaintances on a target phone | Long-lost contacts keep consistent histories and play stays responsive. Set budgets after profiling. |
 | A reload duplicates progress | Double-tap advance and refresh during a mid-year decision | The same choice resumes and income accrues once for elapsed time |
 | Skipping changes outcomes | Compare a year with twelve monthly steps under the same seed, dates, choices and routines | Both stop at the same decisions and produce matching progress and costs |
+| Co-owned property passes to the wrong person | Leave a half-owned home and a named keepsake to a friend, then end without playing an heir | The co-owner retains their share. The estate accounts for debt and records the keepsake once |
+| Money is counted twice | Transfer savings, buy an asset partly on credit, repay principal and sell after an increase in value | Transfers and principal payments alone leave net worth unchanged. Interest costs and appreciation each count once |
+| A skip bypasses a shortfall | Skip a year with rent becoming unaffordable midyear, then reload at the pause | The player can respond before a major consequence and the month settles once |
 | A follow-up refers to someone unavailable | Remove a friend's ability to host before the spare-key callback | The offer cancels or uses a valid fallback |
 | Reopening a screen changes an outcome | Replay identical commands with and without a reload, holding seed and versions fixed | Final state and journal match |
 | An update strands a save | Interrupt a migration or simulate full storage | The previous valid save remains recoverable |
+| Difficulty switching awards an unearned badge | Lower difficulty during a challenge requiring continuous Challenging, restore it before completion and reload | Only achievements whose requirements were met unlock. Other earned badges remain |
+| History cleanup damages a branch | Create two branches and a named checkpoint, exhaust storage during autosave and retry after cleanup | Named progress and both branches remain loadable. Failed writes never display success |
 | A long life feels repetitive | Compare different priorities from the same start and ask players about memorable choices | Players can explain different consequences and name someone they remember |
+| Another life changes a replay | Save before a reunion, encounter more story variants in another life, then replay the first save with identical choices | The original journal, participants and outcomes match. A fresh life may favour different wording |
 | An ending assumes a family | Finish without a partner or children | The recap reflects actual choices and offers a fresh start without an heir prompt |
 | Choices become inaccessible on a phone | Try a 320 px viewport, 200% text zoom, keyboard navigation and a screen reader | All options and costs remain readable and reachable |
 

@@ -1,0 +1,205 @@
+import { expect, it } from "vitest";
+import { start, act, actions, cost, display } from "../src/life";
+
+it("starts at birth with no bills, future memories or adult actions, and can jump to the original leaver", () => {
+  const baby = start(42, "Arun");
+  expect(baby.age).toBe(0);
+  expect(baby.log.map((entry) => entry.age)).toEqual([0]);
+  expect(baby.cash).toBe(0);
+  expect(cost(baby)).toBe(0);
+  expect(actions(baby)).toEqual({});
+  expect(act(baby, "food")).toBe(baby);
+  expect(act(baby, "skipSchool")).toEqual(start(42, "Arun", 18));
+});
+
+it("a guest can offer housing years later, provided you kept in touch", () => {
+  let s = act(start(42, "Arun", 18), "food");
+  for (let i = 0; i < 2; i++) s = act(s, "age");
+  expect(s.choice?.options.host).toBeTruthy();
+  s = act(s, "host");
+  for (let i = 0; i < 3; i++) s = act(s, "age");
+  expect(s.choice?.options.share).toBeTruthy();
+  expect(act(s, "share").home).toContain(s.friend);
+});
+it("requires opt-in and mutual agreement, and hides past entries when off", () => {
+  let s = act(act(act(start(42, "Arun", 18), "trade"), "age"), "date");
+  expect(act(s, "ask")).toBe(s);
+  s = act(s, "toggle");
+  expect(act(s, "sex")).toBe(s);
+  const ask = act(s, "ask");
+  expect(ask.choice?.options.sex).toBeTruthy();
+  expect(act(ask, "toggle").choice).toBeNull();
+  const entry = act(ask, "sex").log.at(-1)!;
+  expect(display(entry, true)).toContain("had sex");
+  expect(display(entry, false)).not.toContain("sex");
+  expect(act({ ...s, age: 17 }, "ask").choice).toBeNull();
+});
+it("reaches retirement and death without blocking on previous decisions", () => {
+  for (let seed = 0; seed < 50; seed++) {
+    let s = start(seed, "Jay");
+    for (let n = 0; n < 120 && s.age < s.end; n++)
+      s = act(
+        s,
+        s.choice
+          ? Object.keys(s.choice.options)[
+              seed % Object.keys(s.choice.options).length
+            ]
+          : "age",
+      );
+    expect(s.age).toBe(s.end);
+    expect(s.job).toBe("Retired");
+  }
+});
+
+it("stops at the school decision and resumes the same choice after a reload", () => {
+  const a = start(42, "Arun", 18);
+  expect(a.choice?.title).toBe("What comes after school?");
+  expect(act(a, "age")).toEqual(a);
+  const restored = JSON.parse(JSON.stringify(a));
+  expect(act(restored, "tech")).toEqual(act(a, "tech"));
+  expect(act(a, "tech").job).toContain("student");
+});
+
+it("the games night releases a finished project on its third step", () => {
+  let s = start(42, "Arun", 18);
+  for (const id of ["trade", "host", "stay", "passFair"])
+    s = act(untilChoice(s), id);
+  s = act(act(act(s, "game"), "age"), "game");
+  s = untilChoice(s);
+  expect(s.age).toBe(30);
+  const release = act(s, "build");
+  expect(release.log.at(-1)?.text).toContain("released a game");
+  expect(release.cash).toBeGreaterThan(s.cash);
+  expect(actions(release).game).toContain("1/3");
+});
+
+it("skips quiet years exactly like annual play, stopping at decisions and retirement", () => {
+  const nextYear = (s: ReturnType<typeof start>, age: number) => {
+    for (let i = s.age; i < age; i++) s = act(s, "age");
+    return s;
+  };
+  let s = start(42, "Arun", 18);
+  expect(act(s, "skipYears")).toBe(s);
+  for (const id of ["food", "host", "stay", "returnFair", "rest"])
+    s = act(untilChoice(s), id);
+  s = act(s, "date");
+  const mentor = act(s, "skipYears");
+  expect(mentor.age).toBe(48);
+  expect(mentor).toEqual(nextYear(s, 48));
+  expect(act(mentor, "skipYears")).toBe(mentor);
+  const retired = act(act(mentor, "mentor"), "skipYears");
+  expect(retired.age).toBe(65);
+  expect(retired.job).toBe("Retired");
+  const reunion = act(retired, "skipYears");
+  expect(reunion.age).toBe(70);
+  expect(reunion.choice?.options.reunion).toBeTruthy();
+  const last = act(reunion, "letter");
+  expect(act(last, "skipYears")).toBe(last);
+});
+
+it("groups quiet years without double counting savings or swallowing player actions", () => {
+  let s = start(42, "Arun", 18);
+  for (const id of ["food", "host", "stay", "passFair", "rest"])
+    s = act(untilChoice(s), id);
+  expect(s.age).toBe(30);
+  const before = s;
+  for (let i = 0; i < 5; i++) s = act(s, "age");
+  expect(s.cash - before.cash).toBe(147000);
+  expect(s.log.slice(before.log.length)).toMatchObject([
+    { age: 35, fromAge: 31, text: expect.stringContaining("$147,000") },
+  ]);
+  s = act(act(s, "visit"), "age");
+  expect(s.log.at(-2)?.text).toContain(s.friend);
+  expect(s.log.at(-1)?.text).toContain("$29,400");
+});
+
+it("turns the fair into a matching paid opportunity, with a later invitation only if accepted", () => {
+  let s = act(start(42, "Arun"), "startSchool");
+  for (const id of [
+    "race",
+    "lead",
+    "athletics",
+    "tutor",
+    "fairRun",
+    "trade",
+    "decline",
+    "studio",
+  ]) {
+    s = untilChoice(act(s, id));
+  }
+  expect(s.age).toBe(25);
+  expect(s.choice?.text).toContain("relay");
+  expect(s.log.some((e) => e.text.includes("school game"))).toBe(false);
+  const paid = act(s, "returnFair");
+  expect(paid.cash).toBe(s.cash + 500);
+  expect(act(paid, "returnFair")).toBe(paid);
+  const later = (state: typeof s) => {
+    while (state.age < 48)
+      state = state.choice
+        ? act(state, Object.keys(state.choice.options)[0])
+        : act(state, "age");
+    return state;
+  };
+  expect(later(paid).choice?.options.mentor).toBeTruthy();
+  expect(later(act(s, "passFair")).choice?.options.mentor).toBeUndefined();
+});
+
+function untilChoice(s: ReturnType<typeof start>) {
+  while (!s.choice && s.age < s.end) s = act(s, "age");
+  return s;
+}
+
+it("carries playground memories through both school stages and settles only actual weekend wages", () => {
+  const first = act(start(42, "Arun"), "startSchool");
+  const maps = untilChoice(act(first, "map"));
+  const races = untilChoice(act(first, "race"));
+  expect(maps.age).toBe(9);
+  expect(maps.choice?.text).toContain("treasure map");
+  expect(races.choice?.text).toContain("race track");
+  const high = untilChoice(act(maps, "team"));
+  expect(high.job).toBe("High school");
+  expect(high.age).toBe(12);
+  const teen = untilChoice(act(high, "coding"));
+  expect(teen.age).toBe(15);
+  expect(teen.cash).toBe(0);
+  const fair = untilChoice(act(teen, "shifts"));
+  expect(fair.cash).toBe(2400);
+  expect(fair.age).toBe(17);
+  expect(fair.choice?.options.fairGame).toBeTruthy();
+  const grad = untilChoice(act(fair, "fairGame"));
+  expect(grad.age).toBe(18);
+  expect(grad.cash).toBe(2400);
+  expect(grad.log.every((entry) => entry.text && entry.age <= 18)).toBe(true);
+  expect(grad.choice?.options).toEqual(start(42, "Arun", 18).choice?.options);
+  expect(act(act(grad, "food"), "age").cash).toBe(31800);
+  const volunteer = untilChoice(act(teen, "tutor"));
+  expect(volunteer.cash).toBe(0);
+  expect(volunteer.skill).toBeGreaterThan(fair.skill);
+});
+
+it("skipping infancy reaches the same first day and school actions as individual years", () => {
+  const baby = start(42, "Arun");
+  let s = baby;
+  for (let i = 1; i <= 5; i++) s = act(s, "age");
+  expect(act(baby, "startSchool")).toEqual(s);
+  expect(s.job).toBe("Primary school");
+  expect(s.choice?.options.map).toBeTruthy();
+  expect(act(s, "age")).toBe(s);
+  s = act(s, "map");
+  expect(s.choice).toBeNull();
+  expect(actions(s)).toHaveProperty("study");
+  for (const id of [
+    "date",
+    "ask",
+    "sex",
+    "raise",
+    "practice",
+    "game",
+    "skipSchool",
+    "startSchool",
+  ])
+    expect(act(s, id)).toBe(s);
+  const studied = act(s, "study");
+  expect(studied.skill).toBeGreaterThan(s.skill);
+  expect(act(studied, "study")).toBe(studied);
+});

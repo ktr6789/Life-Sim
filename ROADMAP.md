@@ -1,10 +1,11 @@
 # Life Sim roadmap
 
-**Current phase — D0, design review.** All development milestones below are proposals. No release dates have been set.
+**Current phase - M0, playable prototype.** One Sydney life is playable from birth. Some M1 features are in place. Physical phone review remains open.
 
 | Stage | Scope | How to tell it is ready |
 | --- | --- | --- |
-| D0 · In progress | Review the plan, resolve [open decisions](DECISIONS.md) and agree on the first playable scope | The owner requests development |
+| D0 - Complete | Review the plan and agree on the initial scope | Owner requested development |
+| M0 - In progress | Birth or a quick start at 18, two school stages, delayed work and housing offers, adult dating and a local save | Verify installation and the text-led layout on a real phone alongside automated replay, offline and recovery checks |
 | M1 · One complete life | Birth through old age, relationships, work, housing, journal and saves | Finish a life offline on a phone, resume a pending choice, see a delayed consequence and start again |
 | M2 · Different lives | Ambitions, broader promises, autonomous relationships, pets, adoption, branching and sandbox | The same start supports distinct endings, including a fulfilling life without children |
 | M3 · Work and wealth | Careers, property, loans, business, investments and relocation | A downturn affects a business and its staff, with routes to recovery or closure |
@@ -14,10 +15,34 @@
 
 ## Proposed M1 scope
 
+**Already playable.** Primary and high school include five decisions. The fair can lead to paid work at 25, mentoring at 48 and a callback at 70. A new life can use a chosen name and a random seed. Later years support optional skips and grouped savings. The city and initial household are still fixed.
+
+**Remaining work includes** portable backups, deeper job progression, relationship and housing alternatives and more varied stories. The list below describes the whole target.
+
 - One city, random and custom starts, two school stages, one degree and one apprenticeship.
-- Three job ladders of three ranks each in hospitality, trades and technology. Include job loss, reapplication and retirement.
+- Three job ladders of three ranks each in hospitality, trades and technology. Verify that promotion changes both pay and at least one responsibility. Include job loss, reapplication and retirement.
 - Two housing choices plus temporary accommodation, savings, living costs, housemates, friendship, adult partnership, separation and basic parenting.
 - Test 12 situations across the lifespan before expanding to the draft target of 60, including at least 12 linked sequences. Try [the spare key](GAME_DESIGN.md), a school connection that leads to work, a family promise and a second chance at an old interest.
 - Test closing mid-choice, restarting offline, exporting and restoring a life, and completing a full life without a partner or children.
 
-**Optional later work.** Schedule wills, playable descendants and the family archive independently once individual lives are satisfying. No other path depends on this feature.
+## Proposed business sequence within and beyond M3
+
+1. Run one small service company. Test hiring, pricing, unpaid invoices, payroll and recovery after losing a client.
+2. Add products, competitors, co-founders, financing and delegation. Verify that dilution and losing a management role preserve the correct ownership.
+3. Extend to franchises, acquisitions, international groups and listings. Check phone performance as staff and subsidiaries grow. Keep the flagship ambition separate from M1.
+
+## Proposed sports sequence within and beyond M4
+
+1. Test one football season with contracts, training, selection, results and career totals. Compare season skips with identical match-by-match choices.
+2. Add league movement, transfers, interactive moments, rivalries and international competition. Measure phone performance and save growth before expanding coverage.
+3. Extend towards [the full sporting design](GAME_DESIGN.md) with more leagues, coaching, ownership, optional 2D presentation and other sports. Verify that switching clubs preserves history. No 3D work is planned.
+
+## Career expansion after the prototype
+
+The agreed direction for a substantial release is roughly 100 occupations including 10-15 deeply developed paths. Eventually aim for 300-500 occupations, counting junior and senior roles together. These targets do not expand M1. See [career decisions D55-D58](DECISIONS.md).
+
+**Proposed order.** Deepen technology and trades first using the prototype jobs, then education, medicine, law and finance. Expand other fields alongside them. Defer custom occupations until freelance pricing and demand work.
+
+**Scope after round 6E.** Keep M1 unchanged. For later supporting careers, start with the shared employment rules and distinctive events. For public service, retain ranks, postings, family decisions and consequences. Leave out standalone training games, detailed military operations, live dispatch queues and full staffing simulations for every agency. Revisit individual additions if they create worthwhile decisions and measured costs are acceptable.
+
+**Later ownership features.** Schedule optional wills and automatic estate distribution with the broader ownership system. Keep playable descendants and the family archive independent. An individual life can end with a meaningful inheritance recap.

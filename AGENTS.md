@@ -12,6 +12,11 @@ Start with [HANDOFF.md](HANDOFF.md) to see the current phase and next task. Chec
 
 ## Project skills
 
+- [Accessibility](skills/accessibility/SKILL.md) for keyboard, screen reader and enlarged-text reviews.
+- [Performance](skills/performance/SKILL.md) for measurement and diagnosis of mobile loading and runtime issues.
+
+For the first prototype the approved public test boundaries are simulation actions (rules and replay), save and resume (durability) and browser interactions (visible flow and keyboard use). Each covers a separate concern. Use these for TDD without a new approval cycle for routine tests.
+
 Read the matching guide when a task calls for it. Resolve its references relative to the guide's folder.
 
 - [Save Systems](skills/save-systems/SKILL.md) for save slots, autosave, recovery and version migrations. Adapt the examples to the web app.

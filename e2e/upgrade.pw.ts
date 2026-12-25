@@ -1,0 +1,60 @@
+import { test, expect, type Page } from "@playwright/test";
+import v1 from "./fixtures/v1.json" with { type: "json" };
+
+async function installSave(page: Page, row: unknown) {
+  await page.goto("/book.svg");
+  await page.evaluate(
+    (data) =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open("years-between", 10);
+        req.onupgradeneeded = () =>
+          req.result.createObjectStore("slots", { keyPath: "id" });
+        req.onsuccess = () => {
+          const tx = req.result.transaction("slots", "readwrite");
+          tx.objectStore("slots").put(data);
+          tx.oncomplete = () => {
+            req.result.close();
+            resolve();
+          };
+          tx.onabort = () => reject(tx.error);
+        };
+        req.onerror = () => reject(req.error);
+      }),
+    row,
+  );
+  await page.goto("/");
+}
+
+test("a damaged v1 current life recovers the previous adult year", async ({
+  page,
+}) => {
+  await installSave(page, { ...v1, current: null });
+  await expect(page.getByRole("alert")).toContainText("Recovered");
+  await expect(page.getByText(/You met Jamie/)).toBeVisible();
+  await page.getByRole("button", { name: "Age +1" }).click();
+  await expect(page.getByText("A spare key")).toBeVisible();
+});
+
+test("a newer format stays unsupported across reloads", async ({ page }) => {
+  await installSave(page, { ...v1, version: 99 });
+  await expect(page.getByRole("status")).toContainText(
+    "Unsupported save version",
+  );
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText(
+    "Unsupported save version",
+  );
+});
+
+test("a v1 adult resumes at the spare key and can continue after reload", async ({
+  page,
+}) => {
+  await installSave(page, v1);
+  await expect(page.getByText("A spare key")).toBeVisible({ timeout: 2000 });
+  await expect(page.getByText("$49,200")).toBeVisible();
+  await page.getByRole("button", { name: "Decide" }).click();
+  await page.getByText("Offer the spare room").click();
+  await expect(page.getByText("You gave Maya a spare key.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("You gave Maya a spare key.")).toBeVisible();
+});

@@ -1,0 +1,136 @@
+{
+  "id": 1,
+  "version": 1,
+  "revision": 4,
+  "current": {
+    "seed": 42,
+    "name": "Arun Das",
+    "age": 20,
+    "job": "Apprentice electrician",
+    "track": "trade",
+    "rank": 0,
+    "cash": 49200,
+    "pay": 2900,
+    "home": "Family home",
+    "friend": "Maya",
+    "partner": "Jamie",
+    "trust": 58,
+    "love": 20,
+    "dating": false,
+    "nsfw": false,
+    "used": [],
+    "helped": false,
+    "skill": 0,
+    "fitness": 66,
+    "mood": 80,
+    "energy": 85,
+    "project": 0,
+    "choice": {
+      "title": "A spare key",
+      "text": "Maya needs somewhere to stay for a few weeks. Your family has a spare room.",
+      "options": {
+        "host": "Offer the spare room",
+        "decline": "Help look for another place"
+      }
+    },
+    "log": [
+      {
+        "age": 0,
+        "text": "You were born in Sydney, Australia, on a rainy Sunday morning."
+      },
+      {
+        "age": 6,
+        "text": "You met Maya on the school bus. You shared a seat for the next twelve years."
+      },
+      {
+        "age": 15,
+        "text": "You saved your weekend wages for a second-hand laptop."
+      },
+      {
+        "age": 17,
+        "text": "You and Maya made a game for the school fair. Three people played it. One came back twice."
+      },
+      {
+        "age": 18,
+        "text": "You finished school with $2,400 in savings."
+      },
+      {
+        "age": 18,
+        "text": "Your new role is Apprentice electrician. You take home $2,900 a month."
+      },
+      {
+        "age": 19,
+        "text": "You found your old school game on a hard drive. It still runs."
+      },
+      {
+        "age": 19,
+        "text": "You met Jamie at a friend's housewarming."
+      },
+      {
+        "age": 20,
+        "text": "Your neighbours started a Sunday lunch tradition. You brought dessert."
+      }
+    ],
+    "end": 84
+  },
+  "backup": {
+    "seed": 42,
+    "name": "Arun Das",
+    "age": 19,
+    "job": "Apprentice electrician",
+    "track": "trade",
+    "rank": 0,
+    "cash": 25800,
+    "pay": 2900,
+    "home": "Family home",
+    "friend": "Maya",
+    "partner": "Jamie",
+    "trust": 59,
+    "love": 20,
+    "dating": false,
+    "nsfw": false,
+    "used": [],
+    "helped": false,
+    "skill": 0,
+    "fitness": 67,
+    "mood": 80,
+    "energy": 85,
+    "project": 0,
+    "choice": null,
+    "log": [
+      {
+        "age": 0,
+        "text": "You were born in Sydney, Australia, on a rainy Sunday morning."
+      },
+      {
+        "age": 6,
+        "text": "You met Maya on the school bus. You shared a seat for the next twelve years."
+      },
+      {
+        "age": 15,
+        "text": "You saved your weekend wages for a second-hand laptop."
+      },
+      {
+        "age": 17,
+        "text": "You and Maya made a game for the school fair. Three people played it. One came back twice."
+      },
+      {
+        "age": 18,
+        "text": "You finished school with $2,400 in savings."
+      },
+      {
+        "age": 18,
+        "text": "Your new role is Apprentice electrician. You take home $2,900 a month."
+      },
+      {
+        "age": 19,
+        "text": "You found your old school game on a hard drive. It still runs."
+      },
+      {
+        "age": 19,
+        "text": "You met Jamie at a friend's housewarming."
+      }
+    ],
+    "end": 84
+  }
+}

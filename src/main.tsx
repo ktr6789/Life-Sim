@@ -1,0 +1,408 @@
+/// <reference types="vite/client" />
+import { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Settings,
+  BriefcaseBusiness,
+  UsersRound,
+  Wallet,
+  Compass,
+  X,
+  ArrowRight,
+  BookOpen,
+} from "lucide-react";
+import {
+  act,
+  actions,
+  canSkipYears,
+  cost,
+  display,
+  money,
+  start,
+  type Life,
+} from "./life";
+import { resume, commit } from "./save";
+import "./style.css";
+
+function Face() {
+  return (
+    <svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true">
+      <circle cx="25" cy="25" r="25" fill="#ffdf98" />
+      <path d="M9 44Q25 28 41 44Q25 56 9 44" fill="#337975" />
+      <path
+        d="M12 21C6 18 7 31 13 30C17 46 33 46 37 30C43 31 44 18 38 21V9H12"
+        fill="#cd855a"
+      />
+      <path
+        fill="#382520"
+        d="M11 25Q4 12 14 8Q13 2 22 5Q33 0 39 10Q45 13 38 25L35 15Q27 21 16 16Z"
+      />
+      <g fill="#33221e">
+        <circle cx="19" cy="25" r="1.6" />
+        <circle cx="31" cy="25" r="1.6" />
+      </g>
+      <path
+        stroke="#65332c"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        fill="none"
+        d="M21 32Q25 36 29 32"
+      />
+    </svg>
+  );
+}
+
+function App() {
+  const [slot, set] = useState<Awaited<ReturnType<typeof resume>>["slot"]>();
+  const [message, notify] = useState("");
+  const [panel, open] = useState("");
+  const modal = useRef<HTMLDialogElement>(null),
+    journal = useRef<HTMLElement>(null),
+    ageButton = useRef<HTMLButtonElement>(null),
+    nextDecision = useRef<HTMLButtonElement>(null),
+    restoreFocus = useRef(false),
+    busy = useRef(false);
+  useEffect(() => {
+    resume()
+      .then((r) => {
+        set(r.slot);
+        notify(r.message);
+      })
+      .catch((e) => notify("Local storage unavailable. " + e.message));
+  }, []);
+  useEffect(() => {
+    if (panel) modal.current?.showModal();
+    else modal.current?.close();
+  }, [panel]);
+  useEffect(() => {
+    const j = journal.current;
+    if (j) j.scrollTop = j.scrollHeight;
+    if (restoreFocus.current) {
+      (nextDecision.current ?? ageButton.current)?.focus({
+        preventScroll: true,
+      });
+      restoreFocus.current = false;
+    }
+  }, [slot]);
+  if (!slot) return <p role="status">{message || "Opening your journal…"}</p>;
+  const s = slot.current,
+    child = s.age < 18,
+    early = s.age < 5,
+    ended = s.age >= s.end,
+    c = s.choice;
+  async function play(id: string, next: Life = act(s, id)) {
+    if (!slot || busy.current || next === s) return;
+    busy.current = true;
+    try {
+      const saved = await commit(slot, next);
+      restoreFocus.current =
+        panel === "Decision" ||
+        ["startSchool", "skipSchool", "new", "skipYears"].includes(id);
+      set(saved);
+      notify("");
+      if (id !== "toggle") open(id === "ask" && next.choice ? "Decision" : "");
+    } catch (e) {
+      notify(
+        "Change not saved. " +
+          (e instanceof Error ? e.message : "Check available storage."),
+      );
+    } finally {
+      busy.current = false;
+    }
+  }
+  const options = actions(s);
+  function buttons(keys: string[], labels = options) {
+    const available = keys.filter((k) => labels[k]);
+    return available.length ? (
+      available.map((k) => (
+        <button className="row" key={k} onClick={() => play(k)}>
+          {labels[k]}
+          <ArrowRight size={17} />
+        </button>
+      ))
+    ) : (
+      <p>
+        {ended
+          ? "This life has ended."
+          : c
+            ? "Resolve your decision first."
+            : s.energy < 20
+              ? "Rest until next year."
+              : "No more actions this year."}
+      </p>
+    );
+  }
+  const decision = () => open("Decision");
+  const history = new Map<string, string[]>();
+  for (const entry of s.log) {
+    const { age, fromAge } = entry;
+    const heading =
+      fromAge !== undefined && fromAge < age
+        ? `Ages ${fromAge}–${age}`
+        : age
+          ? "Age " + age
+          : "Birth";
+    if (!history.has(heading)) history.set(heading, []);
+    history.get(heading)!.push(display(entry, s.nsfw));
+  }
+  return (
+    <>
+      <header>
+        <BookOpen size={23} />
+        <h1>Years Between</h1>
+        <button aria-label="Settings" onClick={() => open("Settings")}>
+          <Settings />
+        </button>
+      </header>
+      <section className="identity">
+        <button className="profile" onClick={() => open("Profile")}>
+          <Face />
+          <span>
+            <strong>{s.name}</strong>
+            <small>
+              {s.age} · Sydney · {ended ? "Deceased" : s.job}
+            </small>
+          </span>
+        </button>
+        <button className="balance" onClick={() => open("Assets")}>
+          {money(s.cash)}
+        </button>
+      </section>
+      {message && !panel && <aside role="alert">{message}</aside>}
+      <main ref={journal} tabIndex={0} aria-label="Life journal">
+        {[...history].map(([heading, lines]) => (
+          <article key={heading}>
+            <h2>{heading}</h2>
+            {lines.map((line, i) => (
+              <p key={i}>{line}</p>
+            ))}
+          </article>
+        ))}
+        {early && (
+          <section className="early">
+            <p>
+              Tap <b>Age +1</b> for each birthday, or jump ahead.
+            </p>
+            <button ref={nextDecision} onClick={() => play("startSchool")}>
+              Start school at 5 <ArrowRight size={17} />
+            </button>
+            {s.age === 0 && (
+              <button onClick={() => play("skipSchool")}>Skip to 18</button>
+            )}
+          </section>
+        )}
+        {c && (
+          <section className="decision">
+            <strong>{c.title}</strong>
+            <button ref={nextDecision} onClick={decision}>
+              {child || s.track ? "Decide" : "Choose your path"}{" "}
+              <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
+        {canSkipYears(s) && (
+          <div className="skip">
+            <button onClick={() => play("skipYears")}>
+              Skip quiet years <ArrowRight size={17} />
+            </button>
+            <small>Stop at your next decision or retirement.</small>
+          </div>
+        )}
+        {ended && (
+          <p>
+            You reached {s.age} with {money(s.cash)} in savings. Your journal is
+            here to revisit until you start again.
+          </p>
+        )}
+      </main>
+      <nav>
+        <button
+          onClick={() =>
+            c && !s.track ? decision() : open(child ? "School" : "Work")
+          }
+        >
+          {child ? <BookOpen /> : <BriefcaseBusiness />}
+          {child ? "School" : "Work"}
+        </button>
+        <button onClick={() => open("People")}>
+          <UsersRound />
+          People
+        </button>
+        <button
+          className="age"
+          ref={ageButton}
+          onClick={() =>
+            ended ? open("New life") : c ? decision() : play("age")
+          }
+        >
+          {ended ? "New life" : "Age +1"}
+        </button>
+        <button onClick={() => open("Assets")}>
+          <Wallet />
+          Assets
+        </button>
+        <button onClick={() => open("Activities")}>
+          <Compass />
+          Activities
+        </button>
+      </nav>
+      <dialog
+        ref={modal}
+        aria-labelledby="title"
+        onCancel={() => open("")}
+        onClick={(e) => {
+          if (e.target === modal.current) open("");
+        }}
+      >
+        <section className="sheet">
+          <div className="top">
+            <h3 id="title">{panel === "Decision" ? c?.title : panel}</h3>
+            <button aria-label="Close" onClick={() => open("")}>
+              <X />
+            </button>
+          </div>
+          {message && panel && <aside role="alert">{message}</aside>}
+          {panel === "Decision" && c && (
+            <>
+              <p>{c.text}</p>
+              {buttons(Object.keys(c.options), c.options)}
+            </>
+          )}
+          {panel === "Settings" && (
+            <>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={s.nsfw}
+                  onChange={() => play("toggle")}
+                />{" "}
+                NSFW content
+              </label>
+              <p>
+                Show consensual adult sex and private journal entries. Switching
+                this off hides past details and cancels open intimacy choices.
+              </p>
+              <p>Saved automatically in this browser.</p>
+              <button className="row" onClick={() => open("New life")}>
+                New life <ArrowRight />
+              </button>
+            </>
+          )}
+          {panel === "New life" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const name = String(
+                  new FormData(e.currentTarget).get("name"),
+                ).trim();
+                if (name)
+                  play(
+                    "new",
+                    start(crypto.getRandomValues(new Uint32Array(1))[0], name),
+                  );
+              }}
+            >
+              <p>This replaces {s.name}’s life and journal.</p>
+              <label>
+                Your name
+                <input name="name" maxLength={30} required pattern=".*\S.*" />
+              </label>
+              <button className="row">
+                Replace and start again <ArrowRight />
+              </button>
+            </form>
+          )}
+          {panel === "Profile" && (
+            <>
+              <strong>
+                {s.name}, {s.age}
+              </strong>
+              <p>
+                Fitness {s.fitness} · Mood {s.mood} · Skills {s.skill}
+              </p>
+              <p>Energy {s.energy} / 100</p>
+            </>
+          )}
+          {panel === "Assets" && (
+            <>
+              <p>Savings · {money(s.cash)}</p>
+              {child ? (
+                <p>Your family covers living costs until you turn 18.</p>
+              ) : (
+                <>
+                  <p>
+                    {s.home} · {money(cost(s))} monthly costs
+                  </p>
+                  <p>Income · {money(s.pay)} per month</p>
+                  {s.pay > 0 && (
+                    <p>Annual savings · {money((s.pay - cost(s)) * 12)}</p>
+                  )}
+                </>
+              )}
+            </>
+          )}
+          {panel === "School" &&
+            (early ? (
+              <>
+                <p>You'll meet your first school friend at 5.</p>
+                {buttons(["startSchool"], { startSchool: "Start school at 5" })}
+              </>
+            ) : (
+              <>
+                <strong>{s.job}</strong>
+                <p>
+                  {s.age < 12
+                    ? "High school starts at 12."
+                    : "You finish school at 18."}
+                </p>
+                <p>Skills {s.skill}/100</p>
+                {buttons(["study"])}
+              </>
+            ))}
+          {panel === "Work" && (
+            <>
+              <strong>{s.job}</strong>
+              <p>
+                {money(s.pay)} per month · Skills {s.skill}/100
+              </p>
+              {s.age < 22 && s.track !== "food" && (
+                <p>You qualify at age 22.</p>
+              )}
+              {buttons(["practice", "raise"])}
+            </>
+          )}
+          {early && (panel === "People" || panel === "Activities") && (
+            <p>You'll have more to do when you start school at 5.</p>
+          )}
+          {!early && panel === "People" && (
+            <>
+              <p>
+                {s.friend} · School friend · Trust {s.trust}
+              </p>
+              {s.age >= 19 && (
+                <p>
+                  {s.partner} · {s.dating ? "Partner" : "Acquaintance"} ·
+                  Closeness {s.love}
+                </p>
+              )}
+              {buttons(["visit", "date", "ask"])}
+            </>
+          )}
+          {!early && panel === "Activities" && buttons(["run", "game"])}
+          {["School", "Work", "People", "Activities"].includes(panel) &&
+            !early &&
+            !ended && <small>{s.energy} energy left · 20 per action</small>}
+        </section>
+      </dialog>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
+if (
+  import.meta.env.PROD &&
+  location.protocol !== "file:" &&
+  "serviceWorker" in navigator
+)
+  navigator.serviceWorker
+    .register("/sw.js")
+    .catch((error) => console.warn("Offline mode unavailable", error));

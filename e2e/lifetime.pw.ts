@@ -1,0 +1,79 @@
+import { expect, test } from "@playwright/test";
+
+test("finish an offline life from birth, carrying the fair to retirement and starting again", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(60000);
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const choose = async (option: string, entry: RegExp) => {
+    await button(option).click();
+    await expect(page.getByRole("main")).toContainText(entry);
+  };
+  const ageTo = async (from: number, to: number) => {
+    for (let age = from + 1; age <= to; age++) {
+      await button("Age +1").click();
+      await expect(
+        page.getByRole("button", { name: new RegExp("Arun Das " + age + " ") }),
+      ).toBeVisible();
+    }
+  };
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await button("Start school at 5").click();
+  await button("Decide").click();
+  await choose("Mark out a race track", /raced Maya/);
+  await ageTo(5, 9);
+  await button("Decide").click();
+  await choose("Share the job with Maya", /busiest stall/);
+  await ageTo(9, 12);
+  await button("Decide").click();
+  await choose("Train with the relay team", /baton/);
+  await ageTo(12, 15);
+  await button("Decide").click();
+  await choose("Work at the bakery · save $1,200 a year", /apron/);
+  await ageTo(15, 17);
+  await page.reload();
+  await button("Decide").click();
+  await choose("Organise the relay", /shoelace/);
+  await ageTo(17, 18);
+  await button("Choose your path").click();
+  await choose("Train as an electrician", /Apprentice electrician/);
+  await ageTo(18, 20);
+  await button("Decide").click();
+  await choose("Offer the spare room", /gave Maya/);
+  await ageTo(20, 23);
+  await button("Decide").click();
+  await choose("Move in with Maya · $1,900/mo", /settled into/);
+  await ageTo(23, 25);
+  await button("Decide").click();
+  await expect(page.getByRole("dialog")).toContainText("relay");
+  await choose("Run the event · earn $500", /earned \$500/);
+  await ageTo(25, 28);
+  await choose("Skip quiet years", /One more play/);
+  await button("Decide").click();
+  await choose("Just go along for fun", /other people's games/);
+  await choose("Skip quiet years", /A familiar name/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Ages 31–48" })).toBeVisible();
+  await button("Decide").click();
+  await choose("Coach the new organisers", /referee/);
+  await choose("Skip quiet years", /You retired/);
+  await choose("Skip quiet years", /The time capsule/);
+  await button("Decide").click();
+  await expect(page.getByRole("dialog")).toContainText("kids you coached");
+  await choose("Go back with Maya", /class roll/);
+  await ageTo(70, 84);
+  await expect(page.getByText(/You died peacefully/)).toBeVisible();
+  await button("New life").click();
+  await page.getByLabel("Your name").fill("Jo");
+  await button("Replace and start again").click();
+  await expect(button("Start school at 5")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Jo", { exact: true })).toBeVisible();
+  await expect(page.getByText(/class roll/)).toHaveCount(0);
+});

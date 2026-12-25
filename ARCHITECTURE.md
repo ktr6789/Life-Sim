@@ -1,6 +1,13 @@
 # Life Sim architecture
 
-**Proposal only.** The repository has no application yet. The confirmed target is an installable, mobile-friendly web game. The following design comes from sections 6–7 of review draft 0.2.
+**Prototype implemented.** React and Vite render a TypeScript simulation. The UI sends actions to src/life.ts and displays the new state after src/save.ts commits a revision in IndexedDB via Dexie. One slot retains a previous snapshot. A stale tab must reload. Seeded outcomes depend on game state, independent of the clock. The production build caches the app shell with a service worker. Other boundaries below remain proposals.
+
+## Current simulation and storage
+
+- `src/life.ts` exposes `start`, `act` and `actions`. A new life starts at birth. Only the age-18 shortcut uses the fixed recap. `advance` handles one birthday, including when a skip repeats it. A skip commits once and stops for a decision or retirement. Adults settle 12 months at the previous rate before birthdays. The prototype uses whole Australian dollars and yearly steps.
+- `src/childhood.ts` supplies milestones and choices through 17, sets the school stage and credits bakery wages on birthdays 16 and 17. `act` applies decisions and records selected IDs in `memories`. Later offers check those IDs, never the wording in the journal. Both ways of progressing an adult game project use `workOnGame`.
+- Quiet savings entries carry `fromAge`, ending `age` and cumulative `saved`. Only adjacent summaries merge. An intervening story or action starts a new range. Cash changes in the yearly settlement, never when rendering the range.
+- The IndexedDB schema stays at 1. The slot payload is version 2. On resume, `src/save.ts` adds the original fair memory to both v1 snapshots, validates them and writes a new revision in one transaction. A damaged current snapshot uses a valid backup with private content off. Unsupported versions or two invalid snapshots leave storage untouched. The pre-change fixture in `e2e/fixtures/v1.json` holds a pending age-20 decision and the age-19 backup.
 
 ## Proposed boundaries
 
@@ -20,6 +27,38 @@
 3. Resolve obligations before optional stories. On interruption, save the current date, remaining target, phase, position and options so a reload resumes at that choice.
 4. Commit the revision, journal entries, consequences and random generator state together. Show success after the write succeeds. Preserve the previous playable snapshot on failure.
 
+## Proposed career model
+
+Describe ordinary jobs with entry requirements, rank changes, schedules, pay, skill weights and relevant event types. Use shared rules for progression, absence, stress and household reactions. Store each worker's current role and notable history. Keep unused job definitions out of individual saves.
+
+On a change such as a posting or flood, consider affected people and relevant events. Avoid advancing every possible occupation or department on every turn. Represent distant institutions through summaries. Test a new career with existing rules before adding specialised logic.
+
+## Proposed sports simulation
+
+Keep the player's team and active competition detailed. Resolve less relevant competitions through compact results or regional summaries. Use the same result for the scoreboard, table, records and career history. Separate viewing choices from simulation inputs. Watching a replay must never reroll a fixture.
+
+When a player joins or buys a distant club, expand around known results, transfers, finances and named people. Leave untracked historical metrics unavailable. Retain season totals and meaningful events without saving every touch. Profile the approach before choosing league counts or retention limits.
+
+## Proposed money handling
+
+Use one transaction record for each immediate purchase and one settlement per due month. Advance through due months even on a year skip. Preserve the settlement position across interruptions. Track currency and ownership. Use exact integer amounts large enough for uncapped fortunes and specify rounding for conversion and interest. Keep display conversion separate from actual exchange.
+
+Treat transfers between owned accounts as internal movements. Split principal from interest. Derive balances and lifetime summaries from the same transactions so a sale never counts prior appreciation twice.
+
+## Proposed story selection
+
+Find relevant connections when facts change or a gathering occurs. Check current eligibility and pending obligations before surfacing a choice. Keep objective records separate from each person's knowledge and interpretation.
+
+At creation, capture a compact snapshot of previously seen story variants as part of the life’s starting data. Use it to favour fresh presentations of equivalent situations. Keep eligibility, consequences and outcome randomness independent of this preference. Save selected variant IDs with journal entries. Replays and rewinds use the original snapshot even after other lives change local history.
+
+## Proposed save and difficulty handling
+
+Keep current progress, recovery copies and optional rewind history separate. Start with a transactional current revision and a previous valid revision. Rotate only automatic copies. Limit automatic history by measured bytes, preserve named checkpoints and account for any branch references before reclaiming space. Profile a long life before deciding whether to share unchanged history between branches.
+
+If a write fails, retain the committed revision, warn that new progress is unsaved and offer recovery, export and retry. Validate versioned life and profile imports before applying them. A local recovery copy cannot restore cleared site data. Offer portable backups independently of later cloud sync.
+
+Store mode, difficulty changes and eligibility flags with each branch. Evaluate achievement conditions against the relevant history, including custom overrides. Keep recovery from a failed write distinct from a requested rewind. Offline permanent consequences is a gameplay rule, not a guarantee against external backup restoration.
+
 ## Data and replay
 
 - Represent career eligibility through shared facts such as qualifications, skills and relevant history. A former athlete applying to law school uses the same admission rules as any other applicant.
@@ -27,7 +66,7 @@
 
 - Use stable IDs to connect people, relationships, households, commitments, accounts, stories and journal entries. Store money in integer minor units.
 - Keep separate seeded random streams for world generation, people, stories and outcomes. Rendering and reopening a screen consume no gameplay randomness.
-- For matching simulation and content versions, replaying the same seed and commands should reproduce the same state and journal.
+- For matching simulation and content versions, replaying the same starting data, seed and commands should reproduce the same state and journal.
 - Version saves and content. Validate imports in a new slot. Preserve the original if migration fails. Check interrupted updates and storage failures before relying on offline play.
 
-See [verification risks](KNOWN_ISSUES.md) and [proposed milestone checks](ROADMAP.md). Add actual setup and test commands when the implementation exists.
+See [setup and test commands](README.md), [verification risks](KNOWN_ISSUES.md) and [proposed milestone checks](ROADMAP.md).
