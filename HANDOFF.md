@@ -36,7 +36,9 @@ To try the friend invitation, mark out a race track at 5, open People, choose yo
 
 The tracked `context.graph.json` links the confirmed deployment and relationship priorities to code. Query `@github-pages` or `@relationship-priority` in Context Graph. The generated `.context-graph/` cache stays ignored.
 
-Check layout and installation on a physical phone. Next proposed relationship task under D133 is to vary adult friend visits using shared experiences, while preserving a quick catch-up and the existing repair and housing paths. See `tests/people.test.ts` for the age-13 invitation alongside a market check-in and `e2e/lifetime.pw.ts` for offline school choices. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+Try People > School friend at 18. The fair unlocks a relay, toasties or game development. Hosting at 20 adds breakfast. These outings require trust of 45 and share the yearly visit with the quick catch-up. The latter stays available at low trust and rotates through four stories by seed and age. Heart-to-hearts and apologies remain separate. See `tests/people.test.ts` and the offline reload after breakfast in `e2e/lifetime.pw.ts`.
+
+Check layout and installation on a physical phone. Next proposed relationship task under D133 is to give the peer met at 19 more platonic ways to spend time together and a chance to initiate plans without requiring dating. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 

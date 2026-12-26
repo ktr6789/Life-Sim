@@ -326,3 +326,57 @@ it("teen catch-ups follow the club you joined, and a hurt friend can sit lunch o
   const betrayed = act(act(code, "friend:talk"), "friend:betray");
   expect(act(betrayed, "age").choice).toBeNull();
 });
+
+it("adult friends can revisit their school game or catch up quickly, once a year", () => {
+  const s = act(start(42, "Jo", 18), "trade");
+  expect(actions(s)["friend:arcade"]).toBeTruthy();
+  expect(actions(s)["friend:parkrun"]).toBeUndefined();
+  const game = act(s, "friend:arcade");
+  expect(game.skill).toBeGreaterThan(s.skill);
+  expect(game.people.friend.closeness).toBeGreaterThan(
+    s.people.friend.closeness,
+  );
+  expect(game.energy).toBe(s.energy - 20);
+  expect(act(game, "visit")).toBe(game);
+  expect(actions(game)["friend:talk"]).toBeTruthy();
+  const quick = act(s, "visit");
+  expect(quick.choice).toBeNull();
+  expect(quick.people.friend.trust).toBeGreaterThan(game.people.friend.trust);
+  expect(act(quick, "friend:arcade")).toBe(quick);
+  expect(actions(act(quick, "age"))["friend:arcade"]).toBeTruthy();
+  const hurt = act(act(s, "friend:talk"), "friend:betray");
+  expect(act(hurt, "friend:arcade")).toBe(hurt);
+  expect(actions(hurt).visit).toBeTruthy();
+});
+
+it("school fair choices and the spare key unlock different adult outings", () => {
+  let s = firstYear("race", "friend:sprint", "athletics");
+  for (const id of ["age", "raceAgain", "age", "age", "tutor", "age", "age"])
+    s = act(s, id);
+  expect(s.age).toBe(17);
+  const graduate = (fair: string) => act(act(act(s, fair), "age"), "trade");
+  const runner = graduate("fairRun");
+  const cook = graduate("fairFood");
+  expect(actions(runner)["friend:toasties"]).toBeUndefined();
+  expect(actions(cook)["friend:parkrun"]).toBeUndefined();
+  expect(act(runner, "friend:parkrun").fitness).toBeGreaterThan(runner.fitness);
+  expect(act(cook, "friend:toasties").mood).toBeGreaterThan(cook.mood);
+  const key = act(act(runner, "age"), "age");
+  expect(actions(act(key, "decline"))["friend:breakfast"]).toBeUndefined();
+  const host = act(key, "host");
+  expect(actions(host)["friend:breakfast"]).toBeTruthy();
+  const breakfast = act(host, "friend:breakfast");
+  expect(act(breakfast, "friend:parkrun")).toBe(breakfast);
+  expect(
+    act(act(act(breakfast, "age"), "age"), "age").choice?.options.share,
+  ).toBeTruthy();
+});
+
+it("quick adult visits vary across birthdays and replay after a reload", () => {
+  const s = act(start(42, "Jo", 18), "trade");
+  const first = act(s, "visit");
+  const next = act(first, "age");
+  const second = act(next, "visit");
+  expect(second.log.at(-1)?.text).not.toBe(first.log.at(-1)?.text);
+  expect(second).toEqual(act(JSON.parse(JSON.stringify(next)), "visit"));
+});

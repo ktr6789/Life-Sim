@@ -60,6 +60,17 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await ageTo(18, 20);
   await button("Decide").click();
   await choose("Offer the spare room", /gave Maya/);
+  await button("People").click();
+  await page.getByRole("button", { name: /School friend/ }).click();
+  await expect(button("Run a relay in the park")).toBeVisible();
+  await choose("Meet for an early breakfast", /first night in weeks/);
+  await page.reload();
+  await button("People").click();
+  await page.getByRole("button", { name: /School friend/ }).click();
+  await expect(button("Have a heart-to-heart")).toBeVisible();
+  await expect(button("Run a relay in the park")).toHaveCount(0);
+  await expect(button("Catch up with Maya")).toHaveCount(0);
+  await button("Close").click();
   await ageTo(20, 23);
   await button("Decide").click();
   await choose("Move in with Maya · $1,900/mo", /settled into/);

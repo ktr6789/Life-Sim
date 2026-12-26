@@ -46,12 +46,63 @@ export function known(s: Life, id: Contact) {
 }
 export const eligible = (s: Life) => s.nsfw && s.age >= 19 && s.dating;
 
+type Outing = {
+  id: string;
+  label: string;
+  available: (life: Life) => boolean;
+  benefit: "skill" | "fitness" | "mood";
+  story: (name: string) => string;
+};
+
+const outings: Outing[] = [
+  {
+    id: "friend:parkrun",
+    label: "Run a relay in the park",
+    available: (s) => s.memories.includes("fairRun"),
+    benefit: "fitness",
+    story: (name) =>
+      `You and ${name} took turns running laps with a water bottle for a baton. You still remembered the handover from the school fair.`,
+  },
+  {
+    id: "friend:toasties",
+    label: "Recreate the fair toasties",
+    available: (s) => s.memories.includes("fairFood"),
+    benefit: "mood",
+    story: (name) =>
+      `You and ${name} made the toasties that sold out at school. For once you got to eat one while the cheese was still hot.`,
+  },
+  {
+    id: "friend:breakfast",
+    label: "Meet for an early breakfast",
+    available: (s) => s.helped,
+    benefit: "mood",
+    story: (name) =>
+      `Over breakfast, ${name} told you what the spare key meant. "It was the first night in weeks I slept right through."`,
+  },
+  {
+    id: "friend:arcade",
+    label: "Revive your school game",
+    available: (s) => s.memories.includes("fairGame"),
+    benefit: "skill",
+    story: (name) =>
+      `${name} still knew the trick to dodging the magpie. You spent the evening building a second level just to catch them out.`,
+  },
+];
+
 export function socialOptions(s: Life, id: Contact) {
   const options: Record<string, string> = {};
   if (!known(s, id) || s.choice || s.age >= s.end || s.energy < 20)
     return options;
   if (id === "friend") {
-    options.visit = "Catch up with " + s.people.friend.name;
+    if (
+      !s.used.includes("visit") &&
+      !outings.some((o) => s.used.includes(o.id))
+    ) {
+      options.visit = "Catch up with " + s.people.friend.name;
+      if (s.age >= 18 && s.people.friend.trust >= 45)
+        for (const outing of outings)
+          if (outing.available(s)) options[outing.id] = outing.label;
+    }
     options["friend:talk"] = "Have a heart-to-heart";
     if (s.memories.includes("betrayed") && !s.memories.includes("apologised"))
       options["friend:repair"] = "Apologise for sharing the secret";
@@ -187,6 +238,14 @@ export function interact(s: Life, command: string): boolean {
   const [id, action] = command.split(":");
   const note = (text: string) => s.log.push({ age: s.age, text });
   const friend = s.people.friend;
+  const outing = outings.find((o) => o.id === command);
+  if (outing) {
+    friend.closeness = clamp(friend.closeness + 12);
+    friend.trust = clamp(friend.trust + 6);
+    s[outing.benefit] = clamp(s[outing.benefit] + 5);
+    note(outing.story(friend.name));
+    return true;
+  }
   if (command === "visit" && s.age < 18) {
     s.choice = afterSchool(s);
     return true;
@@ -225,10 +284,15 @@ export function interact(s: Life, command: string): boolean {
       return catchUp(
         `You split a mandarin with ${friend.name} and tried to get the peel off in one piece.`,
       );
-    case "visit":
-      return catchUp(
+    case "visit": {
+      const visits = [
         `You made dumplings with ${friend.name} and took the leftovers home.`,
-      );
+        `You and ${friend.name} walked to the shops for milk and took the long way back.`,
+        `You called ${friend.name} for five minutes. By the time you hung up, your tea was cold.`,
+        `You played cards with ${friend.name}. Neither of you could remember the rules, so you made up your own.`,
+      ];
+      return catchUp(visits[(s.seed + s.age) % visits.length]);
+    }
   }
   if (command === "peer:chat") {
     const peer = s.people.peer;

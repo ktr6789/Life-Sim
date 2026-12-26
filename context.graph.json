@@ -28,6 +28,11 @@
       "@relationship-priority",
       "governs",
       "src/people.ts#afterSchool"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/people.ts#outings"
     ]
   ]
 }
