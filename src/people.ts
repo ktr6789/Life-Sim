@@ -147,10 +147,89 @@ function heartToHeart(s: Life) {
   return lines[next];
 }
 
+function afterSchool(s: Life): Life["choice"] {
+  const { name } = s.people.friend;
+  const idea = s.memories.includes("coding")
+    ? [
+        "playtest",
+        "Test the magpie game",
+        `${name} pulls up a chair. "Bet I can beat your game without touching the handlebars."`,
+      ]
+    : s.memories.includes("athletics")
+      ? [
+          "relay",
+          "Practise baton changes",
+          `${name} waves a rolled-up newspaper. "Show me how you pass the baton without looking back?"`,
+        ]
+      : s.memories.includes("map")
+        ? [
+            "trail",
+            "Follow the clues",
+            `${name} has drawn a tiny X on a scrap of paper. "I hid something better than a biscuit this time."`,
+          ]
+        : [
+            "sprint",
+            "Race round the playground",
+            `${name} taps the fig tree. "First one round the playground gets to pick the next finish line."`,
+          ];
+  const [activity, label, text] = idea;
+  return {
+    title: "After school",
+    text,
+    options: {
+      ["friend:" + activity]: label,
+      "friend:snack": "Share a snack and chat instead",
+    },
+  };
+}
+
 export function interact(s: Life, command: string): boolean {
   const [id, action] = command.split(":");
   const note = (text: string) => s.log.push({ age: s.age, text });
   const friend = s.people.friend;
+  if (command === "visit" && s.age < 18) {
+    s.choice = afterSchool(s);
+    return true;
+  }
+  const catchUp = (text: string) => {
+    if (s.age < 12 && !s.memories.some((key) => key.startsWith("playground:")))
+      s.memories.push("playground:" + action);
+    friend.closeness = clamp(friend.closeness + 8);
+    friend.trust = clamp(friend.trust + 12);
+    note(text);
+    return true;
+  };
+  switch (command) {
+    case "friend:relay":
+      s.fitness = clamp(s.fitness + 4);
+      return catchUp(
+        `By the fifth lap, ${friend.name} could take the baton at a sprint. You picked up the sports pages on the way back.`,
+      );
+    case "friend:playtest":
+      s.skill = clamp(s.skill + 4);
+      return catchUp(
+        `${friend.name} found a gap in the fence. You spent the afternoon figuring out how the cyclist got off the map.`,
+      );
+    case "friend:trail":
+      s.skill = clamp(s.skill + 4);
+      return catchUp(
+        `You solved ${friend.name}'s clues. Inside a matchbox under the bench was a medal made from a bottle cap.`,
+      );
+    case "friend:sprint":
+      s.fitness = clamp(s.fitness + 4);
+      return catchUp(
+        `You and ${friend.name} raced until neither of you could remember who was winning.`,
+      );
+    case "friend:snack":
+      s.mood = clamp(s.mood + 6);
+      return catchUp(
+        `You split a mandarin with ${friend.name} and tried to get the peel off in one piece.`,
+      );
+    case "visit":
+      return catchUp(
+        `You made dumplings with ${friend.name} and took the leftovers home.`,
+      );
+  }
   if (command === "peer:chat") {
     const peer = s.people.peer;
     peer.trust = clamp(peer.trust + 8);

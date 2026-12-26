@@ -23,6 +23,11 @@
       "@relationship-priority",
       "governs",
       "src/people.ts#marketCheckIn"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/people.ts#afterSchool"
     ]
   ]
 }

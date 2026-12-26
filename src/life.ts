@@ -408,6 +408,27 @@ export function act(prev: Life, id: string): Life {
         s.fitness = clamp(s.fitness + 10);
         note(s, "You learnt how to take the baton without looking back.");
         break;
+      case "hideClues":
+      case "raceAgain":
+      case "peelContest": {
+        const friend = s.people.friend;
+        friend.closeness = clamp(friend.closeness + 8);
+        note(
+          s,
+          id === "hideClues"
+            ? `${friend.name} cracked your last clue just as the bell rang. You pinned the medal to a schoolbag with a paperclip.`
+            : id === "raceAgain"
+              ? `You beat ${friend.name} to the steps. By the time you got your breath back, you'd agreed to a best of three.`
+              : `${friend.name} won by half a centimetre. You kept the peel on your ruler until maths class.`,
+        );
+        break;
+      }
+      case "passLunch":
+        note(
+          s,
+          `You already had plans. ${s.people.friend.name} waved goodbye and headed back to class.`,
+        );
+        break;
       case "shifts":
         note(s, "You set your alarm for five and laid out your apron.");
         break;
@@ -586,16 +607,6 @@ export function act(prev: Life, id: string): Life {
         );
         s.dating = true;
         s.people.peer.closeness = clamp(s.people.peer.closeness + 25);
-        break;
-      case "visit":
-        s.people.friend.closeness = clamp(s.people.friend.closeness + 8);
-        s.people.friend.trust = clamp(s.people.friend.trust + 12);
-        note(
-          s,
-          "You made dumplings with " +
-            s.people.friend.name +
-            " and took the leftovers home.",
-        );
         break;
       case "practice":
         s.skill = clamp(s.skill + 20);

@@ -30,11 +30,13 @@ At 36, a friend whose no-recording request you honoured at 34 calls to read a dr
 
 The parent you asked about the night market checks in on your next birthday. At 8, negotiate with the cautious parent. At 9, resolve the school stall first, then choose Decide again and talk through the route home. Trust reaches 75 from a starting 60, enough to go independently that year. Cooking builds closeness instead. Getting caught leads to a safety conversation, but an unseen trip stays private. Earlier saves without a pending market memory do not reconstruct past outings.
 
+To try the friend invitation, mark out a race track at 5, open People, choose your school friend and catch up. Race together. At 13, with trust at least 45, the friend asks for a rematch. A treasure hunt or snack on the first primary-school catch-up changes the invitation. Declining is neutral. High-school catch-ups offer game testing or baton practice based on your club. Old saves without a recorded catch-up can still earn an invitation by catching up before 12.
+
 ## Next task and checks
 
 The tracked `context.graph.json` links the confirmed deployment and relationship priorities to code. Query `@github-pages` or `@relationship-priority` in Context Graph. The generated `.context-graph/` cache stays ignored.
 
-Check layout and installation on a physical phone. Next proposed relationship task under D133 is to give the school friend a say in how you spend time together, with choices that reflect shared school experiences. Preserve the school-first ordering in `src/life.ts`. See `tests/people.test.ts` for the age-18 career transition and `e2e/people.pw.ts` for the offline market follow-up. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+Check layout and installation on a physical phone. Next proposed relationship task under D133 is to vary adult friend visits using shared experiences, while preserving a quick catch-up and the existing repair and housing paths. See `tests/people.test.ts` for the age-13 invitation alongside a market check-in and `e2e/lifetime.pw.ts` for offline school choices. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 

@@ -259,3 +259,70 @@ it("negotiating at eight leads to more independence after the school decision at
     stayed.people.mum.closeness,
   );
 });
+
+it("school catch-ups offer the friend's playground idea and a quieter alternative for one energy cost", () => {
+  const school = act(start(42, "Jo"), "startSchool");
+  const maps = act(school, "map");
+  const outing = act(maps, "visit");
+  expect(outing.choice?.options["friend:trail"]).toBeTruthy();
+  expect(act(outing, "friend:sprint")).toBe(outing);
+  const trail = act(outing, "friend:trail");
+  expect(trail.skill).toBeGreaterThan(maps.skill);
+  expect(trail.energy).toBe(maps.energy - 20);
+  expect(trail.people.friend.trust).toBeGreaterThan(maps.people.friend.trust);
+  expect(act(trail, "visit")).toBe(trail);
+  const races = act(act(school, "race"), "visit");
+  const sprint = act(races, "friend:sprint");
+  expect(sprint.fitness).toBeGreaterThan(races.fitness);
+  const quiet = act(races, "friend:snack");
+  expect(quiet.mood).toBeGreaterThan(races.mood);
+  expect(quiet.fitness).toBe(races.fitness);
+  expect(quiet.people.friend.closeness).toBeGreaterThan(
+    races.people.friend.closeness,
+  );
+});
+
+function firstYear(game: string, activity: string, club: string) {
+  let s = act(act(start(42, "Jo"), "startSchool"), game);
+  s = act(act(s, "visit"), activity);
+  for (let i = 0; i < 7; i++) {
+    if (s.age === 9) s = act(s, "team");
+    s = act(s, "age");
+  }
+  return act(s, club);
+}
+
+it("a friend brings back a shared game at thirteen without losing a parent's check-in", () => {
+  const teen = firstYear("map", "friend:trail", "athletics");
+  const outing = act(act(teen, "dad:outing"), "dad:go");
+  const invite = act(outing, "age");
+  expect(invite.age).toBe(13);
+  expect(invite.choice?.text).toContain("bottle cap");
+  expect(act(invite, "raceAgain")).toBe(invite);
+  const yes = act(JSON.parse(JSON.stringify(invite)), "hideClues");
+  expect(yes.people.friend.closeness).toBeGreaterThan(
+    invite.people.friend.closeness,
+  );
+  expect(yes.choice?.options["dad:route"]).toBeTruthy();
+  const no = act(invite, "passLunch");
+  expect(no.people.friend).toEqual(invite.people.friend);
+  expect(no.choice).toEqual(yes.choice);
+  const race = act(firstYear("race", "friend:sprint", "coding"), "age");
+  expect(race.choice?.options.raceAgain).toBeTruthy();
+  const snack = act(firstYear("race", "friend:snack", "coding"), "age");
+  expect(snack.choice?.text).toContain("mandarin");
+  expect(snack.choice?.options.raceAgain).toBeUndefined();
+});
+
+it("teen catch-ups follow the club you joined, and a hurt friend can sit lunch out", () => {
+  const sport = firstYear("map", "friend:trail", "athletics");
+  const training = act(sport, "visit");
+  expect(training.choice?.options["friend:relay"]).toBeTruthy();
+  expect(act(training, "friend:relay").fitness).toBeGreaterThan(sport.fitness);
+  const code = firstYear("race", "friend:sprint", "coding");
+  const testGame = act(code, "visit");
+  expect(testGame.choice?.options["friend:playtest"]).toBeTruthy();
+  expect(act(testGame, "friend:playtest").skill).toBeGreaterThan(code.skill);
+  const betrayed = act(act(code, "friend:talk"), "friend:betray");
+  expect(act(betrayed, "age").choice).toBeNull();
+});

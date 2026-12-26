@@ -58,6 +58,33 @@ export function schoolYear(s: Life): { text: string; choice?: Choice } {
       },
     };
   }
+  if (s.age === 13 && s.people.friend.trust >= 45) {
+    const shared = s.memories.find((key) => key.startsWith("playground:"));
+    if (shared) {
+      const trail = shared === "playground:trail";
+      const race = shared === "playground:sprint";
+      const idea = trail
+        ? "I found another bottle cap for a medal. Your turn to hide the clues?"
+        : race
+          ? "I found a track behind the library. Fancy a rematch?"
+          : "I brought a mandarin each. Longest unbroken peel wins.";
+      return {
+        text: milestones[13],
+        choice: {
+          title: "The lunch break",
+          text: `${friend} catches you outside your classroom. "We hardly see each other now. Got lunch plans? ${idea}"`,
+          options: {
+            [trail ? "hideClues" : race ? "raceAgain" : "peelContest"]: trail
+              ? "Set a treasure hunt"
+              : race
+                ? "Race to the library steps"
+                : "Take the mandarin challenge",
+            passLunch: "Keep your own plans",
+          },
+        },
+      };
+    }
+  }
   if (s.age === 15) {
     return {
       text: "Your family agreed you could spend Saturday mornings away from home.",
