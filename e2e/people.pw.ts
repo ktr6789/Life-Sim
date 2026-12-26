@@ -1,5 +1,41 @@
 import { test, expect } from "@playwright/test";
 
+test("a friend returns interview help after a failed promotion review offline", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const click = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" }).click();
+  for (const label of [
+    "Skip to 18",
+    "Choose your path",
+    /Work at the caf/,
+    "People",
+    /School friend/,
+    "Help prepare for a job interview",
+    "Work",
+    "Ask for a promotion",
+    "Age +1",
+  ])
+    await click(label);
+  await expect(page.getByRole("main")).toContainText("A practice run");
+  await page.reload();
+  await click("Decide");
+  await click("Practise together (20 energy)");
+  await expect(page.getByRole("main")).toContainText(
+    "exactly what you'd contributed",
+  );
+  await click("People");
+  await click(/School friend/);
+  await page.getByText("Shared memories", { exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("returned the favour");
+});
+
 test("shared memories stay with the right person and open by keyboard", async ({
   page,
 }) => {

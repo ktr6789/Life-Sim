@@ -221,6 +221,13 @@ export function socialOptions(s: Life, id: Contact) {
           if (outing.available(s)) options[outing.id] = outing.label;
     }
     options["friend:talk"] = "Have a heart-to-heart";
+    if (
+      s.age >= 18 &&
+      s.age < 65 &&
+      s.people.friend.trust >= 45 &&
+      !s.memories.includes("friend:interview")
+    )
+      options["friend:interview"] = "Help prepare for a job interview";
     if (s.memories.includes("betrayed") && !s.memories.includes("apologised"))
       options["friend:repair"] = "Apologise for sharing the secret";
   }
@@ -543,6 +550,31 @@ export function interact(s: Life, command: string): boolean {
   }
   if (id === "friend") {
     switch (action) {
+      case "rehearseReview":
+      case "passReview":
+        s.memories = s.memories.filter((key) => key !== "review:pending");
+        s.memories.push("review:answered");
+        if (action === "passReview") {
+          note(
+            `You thanked ${friend.name} and decided to prepare on your own.`,
+          );
+        } else {
+          s.energy -= 20;
+          s.skill = clamp(s.skill + 10);
+          friend.closeness = clamp(friend.closeness + 6);
+          s.memories.push(command);
+          note(
+            `${friend.name} stopped you every time you said "we". By the end, you could explain exactly what you'd contributed.`,
+          );
+        }
+        return true;
+      case "interview":
+        friend.trust = clamp(friend.trust + 6);
+        s.memories.push(command);
+        note(
+          `You ran a mock interview for ${friend.name}. Halfway through the second round, the rehearsed answers gave way to stories about real work.`,
+        );
+        return true;
       case "talk":
         if (
           friend.trust < 45 ||
@@ -814,6 +846,23 @@ export function marketCheckIn(s: Life): Life["choice"] {
     options: {
       [id + ":plan"]: "Make a backup plan together",
       [id + ":space"]: "Ask for time to think",
+    },
+  };
+}
+
+export function reviewOffer(s: Life): Life["choice"] {
+  if (
+    !s.memories.includes("review:pending") ||
+    s.people.friend.trust < 45 ||
+    s.age >= 65
+  )
+    return null;
+  return {
+    title: "A practice run",
+    text: `${s.people.friend.name} calls. "Remember when you helped me practise for my interview? My turn. Want to run through your case for a promotion?"`,
+    options: {
+      "friend:rehearseReview": "Practise together (20 energy)",
+      "friend:passReview": "Prepare on your own",
     },
   };
 }

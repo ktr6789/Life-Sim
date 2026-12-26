@@ -4,6 +4,8 @@
 
 ## Current simulation and storage
 
+The interview favour links People and Work. A trusted adult school friend can receive interview help once. A later failed promotion review before age 64 can queue `review:pending`. A promotion clears it. On a free birthday before retirement, `reviewOffer` checks trust again. Accepting costs 20 energy and adds 10 skill. Either answer closes the offer. The normal promotion rule still decides the next review.
+
 `src/contactHistory.ts` builds contact-specific memories and current reminders from existing simulation facts. Only explicitly mapped, non-private memories are displayed. These are highlights, not a second stored journal. The journal and People panel use the same partner deadline reminder.
 
 `partnerYear` checks the outgoing year's activities before `used` is cleared. Talking, a peer outing or a date resets distance. Three quiet years make a check-in due. Fixed events, family and writing requests have priority. A standing breakfast prevents passive drift. A one-year promise disables skipping until the birthday settles it. Both kinds of breakup use `endRelationship`. No new save fields are required.

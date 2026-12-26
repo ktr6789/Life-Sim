@@ -11,6 +11,7 @@ import {
   familyRequest,
   marketCheckIn,
   writingRequest,
+  reviewOffer,
   peerInvitation,
   partnerYear,
   partnerCheckIn,
@@ -337,7 +338,8 @@ function advance(s: Life) {
       writingRequest(s) ??
       partnerCheckIn(s) ??
       returnInvitation(s) ??
-      peerInvitation(s);
+      peerInvitation(s) ??
+      reviewOffer(s);
 }
 export function canSkipYears(s: Life) {
   return (
@@ -623,12 +625,27 @@ export function act(prev: Life, id: string): Life {
       case "raise":
         if (s.skill + ((s.seed + s.age) % 11) >= s.rank * 20 + 20) {
           s.rank++;
+          s.memories = s.memories.filter((key) => key !== "review:pending");
           appoint(s);
-        } else
+        } else {
           note(
             s,
             "Your manager suggested more training before the next promotion review.",
           );
+          if (
+            s.age < 64 &&
+            s.people.friend.trust >= 45 &&
+            s.memories.includes("friend:interview") &&
+            !s.memories.includes("review:pending") &&
+            !s.memories.includes("review:answered")
+          ) {
+            s.memories.push("review:pending");
+            note(
+              s,
+              `You told ${s.people.friend.name} how the review went on the way home.`,
+            );
+          }
+        }
         break;
       case "run":
         s.fitness = clamp(s.fitness + 10);

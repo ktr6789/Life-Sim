@@ -34,6 +34,9 @@ export function contactUpdate(s: Life, id: Contact) {
 }
 
 const friendStories: Record<string, string> = {
+  "friend:interview": "You ran a mock interview together.",
+  "friend:rehearseReview":
+    "Your friend returned the favour before a promotion review.",
   "playground:trail": "You solved a treasure hunt and won a bottle cap medal.",
   "playground:sprint": "You raced around the playground until you lost count.",
   "playground:snack": "You split a mandarin and tried to peel it in one piece.",

@@ -58,6 +58,11 @@
       "@relationship-priority",
       "governs",
       "src/contactHistory.ts#sharedMemories"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/people.ts#reviewOffer"
     ]
   ]
 }
