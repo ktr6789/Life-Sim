@@ -74,6 +74,25 @@ it("a school friend can confide in you, remember a betrayal and withdraw the hou
   );
 });
 
+it("an unseen outing stays private and a final curfew check waits for the career choice", () => {
+  const s = atNine();
+  s.seed = 43;
+  s.people.dad.trust = 45;
+  const hidden = act(act(s, "dad:outing"), "dad:sneak");
+  expect(hidden.log.at(-1)?.text).toContain("never found out");
+  expect(act(hidden, "age").choice).toBeNull();
+
+  let teen = atNine();
+  for (let i = 0; i < 14 && teen.age < 17; i++)
+    teen = act(teen, teen.choice ? Object.keys(teen.choice.options)[0] : "age");
+  teen = act(teen, Object.keys(teen.choice!.options)[0]);
+  const adult = act(act(act(teen, "dad:outing"), "dad:go"), "age");
+  expect(adult.choice?.options.trade).toBeTruthy();
+  const check = act(adult, "trade");
+  expect(check.choice?.text).toContain("minute to spare");
+  expect(act(check, "dad:cook").track).toBe("trade");
+});
+
 function atNine() {
   let s = act(act(start(42, "Jo"), "startSchool"), "map");
   for (let i = 0; i < 4; i++) s = act(s, "age");
@@ -206,4 +225,37 @@ it("close friends have distinct conversations after rehearsing together", () => 
     s = act(s, "age");
   }
   expect(lines.size).toBe(3);
+});
+
+it("the parent who caught you at the market checks in next birthday", () => {
+  const broken = act(act(atNine(), "mum:outing"), "mum:sneak");
+  const call = act(JSON.parse(JSON.stringify(broken)), "age");
+  expect(call.choice?.text).toContain("bus stop");
+  expect(act(call, "dad:plan")).toBe(call);
+  const plan = act(call, "mum:plan");
+  expect(plan.people.mum.trust).toBeGreaterThan(broken.people.mum.trust);
+  expect(plan.people.mum.trust).toBeLessThan(60);
+  expect(plan.people.dad).toEqual(broken.people.dad);
+  expect(act(call, "mum:space").people).toEqual(broken.people);
+  expect(act(plan, "age").choice).toBeNull();
+});
+
+it("negotiating at eight leads to more independence after the school decision at nine", () => {
+  let s = act(act(start(42, "Jo"), "startSchool"), "map");
+  for (let i = 0; i < 3; i++) s = act(s, "age");
+  const outing = act(s, "mum:outing");
+  const birthday = act(act(outing, "mum:negotiate"), "age");
+  expect(birthday.choice?.options.team).toBeTruthy();
+  const check = act(JSON.parse(JSON.stringify(birthday)), "team");
+  expect(check.choice?.text).toContain("samples");
+  const ready = act(check, "mum:route");
+  expect(act(ready, "mum:outing").choice?.options["mum:go"]).toBeTruthy();
+  expect(
+    act(act(check, "mum:cook"), "mum:outing").choice?.options["mum:go"],
+  ).toBeUndefined();
+  const stayed = act(act(act(outing, "mum:stay"), "age"), "team");
+  expect(stayed.choice?.text).toContain("noodles");
+  expect(act(stayed, "mum:cook").people.mum.closeness).toBeGreaterThan(
+    stayed.people.mum.closeness,
+  );
 });

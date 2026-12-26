@@ -49,4 +49,23 @@ test("family permission choices survive offline and preserve keyboard focus", as
   await button(/Mum/).click();
   await expect(dialog).toContainText("Trust 66");
   await expect(button(/night market/)).toHaveCount(0);
+  await button("Close").click();
+  await button("Age +1").click();
+  await button("Decide").click();
+  await button("Share the job with Maya").click();
+  await expect(page.getByRole("main")).toContainText("Market season");
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Decide").press("Enter");
+  await expect(dialog).toContainText("free samples");
+  await expect(button("Close")).toBeFocused();
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button("Talk through the route home").press("Enter");
+  await button("People").click();
+  await button(/Mum/).click();
+  await expect(dialog).toContainText("Trust 75");
+  await button("Ask to go to the night market").click();
+  await expect(button("Go and be home by nine")).toBeVisible();
 });

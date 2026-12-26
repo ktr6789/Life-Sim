@@ -28,11 +28,13 @@ At 34, `writingRequest` in `src/people.ts` only fires if a heart-to-heart reveal
 
 At 36, a friend whose no-recording request you honoured at 34 calls to read a draft. Listening builds trust, unsolicited editing hurts it and declining is neutral. Neither attending nor listening replaces an apology. Saves made before attendance was recorded cannot trigger this call from old journal text. Heart-to-hearts recall a new writing outcome once, then cycle through three responses based on current trust. One replaceable `friend:topic:` marker in v3 memories keeps the sequence across reloads.
 
+The parent you asked about the night market checks in on your next birthday. At 8, negotiate with the cautious parent. At 9, resolve the school stall first, then choose Decide again and talk through the route home. Trust reaches 75 from a starting 60, enough to go independently that year. Cooking builds closeness instead. Getting caught leads to a safety conversation, but an unseen trip stays private. Earlier saves without a pending market memory do not reconstruct past outings.
+
 ## Next task and checks
 
 The tracked `context.graph.json` links the confirmed deployment and relationship priorities to code. Query `@github-pages` or `@relationship-priority` in Context Graph. The generated `.context-graph/` cache stays ignored.
 
-Check layout and installation on a physical phone. Next proposed relationship task under D133 is a parent-initiated check-in after the night market, with different responses to sneaking out, negotiating or respecting a refusal. Verify the existing outing choices in `src/people.ts` first. See `tests/people.test.ts` for the reading and phone call paths and `e2e/lifetime.pw.ts` for offline reloads. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+Check layout and installation on a physical phone. Next proposed relationship task under D133 is to give the school friend a say in how you spend time together, with choices that reflect shared school experiences. Preserve the school-first ordering in `src/life.ts`. See `tests/people.test.ts` for the age-18 career transition and `e2e/people.pw.ts` for the offline market follow-up. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 

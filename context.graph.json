@@ -18,6 +18,11 @@
       "@relationship-priority",
       "governs",
       "src/people.ts#writingRequest"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/people.ts#marketCheckIn"
     ]
   ]
 }

@@ -8,6 +8,7 @@ import {
   eligible,
   familyBirthday,
   familyRequest,
+  marketCheckIn,
   writingRequest,
   type People,
 } from "./people";
@@ -198,7 +199,7 @@ function advance(s: Life) {
     }
     const year = schoolYear(s);
     note(s, year.text);
-    s.choice = year.choice ?? null;
+    s.choice = year.choice ?? marketCheckIn(s);
     return;
   }
   const net = s.pay - cost(s);
@@ -542,6 +543,7 @@ export function act(prev: Life, id: string): Life {
         return prev;
     }
     if (s.age < 18) s.memories.push(id);
+    if (s.age <= 18) s.choice = marketCheckIn(s);
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;

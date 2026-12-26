@@ -331,6 +331,7 @@ export function interact(s: Life, command: string): boolean {
     }
     case "go":
     case "negotiate":
+      s.memories.push("market:" + command);
       friend.closeness = clamp(friend.closeness + 8);
       person.trust = clamp(person.trust + 6);
       note(
@@ -340,13 +341,17 @@ export function interact(s: Life, command: string): boolean {
       );
       return true;
     case "stay":
+      s.memories.push("market:" + command);
       person.closeness = clamp(person.closeness + 6);
       note(`You stayed in with ${who} and made your own market noodles.`);
       return true;
     case "sneak": {
       const caught = (s.seed + s.age) % 3 !== 1 || person.strict;
       friend.closeness = clamp(friend.closeness + 10);
-      if (caught) person.trust = clamp(person.trust - 25);
+      if (caught) {
+        person.trust = clamp(person.trust - 25);
+        s.memories.push("market:" + id + ":caught");
+      }
       note(
         caught
           ? `You slipped out. ${who} was waiting at the bus stop when you got back. “I thought we had a deal.”`
@@ -354,6 +359,29 @@ export function interact(s: Life, command: string): boolean {
       );
       return true;
     }
+    case "route":
+      person.trust = clamp(person.trust + 9);
+      note(
+        `You walked ${who} through the route home, right down to the shortcut past the bakery. "You've really thought this through."`,
+      );
+      return true;
+    case "cook":
+      person.closeness = clamp(person.closeness + 8);
+      note(
+        `You and ${who} tried to make dumplings. Only three stayed shut. You ate the evidence over the sink.`,
+      );
+      return true;
+    case "plan":
+      person.trust = clamp(person.trust + 8);
+      note(
+        `You and ${who} picked a meeting spot by the ticket machine and agreed what to do if you missed the bus.`,
+      );
+      return true;
+    case "space":
+      note(
+        `You asked for some time to think. ${who} left the bus timetable on the table.`,
+      );
+      return true;
     case "repair":
       person.trust = Math.min(60, person.trust + 12);
       note(
@@ -378,6 +406,37 @@ export function interact(s: Life, command: string): boolean {
     return true;
   }
   return false;
+}
+
+export function marketCheckIn(s: Life): Life["choice"] {
+  const index = s.memories.findIndex((key) => key.startsWith("market:"));
+  if (index < 0) return null;
+  const [, id, outcome] = s.memories.splice(index, 1)[0].split(":");
+  const who = id === "mum" ? "Mum" : "Dad";
+  if (outcome !== "caught") {
+    const memory =
+      outcome === "go"
+        ? "You made it home with a minute to spare."
+        : outcome === "negotiate"
+          ? "Thanks for taking me along. I still think about those free samples."
+          : "Remember the noodles we made instead of going out? I liked having that evening with you.";
+    return {
+      title: "Market season",
+      text: `${who} spots a poster for the night market. "${memory} Want to show me how you'd get home on your own, or shall we try another recipe?"`,
+      options: {
+        [id + ":route"]: "Talk through the route home",
+        [id + ":cook"]: "Make dumplings together",
+      },
+    };
+  }
+  return {
+    title: "The last bus",
+    text: `${who} unfolds a timetable. "That night I waited at the bus stop, I had no idea where you were. What if you hadn't made the last bus?"`,
+    options: {
+      [id + ":plan"]: "Make a backup plan together",
+      [id + ":space"]: "Ask for time to think",
+    },
+  };
 }
 
 export function writingRequest(s: Life): Life["choice"] {
