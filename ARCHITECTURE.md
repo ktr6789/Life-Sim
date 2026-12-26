@@ -4,6 +4,8 @@
 
 ## Current simulation and storage
 
+The housewarming peer has one annual activity separate from conversation, dating and school friend visits. In v3, the first `peer:trivia` or `peer:coast` memory selects a return invitation. `closeToPeer` supplies the same threshold for friendship and invitations. On adult birthdays, `peerInvitation` runs after fixed events, family and writing requests. Either reply records `peer:invited` to prevent repeats. Joining records the activity in `used` because choice replies bypass the usual action cost.
+
 The night market uses one pending `market:<parent>:<outcome>` entry in v3 memories because the household allows one outing request per year. On the next birthday, `advance` gives school and career decisions priority. If one is pending, `act` offers the parent conversation after that decision, including at 18. Otherwise the birthday offers it immediately. `marketCheckIn` consumes the entry when it creates the choice. The choice itself then survives reloads.
 
 - `src/life.ts` exposes `start`, `act` and `actions`. A new life starts at birth. Only the age-18 shortcut uses the fixed recap. `advance` handles one birthday, including when a skip repeats it. A skip commits once and stops for a decision or retirement. Adults settle 12 months at the previous rate before birthdays. The prototype uses whole Australian dollars and yearly steps.

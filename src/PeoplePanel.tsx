@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { contacts, known, socialOptions, type Contact } from "./people";
+import {
+  closeToPeer,
+  contacts,
+  known,
+  socialOptions,
+  type Contact,
+} from "./people";
 import type { Life } from "./life";
 
 type Props = {
@@ -22,7 +28,7 @@ export function PeoplePanel({ life, buttons }: Props) {
     if (id === "friend") return "School friend";
     return life.dating
       ? "Partner"
-      : life.people.peer.closeness >= 40
+      : closeToPeer(life)
         ? "Friend"
         : "Acquaintance";
   };

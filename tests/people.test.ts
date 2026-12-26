@@ -380,3 +380,50 @@ it("quick adult visits vary across birthdays and replay after a reload", () => {
   expect(second.log.at(-1)?.text).not.toBe(first.log.at(-1)?.text);
   expect(second).toEqual(act(JSON.parse(JSON.stringify(next)), "visit"));
 });
+
+it("the housewarming peer shares one yearly activity without using a school friend visit or starting romance", () => {
+  const before = act(start(42, "Jo", 18), "trade");
+  expect(act(before, "peer:trivia")).toBe(before);
+  const met = act(before, "age");
+  const trivia = act(met, "peer:trivia");
+  expect(trivia.skill).toBeGreaterThan(met.skill);
+  expect(trivia.energy).toBe(met.energy - 20);
+  expect(trivia.people.peer.trust).toBeGreaterThan(met.people.peer.trust);
+  expect(trivia.people.friend).toEqual(met.people.friend);
+  expect(act(trivia, "peer:coast")).toBe(trivia);
+  expect(actions(trivia).visit).toBeTruthy();
+  const walk = act(met, "peer:coast");
+  expect(walk.fitness).toBeGreaterThan(met.fitness);
+  const chat = act(walk, "peer:chat");
+  expect(chat.people.peer.closeness).toBeGreaterThanOrEqual(40);
+  expect(chat.dating).toBe(false);
+  expect(actions(act(chat, "toggle")).ask).toBeUndefined();
+});
+
+it("a new friend invites you back on a free birthday and accepts a no without penalty", () => {
+  const met = act(act(start(42, "Jo", 18), "food"), "age");
+  const play = act(met, "peer:trivia");
+  expect(act(act(act(play, "age"), "host"), "age").choice).toBeNull();
+  const birthday = act(act(play, "peer:chat"), "age");
+  expect(birthday.choice?.options.host).toBeTruthy();
+  const invite = act(act(JSON.parse(JSON.stringify(birthday)), "host"), "age");
+  expect(invite.choice?.text).toContain("octopus");
+  const declined = act(invite, "peer:pass");
+  expect(declined.choice).toBeNull();
+  expect(declined.people).toEqual(invite.people);
+  expect(declined.energy).toBe(invite.energy);
+  expect(actions(declined)["peer:coast"]).toBeTruthy();
+  expect(act(declined, "age").choice).toBeNull();
+  const yes = act(invite, "peer:join");
+  expect(yes.energy).toBe(invite.energy - 20);
+  expect(yes.people.peer.closeness).toBeGreaterThan(
+    invite.people.peer.closeness,
+  );
+  expect(yes.dating).toBe(false);
+  expect(act(yes, "peer:coast")).toBe(yes);
+  expect(act(yes, "age").choice).toBeNull();
+  const walk = act(act(met, "peer:coast"), "peer:chat");
+  const coast = act(act(act(walk, "age"), "decline"), "age");
+  expect(coast.choice?.text).toContain("whales");
+  expect(act(coast, "peer:join").log.at(-1)?.text).toContain("spout");
+});

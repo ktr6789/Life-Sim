@@ -33,6 +33,11 @@
       "@relationship-priority",
       "governs",
       "src/people.ts#outings"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/people.ts#peerInvitation"
     ]
   ]
 }

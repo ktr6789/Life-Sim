@@ -38,7 +38,9 @@ The tracked `context.graph.json` links the confirmed deployment and relationship
 
 Try People > School friend at 18. The fair unlocks a relay, toasties or game development. Hosting at 20 adds breakfast. These outings require trust of 45 and share the yearly visit with the quick catch-up. The latter stays available at low trust and rotates through four stories by seed and age. Heart-to-hearts and apologies remain separate. See `tests/people.test.ts` and the offline reload after breakfast in `e2e/lifetime.pw.ts`.
 
-Check layout and installation on a physical phone. Next proposed relationship task under D133 is to give the peer met at 19 more platonic ways to spend time together and a chance to initiate plans without requiring dating. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+At 19, open People and get to know the acquaintance from the housewarming, then team up for trivia or walk the coastal track. At 40 closeness they can invite you back once. The spare key takes priority at 20, so expect the invitation at 21 on this path. Joining costs 20 energy and uses the annual peer activity. Declining is neutral. Neither answer changes dating status. See `e2e/lifetime.pw.ts` for the offline trivia path.
+
+Check layout and installation on a physical phone. Next proposed relationship task under D133 is to make asking someone out a mutual decision. Review the current automatic acceptance, preserve existing couples and keep friendship viable after a refusal. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 
