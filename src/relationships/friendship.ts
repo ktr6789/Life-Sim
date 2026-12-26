@@ -56,6 +56,11 @@ export function friendOptions(s: Life) {
   }
   options["friend:talk"] = "Have a heart-to-heart";
   if (
+    s.memories.includes("friend:critique") &&
+    !s.memories.includes("friend:retract")
+  )
+    options["friend:retract"] = "Apologise for giving unwanted advice";
+  if (
     s.age >= 18 &&
     s.age < 65 &&
     s.people.friend.trust >= 45 &&
@@ -73,6 +78,10 @@ function heartToHeart(s: Life) {
   if (!guarded) friend.closeness = clamp(friend.closeness + 8);
 
   const callbacks = [
+    [
+      "friend:retract",
+      `${name} spotted the pencil behind your ear. "Planning to use that?" You put it down. "Good. Here goes."`,
+    ],
     [
       "friend:listen",
       `${name} tried out the last line on you again. This time there was no hesitation.`,
@@ -279,6 +288,13 @@ export function interactFriend(s: Life, command: string): boolean {
         friend.trust = clamp(friend.trust + 10);
         note(
           `You listened all the way through, even when ${friend.name} read the last line three different ways. "There. Now I know which one I like."`,
+        );
+        return true;
+      case "retract":
+        s.memories.push(command);
+        friend.trust = clamp(friend.trust + 5);
+        note(
+          `"You asked me to listen. I'm sorry I started picking it apart." ${friend.name} paused. "Thanks. I'm keeping that paragraph."`,
         );
         return true;
       case "critique":

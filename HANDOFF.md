@@ -12,7 +12,7 @@ D130 authorises development. D133 prioritises relationships. D134 sets the [effi
 
 One Sydney life, four contacts, seeded birthday decisions, quiet-year skips, offline play and v3 saves with v1/v2 upgrades. See [playtest routes](README.md#playtest-routes) for reproductions. Keep gameplay free, text-led, second-person and lightweight. The main attraction is each life. Keep stats off the main screen. During planning, “rd” accepts recommendations except where the owner disagrees.
 
-Next proposed feature under D42 is an optional disagreement between school friends. Start with `node scripts/graph.mjs context @friendship`. Check `interactFriend` and `tests/people.test.ts` for how trust, refusal and later contact work. Portable save export remains on the [M1 roadmap](ROADMAP.md).
+After giving unwanted editing advice, you can now apologise once. A later heart-to-heart remembers it. This is separate from apologising for sharing a secret. Next playtest the two apologies together under People using the route in tests/people.test.ts (search for "apologise once"). Use the Context Graph topic @friendship. Portable save export remains on the [M1 roadmap](ROADMAP.md).
 
 Run `npm run check` once per code checkpoint. Verify [Actions](https://github.com/ktr6789/Life-Sim/actions/workflows/game.yml) for the pushed SHA. [Play online](https://ktr6789.github.io/Life-Sim/) or use [local preview instructions](README.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
 

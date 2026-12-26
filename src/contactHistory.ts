@@ -53,6 +53,7 @@ const friendStories: Record<string, string> = {
   "friend:attend": "You kept your phone away in the front row.",
   "friend:listen": "You listened to three versions of the same ending.",
   "friend:critique": "You offered editing tips after being asked to listen.",
+  "friend:retract": "You apologised for giving unwanted editing advice.",
 };
 
 const peerStories: Record<string, string> = {

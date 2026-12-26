@@ -427,3 +427,20 @@ it("a new friend invites you back on a free birthday and accepts a no without pe
   expect(coast.choice?.text).toContain("whales");
   expect(act(coast, "peer:join").log.at(-1)?.text).toContain("spout");
 });
+
+it("you can apologise once for editing when asked to listen", () => {
+  const call = act(
+    act(writingNight("friend:betray"), "friend:attend"),
+    "skipYears",
+  );
+  const apology = "friend:retract";
+  expect(actions(act(call, "friend:listen"))[apology]).toBeUndefined();
+  const hurt = act(call, "friend:critique");
+  const sorry = act(JSON.parse(JSON.stringify(hurt)), apology);
+  expect(sorry.people.friend.trust).toBeGreaterThan(hurt.people.friend.trust);
+  expect(sorry.people.friend.trust).toBeLessThan(call.people.friend.trust);
+  expect(actions(sorry)["friend:repair"]).toBeTruthy();
+  const next = act(sorry, "age");
+  expect(act(next, apology)).toBe(next);
+  expect(act(next, "friend:talk").log.at(-1)?.text).toContain("pencil");
+});
