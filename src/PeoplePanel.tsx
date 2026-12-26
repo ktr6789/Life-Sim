@@ -9,6 +9,7 @@ import {
   type Contact,
 } from "./people";
 import type { Life } from "./life";
+import { contactUpdate, sharedMemories } from "./contactHistory";
 
 type Props = {
   life: Life;
@@ -74,6 +75,8 @@ export function PeoplePanel({ life, buttons }: Props) {
     );
   const person = life.people[selected];
   const choices = socialOptions(life, selected);
+  const memories = sharedMemories(life, selected);
+  const update = contactUpdate(life, selected);
   return (
     <>
       <button ref={back} className="back" onClick={() => select(null)}>
@@ -85,6 +88,17 @@ export function PeoplePanel({ life, buttons }: Props) {
       <p>
         Trust {person.trust} · Closeness {person.closeness}
       </p>
+      {update && <p className="contact-update">{update}</p>}
+      {memories.length > 0 && (
+        <details className="memories" key={selected}>
+          <summary>Shared memories</summary>
+          <ul>
+            {memories.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </details>
+      )}
       {buttons(Object.keys(choices), choices)}
     </>
   );

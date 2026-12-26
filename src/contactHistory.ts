@@ -1,0 +1,82 @@
+import type { Life } from "./life";
+import { isEx, partnerTime, type Contact } from "./people";
+
+export function promiseReminder(s: Life) {
+  if (!s.dating || !s.memories.includes("peer:promise") || s.age >= s.end)
+    return null;
+  return partnerTime(s)
+    ? `You made time for ${s.people.peer.name} this year.`
+    : `Before your next birthday, talk to ${s.people.peer.name}, go on a date or share an activity in People. Otherwise your relationship will end.`;
+}
+
+export function contactUpdate(s: Life, id: Contact) {
+  if (s.age >= s.end) return null;
+  if (id === "mum" || id === "dad") {
+    if (
+      s.memories.includes(id + ":record") &&
+      (s.age < 40 || s.choice?.options[id + ":finish"])
+    )
+      return "Edit the recordings by age 40 for the family reunion.";
+    return null;
+  }
+  if (id === "friend") {
+    if (s.memories.includes("betrayed") && !s.memories.includes("apologised"))
+      return "You shared a private story. You haven't apologised yet.";
+    return null;
+  }
+  if (s.dating) return promiseReminder(s);
+  if (isEx(s)) return "You can still spend time together as friends.";
+  if (s.memories.includes("peer:friendsOnly"))
+    return "You've agreed to stay friends.";
+  if (s.memories.includes("peer:wait"))
+    return `${s.people.peer.name} asked to take things slowly. Let them ask you out if they're ready.`;
+  return null;
+}
+
+const friendStories: Record<string, string> = {
+  "playground:trail": "You solved a treasure hunt and won a bottle cap medal.",
+  "playground:sprint": "You raced around the playground until you lost count.",
+  "playground:snack": "You split a mandarin and tried to peel it in one piece.",
+  team: "You ran the school stall together.",
+  hideClues: "You got a turn to hide the clues in high school.",
+  raceAgain: "You had a rematch by the library steps.",
+  peelContest: "You lost the mandarin challenge by half a centimetre.",
+  fairFood: "You sold out of toasties at the Year 12 fair.",
+  keptSecret: "You kept the notebook private.",
+  betrayed: "You shared a story without permission.",
+  apologised: "You apologised for sharing the story.",
+  "friend:rehearse": "You timed a rehearsal before the library reading.",
+  "friend:attend": "You kept your phone away in the front row.",
+  "friend:listen": "You listened to three versions of the same ending.",
+  "friend:critique": "You offered editing tips after being asked to listen.",
+};
+
+const peerStories: Record<string, string> = {
+  "peer:trivia": "Your first trivia team came second.",
+  "peer:coast": "You looked for whales on the walk to Bronte.",
+  "date:pottery": "You made a matching mug and saucer.",
+  "date:picnic": "You watched the ferries over a picnic.",
+  "date:stars": "You saw Saturn together at the observatory.",
+  "peer:ritual": "You set aside Sunday mornings for breakfast together.",
+  "peer:end": "Your relationship ended.",
+};
+
+export function sharedMemories(s: Life, id: Contact) {
+  if (id === "mum" || id === "dad") {
+    const stories = [];
+    if (s.memories.includes(id + ":boats"))
+      stories.push("You raced paper boats down the gutter.");
+    if (s.memories.includes(id + ":record"))
+      stories.push("You recorded family stories from a shoebox of photos.");
+    if (s.memories.includes(id + ":finish"))
+      stories.push("You played the edited recordings at the reunion.");
+    return stories;
+  }
+  const stories = id === "friend" ? friendStories : peerStories;
+  const lines = s.memories.flatMap((key) =>
+    Object.hasOwn(stories, key) ? [stories[key]] : [],
+  );
+  if (id === "friend" && s.helped)
+    lines.push("You offered a spare room and handed over a key.");
+  return lines;
+}

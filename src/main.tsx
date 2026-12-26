@@ -23,7 +23,7 @@ import {
 } from "./life";
 import { resume, commit } from "./save";
 import { PeoplePanel } from "./PeoplePanel";
-import { partnerTime } from "./people";
+import { promiseReminder } from "./contactHistory";
 import "./style.css";
 
 function Face() {
@@ -118,6 +118,7 @@ function App() {
     }
   }
   const options = actions(s);
+  const reminder = promiseReminder(s);
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
     return available.length ? (
@@ -207,13 +208,7 @@ function App() {
             </button>
           </section>
         )}
-        {s.memories.includes("peer:promise") && !ended && (
-          <p role="status">
-            {partnerTime(s)
-              ? `You made time for ${s.people.peer.name} this year.`
-              : `Before your next birthday, talk to ${s.people.peer.name}, go on a date or share an activity in People. Otherwise your relationship will end.`}
-          </p>
-        )}
+        {reminder && <p role="status">{reminder}</p>}
         {canSkipYears(s) && (
           <div className="skip">
             <button onClick={() => play("skipYears")}>

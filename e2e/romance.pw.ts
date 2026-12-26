@@ -41,6 +41,10 @@ test("the deadline to reconnect survives offline and recognises a conversation",
   );
   await click("People");
   await click(/Jamie/);
+  await expect(page.getByRole("dialog")).toContainText(
+    "Before your next birthday",
+    { timeout: 2000 },
+  );
   await click("Talk about your future");
   await expect(page.getByRole("main")).toContainText("You made time for Jamie");
   await click("Age +1");

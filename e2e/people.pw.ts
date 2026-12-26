@@ -1,5 +1,48 @@
 import { test, expect } from "@playwright/test";
 
+test("shared memories stay with the right person and open by keyboard", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  for (const label of [
+    "Start school at 5",
+    "Decide",
+    "Draw a treasure map together",
+    "People",
+    /School friend/,
+    "Catch up with Maya",
+    "Follow the clues",
+    "People",
+    /School friend/,
+    "Have a heart-to-heart",
+    "Read one together and keep it private",
+  ])
+    await button(label).click();
+  await expect(page.getByRole("main")).toContainText("stories private");
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("People").press("Enter");
+  await button(/School friend/).press("Enter");
+  const dialog = page.getByRole("dialog");
+  const summary = dialog.getByText("Shared memories", { exact: true });
+  await expect(summary).toBeVisible({ timeout: 2000 });
+  await page.keyboard.press("Tab");
+  await expect(summary).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByText(/bottle cap/)).toBeVisible();
+  await expect(dialog.getByText(/notebook private/)).toBeVisible();
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button(/All people/).click();
+  await button(/Mum/).click();
+  await expect(dialog).not.toContainText("notebook");
+  await expect(dialog).not.toContainText("bottle cap");
+});
+
 test("family permission choices survive offline and preserve keyboard focus", async ({
   page,
   context,

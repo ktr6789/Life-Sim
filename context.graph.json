@@ -53,6 +53,11 @@
       "@relationship-priority",
       "governs",
       "src/people.ts#partnerYear"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/contactHistory.ts#sharedMemories"
     ]
   ]
 }

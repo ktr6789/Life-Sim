@@ -108,6 +108,13 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").click();
   await choose("Record the stories and promise to edit them", /recorded Mum/);
   await page.reload();
+  await button("People").click();
+  await page.getByRole("button", { name: /Mum/ }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Edit the recordings by age 40",
+    { timeout: 2000 },
+  );
+  await button("Close").click();
   await choose("Skip quiet years", /The reunion is tomorrow/);
   await page.reload();
   await button("Decide").click();
@@ -115,6 +122,16 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
     "Stay up and finish the edit (40 energy)",
     /shouting corrections/,
   );
+  await button("People").click();
+  await page.getByRole("button", { name: /Mum/ }).click();
+  await expect(page.getByRole("dialog")).not.toContainText(
+    "Edit the recordings",
+  );
+  await page.getByText("Shared memories", { exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "edited recordings at the reunion",
+  );
+  await button("Close").click();
   await choose("Skip quiet years", /A familiar name/);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Ages 41–48" })).toBeVisible();

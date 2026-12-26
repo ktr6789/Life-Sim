@@ -244,6 +244,35 @@ dialog::backdrop {
   font-weight: 400;
   margin-top: 2px;
 }
+.contact-update {
+  border-left: 3px solid var(--ink);
+  padding-left: 0.8rem;
+  color: var(--ink);
+}
+.memories {
+  margin: 0 0 1rem;
+  padding: 0 0.8rem;
+  background: #eff5ef;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.memories summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.7rem 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.memories ul {
+  padding: 0 0 0.9rem 1.2rem;
+  margin: 0;
+}
+.memories li + li {
+  margin-top: 0.55rem;
+}
+.memories li::marker {
+  color: var(--ink);
+}
 .sheet .back {
   color: var(--ink);
   margin: 0 0 8px;
