@@ -40,7 +40,9 @@ Try People > School friend at 18. The fair unlocks a relay, toasties or game dev
 
 At 19, open People and get to know the acquaintance from the housewarming, then team up for trivia or walk the coastal track. At 40 closeness they can invite you back once. The spare key takes priority at 20, so expect the invitation at 21 on this path. Joining costs 20 energy and uses the annual peer activity. Declining is neutral. Neither answer changes dating status. See `e2e/lifetime.pw.ts` for the offline trivia path.
 
-Check layout and installation on a physical phone. Next proposed relationship task under D133 is to make asking someone out a mutual decision. Review the current automatic acceptance, preserve existing couples and keep friendship viable after a refusal. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+Dating now varies by life. Try seeds 42 (immediate interest), 43 (friendship only) and 44 (prefers getting closer first) via `tests/romance.test.ts`. For 44, ask at 19, then chat and play trivia. The peer can ask you out after the spare-key choice. Declining leaves the platonic invitation available later. Existing partners remain partners. Ending a relationship costs no energy, requires confirmation and leaves an ex who can remain a friend. Reconciliation is not implemented.
+
+Check layout and installation on a physical phone. Next proposed relationship task under D44 is to add planned dates alongside quick dates and let partners express preferences. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 

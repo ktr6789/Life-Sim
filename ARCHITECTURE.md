@@ -4,6 +4,8 @@
 
 ## Current simulation and storage
 
+The adult peer uses a provisional seeded dating preference. In `src/people.ts`, `datingInterest` is only applied to a new relationship. The existing v3 `dating` flag stays authoritative for couples. The memories `peer:wait`, `peer:friendsOnly` and `peer:end` distinguish waiting for the peer to initiate, a firm refusal and an ex. A later dinner invitation precedes the platonic invitation without consuming it. Breakup confirmation uses the saved choice and bypasses energy and yearly action costs.
+
 The housewarming peer has one annual activity separate from conversation, dating and school friend visits. In v3, the first `peer:trivia` or `peer:coast` memory selects a return invitation. `closeToPeer` supplies the same threshold for friendship and invitations. On adult birthdays, `peerInvitation` runs after fixed events, family and writing requests. Either reply records `peer:invited` to prevent repeats. Joining records the activity in `used` because choice replies bypass the usual action cost.
 
 The night market uses one pending `market:<parent>:<outcome>` entry in v3 memories because the household allows one outing request per year. On the next birthday, `advance` gives school and career decisions priority. If one is pending, `act` offers the parent conversation after that decision, including at 18. Otherwise the birthday offers it immediately. `marketCheckIn` consumes the entry when it creates the choice. The choice itself then survives reloads.

@@ -388,7 +388,9 @@ function App() {
           {!early && panel === "Activities" && buttons(["run", "game"])}
           {["School", "Work", "People", "Activities"].includes(panel) &&
             (!early || panel === "People") &&
-            !ended && <small>{s.energy} energy left · 20 per action</small>}
+            !ended && (
+              <small>{s.energy} energy left · 20 per action unless shown</small>
+            )}
         </section>
       </dialog>
     </>

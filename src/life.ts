@@ -570,8 +570,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
-    s.used.push(id);
-    s.energy -= 20;
+    if (id !== "peer:breakup") {
+      s.used.push(id);
+      s.energy -= 20;
+    }
     if (interact(s, id)) return s;
     switch (id) {
       case "study":
@@ -595,20 +597,6 @@ export function act(prev: Life, id: string): Life {
               " says they’d like to have sex with you. How do you feel?",
             options: { sex: "Have sex", wait: "Just spend time together" },
           };
-        break;
-      case "date":
-        note(
-          s,
-          s.dating
-            ? "You took " +
-                s.people.peer.name +
-                " to the little restaurant where you first got together."
-            : "Over dinner, you and " +
-                s.people.peer.name +
-                " decided to start dating.",
-        );
-        s.dating = true;
-        s.people.peer.closeness = clamp(s.people.peer.closeness + 25);
         break;
       case "practice":
         s.skill = clamp(s.skill + 20);
@@ -642,9 +630,9 @@ export function display(entry: Life["log"][number], nsfw: boolean) {
 }
 export function actions(s: Life) {
   const options: Record<string, string> = {};
-  if (s.choice || s.age >= s.end || s.energy < 20) return options;
+  if (s.choice || s.age >= s.end) return options;
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
-  if (s.age < 5) return options;
+  if (s.age < 5 || s.energy < 20) return options;
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
   if (s.age >= 18 && s.age < 65) {
     if (s.skill < 100) options.practice = "Take a course";

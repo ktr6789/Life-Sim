@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import {
   closeToPeer,
+  isEx,
   contacts,
   known,
   socialOptions,
@@ -26,6 +27,8 @@ export function PeoplePanel({ life, buttons }: Props) {
   const role = (id: Contact) => {
     if (id === "mum" || id === "dad") return id === "mum" ? "Mum" : "Dad";
     if (id === "friend") return "School friend";
+    if (isEx(life))
+      return closeToPeer(life) ? "Ex-partner and friend" : "Ex-partner";
     return life.dating
       ? "Partner"
       : closeToPeer(life)

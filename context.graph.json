@@ -38,6 +38,11 @@
       "@relationship-priority",
       "governs",
       "src/people.ts#peerInvitation"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/people.ts#datingInterest"
     ]
   ]
 }

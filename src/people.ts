@@ -97,8 +97,29 @@ export const closeToPeer = (s: Life) => s.people.peer.closeness >= 40;
 const firstPeerActivity = (s: Life) =>
   s.memories.find((key) => Object.hasOwn(peerActivities, key));
 
+function datingInterest(s: Life) {
+  const preference = s.seed % 7;
+  if (preference === 1) return "friends";
+  if ((preference === 2 || preference === 3) && !closeToPeer(s)) return "wait";
+  return "interested";
+}
+
+export const isEx = (s: Life) => s.memories.includes("peer:end");
+const closedToDating = (s: Life) =>
+  isEx(s) || s.memories.includes("peer:friendsOnly");
+
 export function peerInvitation(s: Life): Life["choice"] {
-  if (!closeToPeer(s) || s.memories.includes("peer:invited")) return null;
+  if (!closeToPeer(s)) return null;
+  if (!s.dating && s.memories.includes("peer:wait") && !closedToDating(s))
+    return {
+      title: "Dinner for two",
+      text: `${s.people.peer.name} calls. "Remember when I asked for time? I'd like to take you out for dinner this weekend. As a date, if you're still interested."`,
+      options: {
+        "peer:acceptDate": "Go on a date (20 energy)",
+        "peer:friendsOnly": "Keep things platonic",
+      },
+    };
+  if (s.memories.includes("peer:invited")) return null;
   const activity = firstPeerActivity(s);
   if (!activity) return null;
   const trivia = activity === "peer:trivia";
@@ -119,8 +140,12 @@ export function peerInvitation(s: Life): Life["choice"] {
 
 export function socialOptions(s: Life, id: Contact) {
   const options: Record<string, string> = {};
-  if (!known(s, id) || s.choice || s.age >= s.end || s.energy < 20)
+  if (!known(s, id) || s.choice || s.age >= s.end) return options;
+  const breakup = "End relationship (0 energy)";
+  if (s.energy < 20) {
+    if (id === "peer" && s.dating) options["peer:breakup"] = breakup;
     return options;
+  }
   if (id === "friend") {
     if (
       !s.used.includes("visit") &&
@@ -141,9 +166,11 @@ export function socialOptions(s: Life, id: Contact) {
       : "Get to know each other";
     if (!s.used.some((key) => Object.hasOwn(peerActivities, key)))
       Object.assign(options, peerActivities);
-    options.date =
-      (s.dating ? "Go on a date with " : "Ask out ") + s.people.peer.name;
+    if (s.dating || (!closedToDating(s) && !s.memories.includes("peer:wait")))
+      options.date =
+        (s.dating ? "Go on a date with " : "Ask out ") + s.people.peer.name;
     if (eligible(s)) options.ask = "Talk about sex";
+    if (s.dating) options["peer:breakup"] = breakup;
   }
   if (id === "mum" || id === "dad") {
     const person = s.people[id];
@@ -358,6 +385,64 @@ export function interact(s: Life, command: string): boolean {
           : `You and ${peer.name} took the coastal track to Bronte. You spent half an hour on the headland looking for whales.`,
       );
     }
+    return true;
+  }
+  if (command === "peer:breakup") {
+    s.choice = {
+      title: "End the relationship?",
+      text: `You can still spend time with ${s.people.peer.name} as friends, but you won't be able to date again in this life.`,
+      options: {
+        "peer:cancel": "Stay together",
+        "peer:end": "Confirm breakup",
+      },
+    };
+    return true;
+  }
+  if (command === "peer:cancel") return true;
+  if (command === "peer:end") {
+    s.dating = false;
+    s.memories.push(command);
+    s.people.peer.closeness = clamp(s.people.peer.closeness - 15);
+    note(
+      `You told ${s.people.peer.name} you wanted to end the relationship. It was a quiet walk home.`,
+    );
+    return true;
+  }
+  if (command === "peer:friendsOnly") {
+    s.memories.push(command);
+    note(
+      `You told ${s.people.peer.name} you'd rather stay friends. "Thanks for telling me. See you next week?"`,
+    );
+    return true;
+  }
+  if (command === "date" || command === "peer:acceptDate") {
+    const peer = s.people.peer;
+    if (command === "peer:acceptDate") {
+      s.used.push("date");
+      s.energy -= 20;
+    }
+    const interest = s.dating ? "interested" : datingInterest(s);
+    if (interest === "wait") {
+      s.memories.push("peer:wait");
+      note(
+        `${peer.name} said, "I'd like to get to know you better first. Let me be the one to ask next time."`,
+      );
+      return true;
+    }
+    if (interest === "friends") {
+      s.memories.push("peer:friendsOnly");
+      note(
+        `${peer.name} shook their head. "I like spending time with you, but I'd like to stay friends." You thanked them for being honest.`,
+      );
+      return true;
+    }
+    note(
+      s.dating
+        ? `You took ${peer.name} to the little restaurant where you first got together.`
+        : `Over dinner, you and ${peer.name} decided to start dating.`,
+    );
+    s.dating = true;
+    peer.closeness = clamp(peer.closeness + 25);
     return true;
   }
   if (command === "peer:chat") {
