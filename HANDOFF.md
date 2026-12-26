@@ -4,7 +4,7 @@
 
 ## Fresh chat
 
-Check `git status --short --branch` before editing. [GitHub main](https://github.com/ktr6789/Life-Sim) holds the published source. The original Windows checkout had read-only Git metadata at 6d475e3. Commits made through the GitHub app do not advance that local HEAD. Compare local files against current remote main before publishing, preserve any new edits and avoid forced updates. A fresh clone is the easiest synced starting point. [AGENTS.md](AGENTS.md) routes tasks to the relevant project guides. [README.md](README.md) indexes the documents and run commands.
+Check `git status --short --branch` before editing. [GitHub main](https://github.com/ktr6789/Life-Sim) holds the published source. This Windows session started clean at 83629d9 with read-only Git metadata. Commits made through the GitHub app do not advance local HEAD or origin/main. Compare local files against current remote main before publishing, preserve any new edits and avoid forced updates. [AGENTS.md](AGENTS.md) routes tasks to the relevant project guides. [README.md](README.md) indexes the documents and run commands.
 
 Play at [Years Between](https://ktr6789.github.io/Life-Sim/). [Actions](https://github.com/ktr6789/Life-Sim/actions/workflows/game.yml) checks pull requests and main, then publishes successful main builds. Run `npm test`, `npm run build` and `npm run test:ui` in order. Chrome tests use the Pages subpath. If the shell cannot tear down a test server, start Vite preview on 127.0.0.1 port 4173 with `--base /Life-Sim/` before the tests and close it afterwards.
 
@@ -24,11 +24,13 @@ Open People at birth to meet both parents. At age 8 try a night market outing wi
 
 At 38 the closer parent calls about a shoebox of photos (seed breaks ties). Offer to record the stories and skip to 40 for the reunion deadline. Finish the edit to hear that parent's voice in a later journal memory via People after their death. Labelling photos instead creates no obligation. The existing v3 choice and memories fields store the request and outcome. Earlier saves past the birthday do not get a retroactive request. In `src/life.ts#advance`, fixed choices take priority over `src/people.ts#familyRequest`. Keep their ages distinct until a queue is needed.
 
+At 34, `writingRequest` in `src/people.ts` only fires if a heart-to-heart revealed the notebook before that birthday. Keep the secret for a private rehearsal and a later heart-to-heart callback. After betrayal, an apology and at least 60 trust restore that invitation. Otherwise the friend asks for support in the audience. Declining costs nothing. Trust drops each adult birthday, so keep visiting. These are prototype values. Existing v3 choices and memories suffice. No retroactive event.
+
 ## Next task and checks
 
 The tracked `context.graph.json` links the confirmed deployment and relationship priorities to code. Query `@github-pages` or `@relationship-priority` in Context Graph. The generated `.context-graph/` cache stays ignored.
 
-Check layout and installation on a physical phone. Next proposed relationship task under D133 is a friend asking for help sharing their writing, taking account of earlier confidence, betrayal and repair. Keep the age-38 and age-40 family choices intact. See `tests/people.test.ts` for the two paths and `e2e/lifetime.pw.ts` for offline reloads. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+Check layout and installation on a physical phone. Next proposed relationship task under D133 is to vary repeated heart-to-hearts and let a friend initiate a follow-up after you respected their boundaries at the reading. See `tests/people.test.ts` for the invitation paths and `e2e/lifetime.pw.ts` for offline reloads. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 

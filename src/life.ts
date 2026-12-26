@@ -8,6 +8,7 @@ import {
   eligible,
   familyBirthday,
   familyRequest,
+  writingRequest,
   type People,
 } from "./people";
 
@@ -326,7 +327,7 @@ function advance(s: Life) {
         letter: "Write to the next class instead",
       },
     };
-  if (!s.choice) s.choice = familyRequest(s);
+  if (!s.choice) s.choice = familyRequest(s) ?? writingRequest(s);
 }
 export function canSkipYears(s: Life) {
   return !s.choice && s.age >= 28 && s.age < 70 && s.age < s.end - 1;

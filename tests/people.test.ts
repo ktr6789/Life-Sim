@@ -114,3 +114,43 @@ it("a child can bond with one parent independently before meeting classmates", (
   expect(act(next, "skipSchool").people.mum).toEqual(next.people.mum);
   expect(act(next, "startSchool").people.mum).toEqual(next.people.mum);
 });
+
+function writingNight(answer: string, visits = 0, apologise = false) {
+  let s = act(act(act(start(42, "Jo", 18), "trade"), "friend:talk"), answer);
+  if (apologise) s = act(s, "friend:repair");
+  for (let i = 0; i < 20 && s.age < 30; i++) {
+    if (s.choice) s = act(s, Object.keys(s.choice.options)[0]);
+    if (visits-- > 0) s = act(s, "visit");
+    s = act(s, "age");
+  }
+  return act(act(s, "rest"), "skipYears");
+}
+
+it("keeping the notebook private earns a rehearsal before the first public reading", () => {
+  const s = writingNight("friend:keep");
+  expect(s.age).toBe(34);
+  expect(s.choice?.options["friend:rehearse"]).toBeTruthy();
+  const read = act(JSON.parse(JSON.stringify(s)), "friend:rehearse");
+  expect(read.people.friend.closeness).toBeGreaterThan(
+    s.people.friend.closeness,
+  );
+  expect(act(read, "friend:rehearse")).toBe(read);
+  expect(act(read, "skipYears").age).toBe(38);
+  expect(act(read, "friend:talk").log.at(-1)?.text).toContain("reading");
+});
+
+it("after betrayal, a private rehearsal needs both an apology and rebuilt trust", () => {
+  for (const s of [
+    writingNight("friend:betray", 4),
+    writingNight("friend:betray", 0, true),
+  ]) {
+    expect(s.choice?.options["friend:attend"]).toBeTruthy();
+    expect(act(s, "friend:rehearse")).toBe(s);
+    const attend = act(s, "friend:attend");
+    expect(attend.people.friend.trust).toBeGreaterThan(s.people.friend.trust);
+    expect(act(s, "friend:pass").people.friend).toEqual(s.people.friend);
+  }
+  const repaired = writingNight("friend:betray", 3, true);
+  expect(repaired.choice?.options["friend:rehearse"]).toBeTruthy();
+  expect(repaired.choice?.text).toContain("apology");
+});

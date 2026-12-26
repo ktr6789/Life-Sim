@@ -115,7 +115,12 @@ export function interact(s: Life, command: string): boolean {
           note(
             `${friend.name} changed the subject. It might take a few more visits to feel comfortable talking again.`,
           );
-        else if (
+        else if (s.memories.includes("friend:rehearse")) {
+          friend.closeness = clamp(friend.closeness + 8);
+          note(
+            `${friend.name} still has the page you marked up before the reading. In the margin, in your handwriting: "Wait for them to stop laughing."`,
+          );
+        } else if (
           s.memories.includes("keptSecret") ||
           s.memories.includes("betrayed")
         ) {
@@ -134,6 +139,24 @@ export function interact(s: Life, command: string): boolean {
               "friend:betray": "Show someone your favourite page anyway",
             },
           };
+        return true;
+      case "rehearse":
+        friend.closeness = clamp(friend.closeness + 10);
+        s.memories.push(command);
+        note(
+          `You timed ${friend.name}'s story at the kitchen table. At the library that night, the laughter lasted a full minute longer than you'd allowed for.`,
+        );
+        return true;
+      case "attend":
+        friend.trust = clamp(friend.trust + 8);
+        note(
+          `You sat where ${friend.name} could see you and left your phone in your pocket. Halfway through the story, you got a tiny nod.`,
+        );
+        return true;
+      case "pass":
+        note(
+          `You couldn't make it to the library. You sent ${friend.name} a good luck message before the doors opened.`,
+        );
         return true;
       case "keep":
         friend.trust = clamp(friend.trust + 12);
@@ -294,6 +317,35 @@ export function interact(s: Life, command: string): boolean {
     return true;
   }
   return false;
+}
+
+export function writingRequest(s: Life): Life["choice"] {
+  if (s.age !== 34) return null;
+  const betrayed = s.memories.includes("betrayed");
+  if (!betrayed && !s.memories.includes("keptSecret")) return null;
+  const { name, trust } = s.people.friend;
+  const title = "Five minutes at the mic";
+  const pass = "Wish them luck from home";
+  if (betrayed && (!s.memories.includes("apologised") || trust < 60))
+    return {
+      title,
+      text: `${name} sends a flyer. "I'm reading at the library tonight. After what happened with my notebook, I want to choose who hears this one. Could you sit up front? No recordings, please."`,
+      options: {
+        "friend:attend": "Sit up front and keep your phone away",
+        "friend:pass": pass,
+      },
+    };
+  const opening = betrayed
+    ? "Your apology meant a lot. You've shown up for me since then, too."
+    : "Remember that notebook you kept quiet about?";
+  return {
+    title,
+    text: `${name} calls. "${opening} I'm reading a story at the library tonight. Five minutes, then they ring a bell. Can you time me?"`,
+    options: {
+      "friend:rehearse": "Practise together before the reading",
+      "friend:pass": pass,
+    },
+  };
 }
 
 export function familyRequest(s: Life): Life["choice"] {

@@ -13,6 +13,11 @@
       "@relationship-priority",
       "governs",
       "src/people.ts#createPeople"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/people.ts#writingRequest"
     ]
   ]
 }

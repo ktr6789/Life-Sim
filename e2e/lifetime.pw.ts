@@ -43,6 +43,10 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await ageTo(17, 18);
   await button("Choose your path").click();
   await choose("Train as an electrician", /Apprentice electrician/);
+  await button("People").click();
+  await page.getByRole("button", { name: /School friend/ }).click();
+  await button("Have a heart-to-heart").click();
+  await choose("Read one together and keep it private", /stories private/);
   await ageTo(18, 20);
   await button("Decide").click();
   await choose("Offer the spare room", /gave Maya/);
@@ -57,6 +61,10 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await choose("Skip quiet years", /One more play/);
   await button("Decide").click();
   await choose("Just go along for fun", /other people's games/);
+  await choose("Skip quiet years", /Five minutes at the mic/);
+  await page.reload();
+  await button("Decide").press("Enter");
+  await choose("Practise together before the reading", /kitchen table/);
   await choose("Skip quiet years", /A shoebox of photos/);
   await button("Decide").click();
   await choose("Record the stories and promise to edit them", /recorded Mum/);
