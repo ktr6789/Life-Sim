@@ -1,0 +1,45 @@
+import type { Life } from "../life";
+export const contacts = ["mum", "dad", "friend", "peer"] as const;
+export type Contact = (typeof contacts)[number];
+type Person = { name: string; closeness: number; trust: number };
+type Parent = Person & { strict: boolean; lostAt: number };
+export type People = { mum: Parent; dad: Parent; friend: Person; peer: Person };
+export const clamp = (n: number) => Math.min(100, Math.max(0, n));
+
+export function createPeople(seed: number): People {
+  const parent = (name: string, strict: boolean, lostAt: number): Parent => ({
+    name,
+    strict,
+    lostAt,
+    trust: 60,
+    closeness: 65,
+  });
+  return {
+    mum: parent(
+      ["Priya", "Grace", "Nadia"][seed % 3],
+      seed % 2 === 0,
+      57 + (seed % 8),
+    ),
+    dad: parent(
+      ["Dev", "James", "Omar"][Math.floor(seed / 3) % 3],
+      seed % 2 !== 0,
+      50 + (seed % 7),
+    ),
+    friend: {
+      name: ["Maya", "Leo", "Riley"][seed % 3],
+      trust: 60,
+      closeness: 50,
+    },
+    peer: {
+      name: ["Alex", "Sam", "Jamie"][Math.floor(seed / 3) % 3],
+      trust: 40,
+      closeness: 20,
+    },
+  };
+}
+
+export function known(s: Life, id: Contact) {
+  if (id === "friend") return s.age >= 5;
+  if (id === "peer") return s.age >= 19;
+  return true;
+}

@@ -4,27 +4,53 @@
 
 ## Current simulation and storage
 
+Use the topic for the rule you are changing. The simulation imports each module directly. Relationship modules use type-only imports of `Life` and never call the UI or storage.
+
+| Context Graph topic | Entry points | Responsibility |
+| --- | --- | --- |
+| @relationship-modules | [people.ts](src/people.ts), [shared.ts](src/relationships/shared.ts) | Route actions, filter used options, initialise contacts and cap stats |
+| @parents | [parents.ts](src/relationships/parents.ts) | Permissions, reunion promises and bereavement |
+| @friendship | [friendship.ts](src/relationships/friendship.ts) | School friend, visits, writing and favours |
+| @peer | [peer.ts](src/relationships/peer.ts) | Housewarming acquaintance, activities and invitations |
+| @romance | [romance.ts](src/relationships/romance.ts), [dates.ts](src/dates.ts) | Dating interest, dates, check-ins and breakups |
+| @people-panel | [PeoplePanel.tsx](src/PeoplePanel.tsx), [contactHistory.ts](src/contactHistory.ts) | Contact views, memories and reminders |
+
+### Commands and birthdays
+
+- `src/life.ts` exposes `start`, `act` and `actions`. A new life starts at birth. Only the age-18 shortcut uses the fixed recap. `advance` handles one birthday, including when a skip repeats it. A skip commits once and stops for a decision or retirement. Adults settle 12 months at the previous rate before birthdays. The prototype uses whole Australian dollars and yearly steps.
+
+- `src/childhood.ts` supplies milestones and choices through 17, sets the school stage and credits bakery wages on birthdays 16 and 17. `act` applies decisions and records selected IDs in `memories`. Later offers check those IDs, never the wording in the journal. Both ways of progressing an adult game project use `workOnGame`.
+
+- Quiet savings entries carry `fromAge`, ending `age` and cumulative `saved`. Only adjacent summaries merge. An intervening story or action starts a new range. Cash changes in the yearly settlement, never when rendering the range.
+
+`src/people.ts` routes per-contact actions. `act` validates choices and applies energy and yearly limits. Commands, contact IDs and save payloads retain their original keys. Check `advance` for event priority before adding a birthday request.
+
+### Parents and school friends
+
+The night market uses one pending `market:<parent>:<outcome>` entry in v3 memories because the household allows one outing request per year. On the next birthday, `advance` gives school and career decisions priority. If one is pending, `act` offers the parent conversation after that decision, including at 18. Otherwise the birthday offers it immediately. `marketCheckIn` consumes the entry when it creates the choice. The choice itself then survives reloads.
+
+- During school, `visit` spends energy once and opens an activity choice. The first catch-up before age 12 stores one `playground:<activity>` memory. At 13, `schoolYear` uses it to offer lunch when trust is at least 45. Lunch resolves like other school decisions before an outstanding market check-in.
+
+- Adult visits resolve immediately. The `outings` list in `src/relationships/friendship.ts` defines extra options from the fair and spare key. `socialOptions` checks the existing `used` list for any outing or quick visit to enforce a single annual visit across both the panel and simulation. Quick visits give 12 trust and 8 closeness. Outings give 6 trust, 12 closeness and 5 points in the relevant stat. These values are provisional.
+
 The interview favour links People and Work. A trusted adult school friend can receive interview help once. A later failed promotion review before age 64 can queue `review:pending`. A promotion clears it. On a free birthday before retirement, `reviewOffer` checks trust again. Accepting costs 20 energy and adds 10 skill. Either answer closes the offer. The normal promotion rule still decides the next review.
 
-`src/contactHistory.ts` builds contact-specific memories and current reminders from existing simulation facts. Only explicitly mapped, non-private memories are displayed. These are highlights, not a second stored journal. The journal and People panel use the same partner deadline reminder.
+### Adult friendship and romance
+
+The housewarming peer has one annual activity separate from conversation, dating and school friend visits. In v3, the first `peer:trivia` or `peer:coast` memory selects a return invitation. `closeToPeer` supplies the same threshold for friendship and invitations. On adult birthdays, `activityInvitation` runs after fixed events, family and writing requests. Either reply records `peer:invited` to prevent repeats. Joining records the activity in `used` because choice replies bypass the usual action cost.
+
+The adult peer uses a provisional seeded dating preference. In `src/relationships/romance.ts`, `datingInterest` is only applied to a new relationship. The existing v3 `dating` flag stays authoritative for couples. The memories `peer:wait`, `peer:friendsOnly` and `peer:end` distinguish waiting for the peer to initiate, a firm refusal and an ex. A later dinner invitation precedes the platonic invitation without consuming it. Breakup confirmation uses the saved choice and bypasses energy and yearly action costs.
 
 `partnerYear` checks the outgoing year's activities before `used` is cleared. Talking, a peer outing or a date resets distance. Three quiet years make a check-in due. Fixed events, family and writing requests have priority. A standing breakfast prevents passive drift. A one-year promise disables skipping until the birthday settles it. Both kinds of breakup use `endRelationship`. No new save fields are required.
 
 `src/dates.ts` owns planned date content, affordability, preferences and one return invitation. Opening or cancelling the planner costs nothing. Confirming spends the existing `date` action. The first plan ID and `date:answered` live in v3 memories. On a free birthday the return invitation follows family and writing stories and precedes peer activities. An ex never issues a date invitation.
 
-The adult peer uses a provisional seeded dating preference. In `src/people.ts`, `datingInterest` is only applied to a new relationship. The existing v3 `dating` flag stays authoritative for couples. The memories `peer:wait`, `peer:friendsOnly` and `peer:end` distinguish waiting for the peer to initiate, a firm refusal and an ex. A later dinner invitation precedes the platonic invitation without consuming it. Breakup confirmation uses the saved choice and bypasses energy and yearly action costs.
+### Display, saves and offline support
 
-The housewarming peer has one annual activity separate from conversation, dating and school friend visits. In v3, the first `peer:trivia` or `peer:coast` memory selects a return invitation. `closeToPeer` supplies the same threshold for friendship and invitations. On adult birthdays, `peerInvitation` runs after fixed events, family and writing requests. Either reply records `peer:invited` to prevent repeats. Joining records the activity in `used` because choice replies bypass the usual action cost.
+`src/contactHistory.ts` builds contact-specific memories and current reminders from existing simulation facts. Only explicitly mapped, non-private memories are displayed. These are highlights, not a second stored journal. The journal and People panel use the same partner deadline reminder.
 
-The night market uses one pending `market:<parent>:<outcome>` entry in v3 memories because the household allows one outing request per year. On the next birthday, `advance` gives school and career decisions priority. If one is pending, `act` offers the parent conversation after that decision, including at 18. Otherwise the birthday offers it immediately. `marketCheckIn` consumes the entry when it creates the choice. The choice itself then survives reloads.
-
-- `src/life.ts` exposes `start`, `act` and `actions`. A new life starts at birth. Only the age-18 shortcut uses the fixed recap. `advance` handles one birthday, including when a skip repeats it. A skip commits once and stops for a decision or retirement. Adults settle 12 months at the previous rate before birthdays. The prototype uses whole Australian dollars and yearly steps.
-- `src/childhood.ts` supplies milestones and choices through 17, sets the school stage and credits bakery wages on birthdays 16 and 17. `act` applies decisions and records selected IDs in `memories`. Later offers check those IDs, never the wording in the journal. Both ways of progressing an adult game project use `workOnGame`.
-- Quiet savings entries carry `fromAge`, ending `age` and cumulative `saved`. Only adjacent summaries merge. An intervening story or action starts a new range. Cash changes in the yearly settlement, never when rendering the range.
-- `src/people.ts` owns the four prototype contacts, visits, family events and availability. `src/PeoplePanel.tsx` presents the list and selected person. `act` applies energy and yearly limits, validates choices and handles dating and intimacy actions. The stable IDs `mum`, `dad`, `friend` and `peer` are independent of display names. A household can receive one money request and one outing request each year.
-- During school, `visit` spends energy once and opens an activity choice. The first catch-up before age 12 stores one `playground:<activity>` memory. At 13, `schoolYear` uses it to offer lunch when trust is at least 45. Lunch resolves like other school decisions before an outstanding market check-in.
-- Adult visits resolve immediately. The `outings` list in `src/people.ts` defines extra options from the fair and spare key. `socialOptions` checks the existing `used` list for any outing or quick visit to enforce a single annual visit across both the panel and simulation. Quick visits give 12 trust and 8 closeness. Outings give 6 trust, 12 closeness and 5 points in the relevant stat. These values are provisional.
 - The IndexedDB schema stays at 1. Slot payload v3 adds `people`. `src/save.ts` upgrades both v1 and v2 snapshots, keeping names, friend trust, peer closeness and pending choices. It seeds missing family history and adds the original fair memory only for v1. A damaged current snapshot uses a valid backup with private content off. Unsupported versions or two invalid snapshots leave storage untouched. See `e2e/fixtures/` and `e2e/upgrade.pw.ts`.
+
 - Vite generates relative asset paths for the root and the Pages project subdirectory. The worker resolves its shell against the registration scope. The separately generated standalone file embeds assets and notices and skips worker registration.
 
 ## Proposed boundaries

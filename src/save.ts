@@ -1,6 +1,6 @@
 import Dexie from "dexie";
 import { start, type Life } from "./life";
-import { contacts, createPeople } from "./people";
+import { contacts, createPeople } from "./relationships/shared";
 const db = new Dexie("years-between");
 db.version(1).stores({ slots: "id" });
 type Slot = {

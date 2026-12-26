@@ -8,7 +8,10 @@
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
     "test": "vitest run",
     "preview": "vite preview",
-    "test:ui": "playwright test"
+    "test:ui": "node scripts/browser-tests.mjs",
+    "check": "npm test && npm run build && npm run test:ui -- --workers=2",
+    "graph": "node scripts/graph.mjs",
+    "changes": "node scripts/changes.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

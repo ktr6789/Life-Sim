@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import {
-  closeToPeer,
-  isEx,
-  contacts,
-  known,
-  socialOptions,
-  type Contact,
-} from "./people";
+import { socialOptions } from "./people";
+import { closeToPeer } from "./relationships/peer";
+import { isEx } from "./relationships/romance";
+import { contacts, known, type Contact } from "./relationships/shared";
 import type { Life } from "./life";
 import { contactUpdate, sharedMemories } from "./contactHistory";
 

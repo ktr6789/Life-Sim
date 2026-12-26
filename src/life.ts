@@ -1,22 +1,25 @@
 import { schoolYear } from "./childhood";
 import { datePlans, finishDate, returnInvitation } from "./dates";
+import { socialOptions, interact } from "./people";
 import {
   contacts,
   createPeople,
   clamp,
-  socialOptions,
-  interact,
+  type People,
+} from "./relationships/shared";
+import {
   eligible,
+  partnerYear,
+  partnerCheckIn,
+  dinnerInvitation,
+} from "./relationships/romance";
+import { activityInvitation } from "./relationships/peer";
+import {
   familyBirthday,
   familyRequest,
   marketCheckIn,
-  writingRequest,
-  reviewOffer,
-  peerInvitation,
-  partnerYear,
-  partnerCheckIn,
-  type People,
-} from "./people";
+} from "./relationships/parents";
+import { writingRequest, reviewOffer } from "./relationships/friendship";
 
 export type Choice = {
   title: string;
@@ -338,7 +341,8 @@ function advance(s: Life) {
       writingRequest(s) ??
       partnerCheckIn(s) ??
       returnInvitation(s) ??
-      peerInvitation(s) ??
+      dinnerInvitation(s) ??
+      activityInvitation(s) ??
       reviewOffer(s);
 }
 export function canSkipYears(s: Life) {

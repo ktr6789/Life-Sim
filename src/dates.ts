@@ -1,5 +1,5 @@
 import type { Life } from "./life";
-import { clamp } from "./people";
+import { clamp } from "./relationships/shared";
 
 const plans = [
   {

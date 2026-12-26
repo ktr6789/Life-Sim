@@ -263,6 +263,7 @@ For Q704–709, try a small modular cartoon face opening profile stats, sparse t
 | --- | --- | --- |
 | D132 | Use GitHub Actions to test changes and publish the tested game automatically on GitHub Pages. | Provide a phone-accessible URL independent of the development computer. Publish only production files from main. |
 | D133 | Start the relationship system with family and childhood interactions. | Give known people distinct responses and lasting histories before broadening careers. D34 and D40–D46 remain the longer-term targets. |
+| D134 | Use budgeted Context Graph queries, focused relationship modules, on-demand skills and checkpoint-based verification and publishing. | Reduce repeated reading, testing and remote operations while preserving regression coverage. See [AGENTS.md](AGENTS.md#efficient-development-d134) for the workflow. |
 
 ## Open for review
 

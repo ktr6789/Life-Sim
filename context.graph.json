@@ -1,7 +1,14 @@
 {
   "topics": {
     "github-pages": "Run checks on pull requests and main, then publish the tested main build to GitHub Pages so the game works on phones without a local server.",
-    "relationship-priority": "Start relationship development with family and childhood interactions, because other gameplay depends on people the player knows."
+    "relationship-priority": "Start relationship development with family and childhood interactions, because other gameplay depends on people the player knows.",
+    "parents": "Parent permissions, the market follow-up, reunion and loss.",
+    "friendship": "School friend visits, writing and returning interview help.",
+    "peer": "Adult friendships, activities and invitations.",
+    "romance": "Dating interest, dates, partner time and separation.",
+    "people-panel": "Contact list, current reminders and recorded shared memories.",
+    "efficient-development": "Use budgeted lookups, focused checks and one verified checkpoint for related work to reduce usage.",
+    "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
   },
   "links": [
     [
@@ -10,59 +17,134 @@
       "vite.config.ts"
     ],
     [
-      "@relationship-priority",
-      "governs",
-      "src/people.ts#createPeople"
+      "@parents",
+      "covers",
+      "src/relationships/parents.ts#parentOptions"
     ],
     [
-      "@relationship-priority",
-      "governs",
-      "src/people.ts#writingRequest"
+      "@parents",
+      "covers",
+      "src/relationships/parents.ts#marketCheckIn"
     ],
     [
-      "@relationship-priority",
-      "governs",
-      "src/people.ts#marketCheckIn"
+      "@parents",
+      "covers",
+      "src/relationships/parents.ts#familyRequest"
     ],
     [
-      "@relationship-priority",
-      "governs",
-      "src/people.ts#afterSchool"
+      "@friendship",
+      "covers",
+      "src/relationships/friendship.ts#friendOptions"
     ],
     [
-      "@relationship-priority",
-      "governs",
-      "src/people.ts#outings"
+      "@friendship",
+      "covers",
+      "src/relationships/friendship.ts#writingRequest"
     ],
     [
-      "@relationship-priority",
-      "governs",
-      "src/people.ts#peerInvitation"
+      "@friendship",
+      "covers",
+      "src/relationships/friendship.ts#reviewOffer"
     ],
     [
-      "@relationship-priority",
-      "governs",
-      "src/people.ts#datingInterest"
+      "@peer",
+      "covers",
+      "src/relationships/peer.ts#peerOptions"
     ],
     [
-      "@relationship-priority",
-      "governs",
+      "@peer",
+      "covers",
+      "src/relationships/peer.ts#activityInvitation"
+    ],
+    [
+      "@romance",
+      "covers",
+      "src/relationships/romance.ts#datingInterest"
+    ],
+    [
+      "@romance",
+      "covers",
       "src/dates.ts#datePlans"
     ],
     [
-      "@relationship-priority",
-      "governs",
-      "src/people.ts#partnerYear"
+      "@romance",
+      "covers",
+      "src/relationships/romance.ts#partnerYear"
     ],
     [
-      "@relationship-priority",
-      "governs",
+      "@romance",
+      "covers",
+      "src/relationships/romance.ts#interactRomance"
+    ],
+    [
+      "@people-panel",
+      "covers",
+      "src/PeoplePanel.tsx#PeoplePanel"
+    ],
+    [
+      "@people-panel",
+      "covers",
+      "src/contactHistory.ts#contactUpdate"
+    ],
+    [
+      "@people-panel",
+      "covers",
       "src/contactHistory.ts#sharedMemories"
     ],
     [
-      "@relationship-priority",
+      "@efficient-development",
       "governs",
-      "src/people.ts#reviewOffer"
+      "scripts/graph.mjs"
+    ],
+    [
+      "@efficient-development",
+      "governs",
+      "scripts/browser-tests.mjs"
+    ],
+    [
+      "@efficient-development",
+      "governs",
+      "scripts/changes.mjs"
+    ],
+    [
+      "@relationship-modules",
+      "governs",
+      "src/people.ts#interact"
+    ],
+    [
+      "@relationship-modules",
+      "governs",
+      "src/people.ts#socialOptions"
+    ],
+    [
+      "@relationship-modules",
+      "governs",
+      "src/relationships/shared.ts#createPeople"
+    ],
+    [
+      "@relationship-priority",
+      "covers",
+      "@parents"
+    ],
+    [
+      "@relationship-priority",
+      "covers",
+      "@friendship"
+    ],
+    [
+      "@relationship-priority",
+      "covers",
+      "@peer"
+    ],
+    [
+      "@relationship-priority",
+      "covers",
+      "@romance"
+    ],
+    [
+      "@relationship-priority",
+      "covers",
+      "@people-panel"
     ]
   ]
 }

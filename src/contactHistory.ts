@@ -1,5 +1,6 @@
 import type { Life } from "./life";
-import { isEx, partnerTime, type Contact } from "./people";
+import { isEx, partnerTime } from "./relationships/romance";
+import type { Contact } from "./relationships/shared";
 
 export function promiseReminder(s: Life) {
   if (!s.dating || !s.memories.includes("peer:promise") || s.age >= s.end)
