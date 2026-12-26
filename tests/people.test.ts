@@ -154,3 +154,56 @@ it("after betrayal, a private rehearsal needs both an apology and rebuilt trust"
   expect(repaired.choice?.options["friend:rehearse"]).toBeTruthy();
   expect(repaired.choice?.text).toContain("apology");
 });
+
+it("respecting the no-recording request leads to a call two years later", () => {
+  const invitation = writingNight("friend:betray");
+  expect(act(act(invitation, "friend:pass"), "skipYears").age).toBe(38);
+  const attended = act(invitation, "friend:attend");
+  const call = act(JSON.parse(JSON.stringify(attended)), "skipYears");
+  expect(call.age).toBe(36);
+  expect(call).toEqual(act(act(attended, "age"), "age"));
+  expect(call.choice?.options["friend:listen"]).toBeTruthy();
+  expect(act(call, "friend:rehearse")).toBe(call);
+  const listened = act(call, "friend:listen");
+  expect(listened.people.friend.trust).toBeGreaterThan(
+    call.people.friend.trust,
+  );
+  expect(actions(listened)["friend:repair"]).toBeTruthy();
+  expect(act(call, "friend:critique").people.friend.trust).toBeLessThan(
+    call.people.friend.trust,
+  );
+  expect(act(call, "friend:busy").people.friend).toEqual(call.people.friend);
+  expect(act(listened, "skipYears").age).toBe(38);
+});
+
+it("heart-to-hearts remember the call and vary even when trust is low", () => {
+  const call = act(
+    act(writingNight("friend:betray"), "friend:attend"),
+    "skipYears",
+  );
+  for (const [reply, detail] of [
+    ["friend:listen", "last line"],
+    ["friend:critique", "editing"],
+  ]) {
+    const after = act(call, reply);
+    const talk = act(after, "friend:talk");
+    expect(talk.log.at(-1)?.text).toContain(detail);
+    expect(talk.people.friend).toEqual(after.people.friend);
+    const next = act(
+      act(JSON.parse(JSON.stringify(talk)), "age"),
+      "friend:talk",
+    );
+    expect(next.log.at(-1)?.text).not.toBe(talk.log.at(-1)?.text);
+  }
+});
+
+it("close friends have distinct conversations after rehearsing together", () => {
+  let s = act(writingNight("friend:keep"), "friend:rehearse");
+  const lines = new Set();
+  for (let i = 0; i < 3; i++) {
+    s = act(s, "friend:talk");
+    lines.add(s.log.at(-1)?.text);
+    s = act(s, "age");
+  }
+  expect(lines.size).toBe(3);
+});

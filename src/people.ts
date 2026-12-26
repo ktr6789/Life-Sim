@@ -93,6 +93,60 @@ export function socialOptions(s: Life, id: Contact) {
   return options;
 }
 
+function heartToHeart(s: Life) {
+  const friend = s.people.friend;
+  const { name, trust } = friend;
+  const guarded = trust < 45;
+  if (!guarded) friend.closeness = clamp(friend.closeness + 8);
+
+  const callbacks = [
+    [
+      "friend:listen",
+      `${name} tried out the last line on you again. This time there was no hesitation.`,
+    ],
+    [
+      "friend:critique",
+      `"Let's leave the editing to me," ${name} said. You changed the subject.`,
+    ],
+    [
+      "friend:rehearse",
+      `${name} still has the page you marked up before the reading. In the margin, in your handwriting: "Wait for them to stop laughing."`,
+    ],
+    [
+      "friend:attend",
+      `${name} told you why you got that little nod at the library. "I was checking you were still awake."`,
+    ],
+  ];
+  const callback = callbacks.find(([id]) => s.memories.includes(id));
+  const kept = s.memories.includes("keptSecret");
+  const lines = guarded
+    ? [
+        `${name} changed the subject. It might take a few more visits to feel comfortable talking again.`,
+        `You asked how things were going. "Fine," said ${name}, and asked how you were doing instead.`,
+        `${name} folded the corner of a page back and forth. You let the silence sit for a while.`,
+      ]
+    : [
+        kept
+          ? `${name} let you read another story. This time, your name was in the dedication.`
+          : `${name} showed you a new notebook. You waited for an invitation before opening it.`,
+        `You told ${name} about a day you wished you could do over. Together you came up with three better endings.`,
+        `${name} asked what you were afraid of. You both said the same thing at once, then laughed so hard you forgot to be embarrassed.`,
+      ];
+
+  // Keep one marker for the last conversation, even across decades of visits.
+  const index = s.memories.findIndex((id) => id.startsWith("friend:topic:"));
+  const previous = index < 0 ? "" : s.memories.splice(index, 1)[0];
+  const prefix = "friend:topic:" + (callback?.[0] ?? "notebook") + ":";
+  if (callback && !previous.startsWith(prefix)) {
+    s.memories.push(prefix + "recall");
+    return callback[1];
+  }
+  const last = lines.findIndex((_, i) => previous === prefix + i);
+  const next = (last + 1) % lines.length;
+  s.memories.push(prefix + next);
+  return lines[next];
+}
+
 export function interact(s: Life, command: string): boolean {
   const [id, action] = command.split(":");
   const note = (text: string) => s.log.push({ age: s.age, text });
@@ -111,26 +165,13 @@ export function interact(s: Life, command: string): boolean {
   if (id === "friend") {
     switch (action) {
       case "talk":
-        if (friend.trust < 45)
-          note(
-            `${friend.name} changed the subject. It might take a few more visits to feel comfortable talking again.`,
-          );
-        else if (s.memories.includes("friend:rehearse")) {
-          friend.closeness = clamp(friend.closeness + 8);
-          note(
-            `${friend.name} still has the page you marked up before the reading. In the margin, in your handwriting: "Wait for them to stop laughing."`,
-          );
-        } else if (
+        if (
+          friend.trust < 45 ||
           s.memories.includes("keptSecret") ||
           s.memories.includes("betrayed")
-        ) {
-          friend.closeness = clamp(friend.closeness + 8);
-          note(
-            s.memories.includes("keptSecret")
-              ? `${friend.name} let you read another story. This time, your name was in the dedication.`
-              : `${friend.name} showed you a new notebook. You waited for an invitation before opening it.`,
-          );
-        } else
+        )
+          note(heartToHeart(s));
+        else
           s.choice = {
             title: "For your eyes only",
             text: `${friend.name} hands you a notebook full of stories. “Nobody else knows I write. Can we keep it that way?”`,
@@ -148,9 +189,29 @@ export function interact(s: Life, command: string): boolean {
         );
         return true;
       case "attend":
+        s.memories.push(command);
         friend.trust = clamp(friend.trust + 8);
         note(
           `You sat where ${friend.name} could see you and left your phone in your pocket. Halfway through the story, you got a tiny nod.`,
+        );
+        return true;
+      case "listen":
+        s.memories.push(command);
+        friend.trust = clamp(friend.trust + 10);
+        note(
+          `You listened all the way through, even when ${friend.name} read the last line three different ways. "There. Now I know which one I like."`,
+        );
+        return true;
+      case "critique":
+        s.memories.push(command);
+        friend.trust = clamp(friend.trust - 8);
+        note(
+          `You suggested cutting the first paragraph. "I asked you to listen," ${friend.name} said. You heard the notebook snap shut.`,
+        );
+        return true;
+      case "busy":
+        note(
+          `You told ${friend.name} you couldn't give the story your full attention tonight. "Fair enough. I'll try it on the cat."`,
         );
         return true;
       case "pass":
@@ -320,6 +381,16 @@ export function interact(s: Life, command: string): boolean {
 }
 
 export function writingRequest(s: Life): Life["choice"] {
+  if (s.age === 36 && s.memories.includes("friend:attend"))
+    return {
+      title: "Just listen",
+      text: `${s.people.friend.name} rings while you're washing up. "At the library, you put your phone away before I even got on stage. I remember that. Can I read you something over the phone? No advice this time. I just need to hear it out loud."`,
+      options: {
+        "friend:listen": "Put down the dishes and listen",
+        "friend:critique": "Offer editing tips anyway",
+        "friend:busy": "Say you can't talk tonight",
+      },
+    };
   if (s.age !== 34) return null;
   const betrayed = s.memories.includes("betrayed");
   if (!betrayed && !s.memories.includes("keptSecret")) return null;

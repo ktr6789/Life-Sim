@@ -26,11 +26,13 @@ At 38 the closer parent calls about a shoebox of photos (seed breaks ties). Offe
 
 At 34, `writingRequest` in `src/people.ts` only fires if a heart-to-heart revealed the notebook before that birthday. Keep the secret for a private rehearsal and a later heart-to-heart callback. After betrayal, an apology and at least 60 trust restore that invitation. Otherwise the friend asks for support in the audience. Declining costs nothing. Trust drops each adult birthday, so keep visiting. These are prototype values. Existing v3 choices and memories suffice. No retroactive event.
 
+At 36, a friend whose no-recording request you honoured at 34 calls to read a draft. Listening builds trust, unsolicited editing hurts it and declining is neutral. Neither attending nor listening replaces an apology. Saves made before attendance was recorded cannot trigger this call from old journal text. Heart-to-hearts recall a new writing outcome once, then cycle through three responses based on current trust. One replaceable `friend:topic:` marker in v3 memories keeps the sequence across reloads.
+
 ## Next task and checks
 
 The tracked `context.graph.json` links the confirmed deployment and relationship priorities to code. Query `@github-pages` or `@relationship-priority` in Context Graph. The generated `.context-graph/` cache stays ignored.
 
-Check layout and installation on a physical phone. Next proposed relationship task under D133 is to vary repeated heart-to-hearts and let a friend initiate a follow-up after you respected their boundaries at the reading. See `tests/people.test.ts` for the invitation paths and `e2e/lifetime.pw.ts` for offline reloads. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+Check layout and installation on a physical phone. Next proposed relationship task under D133 is a parent-initiated check-in after the night market, with different responses to sneaking out, negotiating or respecting a refusal. Verify the existing outing choices in `src/people.ts` first. See `tests/people.test.ts` for the reading and phone call paths and `e2e/lifetime.pw.ts` for offline reloads. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 
