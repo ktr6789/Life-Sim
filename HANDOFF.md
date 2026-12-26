@@ -4,7 +4,7 @@
 
 ## Resume
 
-Read [AGENTS.md](AGENTS.md) once. Check `git status -sb`. On Windows this checkout started at 83629d9 and Git metadata was read-only. If HEAD is behind, use [the comparison procedure](README.md#read-only-git). Check [GitHub main](https://github.com/ktr6789/Life-Sim) before publishing. Preserve user edits.
+Read [AGENTS.md](AGENTS.md) once. Check `git status -sb` and preserve user edits. Prefer local Git commands and request elevated approval for blocked writes to `.git`. Use the GitHub connector only as a fallback if local Git remains unavailable. If HEAD is behind, follow the [comparison procedure](README.md#read-only-git). Check [GitHub main](https://github.com/ktr6789/Life-Sim) before publishing.
 
 D130 authorises development. D133 prioritises relationships. D134 sets the [efficient workflow](AGENTS.md#efficient-development-d134). Consult the relevant Context Graph topic first. The relationship router now delegates to five modules under `src/relationships/`. [Architecture](ARCHITECTURE.md#current-simulation-and-storage) maps topics to files. Use `@efficient-development` for tooling and `@github-pages` for deployment.
 

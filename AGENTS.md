@@ -2,6 +2,8 @@
 
 Read [HANDOFF.md](HANDOFF.md) once at the start of a chat. Check `git status -sb` before editing. If local HEAD is stale, follow the [comparison procedure](README.md#read-only-git) before treating listed changes as new work. Preserve user edits.
 
+Prefer normal local Git commands. Request elevated approval when the sandbox blocks Git writes. If local Git remains unavailable, use the GitHub connector as a fallback for authorised operations and follow the [read-only Git procedure](README.md#read-only-git). Verify local HEAD, the index and working files against GitHub main after syncing.
+
 ## Efficient development (D134)
 
 Use the **Context Graph** skill throughout development. Consult the relevant nodes before implementing a feature or modifying existing code. Reuse results while the relevant code is unchanged. Maintain the dependency graph as you work. Automatically preserve each important architectural decision confirmed by the owner, with its rationale, in `DECISIONS.md` and as a short linked topic in `context.graph.json`. Use `node scripts/graph.mjs remember topic-slug "Decision and reason" "file#symbol"`. Review conflicts instead of overwriting. Keep proposals, logs and private data out of graph memory. The generated `.context-graph/` cache stays local.
