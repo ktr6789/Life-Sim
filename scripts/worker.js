@@ -1,4 +1,7 @@
 const scope = self.registration.scope;
+self.addEventListener("message", (event) => {
+  if (event.data === "apply-update") event.waitUntil(self.skipWaiting());
+});
 const assets = urls.map((path) => new URL(path.slice(1), scope).href);
 self.addEventListener("install", (event) =>
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets))),

@@ -16,6 +16,8 @@
       "governs",
       "vite.config.ts"
     ],
+    ["@github-pages", "covers", "src/main.tsx#UpdateNotice"
+    ],
     [
       "@parents",
       "covers",

@@ -54,6 +54,58 @@ function Face() {
   );
 }
 
+function UpdateNotice() {
+  const [waiting, setWaiting] = useState<ServiceWorker>();
+  useEffect(() => {
+    if (
+      !import.meta.env.PROD ||
+      location.protocol === "file:" ||
+      !("serviceWorker" in navigator)
+    )
+      return;
+    const workers = navigator.serviceWorker;
+    workers
+      .register("./sw.js")
+      .then((registration) => {
+        function observe() {
+          const worker = registration.installing ?? registration.waiting;
+          if (!worker) return;
+          const check = () => {
+            if (worker.state === "installed" && registration.active)
+              setWaiting(worker);
+            if (worker.state === "redundant")
+              setWaiting((current) =>
+                current === worker ? undefined : current,
+              );
+          };
+          worker.addEventListener("statechange", check);
+          check();
+        }
+        observe();
+        registration.addEventListener("updatefound", observe);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && navigator.onLine)
+            registration.update().catch(() => {});
+        });
+      })
+      .catch((error) => console.warn("Offline mode unavailable", error));
+  }, []);
+  if (!waiting) return null;
+  function applyUpdate() {
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      () => location.reload(),
+      { once: true },
+    );
+    waiting?.postMessage("apply-update");
+  }
+  return (
+    <aside role="status">
+      <button onClick={applyUpdate}>Update available</button>
+    </aside>
+  );
+}
+
 function App() {
   const [slot, set] = useState<Awaited<ReturnType<typeof resume>>["slot"]>();
   const [message, notify] = useState("");
@@ -162,6 +214,7 @@ function App() {
           <Settings />
         </button>
       </header>
+      <UpdateNotice />
       <section className="identity">
         <button className="profile" onClick={() => open("Profile")}>
           <Face />
@@ -296,6 +349,7 @@ function App() {
                 this off hides past details and cancels open intimacy choices.
               </p>
               <p>Saved automatically in this browser.</p>
+              <small>Version {import.meta.env.VITE_VERSION}</small>
               <button className="row" onClick={() => open("New life")}>
                 New life <ArrowRight />
               </button>
@@ -400,11 +454,3 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
-if (
-  import.meta.env.PROD &&
-  location.protocol !== "file:" &&
-  "serviceWorker" in navigator
-)
-  navigator.serviceWorker
-    .register("./sw.js")
-    .catch((error) => console.warn("Offline mode unavailable", error));

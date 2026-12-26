@@ -29,3 +29,24 @@ test("resume offline, then start a named life", async ({ page, context }) => {
   await page.reload();
   await expect(page.getByText("Taylor")).toBeVisible();
 });
+
+test("a waiting build updates by keyboard and keeps the life", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("./");
+  await page.getByText("Skip to 18").click();
+  await expect(page.getByText("Choose your path")).toBeVisible();
+  await page.evaluate(async () => {
+    document.documentElement.style.fontSize = "200%";
+    await navigator.serviceWorker.ready;
+    await navigator.serviceWorker.register("./sw.js?next");
+  });
+  const update = page.getByRole("button", { name: "Update available" });
+  await expect(update).toBeVisible();
+  await update.focus();
+  await Promise.all([page.waitForEvent("load"), update.press("Enter")]);
+  await expect(page.getByText("Choose your path")).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByText(/^Version \d/)).toBeVisible();
+});

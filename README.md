@@ -14,7 +14,7 @@ For a quick Windows preview, double-click **Years-Between.html** in the `dist` f
 
 Use Node 24 and run `npm ci` on first checkout. Run `npm run dev` for development. For offline play run `npm run build` followed by `npm run preview` and open the printed localhost address online once. Keep using the same browser, hostname and port to access the same life. Clearing site data deletes the save.
 
-Run `npm test` for simulation checks. After building, run `npm run test:ui` with Google Chrome installed for the browser checks. Close old preview tabs and reopen online to pick up a new offline build. Existing version 1 and 2 saves upgrade on load. Older builds cannot open the upgraded save.
+Run `npm test` for simulation checks. After building, run `npm run test:ui` with Google Chrome installed for the browser checks. Check Settings for the version (0.1 plus the GitHub workflow run number, or 0.1.0-local for local builds). Open or return to the game online. Tap **Update available** above the journal to reload once the download finishes. For older copies without this button, close all game tabs and installed windows after the download and reopen. Existing version 1 and 2 saves upgrade on load. Older builds cannot open the upgraded save.
 
 ## Development checks
 
