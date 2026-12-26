@@ -169,6 +169,8 @@ export function socialOptions(s: Life, id: Contact) {
     if (s.dating || (!closedToDating(s) && !s.memories.includes("peer:wait")))
       options.date =
         (s.dating ? "Go on a date with " : "Ask out ") + s.people.peer.name;
+    if (s.dating && !s.used.includes("date"))
+      options["peer:plan"] = "Plan a date";
     if (eligible(s)) options.ask = "Talk about sex";
     if (s.dating) options["peer:breakup"] = breakup;
   }

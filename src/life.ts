@@ -1,4 +1,5 @@
 import { schoolYear } from "./childhood";
+import { datePlans, finishDate, returnInvitation } from "./dates";
 import {
   contacts,
   createPeople,
@@ -330,7 +331,11 @@ function advance(s: Life) {
       },
     };
   if (!s.choice)
-    s.choice = familyRequest(s) ?? writingRequest(s) ?? peerInvitation(s);
+    s.choice =
+      familyRequest(s) ??
+      writingRequest(s) ??
+      returnInvitation(s) ??
+      peerInvitation(s);
 }
 export function canSkipYears(s: Life) {
   return !s.choice && s.age >= 28 && s.age < 70 && s.age < s.end - 1;
@@ -372,6 +377,7 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (interact(s, id)) return s;
     switch (id) {
       case "map":
@@ -570,6 +576,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "peer:plan") {
+      s.choice = datePlans(s);
+      return s;
+    }
     if (id !== "peer:breakup") {
       s.used.push(id);
       s.energy -= 20;

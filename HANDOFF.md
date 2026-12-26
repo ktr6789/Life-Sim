@@ -42,7 +42,9 @@ At 19, open People and get to know the acquaintance from the housewarming, then 
 
 Dating now varies by life. Try seeds 42 (immediate interest), 43 (friendship only) and 44 (prefers getting closer first) via `tests/romance.test.ts`. For 44, ask at 19, then chat and play trivia. The peer can ask you out after the spare-key choice. Declining leaves the platonic invitation available later. Existing partners remain partners. Ending a relationship costs no energy, requires confirmation and leaves an ex who can remain a friend. Reconciliation is not implemented.
 
-Check layout and installation on a physical phone. Next proposed relationship task under D44 is to add planned dates alongside quick dates and let partners express preferences. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+After starting a relationship, use Plan a date on a later birthday. You can still use the quick date instead. Try pottery at 20 after the spare-key decision. At the next available birthday your partner brings back the mug. See `src/dates.ts` and `e2e/romance.pw.ts` for prices, preferences and offline resumes.
+
+Check layout and installation on a physical phone. Next proposed relationship task under D44 is to give partners a voice when they feel neglected and let the player respond. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 

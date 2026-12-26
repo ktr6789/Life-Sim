@@ -1,5 +1,49 @@
 import { expect, test } from "@playwright/test";
 
+test("planned dates and a partner's return invitation resume offline", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  for (const name of [
+    "Skip to 18",
+    "Choose your path",
+    "Train as an electrician",
+    "Age +1",
+    "People",
+    /Jamie/,
+    "Ask out Jamie",
+    "Age +1",
+    "Decide",
+    "Offer the spare room",
+    "People",
+    /Jamie/,
+    "Plan a date",
+  ])
+    await button(name).click();
+  await expect(button("Take a pottery class ($60)")).toBeVisible();
+  await page.reload();
+  await button("Decide").click();
+  await button("Take a pottery class ($60)").click();
+  await expect(page.getByRole("main")).toContainText("lopsided mug");
+  await button("Age +1").click();
+  await expect(page.getByRole("main")).toContainText("My turn to plan");
+  await page.reload();
+  await button("Decide").press("Enter");
+  await button("Go together (free, 20 energy)").press("Enter");
+  await expect(page.getByRole("main")).toContainText("crossword");
+  await button("People").click();
+  await button(/Jamie/).click();
+  await expect(button("Plan a date")).toHaveCount(0);
+  await expect(button("Go on a date with Jamie")).toHaveCount(0);
+});
+
 test("a player can cancel or confirm a breakup offline and keep in touch", async ({
   page,
   context,

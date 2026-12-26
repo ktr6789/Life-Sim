@@ -43,6 +43,11 @@
       "@relationship-priority",
       "governs",
       "src/people.ts#datingInterest"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/dates.ts#datePlans"
     ]
   ]
 }

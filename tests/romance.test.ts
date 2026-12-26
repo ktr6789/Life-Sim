@@ -69,3 +69,61 @@ it("an existing saved partner remains a partner even if the seed now prefers fri
     legacy.people.peer.closeness,
   );
 });
+
+function couple(seed = 42) {
+  return act(act(act(meet(seed), "date"), "age"), "decline");
+}
+
+it("planning a date previews the cost and only spends the year's date when confirmed", () => {
+  expect(actions(meet(42))["peer:plan"]).toBeUndefined();
+  const s = couple();
+  const plan = act(s, "peer:plan");
+  expect(plan.choice?.options["date:pottery"]).toContain("$60");
+  expect(act(plan, "date:cancel")).toEqual(s);
+  const booked = act(JSON.parse(JSON.stringify(plan)), "date:pottery");
+  expect(booked.cash).toBe(s.cash - 60);
+  expect(booked.energy).toBe(s.energy - 20);
+  expect(booked.people.peer.closeness).toBeGreaterThan(s.people.peer.closeness);
+  expect(act(booked, "date")).toBe(booked);
+  expect(act(booked, "peer:plan")).toBe(booked);
+  expect(act(booked, "age").people.peer.closeness).toBe(
+    booked.people.peer.closeness,
+  );
+  expect(actions(act(s, "date"))["peer:plan"]).toBeUndefined();
+  const broke = act({ ...s, cash: 0 }, "peer:plan");
+  expect(act(broke, "date:pottery")).toBe(broke);
+  const picnic = act(broke, "date:picnic");
+  expect(picnic.cash).toBe(0);
+  expect(picnic.energy).toBe(s.energy - 20);
+});
+
+it("different partners hint at their favourite dates and notice when you listen", () => {
+  const jamie = act(couple(42), "peer:plan");
+  const other = act(couple(46), "peer:plan");
+  expect(jamie.choice?.text).toContain("water");
+  expect(other.choice?.text).toContain("clay");
+  const picnic = act(jamie, "date:picnic");
+  const classDate = act(jamie, "date:pottery");
+  expect(picnic.people.peer.trust).toBeGreaterThan(classDate.people.peer.trust);
+  expect(act(other, "date:pottery").people.peer.trust).toBeGreaterThan(
+    act(other, "date:picnic").people.peer.trust,
+  );
+});
+
+it("a partner remembers the first planned date and offers a free follow-up once", () => {
+  const planned = act(act(couple(), "peer:plan"), "date:pottery");
+  const invitation = act(JSON.parse(JSON.stringify(planned)), "age");
+  expect(invitation.choice?.text).toContain("mug");
+  const accept = act(invitation, "date:return");
+  expect(accept.energy).toBe(invitation.energy - 20);
+  expect(accept.cash).toBe(invitation.cash);
+  expect(accept.log.at(-1)?.text).toContain("saucer");
+  expect(actions(accept).date).toBeUndefined();
+  expect(act(accept, "age").choice).toBeNull();
+  const pass = act(invitation, "date:pass");
+  expect(pass.people).toEqual(invitation.people);
+  expect(actions(pass).date).toBeTruthy();
+  expect(act(pass, "age").choice).toBeNull();
+  const single = act(act(planned, "peer:breakup"), "peer:end");
+  expect(act(single, "age").choice).toBeNull();
+});

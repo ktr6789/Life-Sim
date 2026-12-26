@@ -4,6 +4,8 @@
 
 ## Current simulation and storage
 
+`src/dates.ts` owns planned date content, affordability, preferences and one return invitation. Opening or cancelling the planner costs nothing. Confirming spends the existing `date` action. The first plan ID and `date:answered` live in v3 memories. On a free birthday the return invitation follows family and writing stories and precedes peer activities. An ex never issues a date invitation.
+
 The adult peer uses a provisional seeded dating preference. In `src/people.ts`, `datingInterest` is only applied to a new relationship. The existing v3 `dating` flag stays authoritative for couples. The memories `peer:wait`, `peer:friendsOnly` and `peer:end` distinguish waiting for the peer to initiate, a firm refusal and an ex. A later dinner invitation precedes the platonic invitation without consuming it. Breakup confirmation uses the saved choice and bypasses energy and yearly action costs.
 
 The housewarming peer has one annual activity separate from conversation, dating and school friend visits. In v3, the first `peer:trivia` or `peer:coast` memory selects a return invitation. `closeToPeer` supplies the same threshold for friendship and invitations. On adult birthdays, `peerInvitation` runs after fixed events, family and writing requests. Either reply records `peer:invited` to prevent repeats. Joining records the activity in `used` because choice replies bypass the usual action cost.
