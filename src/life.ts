@@ -12,6 +12,8 @@ import {
   marketCheckIn,
   writingRequest,
   peerInvitation,
+  partnerYear,
+  partnerCheckIn,
   type People,
 } from "./people";
 
@@ -208,8 +210,7 @@ function advance(s: Life) {
   s.cash += 12 * net;
   s.age++;
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
-  if (s.dating && !s.used.includes("date"))
-    s.people.peer.closeness = clamp(s.people.peer.closeness - 3);
+  partnerYear(s);
   s.fitness = clamp(s.fitness - 1);
   s.used = [];
   if (s.age === s.end) {
@@ -334,11 +335,18 @@ function advance(s: Life) {
     s.choice =
       familyRequest(s) ??
       writingRequest(s) ??
+      partnerCheckIn(s) ??
       returnInvitation(s) ??
       peerInvitation(s);
 }
 export function canSkipYears(s: Life) {
-  return !s.choice && s.age >= 28 && s.age < 70 && s.age < s.end - 1;
+  return (
+    !s.choice &&
+    !s.memories.includes("peer:promise") &&
+    s.age >= 28 &&
+    s.age < 70 &&
+    s.age < s.end - 1
+  );
 }
 
 export function act(prev: Life, id: string): Life {

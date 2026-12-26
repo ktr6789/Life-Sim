@@ -48,6 +48,11 @@
       "@relationship-priority",
       "governs",
       "src/dates.ts#datePlans"
+    ],
+    [
+      "@relationship-priority",
+      "governs",
+      "src/people.ts#partnerYear"
     ]
   ]
 }

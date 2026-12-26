@@ -1,5 +1,53 @@
 import { expect, test } from "@playwright/test";
 
+test("the deadline to reconnect survives offline and recognises a conversation", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const click = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" }).click();
+  for (const name of [
+    "Skip to 18",
+    "Choose your path",
+    "Train as an electrician",
+    "Age +1",
+    "People",
+    /Jamie/,
+    "Ask out Jamie",
+    "Age +1",
+    "Decide",
+    "Offer the spare room",
+    "Age +1",
+    "Age +1",
+    "Age +1",
+    "Decide",
+    /Move in with Maya/,
+    "Age +1",
+    "Decide",
+    /Promise to make time/,
+  ])
+    await click(name);
+  await expect(page.getByRole("main")).toContainText(
+    "Otherwise your relationship will end",
+  );
+  await page.reload();
+  await expect(page.getByRole("main")).toContainText(
+    "Otherwise your relationship will end",
+  );
+  await click("People");
+  await click(/Jamie/);
+  await click("Talk about your future");
+  await expect(page.getByRole("main")).toContainText("You made time for Jamie");
+  await click("Age +1");
+  await expect(page.getByRole("main")).toContainText("kept your promise");
+  await expect(page.getByRole("main")).toContainText("Back at the fair");
+});
+
 test("planned dates and a partner's return invitation resume offline", async ({
   page,
   context,

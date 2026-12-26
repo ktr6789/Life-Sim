@@ -1,6 +1,6 @@
 # Years Between handoff
 
-**26 December 2026 - M0 in progress**
+**27 December 2026 - M0 in progress**
 
 ## Fresh chat
 
@@ -44,7 +44,9 @@ Dating now varies by life. Try seeds 42 (immediate interest), 43 (friendship onl
 
 After starting a relationship, use Plan a date on a later birthday. You can still use the quick date instead. Try pottery at 20 after the spare-key decision. At the next available birthday your partner brings back the mug. See `src/dates.ts` and `e2e/romance.pw.ts` for prices, preferences and offline resumes.
 
-Check layout and installation on a physical phone. Next proposed relationship task under D44 is to give partners a voice when they feel neglected and let the player respond. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+If you start dating at 19 and spend no further time together, the age-23 housing decision goes first. At 24 the partner asks to reconnect. Establish a recurring Sunday breakfast, promise to make time this year or discuss ending the relationship. A missed promise leads to separation. See the journal reminder and `tests/romance.test.ts` for the annual and skip paths.
+
+Check layout and installation on a physical phone. Next proposed relationship task is to make ongoing relationship status and shared memories easier to see in People. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 

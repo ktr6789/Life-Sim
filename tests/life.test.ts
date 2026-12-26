@@ -83,6 +83,11 @@ it("skips quiet years exactly like annual play, stopping at decisions and retire
   for (const id of ["food", "host", "stay", "returnFair", "rest"])
     s = act(untilChoice(s), id);
   s = act(s, "date");
+  const check = act(s, "skipYears");
+  expect(check.age).toBe(34);
+  expect(check).toEqual(nextYear(s, 34));
+  expect(check.choice?.options["peer:ritual"]).toBeTruthy();
+  s = act(check, "peer:ritual");
   const request = act(s, "skipYears");
   expect(request.age).toBe(38);
   expect(request).toEqual(nextYear(s, 38));

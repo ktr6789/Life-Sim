@@ -127,3 +127,65 @@ it("a partner remembers the first planned date and offers a free follow-up once"
   const single = act(act(planned, "peer:breakup"), "peer:end");
   expect(act(single, "age").choice).toBeNull();
 });
+
+it("time together resets distance, and three quiet years prompt a partner conversation", () => {
+  const start = couple();
+  const chat = act(start, "peer:chat");
+  expect(act(chat, "age").people.peer.closeness).toBe(
+    chat.people.peer.closeness,
+  );
+  const walk = act(start, "peer:coast");
+  expect(act(walk, "age").people.peer.closeness).toBe(
+    walk.people.peer.closeness,
+  );
+  const quiet = act(act(start, "age"), "age");
+  expect(quiet.choice).toBeNull();
+  const moving = act(quiet, "age");
+  expect(moving.choice?.options.studio).toBeTruthy();
+  const check = act(act(moving, "stay"), "age");
+  expect(check.choice?.options["peer:ritual"]).toBeTruthy();
+  const together = act(check, "peer:ritual");
+  expect(together.energy).toBe(check.energy - 20);
+  expect(together.dating).toBe(true);
+  const fair = act(together, "age");
+  expect(fair.people.peer.closeness).toBe(together.people.peer.closeness);
+  expect(act(act(act(fair, "passFair"), "age"), "age").choice).toBeNull();
+});
+
+it("a partner can leave over a missed promise, while time together keeps it", () => {
+  let s = couple();
+  for (const id of ["age", "age", "age", "stay", "age"]) s = act(s, id);
+  const promise = act(s, "peer:promise");
+  expect(promise.choice).toBeNull();
+  const kept = act(act(promise, "peer:chat"), "age");
+  expect(kept.dating).toBe(true);
+  expect(kept.people.peer.trust).toBeGreaterThan(promise.people.peer.trust);
+  const missed = act(JSON.parse(JSON.stringify(promise)), "age");
+  expect(missed.dating).toBe(false);
+  expect(
+    missed.log.some((entry) => entry.text.includes("ended the relationship")),
+  ).toBe(true);
+  expect(missed.choice?.options.returnFair).toBeTruthy();
+  const later = act(missed, "returnFair");
+  expect(actions(later).date).toBeUndefined();
+  expect(actions(act(later, "toggle")).ask).toBeUndefined();
+  expect(actions(later)["peer:chat"]).toBeTruthy();
+});
+
+it("a pending promise stops multi-year skips and cancelling a split returns to the conversation", () => {
+  let s = act(start(42, "Jo", 18), "food");
+  for (let i = 0; i < 24 && s.age < 30; i++)
+    s = act(s, s.choice ? Object.keys(s.choice.options)[0] : "age");
+  const talk = act(act(act(s, "rest"), "date"), "skipYears");
+  expect(talk.age).toBe(34);
+  const confirm = act(talk, "peer:discussSplit");
+  expect(confirm.choice?.options["peer:end"]).toBeTruthy();
+  expect(act(confirm, "peer:resume")).toEqual(talk);
+  expect(act(confirm, "peer:end").dating).toBe(false);
+  const promise = act(talk, "peer:promise");
+  expect(act(promise, "skipYears")).toBe(promise);
+  const after = act(promise, "age");
+  expect(after.age).toBe(35);
+  expect(after.dating).toBe(false);
+  expect(act(after, "skipYears").age).toBe(38);
+});

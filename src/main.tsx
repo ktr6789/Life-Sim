@@ -23,6 +23,7 @@ import {
 } from "./life";
 import { resume, commit } from "./save";
 import { PeoplePanel } from "./PeoplePanel";
+import { partnerTime } from "./people";
 import "./style.css";
 
 function Face() {
@@ -205,6 +206,13 @@ function App() {
               <ArrowRight size={17} />
             </button>
           </section>
+        )}
+        {s.memories.includes("peer:promise") && !ended && (
+          <p role="status">
+            {partnerTime(s)
+              ? `You made time for ${s.people.peer.name} this year.`
+              : `Before your next birthday, talk to ${s.people.peer.name}, go on a date or share an activity in People. Otherwise your relationship will end.`}
+          </p>
         )}
         {canSkipYears(s) && (
           <div className="skip">

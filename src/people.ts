@@ -105,6 +105,70 @@ function datingInterest(s: Life) {
 }
 
 export const isEx = (s: Life) => s.memories.includes("peer:end");
+const distance = ["peer:apart1", "peer:apart2", "peer:apart3"];
+
+function endRelationship(s: Life, text: string) {
+  s.dating = false;
+  s.memories = s.memories.filter(
+    (key) =>
+      !distance.includes(key) &&
+      key !== "peer:promise" &&
+      key !== "peer:ritual",
+  );
+  s.memories.push("peer:end");
+  s.people.peer.closeness = clamp(s.people.peer.closeness - 15);
+  s.log.push({ age: s.age, text });
+}
+
+export function partnerTime(s: Life) {
+  return s.used.some(
+    (key) =>
+      key === "date" ||
+      key === "peer:chat" ||
+      Object.hasOwn(peerActivities, key),
+  );
+}
+
+export function partnerYear(s: Life) {
+  if (!s.dating || s.age === s.end || s.memories.includes("peer:ritual"))
+    return;
+  const together = partnerTime(s);
+  const index = s.memories.findIndex((key) => distance.includes(key));
+  const previous =
+    index < 0 ? -1 : distance.indexOf(s.memories.splice(index, 1)[0]);
+  if (s.memories.includes("peer:promise")) {
+    const peer = s.people.peer;
+    if (!together) {
+      endRelationship(
+        s,
+        `"I can't keep waiting for us to find time." ${peer.name} ended the relationship.`,
+      );
+      return;
+    }
+    s.memories = s.memories.filter((key) => key !== "peer:promise");
+    peer.trust = clamp(peer.trust + 8);
+    s.log.push({
+      age: s.age,
+      text: `${peer.name} noticed you kept your promise to make time together.`,
+    });
+  }
+  if (together) return;
+  s.people.peer.closeness = clamp(s.people.peer.closeness - 3);
+  s.memories.push(distance[Math.min(previous + 1, distance.length - 1)]);
+}
+
+export function partnerCheckIn(s: Life): Life["choice"] {
+  if (!s.dating || !s.memories.includes("peer:apart3")) return null;
+  return {
+    title: "Two separate lives",
+    text: `${s.people.peer.name} puts down the phone. "I miss us. Can we make time for each other? If another year goes by like this, I can't stay."`,
+    options: {
+      "peer:ritual": "Make Sunday breakfast a tradition (20 energy)",
+      "peer:promise": "Promise to make time before your next birthday",
+      "peer:discussSplit": "Discuss ending the relationship",
+    },
+  };
+}
 const closedToDating = (s: Life) =>
   isEx(s) || s.memories.includes("peer:friendsOnly");
 
@@ -389,23 +453,42 @@ export function interact(s: Life, command: string): boolean {
     }
     return true;
   }
-  if (command === "peer:breakup") {
+  if (command === "peer:ritual" || command === "peer:promise") {
+    s.memories = s.memories.filter((key) => !distance.includes(key));
+    s.memories.push(command);
+    if (command === "peer:promise") {
+      note(
+        `You promised to talk, go on a date or share an activity before your next birthday. ${s.people.peer.name} said they'd leave if nothing changed.`,
+      );
+      return true;
+    }
+    s.energy -= 20;
+    s.people.peer.closeness = clamp(s.people.peer.closeness + 8);
+    note(
+      `You and ${s.people.peer.name} set aside Sunday mornings. Even in busy years, there's time for toast and a second cup of tea.`,
+    );
+    return true;
+  }
+  if (command === "peer:breakup" || command === "peer:discussSplit") {
     s.choice = {
       title: "End the relationship?",
       text: `You can still spend time with ${s.people.peer.name} as friends, but you won't be able to date again in this life.`,
       options: {
-        "peer:cancel": "Stay together",
+        [command === "peer:discussSplit" ? "peer:resume" : "peer:cancel"]:
+          "Stay together",
         "peer:end": "Confirm breakup",
       },
     };
     return true;
   }
   if (command === "peer:cancel") return true;
+  if (command === "peer:resume") {
+    s.choice = partnerCheckIn(s);
+    return true;
+  }
   if (command === "peer:end") {
-    s.dating = false;
-    s.memories.push(command);
-    s.people.peer.closeness = clamp(s.people.peer.closeness - 15);
-    note(
+    endRelationship(
+      s,
       `You told ${s.people.peer.name} you wanted to end the relationship. It was a quiet walk home.`,
     );
     return true;
