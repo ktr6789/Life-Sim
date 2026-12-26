@@ -57,9 +57,20 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await choose("Skip quiet years", /One more play/);
   await button("Decide").click();
   await choose("Just go along for fun", /other people's games/);
+  await choose("Skip quiet years", /A shoebox of photos/);
+  await button("Decide").click();
+  await choose("Record the stories and promise to edit them", /recorded Mum/);
+  await page.reload();
+  await choose("Skip quiet years", /The reunion is tomorrow/);
+  await page.reload();
+  await button("Decide").click();
+  await choose(
+    "Stay up and finish the edit (40 energy)",
+    /shouting corrections/,
+  );
   await choose("Skip quiet years", /A familiar name/);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Ages 31–48" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ages 41–48" })).toBeVisible();
   await button("Decide").click();
   await choose("Coach the new organisers", /referee/);
   await choose("Skip quiet years", /You retired/);

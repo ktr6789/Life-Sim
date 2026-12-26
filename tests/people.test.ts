@@ -1,6 +1,33 @@
 import { expect, it } from "vitest";
 import { act, actions, start } from "../src/life";
 
+it("the closer parent follows up on a recording promise even after a reload", () => {
+  let s = act(act(start(42, "Jo", 18), "food"), "dad:time");
+  for (let i = 0; i < 30 && s.age < 38; i++)
+    s = act(s, s.choice ? Object.keys(s.choice.options)[0] : "age");
+  expect(s.choice?.options["dad:record"]).toBeTruthy();
+  const promised = act(s, "dad:record");
+  const follow = act(JSON.parse(JSON.stringify(promised)), "skipYears");
+  expect(follow.age).toBe(40);
+  expect(follow).toEqual(act(act(promised, "age"), "age"));
+  expect(act(follow, "mum:finish")).toBe(follow);
+  const kept = act(follow, "dad:finish");
+  const missed = act(follow, "dad:cancel");
+  expect(kept.energy).toBe(45);
+  expect(missed.energy).toBe(85);
+  expect(kept.people.dad.trust).toBeGreaterThan(s.people.dad.trust);
+  expect(missed.people.dad.trust).toBeLessThan(s.people.dad.trust);
+  expect(missed.people.mum).toEqual(s.people.mum);
+  expect(act(kept, "dad:finish")).toBe(kept);
+  expect(act(kept, "skipYears").choice?.options.mentor).toBeTruthy();
+  const remember = (life: typeof s) => {
+    const retired = act(act(act(life, "skipYears"), "mentor"), "skipYears");
+    return act(retired, "dad:remember").log.at(-1)?.text;
+  };
+  expect(remember(kept)).toContain("Dad's voice");
+  expect(remember(missed)).not.toContain("Dad's voice");
+});
+
 it("a peer can become a trusted friend without dating, and only after you meet", () => {
   const young = act(start(42, "Jo", 18), "trade");
   expect(act(young, "peer:chat")).toBe(young);

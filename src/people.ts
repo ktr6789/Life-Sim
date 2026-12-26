@@ -164,6 +164,32 @@ export function interact(s: Life, command: string): boolean {
   const who = id === "mum" ? "Mum" : "Dad";
   const person = s.people[id];
   switch (action) {
+    case "record":
+      person.closeness = clamp(person.closeness + 6);
+      s.memories.push(command);
+      note(
+        `You recorded ${who} telling stories about the old photos. You promised to edit the recordings for the next family reunion.`,
+      );
+      return true;
+    case "decline":
+      note(
+        `You told ${who} you couldn't take on the project. You spent the afternoon labelling photos together instead.`,
+      );
+      return true;
+    case "finish":
+      s.energy -= 40;
+      person.trust = clamp(person.trust + 10);
+      s.memories.push(command);
+      note(
+        `You edited late into the night. At the reunion, everyone went quiet for ${who}'s first story. By the third they were all shouting corrections.`,
+      );
+      return true;
+    case "cancel":
+      person.trust = clamp(person.trust - 12);
+      note(
+        `You gave ${who} the unedited recordings. "I wish you'd told me sooner. I could've asked someone else."`,
+      );
+      return true;
     case "advice":
       s.skill = clamp(s.skill + 5);
       person.closeness = clamp(person.closeness + 4);
@@ -177,6 +203,12 @@ export function interact(s: Life, command: string): boolean {
       return true;
     case "remember":
       s.mood = clamp(s.mood + 5);
+      if (s.memories.includes(id + ":finish")) {
+        note(
+          `You played the reunion recording. Before the first story, you heard ${who}'s voice asking if the little red light meant it was working.`,
+        );
+        return true;
+      }
       note(
         s.memories.includes(id + ":boats")
           ? `You floated a paper boat down the gutter, just like you used to with ${who}.`
@@ -262,6 +294,43 @@ export function interact(s: Life, command: string): boolean {
     return true;
   }
   return false;
+}
+
+export function familyRequest(s: Life): Life["choice"] {
+  if (s.age === 40) {
+    const id = (["mum", "dad"] as const).find((parent) =>
+      s.memories.includes(parent + ":record"),
+    );
+    if (!id) return null;
+    const who = id === "mum" ? "Mum" : "Dad";
+    return {
+      title: "The reunion is tomorrow",
+      text: `${who} texts you a photo of the speakers already set up in the hall. "How long will the stories run?" You still have hours of audio to cut down.`,
+      options: {
+        [id + ":finish"]: "Stay up and finish the edit (40 energy)",
+        [id + ":cancel"]: "Admit you won't have it ready",
+      },
+    };
+  }
+  if (s.age !== 38) return null;
+  const { mum, dad } = s.people;
+  const id =
+    mum.closeness === dad.closeness
+      ? s.seed % 2 === 0
+        ? "mum"
+        : "dad"
+      : mum.closeness > dad.closeness
+        ? "mum"
+        : "dad";
+  const who = id === "mum" ? "Mum" : "Dad";
+  return {
+    title: "A shoebox of photos",
+    text: `${who} calls. "I can still name everyone in these photos. Who else will remember them? Could you record me and put the stories together for the family reunion in two years?"`,
+    options: {
+      [id + ":record"]: "Record the stories and promise to edit them",
+      [id + ":decline"]: "Just help label the photos",
+    },
+  };
 }
 
 export function familyBirthday(s: Life) {

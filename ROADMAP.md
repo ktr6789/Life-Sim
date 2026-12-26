@@ -17,7 +17,7 @@
 
 **Already playable.** Primary and high school include five decisions. The fair can lead to paid work at 25, mentoring at 48 and a callback at 70. A new life can use a chosen name and a random seed. Later years support optional skips and grouped savings. The city and initial household are still fixed.
 
-**First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. Childhood includes family permission, pocket money, advice, secrets and apologies. Adult contact continues into later life. The game is available on GitHub Pages.
+**First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. Childhood includes family permission, pocket money, advice, secrets and apologies. At 38 a parent asks for help recording family stories. A promise brings a deadline at 40 and can change trust and later memories. The game is available on GitHub Pages.
 
 **Remaining work includes** portable backups, deeper job progression, varied family structures, autonomous contact, relationship and housing alternatives and more varied stories. The list below describes the whole target.
 

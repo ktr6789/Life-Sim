@@ -22,11 +22,13 @@ From 28 through 69, skipping quiet years repeats the ordinary birthday rules and
 
 Open People at birth to meet both parents. At age 8 try a night market outing with the cautious parent. In a separate life, compare keeping and sharing your friend's secret before offering the spare room. See `src/people.ts`, `src/PeoplePanel.tsx`, [simulation cases](tests/people.test.ts) and [offline keyboard checks](e2e/people.pw.ts). Contact IDs, financial limits, parent lifespans and effect sizes are prototype choices. The four contacts do not cover the full D34 and D40–D46 designs.
 
+At 38 the closer parent calls about a shoebox of photos (seed breaks ties). Offer to record the stories and skip to 40 for the reunion deadline. Finish the edit to hear that parent's voice in a later journal memory via People after their death. Labelling photos instead creates no obligation. The existing v3 choice and memories fields store the request and outcome. Earlier saves past the birthday do not get a retroactive request. In `src/life.ts#advance`, fixed choices take priority over `src/people.ts#familyRequest`. Keep their ages distinct until a queue is needed.
+
 ## Next task and checks
 
 The tracked `context.graph.json` links the confirmed deployment and relationship priorities to code. Query `@github-pages` or `@relationship-priority` in Context Graph. The generated `.context-graph/` cache stays ignored.
 
-Check the layout and installation on a physical phone. Next proposed relationship task under D133 is a parent or friend initiating a request with a later consequence. Decide how to interrupt quiet-year skips and handle another pending event. Start at `src/life.ts#advance`. With Context Graph installed, run `node "$env:USERPROFILE\.agents\skills\context-graph\scripts\graph.cjs" . context "src/people.ts#socialOptions" --depth 1 --limit 10 --budget 2000` in PowerShell. Keep the generated cache local. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
+Check layout and installation on a physical phone. Next proposed relationship task under D133 is a friend asking for help sharing their writing, taking account of earlier confidence, betrayal and repair. Keep the age-38 and age-40 family choices intact. See `tests/people.test.ts` for the two paths and `e2e/lifetime.pw.ts` for offline reloads. Portable save export and safe restore remain on the [M1 roadmap](ROADMAP.md).
 
 Automated coverage includes 50 seeded lives, repeated birthdays versus skips, a Chrome offline life from birth to 84 with no partner, starting again, v1 and v2 upgrades, recovery and 320 px keyboard checks with 200% text. See [the lifetime test](e2e/lifetime.pw.ts) and [known issues](KNOWN_ISSUES.md). Physical device installation, screen readers, storage pressure and balance remain unverified.
 
