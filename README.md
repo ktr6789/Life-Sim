@@ -8,6 +8,8 @@ Open the character profile for stats. From age 28, **Skip quiet years** advances
 
 To move a playable life, choose **Settings → Backups → Download backup**. Keep the JSON file private. It includes hidden journal entries in plain text. On the other device, back up any life you want to keep, then use **Choose backup file** in Backups. Check the name, age, pending decision and content setting before selecting **Replace and restore**. Close the panel to cancel. Use only trusted, unedited files.
 
+Try **Activities → Work on your game** across three years. A release pays you immediately. On the next free birthday after your first recorded release, a player asks for a visual signal at a railway crossing. Your reply appears in Shared memories.
+
 Tap the book beside **Years Between** to search the journal. Enter an age to find its year or the period covering it, or enter a phrase to find the first matching line in each period. Results show the newest years first. Choose **Latest entry** to return to the present. Hidden text stays out of search.
 
 After your life ends, **Life story** replaces Work. Revisit your career, home and memories with each person before replacing the save. Select **Download life story** here or on the New life confirmation screen to keep a plain text copy. It includes names and savings, excludes private journal entries and cannot restore a save. Starting again clears the in-game recap.

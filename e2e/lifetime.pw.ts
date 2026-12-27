@@ -161,7 +161,22 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").click();
   await expect(page.getByRole("dialog")).toContainText("relay");
   await choose("Run the event · earn $500", /earned \$500/);
-  await ageTo(25, 28);
+  for (const [index, detail] of [
+    /cardboard cyclists/,
+    /on a roof/,
+    /released a game/,
+  ].entries()) {
+    await button("Activities").click();
+    await choose(`Work on your game (${index + 1}/3)`, detail);
+    await ageTo(25 + index, 26 + index);
+  }
+  await expect(page.getByRole("main")).toContainText("A letter from a player");
+  await page.reload();
+  await button("Decide").press("Enter");
+  await choose(
+    "Invite the player to test a fix together (20 energy)",
+    /striped gate/,
+  );
   await choose("Skip quiet years", /One more play/);
   await button("Decide").click();
   await choose("Just go along for fun", /other people's games/);
@@ -238,6 +253,9 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(story).toContainText("edited recordings at the reunion");
   await expect(story).toContainText("spare key over breakfast");
   await expect(story).toContainText("washing-up roster");
+  await expect(story).toContainText(
+    "A player helped you test the striped gate.",
+  );
   await expect(story).toContainText("trivia team came second");
   const download = button("Download life story");
   await expect(download).toBeVisible({ timeout: 3000 });

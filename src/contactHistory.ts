@@ -35,6 +35,10 @@ export function contactUpdate(s: Life, id: Contact) {
 }
 
 const friendStories: Record<string, string> = {
+  "friend:release": "You released your first game together.",
+  "friend:visualCue": "You made the crossing bell visible to players.",
+  "friend:playtestCue": "A player helped you test the striped gate.",
+  "friend:passCue": "You kept a player's sketch of the crossing.",
   "friend:roster": "You put a washing-up roster on the fridge.",
   "friend:supper": "You took turns cooking and washing up.",
   "friend:leaveDishes": "You left your flatmate with a sink full of dishes.",

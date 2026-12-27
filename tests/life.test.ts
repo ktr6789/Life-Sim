@@ -117,6 +117,52 @@ it("the games night releases a finished project on its third step", () => {
   expect(release.log.at(-1)?.text).toContain("released a game");
   expect(release.cash).toBeGreaterThan(s.cash);
   expect(actions(release).game).toContain("1/3");
+  const letter = act(release, "skipYears");
+  expect(letter.age).toBe(31);
+  expect(letter).toEqual(act(release, "age"));
+  expect(letter.choice?.options["friend:playtestCue"]).toBeTruthy();
+  const test = act(JSON.parse(JSON.stringify(letter)), "friend:playtestCue");
+  expect(test.people.friend.closeness).toBeGreaterThan(
+    letter.people.friend.closeness,
+  );
+  expect(test.energy).toBe(letter.energy - 20);
+  expect(test.project).toBe(0);
+  expect(act(test, "friend:playtestCue")).toBe(test);
+  const cue = act(letter, "friend:visualCue");
+  expect(cue.skill).toBeGreaterThan(letter.skill);
+  expect(cue.energy).toBe(letter.energy - 20);
+  const pass = act(letter, "friend:passCue");
+  expect(pass.energy).toBe(letter.energy);
+  expect(act(pass, "age").choice).toBeNull();
+  let sequel = test;
+  for (const id of ["game", "age", "game", "age", "game", "age"])
+    sequel = act(sequel, id);
+  expect(sequel.age).toBe(34);
+  expect(sequel.choice).toBeNull();
+  expect(
+    sequel.memories.filter((key) => key === "friend:release"),
+  ).toHaveLength(1);
+});
+
+it("a release waits for the housing decision before bringing player feedback", () => {
+  let s = act(start(42, "Jo", 18), "food");
+  for (const id of [
+    "age",
+    "age",
+    "host",
+    "game",
+    "age",
+    "game",
+    "age",
+    "game",
+    "age",
+  ])
+    s = act(s, id);
+  expect(s.age).toBe(23);
+  expect(s.choice?.options.studio).toBeTruthy();
+  expect(
+    act(act(s, "studio"), "age").choice?.options["friend:visualCue"],
+  ).toBeTruthy();
 });
 
 it("skips quiet years exactly like annual play, stopping at decisions and retirement", () => {

@@ -20,7 +20,11 @@ import {
   familyRequest,
   marketCheckIn,
 } from "./relationships/parents";
-import { writingRequest, reviewOffer } from "./relationships/friendship";
+import {
+  writingRequest,
+  reviewOffer,
+  playerFeedback,
+} from "./relationships/friendship";
 
 export type Choice = {
   title: string;
@@ -214,11 +218,18 @@ function recordSavings(s: Life, amount: number) {
 function workOnGame(s: Life) {
   s.project++;
   if (s.project < 3) {
-    note(s, "You designed a level with " + s.people.friend.name + ".");
+    const name = s.people.friend.name;
+    note(
+      s,
+      s.project === 1
+        ? `You designed a level with ${name}. By midnight the kitchen table was covered in paper ramps and tiny cardboard cyclists.`
+        : `${name} tested your last jump. The cyclist landed on a roof. You left it in as a shortcut.`,
+    );
     return;
   }
   const sales = 500 + s.skill * 50 + s.people.friend.trust * 10;
   s.cash += sales;
+  if (!s.memories.includes("friend:release")) s.memories.push("friend:release");
   note(
     s,
     `You released a game with ${s.people.friend.name}. Your cut was ${money(sales)}.`,
@@ -382,7 +393,8 @@ function advance(s: Life) {
       returnInvitation(s) ??
       dinnerInvitation(s) ??
       activityInvitation(s) ??
-      reviewOffer(s);
+      reviewOffer(s) ??
+      playerFeedback(s);
 }
 export function canSkipYears(s: Life) {
   return (

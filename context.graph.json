@@ -19,6 +19,8 @@
     ["@journal", "covers", "src/JournalSearch.tsx#JournalSearch"],
     ["@journal", "covers", "src/life.ts#display"],
     ["@housing", "covers", "src/relationships/shared.ts#currentHousing"],
+    ["@friendship", "covers", "src/life.ts#workOnGame"],
+    ["@friendship", "covers", "src/relationships/friendship.ts#playerFeedback"],
     ["@friendship", "covers", "src/relationships/friendship.ts#kitchenMemory"],
     ["@housing", "covers", "src/life.ts#housingOptions"],
     ["@housing", "covers", "src/life.ts#housingPreview"],

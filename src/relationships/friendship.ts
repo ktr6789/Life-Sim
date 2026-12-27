@@ -303,6 +303,29 @@ export function interactFriend(s: Life, command: string): boolean {
   }
   if (id === "friend") {
     switch (action) {
+      case "visualCue":
+      case "playtestCue":
+      case "passCue":
+        s.memories.push(command);
+        if (action === "passCue") {
+          note(
+            `You and ${friend.name} wrote back to say you couldn't promise an update. You kept the player's sketch.`,
+          );
+          return true;
+        }
+        s.energy -= 20;
+        if (action === "visualCue") {
+          s.skill = clamp(s.skill + 5);
+          note(
+            `You drew a swinging bell above the crossing. With the sound off, ${friend.name} braked just in time.`,
+          );
+        } else {
+          friend.closeness = clamp(friend.closeness + 8);
+          note(
+            `You and ${friend.name} tested two signals with the player. “Keep the striped gate. I can see it even when I'm watching the road.” You shipped the fix that night.`,
+          );
+        }
+        return true;
       case "chores":
         s.choice = {
           title: "The last clean mug",
@@ -456,6 +479,22 @@ export function interactFriend(s: Life, command: string): boolean {
   }
   return false;
 }
+export function playerFeedback(s: Life): Life["choice"] {
+  if (!s.memories.includes("friend:release")) return null;
+  const options = {
+    "friend:visualCue": "Animate the warning bell (20 energy)",
+    "friend:playtestCue":
+      "Invite the player to test a fix together (20 energy)",
+    "friend:passCue": "Explain you can't make an update",
+  };
+  if (Object.keys(options).some((key) => s.memories.includes(key))) return null;
+  return {
+    title: "A letter from a player",
+    text: `${s.people.friend.name} forwards a sketch of the railway crossing in your game. “I can't hear the bell, so I never know when to stop my bike. Could you give me something to watch for?”`,
+    options,
+  };
+}
+
 export function reviewOffer(s: Life): Life["choice"] {
   if (
     !s.memories.includes("review:pending") ||
