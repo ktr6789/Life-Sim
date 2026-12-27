@@ -174,6 +174,9 @@ test("Work explains the next review, training and a successful promotion", async
   await button("Work").click();
   await expect(work).toContainText("Your skills meet the target");
   await button("Ask for a promotion").click();
+  await expect(page.getByRole("main")).toContainText(
+    "Your new role is Shift leader",
+  );
   await page.reload();
   await button("Work").click();
   await expect(work).toContainText("Café manager");
