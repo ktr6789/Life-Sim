@@ -31,6 +31,42 @@ it("a guest can offer housing years later, provided you kept in touch", () => {
     expect(act(moved, "age").cash).toBe(s.cash + 12 * (s.pay - rent));
   }
 });
+it("housing comparisons are free and a confirmed move changes the next year's costs", () => {
+  let s = act(start(42, "Arun", 18), "food");
+  for (const command of ["age", "age", "host", "age", "age", "age", "studio"])
+    s = act(s, command);
+  expect(act(s, "move")).toBe(s);
+  const renter = act(s, "age");
+  const compare = act(renter, "move");
+  expect(compare.choice?.options.studio).toBeUndefined();
+  expect(compare.choice?.options.share).toBeTruthy();
+  expect(compare.choice?.options.stay).toBeTruthy();
+  expect(act(compare, "cancelMove")).toEqual(renter);
+  const moved = act(JSON.parse(JSON.stringify(compare)), "share");
+  expect(moved.home).toBe("Flat with Maya");
+  expect(moved.energy).toBe(renter.energy - 20);
+  expect(moved.cash).toBe(renter.cash);
+  expect(act(moved, "move")).toBe(moved);
+  const next = act(moved, "age");
+  expect(next.cash).toBe(renter.cash + 12 * (renter.pay - 1900));
+  const again = act(act(next, "passFair"), "move");
+  expect(again.choice?.options.share).toBeUndefined();
+  expect(act(again, "stay").home).toBe("Family home");
+  const hurt = act(act(renter, "friend:talk"), "friend:betray");
+  expect(act(hurt, "move").choice?.options.share).toBeUndefined();
+  const tired = ["run", "game", "practice", "visit"].reduce(act, renter);
+  expect(tired.energy).toBeLessThan(20);
+  expect(act(tired, "move")).toBe(tired);
+  let retired = renter;
+  for (let i = 0; i < 70 && retired.age < 65; i++)
+    retired = act(
+      retired,
+      retired.choice ? Object.keys(retired.choice.options)[0] : "age",
+    );
+  expect(retired.age).toBe(65);
+  expect(act(retired, "move").choice?.options.stay).toBeUndefined();
+});
+
 it("requires opt-in and mutual agreement, and hides past entries when off", () => {
   let s = act(act(act(start(42, "Arun", 18), "trade"), "age"), "date");
   expect(act(s, "ask")).toBe(s);

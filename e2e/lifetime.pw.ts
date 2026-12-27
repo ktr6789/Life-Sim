@@ -126,7 +126,21 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   );
   await expect(page.getByRole("dialog")).toContainText("$39,600");
   await button("Close").click();
-  await ageTo(23, 25);
+  await ageTo(23, 24);
+  await button("Assets").click();
+  await button("Compare homes").press("Enter");
+  await expect(page.getByRole("dialog")).toHaveAccessibleName("Compare homes");
+  await expect(share).toHaveCount(0);
+  await page.reload();
+  await button("Decide").press("Enter");
+  await choose("Rent a studio · $3,000/mo", /Monthly living costs are \$3,000/);
+  await button("Assets").click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "$2,200 left each month",
+  );
+  await expect(button("Compare homes")).toHaveCount(0);
+  await button("Close").click();
+  await ageTo(24, 25);
   await button("Decide").click();
   await expect(page.getByRole("dialog")).toContainText("relay");
   await choose("Run the event · earn $500", /earned \$500/);
@@ -197,7 +211,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(story).toContainText("Arun Das");
   await expect(story).toContainText("84 years");
   await expect(story).toContainText("Electrician");
-  await expect(story).toContainText("Flat with Maya");
+  await expect(story).toContainText("Studio");
   await expect(story).toContainText("edited recordings at the reunion");
   await expect(story).toContainText("spare key over breakfast");
   await expect(story).toContainText("trivia team came second");

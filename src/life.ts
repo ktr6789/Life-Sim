@@ -185,6 +185,20 @@ export function housingPreview(s: Life, action: string) {
     return null;
   return monthlyBalance(s, action);
 }
+
+function housingOptions(s: Life) {
+  const options: Record<string, string> = {};
+  const current = currentHousing(s);
+  if (current !== "share" && s.helped && s.people.friend.trust >= 60)
+    options.share = `Move in with ${s.people.friend.name} · ${money(livingCosts.share)}/mo`;
+  if (current !== "studio")
+    options.studio = `Rent a studio · ${money(livingCosts.studio)}/mo`;
+  const familyAvailable =
+    s.age < Math.max(s.people.mum.lostAt, s.people.dad.lostAt);
+  if (s.age === 23 || (current !== "stay" && familyAvailable))
+    options.stay = `Move with family · ${money(livingCosts.stay)}/mo`;
+  return options;
+}
 function note(s: Life, text: string) {
   s.log.push({ age: s.age, text });
 }
@@ -309,23 +323,17 @@ function advance(s: Life) {
       },
     };
   if (s.age === 23) {
-    const share: Record<string, string> = {};
-    if (s.helped && s.people.friend.trust >= 60)
-      share.share = `Move in with ${s.people.friend.name} · ${money(livingCosts.share)}/mo`;
+    const options = housingOptions(s);
     s.choice = {
       title: "Moving out",
       text:
         "Your family is downsizing." +
-        (share.share
+        (options.share
           ? " " +
             s.people.friend.name +
             " remembers the spare room and offers you one in return."
           : ""),
-      options: {
-        ...share,
-        studio: `Rent a studio · ${money(livingCosts.studio)}/mo`,
-        stay: `Move with family · ${money(livingCosts.stay)}/mo`,
-      },
+      options,
     };
   }
   if (s.age === 25) {
@@ -535,9 +543,15 @@ export function act(prev: Life, id: string): Life {
           "You helped " + s.people.friend.name + " find a short-term rental.",
         );
         break;
+      case "cancelMove":
+        return s;
       case "share":
       case "stay":
       case "studio":
+        if (prev.choice.options.cancelMove) {
+          s.used.push("move");
+          s.energy -= 20;
+        }
         s.home =
           id === "stay"
             ? "Family home"
@@ -626,6 +640,14 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "move") {
+      s.choice = {
+        title: "Compare homes",
+        text: `Your current home costs ${money(cost(s))} a month. Moving takes 20 energy. You can move once a year.`,
+        options: { ...housingOptions(s), cancelMove: "Keep my current home" },
+      };
+      return s;
+    }
     if (id === "peer:plan") {
       s.choice = datePlans(s);
       return s;
@@ -711,6 +733,8 @@ export function actions(s: Life) {
   if (s.choice || s.age >= s.end) return options;
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   if (s.age < 5 || s.energy < 20) return options;
+  if (s.age > 23 && Object.keys(housingOptions(s)).length)
+    options.move = "Compare homes";
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
   if (s.age >= 18 && s.age < retirementAge) {
     if (s.skill < 100) options.practice = "Take a course";

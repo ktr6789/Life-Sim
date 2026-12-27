@@ -246,7 +246,11 @@ function App() {
       set(saved);
       notify("");
       if (id !== "toggle")
-        open(panel === "People" && next.choice ? "Decision" : "");
+        open(
+          (panel === "People" || id === "move") && next.choice
+            ? "Decision"
+            : "",
+        );
     } catch (e) {
       notify(
         "Change not saved. " +
@@ -529,6 +533,7 @@ function App() {
                       Annual savings · {money(monthlyBalance(s) * 12)}
                     </p>
                   )}
+                  {options.move && buttons(["move"])}
                 </>
               )}
             </>
