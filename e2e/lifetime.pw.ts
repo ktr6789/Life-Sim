@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("finish an offline life from birth, carrying the fair to retirement and starting again", async ({
   page,
@@ -165,6 +166,21 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(story).toContainText("edited recordings at the reunion");
   await expect(story).toContainText("spare key over breakfast");
   await expect(story).toContainText("trivia team came second");
+  const download = button("Download life story");
+  await expect(download).toBeVisible({ timeout: 3000 });
+  const exportStory = async () => {
+    const pending = page.waitForEvent("download");
+    await download.press("Enter");
+    const file = await pending;
+    expect(file.suggestedFilename()).toMatch(/\.txt$/);
+    return readFile(await file.path(), "utf8");
+  };
+  const text = await exportStory();
+  expect(text).toContain("Arun Das");
+  expect(text).toContain("Electrician");
+  expect(text).toContain("edited recordings at the reunion");
+  expect(text).not.toContain("You died peacefully");
+  expect(text).not.toContain("Download life story");
   expect(await story.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -172,10 +188,15 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(button("Life story")).toBeFocused();
   await button("New life").click();
   await page.getByLabel("Your name").fill("Jo");
+  expect(await exportStory()).toBe(text);
+  await expect(page.getByLabel("Your name")).toHaveValue("Jo");
   await button("Replace and start again").click();
   await expect(button("Start school at 5")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Jo", { exact: true })).toBeVisible();
   await expect(button("Life story")).toHaveCount(0);
+  await button("Settings").click();
+  await button("New life").click();
+  await expect(download).toHaveCount(0);
   await expect(page.getByText(/class roll/)).toHaveCount(0);
 });

@@ -23,7 +23,7 @@ import {
 } from "./life";
 import { resume, commit } from "./save";
 import { PeoplePanel } from "./PeoplePanel";
-import { LifeStory } from "./LifeStory";
+import { LifeStory, StoryDownload } from "./LifeStory";
 import { promiseReminder } from "./contactHistory";
 import "./style.css";
 
@@ -423,6 +423,7 @@ function App() {
                   );
               }}
             >
+              {ended && <StoryDownload life={s} />}
               <p>This replaces {s.name}’s life and journal.</p>
               <label>
                 Your name

@@ -19,6 +19,7 @@
     ],
     ["@life-story", "covers", "src/LifeStory.tsx#LifeStory"],
     ["@life-story", "covers", "src/life.ts#careerPath"],
+    ["@life-story", "covers", "src/LifeStory.tsx#StoryDownload"],
     ["@github-pages", "covers", "src/main.tsx#useUpdates"
     ],
     [
