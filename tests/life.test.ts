@@ -20,6 +20,16 @@ it("a guest can offer housing years later, provided you kept in touch", () => {
   for (let i = 0; i < 3; i++) s = act(s, "age");
   expect(s.choice?.options.share).toBeTruthy();
   expect(act(s, "share").home).toContain(s.people.friend.name);
+  for (const [choice, rent] of [
+    ["share", 1900],
+    ["studio", 3000],
+    ["stay", 950],
+  ] as const) {
+    const moved = act(s, choice);
+    expect(moved.cash).toBe(s.cash);
+    expect(cost(moved)).toBe(rent);
+    expect(act(moved, "age").cash).toBe(s.cash + 12 * (s.pay - rent));
+  }
 });
 it("requires opt-in and mutual agreement, and hides past entries when off", () => {
   let s = act(act(act(start(42, "Arun", 18), "trade"), "age"), "date");

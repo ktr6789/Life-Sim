@@ -7,6 +7,7 @@
     "peer": "Adult friendships, activities and invitations.",
     "romance": "Dating interest, dates, partner time and separation.",
     "backups": "Offline download, preview and confirmed restore of a playable life.",
+    "housing": "Housing offers, recurring living costs and savings previews.",
     "careers": "Qualification, career progression and promotion guidance in Work.",
     "life-story": "End-of-life career, home and shared memories from the current save.",
     "people-panel": "Contact list, current reminders and recorded shared memories.",
@@ -14,6 +15,9 @@
     "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
   },
   "links": [
+    ["@housing", "covers", "src/life.ts#housingPreview"],
+    ["@housing", "covers", "src/life.ts#monthlyBalance"],
+    ["@housing", "covers", "src/main.tsx#balanceLabel"],
     ["@careers", "covers", "src/main.tsx#WorkOutlook"],
     ["@careers", "covers", "src/life.ts#nextRole"],
     ["@careers", "covers", "src/life.ts#reviewTarget"],

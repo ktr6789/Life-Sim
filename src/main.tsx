@@ -16,6 +16,8 @@ import {
   actions,
   canSkipYears,
   cost,
+  housingPreview,
+  monthlyBalance,
   display,
   money,
   nextRole,
@@ -153,6 +155,12 @@ function useUpdates() {
   return { update, settings };
 }
 
+function balanceLabel(amount: number) {
+  return amount < 0
+    ? money(-amount) + " short each month"
+    : money(amount) + " left each month";
+}
+
 function WorkOutlook({ life }: { life: Life }) {
   if (life.age >= retirementAge) return <p>{careerPath(life).join(" → ")}</p>;
   const role = nextRole(life);
@@ -253,12 +261,28 @@ function App() {
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
     return available.length ? (
-      available.map((k) => (
-        <button className="row" key={k} onClick={() => play(k)}>
-          {labels[k]}
-          <ArrowRight size={17} />
-        </button>
-      ))
+      available.map((k) => {
+        const preview = housingPreview(s, k);
+        return (
+          <button
+            className="row"
+            key={k}
+            onClick={() => play(k)}
+            aria-label={preview === null ? undefined : labels[k]}
+            aria-describedby={preview === null ? undefined : "budget-" + k}
+          >
+            {preview === null ? (
+              labels[k]
+            ) : (
+              <span>
+                {labels[k]}
+                <small id={"budget-" + k}>{balanceLabel(preview)}</small>
+              </span>
+            )}
+            <ArrowRight size={17} />
+          </button>
+        );
+      })
     ) : (
       <p>
         {ended
@@ -499,7 +523,11 @@ function App() {
                   </p>
                   <p>Income · {money(s.pay)} per month</p>
                   {s.pay > 0 && (
-                    <p>Annual savings · {money((s.pay - cost(s)) * 12)}</p>
+                    <p className="contact-update">
+                      {balanceLabel(monthlyBalance(s))}
+                      <br />
+                      Annual savings · {money(monthlyBalance(s) * 12)}
+                    </p>
                   )}
                 </>
               )}

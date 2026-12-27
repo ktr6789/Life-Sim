@@ -103,7 +103,29 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Close").click();
   await ageTo(21, 23);
   await button("Decide").click();
-  await choose("Move in with Maya · $1,900/mo", /settled into/);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const largeText = await page.addStyleTag({ content: "html{font-size:200%}" });
+  const housing = page.getByRole("dialog");
+  expect(await housing.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  const share = button("Move in with Maya · $1,900/mo");
+  await expect(share).toHaveAccessibleDescription("$3,300 left each month");
+  await expect(button("Rent a studio · $3,000/mo")).toHaveAccessibleDescription(
+    "$2,200 left each month",
+  );
+  await expect(
+    button("Move with family · $950/mo"),
+  ).toHaveAccessibleDescription("$4,250 left each month");
+  await share.press("Enter");
+  await expect(page.getByRole("main")).toContainText("settled into");
+  await largeText.evaluate((el) => el.remove());
+  await button("Assets").click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "$3,300 left each month",
+  );
+  await expect(page.getByRole("dialog")).toContainText("$39,600");
+  await button("Close").click();
   await ageTo(23, 25);
   await button("Decide").click();
   await expect(page.getByRole("dialog")).toContainText("relay");

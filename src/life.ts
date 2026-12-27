@@ -165,14 +165,26 @@ export function nextRole(s: Life) {
   };
 }
 
-export const cost = (s: Life) =>
-  s.age < 18
-    ? 0
-    : s.home === "Family home"
-      ? 950
-      : s.home === "Studio"
-        ? 3000
-        : 1900;
+const livingCosts = { stay: 950, studio: 3000, share: 1900 };
+type Housing = keyof typeof livingCosts;
+
+function currentHousing(s: Life): Housing {
+  if (s.home === "Family home") return "stay";
+  if (s.home === "Studio") return "studio";
+  return "share";
+}
+
+export const cost = (s: Life, housing = currentHousing(s)) =>
+  s.age < 18 ? 0 : livingCosts[housing];
+
+export const monthlyBalance = (s: Life, housing?: Housing) =>
+  s.pay - cost(s, housing);
+
+export function housingPreview(s: Life, action: string) {
+  if (action !== "stay" && action !== "studio" && action !== "share")
+    return null;
+  return monthlyBalance(s, action);
+}
 function note(s: Life, text: string) {
   s.log.push({ age: s.age, text });
 }
@@ -234,7 +246,7 @@ function advance(s: Life) {
     s.choice = year.choice ?? marketCheckIn(s);
     return;
   }
-  const net = s.pay - cost(s);
+  const net = monthlyBalance(s);
   s.cash += 12 * net;
   s.age++;
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
@@ -299,7 +311,7 @@ function advance(s: Life) {
   if (s.age === 23) {
     const share: Record<string, string> = {};
     if (s.helped && s.people.friend.trust >= 60)
-      share.share = "Move in with " + s.people.friend.name + " · $1,900/mo";
+      share.share = `Move in with ${s.people.friend.name} · ${money(livingCosts.share)}/mo`;
     s.choice = {
       title: "Moving out",
       text:
@@ -311,8 +323,8 @@ function advance(s: Life) {
           : ""),
       options: {
         ...share,
-        studio: "Rent a studio · $3,000/mo",
-        stay: "Move with family · $950/mo",
+        studio: `Rent a studio · ${money(livingCosts.studio)}/mo`,
+        stay: `Move with family · ${money(livingCosts.stay)}/mo`,
       },
     };
   }
