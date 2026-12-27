@@ -126,6 +126,17 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   );
   await expect(page.getByRole("dialog")).toContainText("$39,600");
   await button("Close").click();
+  await button("People").press("Enter");
+  await page
+    .getByRole("button", { name: /School friend.*Flatmate/ })
+    .press("Enter");
+  await button("Talk about chores").press("Enter");
+  await expect(page.getByRole("dialog")).toHaveAccessibleName(
+    "The last clean mug",
+  );
+  await page.reload();
+  await button("Decide").press("Enter");
+  await choose("Make a washing-up roster", /fridge door/);
   await ageTo(23, 24);
   await button("Assets").click();
   await button("Compare homes").press("Enter");
@@ -139,6 +150,12 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
     "$2,200 left each month",
   );
   await expect(button("Compare homes")).toHaveCount(0);
+  await button("Close").click();
+  await button("People").click();
+  await expect(
+    page.getByRole("button", { name: /School friend/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Flatmate/ })).toHaveCount(0);
   await button("Close").click();
   await ageTo(24, 25);
   await button("Decide").click();
@@ -214,6 +231,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(story).toContainText("Studio");
   await expect(story).toContainText("edited recordings at the reunion");
   await expect(story).toContainText("spare key over breakfast");
+  await expect(story).toContainText("washing-up roster");
   await expect(story).toContainText("trivia team came second");
   const download = button("Download life story");
   await expect(download).toBeVisible({ timeout: 3000 });

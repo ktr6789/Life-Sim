@@ -1,6 +1,40 @@
 import { expect, it } from "vitest";
 import { act, actions, start } from "../src/life";
 
+it("only flatmates can settle the dishes, and the agreement shapes later catch-ups", () => {
+  let s = act(start(42, "Jo", 18), "food");
+  for (const id of ["age", "age", "host", "age", "age", "age"]) s = act(s, id);
+  const studio = act(s, "studio");
+  expect(act(studio, "friend:chores")).toBe(studio);
+  const flat = act(s, "share");
+  const talk = act(flat, "friend:chores");
+  expect(talk.choice?.options["friend:roster"]).toBeTruthy();
+  expect(talk.energy).toBe(flat.energy - 20);
+  const roster = act(JSON.parse(JSON.stringify(talk)), "friend:roster");
+  expect(roster.energy).toBe(talk.energy);
+  expect(roster.people.friend.trust).toBeGreaterThan(flat.people.friend.trust);
+  const later = act(roster, "age");
+  expect(act(later, "friend:chores")).toBe(later);
+  expect(act(later, "visit").log.at(-1)?.text).toContain("roster");
+  const moved = act(act(later, "move"), "studio");
+  expect(act(moved, "visit").log.at(-1)?.text).not.toContain("roster");
+  const cook = act(talk, "friend:supper");
+  expect(cook.people.friend.closeness).toBeGreaterThan(
+    flat.people.friend.closeness,
+  );
+  expect(act(cook, "visit").log.at(-1)?.text).toContain("soup");
+  const mess = act(talk, "friend:leaveDishes");
+  expect(mess.people.friend.trust).toBeLessThan(flat.people.friend.trust);
+  expect(act(mess, "visit").people.friend).toEqual(mess.people.friend);
+  const alone = act(act(act(mess, "age"), "move"), "studio");
+  expect(act(alone, "friend:washUp")).toBe(alone);
+  const clean = act(mess, "friend:washUp");
+  expect(clean.people.friend.trust).toBeGreaterThan(mess.people.friend.trust);
+  expect(act(act(clean, "age"), "friend:washUp").log).toEqual(
+    act(clean, "age").log,
+  );
+});
+
 it("the closer parent follows up on a recording promise even after a reload", () => {
   let s = act(act(start(42, "Jo", 18), "food"), "dad:time");
   for (let i = 0; i < 30 && s.age < 38; i++)

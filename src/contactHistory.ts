@@ -35,6 +35,10 @@ export function contactUpdate(s: Life, id: Contact) {
 }
 
 const friendStories: Record<string, string> = {
+  "friend:roster": "You put a washing-up roster on the fridge.",
+  "friend:supper": "You took turns cooking and washing up.",
+  "friend:leaveDishes": "You left your flatmate with a sink full of dishes.",
+  "friend:washUp": "You apologised and cleaned the kitchen.",
   "friend:geocache": "You left a bottle cap medal in a harbour cache.",
   "friend:stairs": "You both claimed victory at the library steps.",
   "friend:market": "A tape measure settled the mandarin rematch.",

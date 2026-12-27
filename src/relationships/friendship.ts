@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { clamp } from "./shared";
+import { clamp, currentHousing } from "./shared";
 type Outing = {
   id: string;
   label: string;
@@ -82,8 +82,24 @@ const outings: Outing[] = [
   },
 ];
 
+function kitchenMemory(s: Life) {
+  if (currentHousing(s) !== "share") return;
+  return [
+    "friend:washUp",
+    "friend:leaveDishes",
+    "friend:roster",
+    "friend:supper",
+  ].find((key) => s.memories.includes(key));
+}
+
 export function friendOptions(s: Life) {
   const options: Record<string, string> = {};
+  if (currentHousing(s) === "share") {
+    const memory = kitchenMemory(s);
+    if (!memory) options["friend:chores"] = "Talk about chores";
+    if (memory === "friend:leaveDishes")
+      options["friend:washUp"] = "Apologise and clean the kitchen";
+  }
   if (
     !s.used.includes("visit") &&
     !outings.some((o) => s.used.includes(o.id))
@@ -257,6 +273,25 @@ export function interactFriend(s: Life, command: string): boolean {
         `You split a mandarin with ${friend.name} and tried to get the peel off in one piece.`,
       );
     case "visit": {
+      switch (kitchenMemory(s)) {
+        case "friend:roster":
+          return catchUp(
+            `You found a new job on the roster. “Choose the washing-up music.” ${friend.name} handed you the speaker.`,
+          );
+        case "friend:supper":
+          return catchUp(
+            `You and ${friend.name} made soup from everything left in the fridge. Neither of you could remember buying the fennel.`,
+          );
+        case "friend:leaveDishes":
+          note(
+            `${friend.name} looked at the sink. “Can we sort the dishes out first?”`,
+          );
+          return true;
+        case "friend:washUp":
+          return catchUp(
+            `You washed, ${friend.name} dried, and you kept talking long after the last plate was put away.`,
+          );
+      }
       const visits = [
         `You made dumplings with ${friend.name} and took the leftovers home.`,
         `You and ${friend.name} walked to the shops for milk and took the long way back.`,
@@ -268,6 +303,45 @@ export function interactFriend(s: Life, command: string): boolean {
   }
   if (id === "friend") {
     switch (action) {
+      case "chores":
+        s.choice = {
+          title: "The last clean mug",
+          text: `${friend.name} is eating cereal out of a mug. “Every bowl we own is in the sink. Can we work something out?”`,
+          options: {
+            "friend:roster": "Make a washing-up roster",
+            "friend:supper": "Take turns cooking and washing up",
+            "friend:leaveDishes": "Leave the dishes for them",
+          },
+        };
+        return true;
+      case "roster":
+        s.memories.push(command);
+        friend.trust = clamp(friend.trust + 8);
+        note(
+          `You pinned a roster to the fridge door. ${friend.name} drew a tiny crown beside the person on weekend duty.`,
+        );
+        return true;
+      case "supper":
+        s.memories.push(command);
+        friend.closeness = clamp(friend.closeness + 8);
+        note(
+          `You cooked dinner while ${friend.name} tackled the sink. Tomorrow you swap jobs.`,
+        );
+        return true;
+      case "leaveDishes":
+        s.memories.push(command);
+        friend.trust = clamp(friend.trust - 10);
+        note(
+          `You went out. When you got back, ${friend.name} had washed one bowl and put it in their room.`,
+        );
+        return true;
+      case "washUp":
+        s.memories.push(command);
+        friend.trust = clamp(friend.trust + 6);
+        note(
+          `You scrubbed the kitchen and apologised to ${friend.name}. The missing bowl was back in the cupboard by morning.`,
+        );
+        return true;
       case "rehearseReview":
       case "passReview":
         s.memories = s.memories.filter((key) => key !== "review:pending");

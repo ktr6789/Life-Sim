@@ -3,7 +3,12 @@ import { ArrowRight } from "lucide-react";
 import { socialOptions } from "./people";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
-import { contacts, known, type Contact } from "./relationships/shared";
+import {
+  contacts,
+  currentHousing,
+  known,
+  type Contact,
+} from "./relationships/shared";
 import type { Life } from "./life";
 import { contactUpdate, sharedMemories } from "./contactHistory";
 
@@ -23,7 +28,10 @@ export function PeoplePanel({ life, buttons }: Props) {
   }, [selected]);
   const role = (id: Contact) => {
     if (id === "mum" || id === "dad") return id === "mum" ? "Mum" : "Dad";
-    if (id === "friend") return "School friend";
+    if (id === "friend")
+      return currentHousing(life) === "share"
+        ? "School friend · Flatmate"
+        : "School friend";
     if (isEx(life))
       return closeToPeer(life) ? "Ex-partner and friend" : "Ex-partner";
     return life.dating

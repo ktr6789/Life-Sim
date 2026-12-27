@@ -1,6 +1,11 @@
 import type { Life } from "../life";
 export const contacts = ["mum", "dad", "friend", "peer"] as const;
 export type Contact = (typeof contacts)[number];
+export function currentHousing(s: Life) {
+  if (s.home === "Family home") return "stay";
+  if (s.home === "Studio") return "studio";
+  return "share";
+}
 type Person = { name: string; closeness: number; trust: number };
 type Parent = Person & { strict: boolean; lostAt: number };
 export type People = { mum: Parent; dad: Parent; friend: Person; peer: Person };

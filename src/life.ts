@@ -3,6 +3,7 @@ import { datePlans, finishDate, returnInvitation } from "./dates";
 import { socialOptions, interact } from "./people";
 import {
   contacts,
+  currentHousing,
   createPeople,
   clamp,
   type People,
@@ -168,13 +169,7 @@ export function nextRole(s: Life) {
 const livingCosts = { stay: 950, studio: 3000, share: 1900 };
 type Housing = keyof typeof livingCosts;
 
-function currentHousing(s: Life): Housing {
-  if (s.home === "Family home") return "stay";
-  if (s.home === "Studio") return "studio";
-  return "share";
-}
-
-export const cost = (s: Life, housing = currentHousing(s)) =>
+export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
   s.age < 18 ? 0 : livingCosts[housing];
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
