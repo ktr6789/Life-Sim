@@ -142,6 +142,10 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").click();
   await choose("Coach the new organisers", /referee/);
   await choose("Skip quiet years", /You retired/);
+  await button("People").click();
+  await page.getByRole("button", { name: /Mum/ }).click();
+  await choose("Revisit a memory", /Mum's voice/);
+  await page.reload();
   await choose("Skip quiet years", /The time capsule/);
   await button("Decide").click();
   await expect(page.getByRole("dialog")).toContainText("kids you coached");

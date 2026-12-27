@@ -29,6 +29,50 @@ function familyLunch(s: Life, id: "mum" | "dad", who: string) {
   return `You had lunch with ${who} and left with enough leftovers for a week.`;
 }
 
+function revisitMemory(s: Life, id: "mum" | "dad", who: string) {
+  const stories = [
+    [
+      "finish",
+      `You played the reunion recording. Before the first story, you heard ${who}'s voice asking if the little red light meant it was working.`,
+    ],
+    [
+      "boats",
+      `You floated a paper boat down the gutter, just like you used to with ${who}.`,
+    ],
+    [
+      "cook",
+      `You pinched the dumplings shut the way ${who} showed you. You ate the broken ones standing over the sink.`,
+    ],
+    [
+      "route",
+      `You took the shortcut past the bakery. You could still hear yourself explaining every turn to ${who}.`,
+    ],
+    [
+      "plan",
+      `You stopped by the ticket machine where you and ${who} had agreed to meet if you missed the bus. You let the next one go.`,
+    ],
+  ].filter(([key]) => s.memories.includes(id + ":" + key));
+  stories.push(
+    [
+      "photo",
+      `You found ${who}’s handwriting on the back of a family photo and sat with it for a while.`,
+    ],
+    [
+      "laugh",
+      `You laughed at a joke and heard a little of ${who} in the sound.`,
+    ],
+  );
+
+  // Keep just the last story for each parent, even across years of visits.
+  const prefix = id + ":remember:";
+  const index = s.memories.findIndex((key) => key.startsWith(prefix));
+  const last = stories.findIndex(([key]) => prefix + key === s.memories[index]);
+  const [key, text] = stories[(last + 1) % stories.length];
+  if (index < 0) s.memories.push(prefix + key);
+  else s.memories[index] = prefix + key;
+  return text;
+}
+
 export function parentOptions(s: Life, id: "mum" | "dad") {
   const options: Record<string, string> = {};
   const person = s.people[id];
@@ -107,17 +151,7 @@ export function interactParent(s: Life, command: string): boolean {
       return true;
     case "remember":
       s.mood = clamp(s.mood + 5);
-      if (s.memories.includes(id + ":finish")) {
-        note(
-          `You played the reunion recording. Before the first story, you heard ${who}'s voice asking if the little red light meant it was working.`,
-        );
-        return true;
-      }
-      note(
-        s.memories.includes(id + ":boats")
-          ? `You floated a paper boat down the gutter, just like you used to with ${who}.`
-          : `You found ${who}’s handwriting on the back of a family photo and sat with it for a while.`,
-      );
+      note(revisitMemory(s, id, who));
       return true;
     case "money":
       if (person.trust < 50)

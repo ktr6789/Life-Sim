@@ -286,6 +286,25 @@ it.each([
       "leftovers",
     );
     expect(act(life, "dad:time").log.at(-1)?.text).not.toContain(detail);
+    let retired = lunch;
+    for (let i = 0; i < 80 && retired.age < 65; i++)
+      retired = act(
+        retired,
+        retired.choice ? Object.keys(retired.choice.options)[0] : "age",
+      );
+    expect(retired.age).toBe(65);
+    const first = act(retired, "mum:remember");
+    expect(act(first, "mum:remember")).toBe(first);
+    const dad = act(first, "dad:remember");
+    expect(dad.log.at(-1)?.text).not.toContain(detail);
+    const next = act(
+      act(JSON.parse(JSON.stringify(dad)), "age"),
+      "mum:remember",
+    );
+    expect(next.log.at(-1)?.text).not.toBe(first.log.at(-1)?.text);
+    expect([first, next].some((s) => s.log.at(-1)?.text.includes(detail))).toBe(
+      true,
+    );
   },
 );
 
