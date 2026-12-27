@@ -90,6 +90,63 @@ function valid(s: Life | null): s is Life {
         Object.values(s.choice.options).every((x) => typeof x === "string")))
   );
 }
+// The checksum detects accidental file changes. It doesn't authenticate the sender.
+async function checksum(text: string) {
+  const bytes = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(text),
+  );
+  return Array.from(new Uint8Array(bytes), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+export async function exportBackup(current: Life) {
+  const payload = JSON.stringify({ version, current });
+  return JSON.stringify({
+    game: "Years Between",
+    payload,
+    checksum: await checksum(payload),
+  });
+}
+
+export async function readBackup(file: File): Promise<Life> {
+  const invalid = new Error(
+    "This backup is damaged or isn't a Years Between backup.",
+  );
+  if (file.size > 5 * 1024 * 1024) throw Error("Backup exceeds 5 MB.");
+  let data;
+  try {
+    const envelope = JSON.parse(await file.text());
+    if (
+      envelope.game !== "Years Between" ||
+      typeof envelope.payload !== "string" ||
+      envelope.checksum !== (await checksum(envelope.payload))
+    )
+      throw invalid;
+    data = JSON.parse(envelope.payload);
+  } catch {
+    throw invalid;
+  }
+  if (data?.version !== version)
+    throw Error("Unsupported backup version. Check for game updates.");
+  const life = data.current as Life;
+  if (
+    !valid(life) ||
+    !life.name.trim() ||
+    !Number.isSafeInteger(life.seed) ||
+    !Number.isInteger(life.rank) ||
+    life.rank < 0 ||
+    life.rank > 3 ||
+    !Number.isInteger(life.end) ||
+    life.end < 18 ||
+    !life.used.every((key) => typeof key === "string") ||
+    (life.choice && Array.isArray(life.choice.options))
+  )
+    throw invalid;
+  return life;
+}
+
 export async function resume() {
   return db.transaction("rw", slots, async () => {
     const row = await slots.get(1);

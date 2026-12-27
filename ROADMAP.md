@@ -1,6 +1,6 @@
 # Life Sim roadmap
 
-**Current phase - M0, playable prototype.** One Sydney life is playable from birth. A first end-of-life retrospective covers work, home and relationships. Some M1 features are in place. Physical phone review remains open.
+**Current phase - M0, playable prototype.** One Sydney life is playable from birth. Offline backup downloads and confirmed restores work for individual lives. A first end-of-life retrospective covers work, home and relationships. Some M1 features are in place. Physical phone review remains open.
 
 | Stage | Scope | How to tell it is ready |
 | --- | --- | --- |
@@ -19,7 +19,7 @@
 
 **First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. Childhood includes family permission, pocket money, advice, secrets and apologies. At 38 a parent asks for help recording family stories. A promise brings a deadline at 40 and can change trust and later memories. The game is available on GitHub Pages.
 
-**Remaining work includes** portable backups, deeper job progression, varied family structures, autonomous contact, relationship and housing alternatives and more varied stories. The list below describes the whole target.
+**Remaining work includes** deeper job progression, varied family structures, autonomous contact, relationship and housing alternatives and more varied stories. The list below describes the whole target.
 
 - One city, random and custom starts, two school stages, one degree and one apprenticeship.
 - Three job ladders of three ranks each in hospitality, trades and technology. Verify that promotion changes both pay and at least one responsibility. Include job loss, reapplication and retirement.

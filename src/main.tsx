@@ -24,6 +24,7 @@ import {
 import { resume, commit } from "./save";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
+import { Backups } from "./Backups";
 import { promiseReminder } from "./contactHistory";
 import "./style.css";
 
@@ -199,7 +200,9 @@ function App() {
       const saved = await commit(slot, next);
       restoreFocus.current =
         panel === "Decision" ||
-        ["startSchool", "skipSchool", "new", "skipYears"].includes(id);
+        ["startSchool", "skipSchool", "new", "skipYears", "restore"].includes(
+          id,
+        );
       set(saved);
       notify("");
       if (id !== "toggle")
@@ -404,10 +407,16 @@ function App() {
               <p>Saved automatically in this browser.</p>
               <small>Version {import.meta.env.VITE_VERSION}</small>
               {updates.settings}
+              <button className="row" onClick={() => open("Backups")}>
+                Backups <ArrowRight />
+              </button>
               <button className="row" onClick={() => open("New life")}>
                 New life <ArrowRight />
               </button>
             </>
+          )}
+          {panel === "Backups" && (
+            <Backups life={s} restore={(next) => play("restore", next)} />
           )}
           {panel === "New life" && (
             <form

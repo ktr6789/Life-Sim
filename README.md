@@ -6,6 +6,8 @@ New lives start at birth in Sydney. Tap **Age +1** for each birthday, **Start sc
 
 Open the character profile for stats. From age 28, **Skip quiet years** advances to a decision or retirement, applying the same income, bills and relationship changes as individual birthdays. After 70, use Age +1. Settings contains the optional adult content switch and **New life**, which replaces the current journal.
 
+To move a playable life, choose **Settings → Backups → Download backup**. Keep the JSON file private. It includes hidden journal entries in plain text. On the other device, back up any life you want to keep, then use **Choose backup file** in Backups. Check the name, age, pending decision and content setting before selecting **Replace and restore**. Close the panel to cancel. Use only trusted, unedited files.
+
 After your life ends, **Life story** replaces Work. Revisit your career, home and memories with each person before replacing the save. Select **Download life story** here or on the New life confirmation screen to keep a plain text copy. It includes names and savings, excludes private journal entries and cannot restore a save. Starting again clears the in-game recap.
 
 Open **People** and pick someone to see how they feel and what you can do together. Try asking each parent about school or asking one of them to visit the night market from ages 8 to 17. Each adult outing with your school friend adds one entry to Shared memories. Try it another year for a follow-up story. A school friend may share a secret. Your response can affect whether you have somewhere to stay later.

@@ -1,6 +1,7 @@
 import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
 import { contacts, known } from "./relationships/shared";
+import { downloadText } from "./download";
 
 // Both the screen and download use these public details, never the raw journal.
 function storyDetails(life: Life) {
@@ -57,14 +58,7 @@ function downloadStory(life: Life) {
     ]),
     "",
   ].join("\n");
-  const link = document.createElement("a");
-  link.download = "Years Between - Life story.txt";
-  link.href = URL.createObjectURL(
-    new Blob([text], { type: "text/plain;charset=utf-8" }),
-  );
-  link.click();
-  // Give mobile browsers time to start reading the file.
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  downloadText("Years Between - Life story.txt", text, "text/plain");
 }
 
 export function StoryDownload({ life }: { life: Life }) {

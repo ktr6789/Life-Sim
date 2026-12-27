@@ -12,7 +12,7 @@ D130 authorises development. D133 prioritises relationships. D134 sets the [effi
 
 One Sydney life, four contacts, seeded birthday decisions, quiet-year skips, offline play and v3 saves with v1/v2 upgrades. See [playtest routes](README.md#playtest-routes) for reproductions. Keep gameplay free, text-led, second-person and lightweight. The main attraction is each life. Keep stats off the main screen. During planning, “rd” accepts recommendations except where the owner disagrees.
 
-Completed lives now offer a text keepsake in Life story and New life. See @life-story and the offline lifetime test. Next verify the download and Update available on an installed phone. See README and @github-pages. Portable playable saves remain on the [M1 roadmap](ROADMAP.md).
+Settings → Backups transfers a playable life, including pending decisions and private content. Life story still offers a separate text keepsake. See @backups and e2e/offline.pw.ts. Next verify downloads, restore and Update available on an installed phone.
 
 Run `npm run check` once per code checkpoint. Verify [Actions](https://github.com/ktr6789/Life-Sim/actions/workflows/game.yml) for the pushed SHA. [Play online](https://ktr6789.github.io/Life-Sim/) or use [local preview instructions](README.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
 
