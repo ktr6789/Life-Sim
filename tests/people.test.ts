@@ -444,3 +444,37 @@ it("you can apologise once for editing when asked to listen", () => {
   expect(act(next, apology)).toBe(next);
   expect(act(next, "friend:talk").log.at(-1)?.text).toContain("pencil");
 });
+
+it.each([
+  ["map", "friend:trail", "hideClues", "friend:geocache", "bottle cap"],
+  ["race", "friend:sprint", "raceAgain", "friend:stairs", "library"],
+  ["race", "friend:snack", "peelContest", "friend:market", "mandarin"],
+])(
+  "adult outings remember %s and %s only after accepting the school invitation",
+  (game, activity, reply, outing, detail) => {
+    const invite = act(firstYear(game, activity, "athletics"), "age");
+    function graduate(answer: string) {
+      let s = act(invite, answer);
+      for (const id of [
+        "age",
+        "age",
+        "tutor",
+        "age",
+        "age",
+        "fairRun",
+        "age",
+        "trade",
+      ])
+        s = act(s, id);
+      expect(s.age).toBe(18);
+      return s;
+    }
+    const declined = graduate("passLunch");
+    expect(act(declined, outing)).toBe(declined);
+    const adult = graduate(reply);
+    const trip = act(JSON.parse(JSON.stringify(adult)), outing);
+    expect(trip.log.at(-1)?.text).toContain(detail);
+    expect(trip.energy).toBe(adult.energy - 20);
+    expect(act(trip, "visit")).toBe(trip);
+  },
+);

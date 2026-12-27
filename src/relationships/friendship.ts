@@ -10,6 +10,30 @@ type Outing = {
 
 const outings: Outing[] = [
   {
+    id: "friend:geocache",
+    label: "Go geocaching by the harbour",
+    available: (s) => s.memories.includes("hideClues"),
+    benefit: "skill",
+    story: (name) =>
+      `You found a tin tucked under a harbour lookout. While you signed the logbook, ${name} slipped in a bottle cap threaded with ribbon. "Next kid gets a medal too."`,
+  },
+  {
+    id: "friend:stairs",
+    label: "Race back to the library steps",
+    available: (s) => s.memories.includes("raceAgain"),
+    benefit: "fitness",
+    story: (name) =>
+      `You and ${name} raced to the library steps. A new ramp split the finish line in two. You each claimed a win and walked back arguing about the rules.`,
+  },
+  {
+    id: "friend:market",
+    label: "Settle the mandarin contest at the markets",
+    available: (s) => s.memories.includes("peelContest"),
+    benefit: "mood",
+    story: (name) =>
+      `You picked two mandarins at the markets. When ${name} pulled out a tape measure, you laughed so hard your peel snapped halfway round.`,
+  },
+  {
     id: "friend:parkrun",
     label: "Run a relay in the park",
     available: (s) => s.memories.includes("fairRun"),
