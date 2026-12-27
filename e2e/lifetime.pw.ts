@@ -200,6 +200,12 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await choose("Skip quiet years", /A familiar name/);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Ages 41–48" })).toBeVisible();
+  await button("Search journal").click();
+  await page.getByRole("searchbox").fill("44");
+  await page
+    .getByRole("button", { name: /Ages 41–48/ })
+    .press("Enter", { timeout: 3000 });
+  await expect(page.getByRole("heading", { name: "Ages 41–48" })).toBeFocused();
   await button("Decide").click();
   await choose("Coach the new organisers", /referee/);
   await choose("Skip quiet years", /You retired/);

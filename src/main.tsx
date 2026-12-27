@@ -30,6 +30,7 @@ import { resume, commit } from "./save";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
 import { Backups } from "./Backups";
+import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { promiseReminder } from "./contactHistory";
 import "./style.css";
 
@@ -198,6 +199,7 @@ function App() {
   const modal = useRef<HTMLDialogElement>(null),
     closeButton = useRef<HTMLButtonElement>(null),
     journal = useRef<HTMLElement>(null),
+    destination = useRef(""),
     ageButton = useRef<HTMLButtonElement>(null),
     nextDecision = useRef<HTMLButtonElement>(null),
     restoreFocus = useRef(false),
@@ -215,7 +217,19 @@ function App() {
       modal.current.scrollTop = 0;
       closeButton.current?.focus();
     } else if (panel) modal.current?.showModal();
-    else modal.current?.close();
+    else {
+      modal.current?.close();
+      if (destination.current && journal.current) {
+        const latest = destination.current === "latest";
+        const target = latest
+          ? (nextDecision.current ?? journal.current)
+          : document.getElementById(destination.current);
+        destination.current = "";
+        target?.focus({ preventScroll: true });
+        if (latest) journal.current.scrollTop = journal.current.scrollHeight;
+        else target?.scrollIntoView({ block: "start" });
+      }
+    }
   }, [panel]);
   useEffect(() => {
     const j = journal.current;
@@ -300,7 +314,7 @@ function App() {
     );
   }
   const decision = () => open("Decision");
-  const history = new Map<string, string[]>();
+  const history = new Map<string, JournalYear>();
   for (const entry of s.log) {
     const { age, fromAge } = entry;
     const heading =
@@ -309,13 +323,19 @@ function App() {
         : age
           ? "Age " + age
           : "Birth";
-    if (!history.has(heading)) history.set(heading, []);
-    history.get(heading)!.push(display(entry, s.nsfw));
+    if (!history.has(heading))
+      history.set(heading, { start: fromAge ?? age, end: age, lines: [] });
+    history.get(heading)!.lines.push(display(entry, s.nsfw));
   }
   return (
     <>
       <header>
-        <BookOpen size={23} />
+        <button
+          aria-label="Search journal"
+          onClick={() => open("Search journal")}
+        >
+          <BookOpen size={23} />
+        </button>
         <h1>Years Between</h1>
         <button aria-label="Settings" onClick={() => open("Settings")}>
           <Settings />
@@ -340,11 +360,15 @@ function App() {
       </section>
       {message && !panel && <aside role="alert">{message}</aside>}
       <main ref={journal} tabIndex={0} aria-label="Life journal">
-        {[...history].map(([heading, lines]) => (
+        {[...history].map(([heading, { lines }], index) => (
           <article key={heading}>
-            <h2>{heading}</h2>
+            <h2 id={"year-" + index} tabIndex={-1}>
+              {heading}
+            </h2>
             {lines.map((line, i) => (
-              <p key={i}>{line}</p>
+              <p key={i} id={"entry-" + index + "-" + i} tabIndex={-1}>
+                {line}
+              </p>
             ))}
           </article>
         ))}
@@ -444,6 +468,15 @@ function App() {
             </button>
           </div>
           {message && panel && <aside role="alert">{message}</aside>}
+          {panel === "Search journal" && (
+            <JournalSearch
+              history={history}
+              jump={(target) => {
+                destination.current = target;
+                open("");
+              }}
+            />
+          )}
           {panel === "Decision" && c && (
             <>
               <p>{c.text}</p>

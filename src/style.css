@@ -60,8 +60,8 @@ nav,
 header {
   background: var(--ink);
   color: white;
-  padding: 4px 12px 4px 22px;
-  gap: 10px;
+  padding: 4px 12px;
+  gap: 6px;
 }
 h1,
 h3 {
@@ -125,6 +125,13 @@ main {
 }
 article + article {
   margin-top: 18px;
+}
+main article :is(h2, p) {
+  scroll-margin-top: 12px;
+}
+.journal-match small {
+  font-weight: 400;
+  margin-top: 0.3em;
 }
 h2 {
   display: flex;

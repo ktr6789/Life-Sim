@@ -67,3 +67,42 @@ test("first day stays playable offline by keyboard at 320px and 200% text", asyn
   await page.reload();
   await expect(page.getByText(/stayed after class/)).toBeVisible();
 });
+
+test("search the journal offline and return to a pending decision", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Skip to 18").click();
+  await expect(button("Choose your path")).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  const book = button("Search journal");
+  await expect(book).toBeVisible({ timeout: 3000 });
+  await book.press("Enter");
+  const dialog = page.getByRole("dialog");
+  const search = dialog.getByRole("searchbox");
+  await search.fill("missing phrase");
+  await expect(dialog).toContainText("No matching entries");
+  await search.fill("SCHOOL BUS");
+  await expect(dialog.getByRole("button", { name: /Age 6/ })).toHaveCount(1);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await dialog.getByRole("button", { name: /Age 6/ }).press("Enter");
+  const match = page.getByRole("heading", { name: "Age 6", exact: true });
+  await expect(match).toBeFocused();
+  await expect(match).toBeInViewport();
+  await book.press("Enter");
+  await expect(search).toHaveValue("");
+  await button("Latest entry").press("Enter");
+  await expect(button("Choose your path")).toBeFocused();
+  await expect(button("Choose your path")).toBeInViewport();
+});

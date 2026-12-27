@@ -30,6 +30,14 @@ test("a private entry is hidden after changing settings, including after reload"
   await page.reload();
   await expect(page.getByText("A spare key")).toBeVisible();
   await expect(page.getByText(/had sex/)).toHaveCount(0);
+  await click("Search journal");
+  await page.getByRole("searchbox").fill("had sex");
+  await expect(page.getByRole("dialog")).toContainText("No matching entries");
+  await page.getByRole("searchbox").fill("quiet evening");
+  await page
+    .getByRole("button", { name: /Age 19.*quiet evening/ })
+    .press("Enter");
+  await expect(page.getByText(/quiet evening/)).toBeFocused();
   await page.setViewportSize({ width: 320, height: 640 });
   await page.addStyleTag({ content: "html{font-size:200%}" });
   expect(

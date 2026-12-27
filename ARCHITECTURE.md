@@ -16,6 +16,7 @@ Use the topic for the rule you are changing. The simulation imports each module 
 | @backups | [Backups.tsx](src/Backups.tsx), [save.ts](src/save.ts) | Download only the current v3 life. Check the SHA-256 checksum and validate the snapshot before preview. Explicit confirmation uses the same revision-checked commit as gameplay. |
 | @housing | [life.ts](src/life.ts), [main.tsx](src/main.tsx) | housingOptions supplies the age 23 decision and later comparisons. Only the optional choice includes cancelMove. Confirming that choice spends the annual move and 20 energy. Assets and annual cash updates use monthlyBalance. |
 | @careers | [life.ts](src/life.ts), [main.tsx](src/main.tsx) | Work reads nextRole from the same career table, skill target and yearly bonus range used by the simulation. |
+| @journal | [JournalSearch.tsx](src/JournalSearch.tsx), [main.tsx](src/main.tsx) | Search uses the displayed journal lines and numeric age ranges. Closing the dialog moves focus to the selected heading or paragraph. |
 | @life-story | [LifeStory.tsx](src/LifeStory.tsx), [life.ts](src/life.ts) | The retrospective reads career ranks and the same public memories as People. The optional text download uses the same storyDetails output. No new save data is stored. |
 | @people-panel | [PeoplePanel.tsx](src/PeoplePanel.tsx), [contactHistory.ts](src/contactHistory.ts) | Contact views, memories and reminders |
 

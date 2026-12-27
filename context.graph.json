@@ -9,12 +9,15 @@
     "backups": "Offline download, preview and confirmed restore of a playable life.",
     "housing": "Housing offers, recurring living costs and savings previews.",
     "careers": "Qualification, career progression and promotion guidance in Work.",
+    "journal": "Offline search across visible life entries and grouped ages.",
     "life-story": "End-of-life career, home and shared memories from the current save.",
     "people-panel": "Contact list, current reminders and recorded shared memories.",
     "efficient-development": "Use budgeted lookups, focused checks and one verified checkpoint for related work to reduce usage.",
     "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
   },
   "links": [
+    ["@journal", "covers", "src/JournalSearch.tsx#JournalSearch"],
+    ["@journal", "covers", "src/life.ts#display"],
     ["@housing", "covers", "src/relationships/shared.ts#currentHousing"],
     ["@friendship", "covers", "src/relationships/friendship.ts#kitchenMemory"],
     ["@housing", "covers", "src/life.ts#housingOptions"],
