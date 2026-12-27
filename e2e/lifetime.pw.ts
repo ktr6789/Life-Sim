@@ -238,7 +238,14 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").click();
   await expect(page.getByRole("dialog")).toContainText("kids you coached");
   await choose("Go back with Maya", /class roll/);
-  await ageTo(70, 84);
+  await ageTo(70, 73);
+  await page.reload();
+  await button("Decide").press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("class roll");
+  await choose("Publish without my name", /leave off your name/);
+  await ageTo(73, 75);
+  await expect(page.getByRole("main")).toContainText("unsigned");
+  await ageTo(75, 84);
   await expect(page.getByText(/You died peacefully/)).toBeVisible();
   await page.reload();
   await page.setViewportSize({ width: 320, height: 640 });
@@ -248,6 +255,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   const story = page.getByRole("dialog", { name: "Life story" });
   await expect(story).toContainText("Arun Das");
   await expect(story).toContainText("84 years");
+  await expect(story).toContainText("school magazine");
   await expect(story).toContainText("Electrician");
   await expect(story).toContainText("Studio");
   await expect(story).toContainText("edited recordings at the reunion");
@@ -268,6 +276,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   };
   const text = await exportStory();
   expect(text).toContain("Arun Das");
+  expect(text).toContain("school magazine");
   expect(text).toContain("Electrician");
   expect(text).toContain("edited recordings at the reunion");
   expect(text).not.toContain("You died peacefully");

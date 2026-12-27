@@ -2,6 +2,7 @@ import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
 import { contacts, known } from "./relationships/shared";
 import { downloadText } from "./download";
+import { magazineOutcome } from "./schoolMagazine";
 
 // Both the screen and download use these public details, never the raw journal.
 function storyDetails(life: Life) {
@@ -34,6 +35,7 @@ function storyDetails(life: Life) {
   return {
     name: life.name,
     lifespan: "Sydney · " + life.age + " years",
+    school: magazineOutcome(life),
     work,
     people,
   };
@@ -48,6 +50,7 @@ function downloadStory(life: Life) {
     "",
     "Work and home",
     ...story.work,
+    ...(story.school ? ["", "Back at school", story.school] : []),
     "",
     "People in your story",
     ...story.people.flatMap((person) => [
@@ -85,6 +88,12 @@ export function LifeStory({ life }: { life: Life }) {
       {story.work.map((line) => (
         <p key={line}>{line}</p>
       ))}
+      {story.school && (
+        <>
+          <h4>Back at school</h4>
+          <p>{story.school}</p>
+        </>
+      )}
       <h4>People in your story</h4>
       {story.people.map(({ id, title, detail, memories }) => (
         <section key={id}>

@@ -38,6 +38,8 @@
       "governs",
       "vite.config.ts"
     ],
+    ["@life-story", "covers", "src/schoolMagazine.ts#magazineRequest"],
+    ["@life-story", "covers", "src/schoolMagazine.ts#magazineOutcome"],
     ["@life-story", "covers", "src/LifeStory.tsx#LifeStory"],
     ["@life-story", "covers", "src/life.ts#careerPath"],
     ["@life-story", "covers", "src/LifeStory.tsx#StoryDownload"],

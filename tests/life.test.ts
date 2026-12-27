@@ -200,6 +200,38 @@ it("skips quiet years exactly like annual play, stopping at decisions and retire
   expect(act(last, "skipYears")).toBe(last);
 });
 
+it("the school magazine remembers your capsule decision and respects your byline", () => {
+  let s = start(42, "Jo", 18);
+  for (const id of ["food", "decline", "studio", "passFair", "rest"])
+    s = act(untilChoice(s), id);
+  for (let i = 0; i < 55 && s.age < 70; i++)
+    s = act(s, s.choice ? Object.keys(s.choice.options)[0] : "age");
+  expect(s.choice?.options.letter).toBeTruthy();
+  const later = (life: typeof s, years: number) => {
+    for (let i = 0; i < years; i++) life = act(life, "age");
+    return life;
+  };
+  const visit = later(act(s, "reunion"), 3);
+  expect(visit.choice?.text).toContain("class roll");
+  const letter = later(act(s, "letter"), 3);
+  expect(letter.choice?.text).toContain("letter");
+  expect(act(letter, "age")).toBe(letter);
+  for (const [answer, detail] of [
+    ["byline", "Jo"],
+    ["anonymous", "unsigned"],
+    ["keepPrivate", "sealed envelope"],
+  ]) {
+    const reply = act(JSON.parse(JSON.stringify(letter)), answer);
+    expect(reply.choice).toBeNull();
+    expect(act(reply, answer)).toBe(reply);
+    const result = later(reply, 2);
+    expect(result.age).toBe(75);
+    expect(result.log.at(-1)?.text).toContain(detail);
+    if (answer !== "byline")
+      expect(result.log.at(-1)?.text).not.toContain("Jo");
+  }
+});
+
 it("groups quiet years without double counting savings or swallowing player actions", () => {
   let s = start(42, "Arun", 18);
   for (const id of ["food", "host", "stay", "passFair", "rest"])

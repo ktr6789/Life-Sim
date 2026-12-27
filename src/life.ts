@@ -1,4 +1,5 @@
 import { schoolYear } from "./childhood";
+import { magazineRequest, magazineOutcome } from "./schoolMagazine";
 import { datePlans, finishDate, returnInvitation } from "./dates";
 import { socialOptions, interact } from "./people";
 import {
@@ -385,6 +386,11 @@ function advance(s: Life) {
         letter: "Write to the next class instead",
       },
     };
+  if (s.age === 73) s.choice = magazineRequest(s);
+  if (s.age === 75) {
+    const story = magazineOutcome(s);
+    if (story) note(s, story);
+  }
   if (!s.choice)
     s.choice =
       familyRequest(s) ??
@@ -600,6 +606,7 @@ export function act(prev: Life, id: string): Life {
         );
         break;
       case "reunion":
+        s.memories.push(id);
         s.people.friend.trust = clamp(s.people.friend.trust + 15);
         note(
           s,
@@ -607,10 +614,24 @@ export function act(prev: Life, id: string): Life {
         );
         break;
       case "letter":
+        s.memories.push(id);
         s.mood = clamp(s.mood + 10);
         note(
           s,
           "You wrote to the next class about the first time you were brave at school.",
+        );
+        break;
+      case "byline":
+      case "anonymous":
+      case "keepPrivate":
+        s.memories.push(id);
+        note(
+          s,
+          id === "byline"
+            ? "You checked the spelling of your name twice and sent the proof back."
+            : id === "anonymous"
+              ? "You asked the editors to leave off your name. They sent a new proof with a blank space below the title."
+              : "You declined publication. The editors sent the only copy back to you.",
         );
         break;
       case "build":
