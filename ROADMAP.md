@@ -1,6 +1,6 @@
 # Life Sim roadmap
 
-**Current phase - M0, playable prototype.** One Sydney life is playable from birth. Some M1 features are in place. Physical phone review remains open.
+**Current phase - M0, playable prototype.** One Sydney life is playable from birth. A first end-of-life retrospective covers work, home and relationships. Some M1 features are in place. Physical phone review remains open.
 
 | Stage | Scope | How to tell it is ready |
 | --- | --- | --- |

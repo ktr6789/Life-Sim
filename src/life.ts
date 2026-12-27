@@ -141,6 +141,10 @@ const careers: Record<string, [string, number][]> = {
     ["Area manager", 6700],
   ],
 };
+export function careerPath(s: Life) {
+  return careers[s.track]?.slice(0, s.rank + 1).map(([title]) => title) ?? [];
+}
+
 export const cost = (s: Life) =>
   s.age < 18
     ? 0

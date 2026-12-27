@@ -231,6 +231,28 @@ dialog::backdrop {
 .sheet p {
   margin-bottom: 18px;
 }
+.story-title {
+  display: grid;
+  padding: 1rem;
+  background: #eff5ef;
+  color: var(--ink);
+  border-radius: 12px;
+}
+.story-title strong {
+  font: bold 1.6rem Georgia, serif;
+}
+.life-story h4 {
+  color: var(--ink);
+  margin: 1.25rem 0 0.5rem;
+}
+.life-story section {
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+.life-story ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
 .row {
   width: 100%;
   color: var(--ink);

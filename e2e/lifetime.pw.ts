@@ -152,11 +152,30 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await choose("Go back with Maya", /class roll/);
   await ageTo(70, 84);
   await expect(page.getByText(/You died peacefully/)).toBeVisible();
+  await page.reload();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await expect(button("Life story")).toBeVisible({ timeout: 3000 });
+  await button("Life story").press("Enter");
+  const story = page.getByRole("dialog", { name: "Life story" });
+  await expect(story).toContainText("Arun Das");
+  await expect(story).toContainText("84 years");
+  await expect(story).toContainText("Electrician");
+  await expect(story).toContainText("Flat with Maya");
+  await expect(story).toContainText("edited recordings at the reunion");
+  await expect(story).toContainText("spare key over breakfast");
+  await expect(story).toContainText("trivia team came second");
+  expect(await story.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await page.keyboard.press("Escape");
+  await expect(button("Life story")).toBeFocused();
   await button("New life").click();
   await page.getByLabel("Your name").fill("Jo");
   await button("Replace and start again").click();
   await expect(button("Start school at 5")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Jo", { exact: true })).toBeVisible();
+  await expect(button("Life story")).toHaveCount(0);
   await expect(page.getByText(/class roll/)).toHaveCount(0);
 });

@@ -13,6 +13,7 @@ Use the topic for the rule you are changing. The simulation imports each module 
 | @friendship | [friendship.ts](src/relationships/friendship.ts) | School friend, visits, writing and favours |
 | @peer | [peer.ts](src/relationships/peer.ts) | Housewarming acquaintance, activities and invitations |
 | @romance | [romance.ts](src/relationships/romance.ts), [dates.ts](src/dates.ts) | Dating interest, dates, check-ins and breakups |
+| @life-story | [LifeStory.tsx](src/LifeStory.tsx), [life.ts](src/life.ts) | The retrospective reads career ranks and the same public memories as People. It stores no copy of the life. |
 | @people-panel | [PeoplePanel.tsx](src/PeoplePanel.tsx), [contactHistory.ts](src/contactHistory.ts) | Contact views, memories and reminders |
 
 ### Commands and birthdays

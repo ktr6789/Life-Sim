@@ -6,6 +6,7 @@
     "friendship": "School friend visits, writing and returning interview help.",
     "peer": "Adult friendships, activities and invitations.",
     "romance": "Dating interest, dates, partner time and separation.",
+    "life-story": "End-of-life career, home and shared memories from the current save.",
     "people-panel": "Contact list, current reminders and recorded shared memories.",
     "efficient-development": "Use budgeted lookups, focused checks and one verified checkpoint for related work to reduce usage.",
     "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
@@ -16,6 +17,8 @@
       "governs",
       "vite.config.ts"
     ],
+    ["@life-story", "covers", "src/LifeStory.tsx#LifeStory"],
+    ["@life-story", "covers", "src/life.ts#careerPath"],
     ["@github-pages", "covers", "src/main.tsx#useUpdates"
     ],
     [

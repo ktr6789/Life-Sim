@@ -23,6 +23,7 @@ import {
 } from "./life";
 import { resume, commit } from "./save";
 import { PeoplePanel } from "./PeoplePanel";
+import { LifeStory } from "./LifeStory";
 import { promiseReminder } from "./contactHistory";
 import "./style.css";
 
@@ -323,14 +324,21 @@ function App() {
         )}
       </main>
       <nav>
-        <button
-          onClick={() =>
-            c && !s.track ? decision() : open(child ? "School" : "Work")
-          }
-        >
-          {child ? <BookOpen /> : <BriefcaseBusiness />}
-          {child ? "School" : "Work"}
-        </button>
+        {ended ? (
+          <button onClick={() => open("Life story")}>
+            <BookOpen />
+            Life story
+          </button>
+        ) : (
+          <button
+            onClick={() =>
+              c && !s.track ? decision() : open(child ? "School" : "Work")
+            }
+          >
+            {child ? <BookOpen /> : <BriefcaseBusiness />}
+            {child ? "School" : "Work"}
+          </button>
+        )}
         <button onClick={() => open("People")}>
           <UsersRound />
           People
@@ -425,6 +433,7 @@ function App() {
               </button>
             </form>
           )}
+          {panel === "Life story" && ended && <LifeStory life={s} />}
           {panel === "Profile" && (
             <>
               <strong>
