@@ -54,6 +54,13 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await ageTo(17, 18);
   await button("Choose your path").click();
   await choose("Train as an electrician", /Apprentice electrician/);
+  await button("Work").click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Next role · Electrician",
+  );
+  await expect(page.getByRole("dialog")).toContainText("automatically at 22");
+  await expect(button("Ask for a promotion")).toHaveCount(0);
+  await button("Close").click();
   await button("People").click();
   await page.getByRole("button", { name: /School friend/ }).click();
   await button("Have a heart-to-heart").click();
@@ -143,6 +150,12 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").click();
   await choose("Coach the new organisers", /referee/);
   await choose("Skip quiet years", /You retired/);
+  await button("Work").click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Apprentice electrician → Electrician",
+  );
+  await expect(button("Take a course")).toHaveCount(0);
+  await button("Close").click();
   await button("People").click();
   await page.getByRole("button", { name: /Mum/ }).click();
   await choose("Revisit a memory", /Mum's voice/);

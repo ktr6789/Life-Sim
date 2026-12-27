@@ -18,6 +18,9 @@ import {
   cost,
   display,
   money,
+  nextRole,
+  retirementAge,
+  careerPath,
   start,
   type Life,
 } from "./life";
@@ -148,6 +151,35 @@ function useUpdates() {
     </div>
   );
   return { update, settings };
+}
+
+function WorkOutlook({ life }: { life: Life }) {
+  if (life.age >= retirementAge) return <p>{careerPath(life).join(" → ")}</p>;
+  const role = nextRole(life);
+  if (!role) return <p>You reached the top role in this career.</p>;
+  const reviewed = life.used.includes("raise");
+  return (
+    <section className="contact-update">
+      <strong>Next role · {role.title}</strong>
+      <div>{money(role.pay)} per month</div>
+      {role.qualifyAt ? (
+        <p>You qualify automatically at {role.qualifyAt}.</p>
+      ) : reviewed && life.age + 1 === retirementAge ? (
+        <p>That was your last review before retirement.</p>
+      ) : (
+        <>
+          {reviewed && <div>Next review at {life.age + 1}.</div>}
+          <p>
+            {role.gap > 0
+              ? `You need ${role.gap} more skill ${role.gap === 1 ? "point" : "points"} for a chance at promotion.`
+              : life.skill >= role.target
+                ? "Your skills meet the target for promotion."
+                : `You have a chance. Reach ${role.target} skills to be sure.`}
+          </p>
+        </>
+      )}
+    </section>
+  );
 }
 
 function App() {
@@ -497,10 +529,8 @@ function App() {
               <p>
                 {money(s.pay)} per month · Skills {s.skill}/100
               </p>
-              {s.age < 22 && s.track !== "food" && (
-                <p>You qualify at age 22.</p>
-              )}
-              {buttons(["practice", "raise"])}
+              <WorkOutlook life={s} />
+              {s.age < retirementAge && buttons(["practice", "raise"])}
             </>
           )}
           {early && panel === "Activities" && (
@@ -509,6 +539,7 @@ function App() {
           {panel === "People" && <PeoplePanel life={s} buttons={buttons} />}
           {!early && panel === "Activities" && buttons(["run", "game"])}
           {["School", "Work", "People", "Activities"].includes(panel) &&
+            !(panel === "Work" && s.age >= retirementAge) &&
             (!early || panel === "People") &&
             !ended && (
               <small>{s.energy} energy left · 20 per action unless shown</small>

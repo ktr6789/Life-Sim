@@ -150,3 +150,33 @@ test("family permission choices survive offline and preserve keyboard focus", as
   await button("Ask to go to the night market").click();
   await expect(button("Go and be home by nine")).toBeVisible();
 });
+
+test("Work explains the next review, training and a successful promotion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Skip to 18").click();
+  await button("Choose your path").click();
+  await page.getByRole("button", { name: /Work at the caf/ }).click();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Work").press("Enter");
+  const work = page.getByRole("dialog");
+  await expect(work).toContainText("Shift leader", { timeout: 3000 });
+  await expect(work).toContainText("$4,100");
+  await expect(work).toContainText("10 more skill points");
+  expect(await work.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button("Take a course").press("Enter");
+  await button("Work").click();
+  await expect(work).toContainText("Your skills meet the target");
+  await button("Ask for a promotion").click();
+  await page.reload();
+  await button("Work").click();
+  await expect(work).toContainText("Café manager");
+  await expect(work).toContainText("Next review at 19");
+  await expect(button("Ask for a promotion")).toHaveCount(0);
+});

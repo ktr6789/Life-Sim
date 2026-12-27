@@ -145,6 +145,26 @@ export function careerPath(s: Life) {
   return careers[s.track]?.slice(0, s.rank + 1).map(([title]) => title) ?? [];
 }
 
+const qualificationAge = 22;
+export const retirementAge = 65;
+const reviewBonus = 10;
+const reviewTarget = (s: Life) => (s.rank + 1) * 20;
+
+export function nextRole(s: Life) {
+  const next = careers[s.track]?.[s.rank + 1];
+  if (!next || s.age >= retirementAge) return null;
+  const [title, pay] = next;
+  const target = reviewTarget(s);
+  return {
+    title,
+    pay,
+    qualifyAt:
+      s.track !== "food" && s.age < qualificationAge ? qualificationAge : null,
+    target,
+    gap: Math.max(0, target - reviewBonus - s.skill),
+  };
+}
+
 export const cost = (s: Life) =>
   s.age < 18
     ? 0
@@ -225,7 +245,7 @@ function advance(s: Life) {
     note(s, "You died peacefully in Sydney at " + s.age + ".");
     return;
   }
-  if (s.age === 22 && s.track !== "food") {
+  if (s.age === qualificationAge && s.track !== "food") {
     note(
       s,
       s.track === "tech"
@@ -234,7 +254,7 @@ function advance(s: Life) {
     );
     s.rank = 1;
     appoint(s);
-  } else if (s.age === 65) {
+  } else if (s.age === retirementAge) {
     s.job = "Retired";
     s.pay = 3100;
     note(
@@ -631,7 +651,10 @@ export function act(prev: Life, id: string): Life {
         note(s, "You took a short course. Your work skills improved.");
         break;
       case "raise":
-        if (s.skill + ((s.seed + s.age) % 11) >= s.rank * 20 + 20) {
+        if (
+          s.skill + ((s.seed + s.age) % (reviewBonus + 1)) >=
+          reviewTarget(s)
+        ) {
           s.rank++;
           s.memories = s.memories.filter((key) => key !== "review:pending");
           appoint(s);
@@ -677,10 +700,10 @@ export function actions(s: Life) {
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   if (s.age < 5 || s.energy < 20) return options;
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
-  if (s.age >= 18 && s.age < 65) {
+  if (s.age >= 18 && s.age < retirementAge) {
     if (s.skill < 100) options.practice = "Take a course";
-    if (s.rank < 3 && (s.track === "food" || s.age >= 22))
-      options.raise = "Ask for a promotion";
+    const role = nextRole(s);
+    if (role && !role.qualifyAt) options.raise = "Ask for a promotion";
   }
   options.run = "Go running";
   if (s.age >= 18)
