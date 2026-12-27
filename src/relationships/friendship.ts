@@ -6,11 +6,14 @@ type Outing = {
   available: (life: Life) => boolean;
   benefit: "skill" | "fitness" | "mood";
   story: (name: string) => string;
+  revisit: (name: string) => string;
 };
 
 const outings: Outing[] = [
   {
     id: "friend:geocache",
+    revisit: (name) =>
+      `You and ${name} checked the tin by the harbour. Someone had drawn a little podium in the logbook and signed it "Gold medallist, age 7".`,
     label: "Go geocaching by the harbour",
     available: (s) => s.memories.includes("hideClues"),
     benefit: "skill",
@@ -19,6 +22,8 @@ const outings: Outing[] = [
   },
   {
     id: "friend:stairs",
+    revisit: (name) =>
+      `This time you drew a chalk finish line by the library. ${name} beat you by a shoelace and insisted on a photo before the rain washed it away.`,
     label: "Race back to the library steps",
     available: (s) => s.memories.includes("raceAgain"),
     benefit: "fitness",
@@ -27,6 +32,8 @@ const outings: Outing[] = [
   },
   {
     id: "friend:market",
+    revisit: (name) =>
+      `You and ${name} peeled your mandarins in complete silence. The fruit seller leaned over the counter. "Are we allowed to clap yet?"`,
     label: "Settle the mandarin contest at the markets",
     available: (s) => s.memories.includes("peelContest"),
     benefit: "mood",
@@ -35,6 +42,8 @@ const outings: Outing[] = [
   },
   {
     id: "friend:parkrun",
+    revisit: (name) =>
+      `Halfway round the oval, ${name} stopped to unscrew the baton. You'd both forgotten how thirsty a relay makes you.`,
     label: "Run a relay in the park",
     available: (s) => s.memories.includes("fairRun"),
     benefit: "fitness",
@@ -43,6 +52,8 @@ const outings: Outing[] = [
   },
   {
     id: "friend:toasties",
+    revisit: (name) =>
+      `You and ${name} tried a blind taste test. The expensive cheese lost three votes to one, counting second helpings.`,
     label: "Recreate the fair toasties",
     available: (s) => s.memories.includes("fairFood"),
     benefit: "mood",
@@ -51,6 +62,8 @@ const outings: Outing[] = [
   },
   {
     id: "friend:breakfast",
+    revisit: (name) =>
+      `The café had changed hands. You and ${name} squeezed into your usual booth and spent breakfast trying to remember the old owner's name.`,
     label: "Meet for an early breakfast",
     available: (s) => s.helped,
     benefit: "mood",
@@ -59,6 +72,8 @@ const outings: Outing[] = [
   },
   {
     id: "friend:arcade",
+    revisit: (name) =>
+      `You watched ${name} coast through the second level backwards. "The magpie only looks left." You opened the code together.`,
     label: "Revive your school game",
     available: (s) => s.memories.includes("fairGame"),
     benefit: "skill",
@@ -198,7 +213,9 @@ export function interactFriend(s: Life, command: string): boolean {
     friend.closeness = clamp(friend.closeness + 12);
     friend.trust = clamp(friend.trust + 6);
     s[outing.benefit] = clamp(s[outing.benefit] + 5);
-    note(outing.story(friend.name));
+    const returning = s.memories.includes(command);
+    if (!returning) s.memories.push(command);
+    note(returning ? outing.revisit(friend.name) : outing.story(friend.name));
     return true;
   }
   if (command === "visit" && s.age < 18) {

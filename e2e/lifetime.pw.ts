@@ -78,6 +78,10 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(button("Have a heart-to-heart")).toBeVisible();
   await expect(button("Run a relay in the park")).toHaveCount(0);
   await expect(button("Catch up with Maya")).toHaveCount(0);
+  await page.getByText("Shared memories", { exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "talked about the spare key over breakfast",
+  );
   await button("Close").click();
   await ageTo(20, 21);
   await page.reload();

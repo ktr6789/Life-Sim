@@ -338,6 +338,15 @@ it("adult friends can revisit their school game or catch up quickly, once a year
   );
   expect(game.energy).toBe(s.energy - 20);
   expect(act(game, "visit")).toBe(game);
+  const replay = act(
+    act(JSON.parse(JSON.stringify(game)), "age"),
+    "friend:arcade",
+  );
+  expect(replay.log.at(-1)?.text).toContain("second level");
+  expect(replay.log.at(-1)?.text).not.toBe(game.log.at(-1)?.text);
+  expect(replay.memories.filter((id) => id === "friend:arcade")).toHaveLength(
+    1,
+  );
   expect(actions(game)["friend:talk"]).toBeTruthy();
   const quick = act(s, "visit");
   expect(quick.choice).toBeNull();

@@ -6,7 +6,7 @@ New lives start at birth in Sydney. Tap **Age +1** for each birthday, **Start sc
 
 Open the character profile for stats. From age 28, **Skip quiet years** advances to a decision or retirement, applying the same income, bills and relationship changes as individual birthdays. After 70, use Age +1. Settings contains the optional adult content switch and **New life**, which replaces the current journal.
 
-Open **People** and pick someone to see how they feel and what you can do together. Try asking each parent about school or asking one of them to visit the night market from ages 8 to 17. A school friend may share a secret. Your response can affect whether you have somewhere to stay later.
+Open **People** and pick someone to see how they feel and what you can do together. Try asking each parent about school or asking one of them to visit the night market from ages 8 to 17. Each adult outing with your school friend adds one entry to Shared memories. Try it another year for a follow-up story. A school friend may share a secret. Your response can affect whether you have somewhere to stay later.
 
 ## Run locally
 
