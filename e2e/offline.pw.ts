@@ -50,3 +50,23 @@ test("a waiting build updates by keyboard and keeps the life", async ({
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByText(/^Version \d/)).toBeVisible();
 });
+
+test("check for updates offline and retry online", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  const check = page.getByRole("button", { name: "Check for updates" });
+  await context.setOffline(true);
+  await check.click({ timeout: 3000 });
+  await expect(
+    page.getByText("You're offline. Try again when connected."),
+  ).toBeVisible();
+  await context.setOffline(false);
+  await check.click();
+  await expect(page.getByText("You're up to date.")).toBeVisible();
+});

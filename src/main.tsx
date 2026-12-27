@@ -54,29 +54,57 @@ function Face() {
   );
 }
 
-function UpdateNotice() {
+function useUpdates() {
   const [waiting, setWaiting] = useState<ServiceWorker>();
+  const [status, report] = useState("");
+  const supported =
+    import.meta.env.PROD &&
+    location.protocol !== "file:" &&
+    "serviceWorker" in navigator;
+  async function checkNow() {
+    if (!navigator.onLine)
+      return report("You're offline. Try again when connected.");
+    report("Checking…");
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!registration)
+        return report("Updates unavailable. Reopen the game online.");
+      await registration.update();
+      if (registration.waiting) setWaiting(registration.waiting);
+      else
+        report(
+          registration.active && registration.installing
+            ? "Downloading…"
+            : "You're up to date.",
+        );
+    } catch {
+      report("Couldn't check for updates. Try again.");
+    }
+  }
   useEffect(() => {
-    if (
-      !import.meta.env.PROD ||
-      location.protocol === "file:" ||
-      !("serviceWorker" in navigator)
-    )
-      return;
+    if (!supported) return;
     const workers = navigator.serviceWorker;
     workers
       .register("./sw.js")
       .then((registration) => {
         function observe() {
-          const worker = registration.installing ?? registration.waiting;
-          if (!worker) return;
+          const worker =
+            (registration.active && registration.installing) ??
+            registration.waiting;
+          if (!worker || !registration.active) return;
           const check = () => {
             if (worker.state === "installed" && registration.active)
               setWaiting(worker);
-            if (worker.state === "redundant")
+            if (worker.state === "redundant") {
+              report("Update failed. Try again.");
               setWaiting((current) =>
                 current === worker ? undefined : current,
               );
+            }
+            if (worker.state === "activated") {
+              report("Reload to use the new version.");
+              setWaiting(undefined);
+            }
           };
           worker.addEventListener("statechange", check);
           check();
@@ -90,7 +118,6 @@ function UpdateNotice() {
       })
       .catch((error) => console.warn("Offline mode unavailable", error));
   }, []);
-  if (!waiting) return null;
   function applyUpdate() {
     navigator.serviceWorker.addEventListener(
       "controllerchange",
@@ -99,14 +126,30 @@ function UpdateNotice() {
     );
     waiting?.postMessage("apply-update");
   }
-  return (
-    <aside role="status">
-      <button onClick={applyUpdate}>Update available</button>
-    </aside>
+  const update = waiting && (
+    <button onClick={applyUpdate}>Update available</button>
   );
+  const settings = supported && (
+    <div role="status">
+      {update || (
+        <>
+          <button
+            className="row"
+            disabled={status === "Checking…"}
+            onClick={checkNow}
+          >
+            Check for updates
+          </button>
+          <small>{status}</small>
+        </>
+      )}
+    </div>
+  );
+  return { update, settings };
 }
 
 function App() {
+  const updates = useUpdates();
   const [slot, set] = useState<Awaited<ReturnType<typeof resume>>["slot"]>();
   const [message, notify] = useState("");
   const [panel, open] = useState("");
@@ -214,7 +257,9 @@ function App() {
           <Settings />
         </button>
       </header>
-      <UpdateNotice />
+      {updates.update && panel !== "Settings" && (
+        <aside role="status">{updates.update}</aside>
+      )}
       <section className="identity">
         <button className="profile" onClick={() => open("Profile")}>
           <Face />
@@ -350,6 +395,7 @@ function App() {
               </p>
               <p>Saved automatically in this browser.</p>
               <small>Version {import.meta.env.VITE_VERSION}</small>
+              {updates.settings}
               <button className="row" onClick={() => open("New life")}>
                 New life <ArrowRight />
               </button>
