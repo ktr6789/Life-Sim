@@ -145,6 +145,8 @@ test("family permission choices survive offline and preserve keyboard focus", as
   await button("People").click();
   await button(/Mum/).click();
   await expect(dialog).toContainText("Trust 75");
+  await dialog.getByText("Shared memories", { exact: true }).click();
+  await expect(dialog).toContainText("shortcut past the bakery");
   await button("Ask to go to the night market").click();
   await expect(button("Go and be home by nine")).toBeVisible();
 });

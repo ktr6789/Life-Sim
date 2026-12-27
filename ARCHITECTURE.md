@@ -27,7 +27,7 @@ Use the topic for the rule you are changing. The simulation imports each module 
 
 ### Parents and school friends
 
-The night market uses one pending `market:<parent>:<outcome>` entry in v3 memories because the household allows one outing request per year. On the next birthday, `advance` gives school and career decisions priority. If one is pending, `act` offers the parent conversation after that decision, including at 18. Otherwise the birthday offers it immediately. `marketCheckIn` consumes the entry when it creates the choice. The choice itself then survives reloads.
+The night market uses one pending `market:<parent>:<outcome>` entry in v3 memories because the household allows one outing request per year. On the next birthday, `advance` gives school and career decisions priority. If one is pending, `act` offers the parent conversation after that decision, including at 18. Otherwise the birthday offers it immediately. `marketCheckIn` consumes the entry when it creates the choice. The choice itself then survives reloads. The route, cooking and meeting spot replies each store their action ID once. Adult lunches use a separate :lunch suffix to mark each story as told without removing the shared memory.
 
 - During school, `visit` spends energy once and opens an activity choice. The first catch-up before age 12 stores one `playground:<activity>` memory. At 13, `schoolYear` uses it to offer lunch when trust is at least 45. Lunch resolves like other school decisions before an outstanding market check-in.
 

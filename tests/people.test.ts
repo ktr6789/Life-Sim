@@ -260,6 +260,35 @@ it("negotiating at eight leads to more independence after the school decision at
   );
 });
 
+it.each([
+  ["cook", "dumplings"],
+  ["route", "bakery"],
+  ["plan", "ticket machine"],
+])(
+  "a market %s memory follows the right parent into adulthood",
+  (reply, detail) => {
+    const outing = act(atNine(), "mum:outing");
+    const follow = act(
+      act(outing, reply === "plan" ? "mum:sneak" : "mum:negotiate"),
+      "age",
+    );
+    let life = act(follow, "mum:" + reply);
+    expect(life.memories).toContain("mum:" + reply);
+    for (let i = 0; i < 25 && (life.age < 18 || life.choice); i++)
+      life = act(
+        life,
+        life.choice ? Object.keys(life.choice.options)[0] : "age",
+      );
+    expect(life.age).toBe(18);
+    const lunch = act(JSON.parse(JSON.stringify(life)), "mum:time");
+    expect(lunch.log.at(-1)?.text).toContain(detail);
+    expect(act(act(lunch, "age"), "mum:time").log.at(-1)?.text).toContain(
+      "leftovers",
+    );
+    expect(act(life, "dad:time").log.at(-1)?.text).not.toContain(detail);
+  },
+);
+
 it("school catch-ups offer the friend's playground idea and a quieter alternative for one energy cost", () => {
   const school = act(start(42, "Jo"), "startSchool");
   const maps = act(school, "map");

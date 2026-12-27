@@ -1,5 +1,34 @@
 import type { Life } from "../life";
 import { clamp } from "./shared";
+
+function familyLunch(s: Life, id: "mum" | "dad", who: string) {
+  const stories = [
+    [
+      "cook",
+      `You and ${who} made dumplings for lunch. Every single one stayed shut. "I miss eating the broken ones over the sink."`,
+    ],
+    [
+      "route",
+      `${who} brought a paper bag to lunch. You knew the smell before you saw the buns from the bakery on your old shortcut home.`,
+    ],
+    [
+      "plan",
+      `You met ${who} for lunch by the ticket machine. The station had three new entrances, but neither of you had to ask where to wait.`,
+    ],
+  ];
+  for (const [action, story] of stories) {
+    const memory = id + ":" + action;
+    if (
+      s.memories.includes(memory) &&
+      !s.memories.includes(memory + ":lunch")
+    ) {
+      s.memories.push(memory + ":lunch");
+      return story;
+    }
+  }
+  return `You had lunch with ${who} and left with enough leftovers for a week.`;
+}
+
 export function parentOptions(s: Life, id: "mum" | "dad") {
   const options: Record<string, string> = {};
   const person = s.people[id];
@@ -33,6 +62,11 @@ export function interactParent(s: Life, command: string): boolean {
   if (id !== "mum" && id !== "dad") return false;
   const who = id === "mum" ? "Mum" : "Dad";
   const person = s.people[id];
+  if (
+    ["route", "cook", "plan"].includes(action) &&
+    !s.memories.includes(command)
+  )
+    s.memories.push(command);
   switch (action) {
     case "record":
       person.closeness = clamp(person.closeness + 6);
@@ -187,7 +221,7 @@ export function interactParent(s: Life, command: string): boolean {
           ? `You made a blanket fort with ${who}. You insisted on a doorbell.`
           : s.age < 18
             ? `You and ${who} spent the afternoon folding paper boats and racing them down the gutter.`
-            : `You had lunch with ${who} and left with enough leftovers for a week.`,
+            : familyLunch(s, id, who),
     );
     return true;
   }
