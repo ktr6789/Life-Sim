@@ -1,0 +1,152 @@
+import type { Choice, Life } from "./life";
+import { trainedSkill, trainingLabel } from "./training";
+
+type Assignment = {
+  title: string;
+  brief: string;
+  cover: [string, string];
+  teach: [string, string];
+};
+
+const assignments: Record<string, Assignment> = {
+  "food:1": {
+    title: "A bus at opening time",
+    brief:
+      "A tour bus is coming ten minutes before opening. Your new barista has never handled a queue.",
+    cover: [
+      "Open early",
+      "You opened early and made thirty flat whites before the first regular walked in.",
+    ],
+    teach: [
+      "Coach the barista",
+      "You taught the new barista to group orders by milk. By the last latte you were taking instructions from them.",
+    ],
+  },
+  "food:2": {
+    title: "The wedding breakfast",
+    brief:
+      "A couple booked the entire café. Their guests need to make the nine o’clock ferry.",
+    cover: [
+      "Run breakfast service",
+      "You ran breakfast by the ferry timetable. The bride waved her last piece of toast from the deck.",
+    ],
+    teach: [
+      "Train a shift leader",
+      "Your shift leader drew a seating chart on the counter in chalk. Every guest made the ferry.",
+    ],
+  },
+  "food:3": {
+    title: "Two sites, one kitchen",
+    brief:
+      "A burst pipe has closed one kitchen. Its neighbours can share theirs if someone coordinates both menus.",
+    cover: [
+      "Coordinate both cafés",
+      "You ran two cafés from one kitchen and delivered the last tray of sandwiches yourself.",
+    ],
+    teach: [
+      "Pair the managers",
+      "You showed both managers how to share a prep list. They kept swapping recipes long after the pipe was fixed.",
+    ],
+  },
+  "tech:2": {
+    title: "The first ticket sale",
+    brief:
+      "The theatre is opening online bookings. The junior developer who built the seat map wants to help with launch.",
+    cover: [
+      "Take the launch shift",
+      "You stayed late for the theatre launch. The first seat sold was the one behind a pillar.",
+    ],
+    teach: [
+      "Rehearse the launch",
+      "You practised a sold-out show with the junior developer. They spotted two families trying to book the same row.",
+    ],
+  },
+  "tech:3": {
+    title: "Moving day for the library",
+    brief:
+      "The library is switching catalogues overnight. A team of engineers has to account for every book by morning.",
+    cover: [
+      "Lead the overnight move",
+      "You stayed until dawn checking the library catalogue. The first book borrowed was about getting more sleep.",
+    ],
+    teach: [
+      "Coach the team",
+      "You asked each engineer to find a childhood favourite in the new catalogue. One missing picture book led them to an entire lost shelf.",
+    ],
+  },
+  "trade:2": {
+    title: "Lights for opening night",
+    brief:
+      "The community hall is reopening. The caretaker needs to learn the stage controls before the dress rehearsal.",
+    cover: [
+      "Run the rehearsal",
+      "You worked the hall’s first rehearsal and gave a very small tree a very large spotlight.",
+    ],
+    teach: [
+      "Train the caretaker",
+      "You taught the caretaker to run the lights. Their first sunset earned a round of applause.",
+    ],
+  },
+  "trade:3": {
+    title: "A school over summer",
+    brief:
+      "Three crews are sharing one school site. The principal needs a plan that leaves the holiday club room open.",
+    cover: [
+      "Rework the schedule",
+      "You spent Saturday rearranging the school works. The holiday club sent a thank-you card covered in glitter.",
+    ],
+    teach: [
+      "Guide the crew leaders",
+      "You put three crew leaders around a school map with coloured pencils. Their plan kept the holiday club open all summer.",
+    ],
+  },
+};
+
+function result(s: Life, key: string) {
+  if (s.memories.includes("assignment:cover:" + key))
+    return assignments[key].cover[1];
+  if (s.memories.includes("assignment:teach:" + key))
+    return assignments[key].teach[1];
+}
+
+export function assignmentStories(s: Life) {
+  return Object.keys(assignments).flatMap((key) => result(s, key) ?? []);
+}
+
+export function assignmentOffer(s: Life, retirementAge: number): Choice | null {
+  const key = s.track + ":" + s.rank;
+  const task = assignments[key];
+  if (
+    !task ||
+    s.age < 18 ||
+    s.age >= retirementAge ||
+    s.energy < 20 ||
+    result(s, key)
+  )
+    return null;
+  return {
+    title: task.title,
+    text:
+      task.brief +
+      " Either job costs 20 energy. You can do one assignment before your next promotion or retirement.",
+    options: {
+      "assignment:cover": task.cover[0] + " · $600",
+      "assignment:teach":
+        task.teach[0] + " · " + trainingLabel(s.skill, "assignment:teach"),
+      "assignment:defer": "Decide later",
+    },
+  };
+}
+
+export function finishAssignment(s: Life, id: string, retirementAge: number) {
+  if (id === "assignment:defer") return true;
+  if (!assignmentOffer(s, retirementAge)) return false;
+  if (id === "assignment:cover") s.cash += 600;
+  else if (id === "assignment:teach") s.skill = trainedSkill(s.skill, id);
+  else return false;
+  s.energy -= 20;
+  const key = s.track + ":" + s.rank;
+  s.memories.push(id + ":" + key);
+  s.log.push({ age: s.age, text: result(s, key)! });
+  return true;
+}

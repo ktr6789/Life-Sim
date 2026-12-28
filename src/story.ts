@@ -4,6 +4,7 @@ import { contacts, known } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
+import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
 
 // Both the screen and download use these public details, never the raw journal.
@@ -14,6 +15,7 @@ export function storyDetails(life: Life) {
   ];
   const weekend = weekendMemory(life);
   if (weekend) work.push(weekend);
+  work.push(...assignmentStories(life));
   if (life.memories.includes("mentor"))
     work.push(
       "You coached the next school fair organisers. They chose you as a referee for their first jobs.",

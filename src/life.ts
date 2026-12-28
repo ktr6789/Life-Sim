@@ -1,6 +1,7 @@
 import { schoolYear } from "./childhood";
 import { canRace, raceDay, finishRace, goRunning } from "./running";
 import { weekendOffer, finishWeekend } from "./weekendWork";
+import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
 import { canTravel, planTrip, finishTrip } from "./travel";
 import {
@@ -525,6 +526,8 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
+    if (id.startsWith("assignment:"))
+      return finishAssignment(s, id, retirementAge) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
     if (id.startsWith("trip:")) return finishTrip(s, id) ? s : prev;
     if (id.startsWith("dinner:")) return finishDinner(s, id) ? s : prev;
@@ -796,6 +799,10 @@ export function act(prev: Life, id: string): Life {
       };
       return s;
     }
+    if (id === "assignment") {
+      s.choice = assignmentOffer(s, retirementAge);
+      return s;
+    }
     if (id === "weekend") {
       s.choice = weekendOffer(s);
       return s;
@@ -904,6 +911,8 @@ export function actions(s: Life) {
   if (s.age >= 18 && s.age < retirementAge) {
     const offer = weekendOffer(s);
     if (offer) options.weekend = offer.title;
+    if (assignmentOffer(s, retirementAge))
+      options.assignment = "Lead an assignment";
     if (s.skill < 100) options.practice = "Take a course";
     const role = nextRole(s);
     if (role && !role.qualifyAt) options.raise = "Ask for a promotion";

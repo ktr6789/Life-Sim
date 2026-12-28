@@ -15,11 +15,11 @@
 
 ## Proposed M1 scope
 
-**Already playable.** Primary and high school include five decisions. The fair can lead to paid work at 25, mentoring at 48 and a callback at 70. A new life can use a chosen name and a random seed. Later years support optional skips and grouped savings. The city and initial household are still fixed.
+**Already playable.** Primary and high school include five decisions. The fair can lead to paid work at 25, mentoring at 48 and a callback at 70. A new life can use a chosen name and a random seed. Across three careers, earned promotions increase pay and unlock seven role-specific assignments. Later years support optional skips and grouped savings. The city and initial household are still fixed.
 
 **First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. Childhood includes family permission, pocket money, advice, secrets and apologies. At 38 a parent asks for help recording family stories. A promise brings a deadline at 40 and can change trust and later memories. The game is available on GitHub Pages.
 
-**Remaining work includes** deeper job progression, varied family structures, autonomous contact, relationship and housing alternatives and more varied stories. The list below describes the whole target.
+**Remaining work includes** job loss and reapplication, varied family structures, autonomous contact, relationship and housing alternatives and more varied stories. The list below describes the whole target.
 
 - One city, random and custom starts, two school stages, one degree and one apprenticeship.
 - Three job ladders of three ranks each in hospitality, trades and technology. Verify that promotion changes both pay and at least one responsibility. Include job loss, reapplication and retirement.

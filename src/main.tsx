@@ -304,6 +304,7 @@ function App() {
             id === "returnWork" ||
             id === "trip" ||
             id === "groupDinner" ||
+            id === "assignment" ||
             id === "weekend") &&
             next.choice
             ? "Decision"
@@ -673,7 +674,7 @@ function App() {
               </p>
               <WorkOutlook life={s} />
               {s.age < retirementAge &&
-                buttons(["practice", "raise", "weekend"])}
+                buttons(["assignment", "practice", "raise", "weekend"])}
               {options.returnWork && buttons(["returnWork"])}
             </>
           )}

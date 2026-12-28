@@ -324,4 +324,17 @@ test("Work explains the next review, training and a successful promotion", async
   await expect(work).toContainText("Café manager");
   await expect(work).toContainText("Next review at 19");
   await expect(button("Ask for a promotion")).toHaveCount(0);
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Lead an assignment").press("Enter");
+  await expect(work).toContainText("A bus at opening time");
+  await expect(work).toContainText("+10 skills");
+  expect(await work.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await page.reload();
+  await button("Decide").click();
+  await button("Open early · $600").press("Enter");
+  await expect(page.getByRole("main")).toContainText("thirty flat whites");
+  await button("Work").click();
+  await expect(button("Lead an assignment")).toHaveCount(0);
 });
