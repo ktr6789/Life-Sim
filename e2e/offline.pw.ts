@@ -265,6 +265,11 @@ test("an update replaces cached HTML and opens the new version offline", async (
     const settings = page.getByRole("button", { name: "Settings" });
     await settings.click();
     await expect(page.getByText("Version 0.1.41")).toBeVisible();
+    const other = await context.newPage();
+    await other.goto(page.url());
+    const otherSettings = other.getByRole("button", { name: "Settings" });
+    await otherSettings.click();
+    await expect(other.getByText("Version 0.1.41")).toBeVisible();
     release++;
     await page.getByRole("button", { name: "Check for updates" }).click();
     const update = page
@@ -277,6 +282,14 @@ test("an update replaces cached HTML and opens the new version offline", async (
     await settings.click();
     await expect(page.getByText("Version 0.1.42")).toBeVisible();
     await context.setOffline(true);
+    // The other tab still runs the old game even though the worker is current.
+    await expect(other.getByText("Version 0.1.41")).toBeVisible();
+    const refresh = other.getByRole("button", { name: "Update available" });
+    await expect(refresh).toBeVisible();
+    await Promise.all([other.waitForEvent("load"), refresh.click()]);
+    await expect(other.getByText("Choose your path")).toBeVisible();
+    await otherSettings.click();
+    await expect(other.getByText("Version 0.1.42")).toBeVisible();
     await page.reload();
     await settings.click();
     await expect(page.getByText("Version 0.1.42")).toBeVisible();

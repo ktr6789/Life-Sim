@@ -72,6 +72,7 @@ function Face() {
 
 function useUpdates() {
   const [waiting, setWaiting] = useState<ServiceWorker>();
+  const [reloadReady, setReloadReady] = useState(false);
   const [status, report] = useState("");
   const supported =
     import.meta.env.PROD &&
@@ -100,6 +101,13 @@ function useUpdates() {
   useEffect(() => {
     if (!supported) return;
     const workers = navigator.serviceWorker;
+    // A first install also claims the page. Only a replacement makes it stale.
+    let controlled = !!workers.controller;
+    function controllerChanged() {
+      if (controlled && workers.controller) setReloadReady(true);
+      controlled = !!workers.controller;
+    }
+    workers.addEventListener("controllerchange", controllerChanged);
     workers
       .register("./sw.js")
       .then((registration) => {
@@ -133,8 +141,11 @@ function useUpdates() {
         });
       })
       .catch((error) => console.warn("Offline mode unavailable", error));
+    return () =>
+      workers.removeEventListener("controllerchange", controllerChanged);
   }, []);
   function applyUpdate() {
+    if (reloadReady) return location.reload();
     navigator.serviceWorker.addEventListener(
       "controllerchange",
       () => location.reload(),
@@ -142,7 +153,7 @@ function useUpdates() {
     );
     waiting?.postMessage("apply-update");
   }
-  const update = waiting && (
+  const update = (waiting || reloadReady) && (
     <button onClick={applyUpdate}>Update available</button>
   );
   const settings = supported && (
