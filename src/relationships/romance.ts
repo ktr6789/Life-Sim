@@ -10,6 +10,12 @@ function datingInterest(s: Life) {
 }
 
 export const isEx = (s: Life) => s.memories.includes("peer:end");
+export function datingStart(s: Life) {
+  const key = s.memories.find((id) => id.startsWith("peer:since:"));
+  if (!key) return null;
+  const age = Number(key.slice("peer:since:".length));
+  return Number.isInteger(age) && age >= 19 && age <= s.age ? age : null;
+}
 const distance = ["peer:apart1", "peer:apart2", "peer:apart3"];
 
 function endRelationship(s: Life, text: string) {
@@ -179,6 +185,7 @@ export function interactRomance(s: Life, command: string): boolean {
         ? `You took ${peer.name} to the little restaurant where you first got together.`
         : `Over dinner, you and ${peer.name} decided to start dating.`,
     );
+    if (!s.dating) s.memories.push("peer:since:" + s.age);
     s.dating = true;
     peer.closeness = clamp(peer.closeness + 25);
     return true;

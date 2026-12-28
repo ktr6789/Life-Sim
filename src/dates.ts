@@ -1,5 +1,6 @@
 import type { Life } from "./life";
 import { clamp } from "./relationships/shared";
+import { datingStart } from "./relationships/romance";
 
 const plans = [
   {
@@ -58,8 +59,26 @@ export function returnInvitation(s: Life): Life["choice"] {
   };
 }
 
+function anniversary(s: Life) {
+  const start = datingStart(s);
+  if (!s.dating || start === null) return null;
+  const years = s.age - start;
+  if (years < 1 || (years !== 1 && years % 5 !== 0)) return null;
+  return {
+    id: "date:anniversary",
+    years,
+    title: `Celebrate ${years} ${years === 1 ? "year" : "years"} together at home (free)`,
+    text:
+      years === 1
+        ? `You and ${s.people.peer.name} tried to recreate your first dinner. The sauce split, but you both remembered exactly what the other ordered.`
+        : `After ${years} years together, you and ${s.people.peer.name} wrote down your favourite moment from each year over dinner. You picked the same one twice.`,
+  };
+}
+
 export function datePlans(s: Life): Life["choice"] {
   const options: Record<string, string> = {};
+  const special = anniversary(s);
+  if (special) options[special.id] = special.title;
   for (const plan of plans) {
     if (!plan.cost || plan.cost <= s.cash)
       options[plan.id] =
@@ -78,7 +97,12 @@ export function finishDate(s: Life, id: string) {
   if (!s.dating) return false;
   const returning = id === "date:return" || id === "date:pass";
   const plan = returning ? firstPlan(s) : plans.find((p) => p.id === id);
-  if (!plan) return false;
+  const special = id === "date:anniversary" ? anniversary(s) : null;
+  const peer = s.people.peer;
+  let text: string;
+  if (special) text = special.text;
+  else if (plan) text = returning ? plan.followUp : plan.story(peer.name);
+  else return false;
   if (returning) s.memories.push("date:answered");
   if (id === "date:pass") {
     s.log.push({
@@ -87,17 +111,16 @@ export function finishDate(s: Life, id: string) {
     });
     return true;
   }
-  const cost = returning ? 0 : plan.cost;
+  const cost = returning ? 0 : (plan?.cost ?? 0);
   if ((cost > 0 && cost > s.cash) || s.energy < 20) return false;
-  if (!firstPlan(s)) s.memories.push(id);
+  if (special) s.memories.push("anniversary:" + special.years);
+  else if (!firstPlan(s)) s.memories.push(id);
   s.cash -= cost;
   s.energy -= 20;
   s.used.push("date");
-  const peer = s.people.peer;
   peer.closeness = clamp(peer.closeness + 25);
   const matched = !returning && plan === favourite(s);
   if (matched) peer.trust = clamp(peer.trust + 6);
-  const text = returning ? plan.followUp : plan.story(peer.name);
   s.log.push({
     age: s.age,
     text: text + (matched ? ' "Exactly what I had in mind."' : ""),

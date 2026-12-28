@@ -64,6 +64,10 @@ it("ending a relationship needs confirmation, works at low energy and preserves 
 it("an existing saved partner remains a partner even if the seed now prefers friendship", () => {
   const legacy = { ...meet(43), dating: true };
   const dinner = act(legacy, "date");
+  const next = act(act(dinner, "age"), "decline");
+  expect(
+    act(next, "peer:plan").choice?.options["date:anniversary"],
+  ).toBeUndefined();
   expect(dinner.dating).toBe(true);
   expect(dinner.people.peer.closeness).toBeGreaterThan(
     legacy.people.peer.closeness,
@@ -73,6 +77,33 @@ it("an existing saved partner remains a partner even if the seed now prefers fri
 function couple(seed = 42) {
   return act(act(act(meet(seed), "date"), "age"), "decline");
 }
+
+it("anniversary dinners use the real start age and the year's date", () => {
+  const first = couple();
+  const plan = act(first, "peer:plan");
+  expect(plan.choice?.options["date:anniversary"]).toContain("1 year");
+  expect(act(plan, "date:cancel")).toEqual(first);
+  const dinner = act(JSON.parse(JSON.stringify(plan)), "date:anniversary");
+  expect(dinner.cash).toBe(first.cash);
+  expect(dinner.energy).toBe(first.energy - 20);
+  expect(actions(dinner).date).toBeUndefined();
+  expect(dinner.people.peer.closeness).toBeGreaterThan(
+    first.people.peer.closeness,
+  );
+  const second = act(dinner, "age");
+  expect(
+    act(second, "peer:plan").choice?.options["date:anniversary"],
+  ).toBeUndefined();
+  let later = second;
+  for (const id of ["date", "age", "date", "age", "studio", "date", "age"])
+    later = act(later, id);
+  expect(later.age).toBe(24);
+  const fifth = act(later, "peer:plan");
+  expect(fifth.choice?.options["date:anniversary"]).toContain("5 years");
+  expect(act(fifth, "date:anniversary").log.at(-1)?.text).toContain("5 years");
+  const single = act(act(later, "peer:breakup"), "peer:end");
+  expect(act(single, "peer:plan")).toBe(single);
+});
 
 it("planning a date previews the cost and only spends the year's date when confirmed", () => {
   expect(actions(meet(42))["peer:plan"]).toBeUndefined();

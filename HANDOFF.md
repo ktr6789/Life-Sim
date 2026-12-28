@@ -12,7 +12,7 @@ D130 authorises development. D133 prioritises relationships. D134 sets the [effi
 
 One Sydney life, four contacts, seeded birthday decisions, quiet-year skips, offline play and v3 saves with v1/v2 upgrades. See [playtest routes](README.md#playtest-routes) for reproductions. Keep gameplay free, text-led, second-person and lightweight. The main attraction is each life. Keep stats off the main screen. During planning, “rd” accepts recommendations except where the owner disagrees.
 
-The time capsule at 70 shapes a school magazine decision at 73. Its outcome appears at 75 and in Life story. Older saves missing the capsule choice get a general invitation. See @life-story and the offline lifetime test. Next verify journal search, backups and Update available on an installed phone.
+Plan a date now offers anniversary dinners at one year and multiples of five for relationships with a recorded start age. Shared memories survive separation. See @romance and the offline romance tests. Next verify journal search, backups and Update available on an installed phone.
 
 Run `npm run check` once per code checkpoint. Verify [Actions](https://github.com/ktr6789/Life-Sim/actions/workflows/game.yml) for the pushed SHA. [Play online](https://ktr6789.github.io/Life-Sim/) or use [local preview instructions](README.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
 

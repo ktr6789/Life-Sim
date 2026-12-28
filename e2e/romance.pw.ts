@@ -143,3 +143,50 @@ test("a player can cancel or confirm a breakup offline and keep in touch", async
   await button("Team up for trivia").click();
   await expect(page.getByRole("main")).toContainText("octopus");
 });
+
+test("an anniversary remains a shared memory after separation", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  for (const name of [
+    "Skip to 18",
+    "Choose your path",
+    "Train as an electrician",
+    "Age +1",
+    "People",
+    /Jamie/,
+    "Ask out Jamie",
+    "Age +1",
+    "Decide",
+    "Offer the spare room",
+    "People",
+    /Jamie/,
+    "Plan a date",
+  ])
+    await button(name).click();
+  const celebrate = button("Celebrate 1 year together at home (free)");
+  await expect(celebrate).toBeVisible();
+  await page.reload();
+  await button("Decide").press("Enter");
+  await celebrate.press("Enter");
+  await expect(page.getByRole("main")).toContainText("sauce split");
+  await button("People").click();
+  await button(/Jamie/).click();
+  await button(/End relationship/).click();
+  await button("Confirm breakup").click();
+  await button("People").click();
+  await button(/Ex-partner/).click();
+  await page.getByText("Shared memories", { exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "started dating at age 19",
+  );
+  await expect(page.getByRole("dialog")).toContainText("first anniversary");
+  await expect(button("Plan a date")).toHaveCount(0);
+});

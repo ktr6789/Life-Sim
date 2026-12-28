@@ -1,5 +1,5 @@
 import type { Life } from "./life";
-import { isEx, partnerTime } from "./relationships/romance";
+import { datingStart, isEx, partnerTime } from "./relationships/romance";
 import type { Contact } from "./relationships/shared";
 
 export function promiseReminder(s: Life) {
@@ -99,9 +99,20 @@ export function sharedMemories(s: Life, id: Contact) {
     return stories;
   }
   const stories = id === "friend" ? friendStories : peerStories;
-  const lines = s.memories.flatMap((key) =>
-    Object.hasOwn(stories, key) ? [stories[key]] : [],
-  );
+  const start = id === "peer" ? datingStart(s) : null;
+  const lines = s.memories.flatMap((key) => {
+    if (start !== null && key === "peer:since:" + start)
+      return [`You started dating at age ${start}.`];
+    if (id === "peer" && /^anniversary:\d+$/.test(key)) {
+      const years = Number(key.split(":")[1]);
+      return [
+        years === 1
+          ? "You recreated your first dinner for your first anniversary."
+          : `You celebrated ${years} years together over dinner at home.`,
+      ];
+    }
+    return Object.hasOwn(stories, key) ? [stories[key]] : [];
+  });
   if (id === "friend" && s.helped)
     lines.push("You offered a spare room and handed over a key.");
   return lines;
