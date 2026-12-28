@@ -23,6 +23,7 @@
     ["@activities", "covers", "src/relationships/groupDinner.ts#finishDinner"],
     ["@peer", "covers", "src/relationships/groupDinner.ts#dinnerStory"],
     ["@housing", "covers", "src/life.ts#housingOutlook"],
+    ["@friendship", "covers", "src/relationships/friendship.ts#outings"],
     ["@friendship", "covers", "src/life.ts#housingOutlook"],
     ["@housing", "covers", "src/life.ts#rentOutstanding"],
     ["@housing", "covers", "src/life.ts#movingOut"],

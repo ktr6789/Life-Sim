@@ -71,6 +71,16 @@ const outings: Outing[] = [
       `Over breakfast, ${name} told you what the spare key meant. "It was the first night in weeks I slept right through."`,
   },
   {
+    id: "friend:unpack",
+    label: "Sort through old books",
+    available: (s) => s.age >= 21 && s.memories.includes("friend:rentalSearch"),
+    benefit: "mood",
+    story: (name) =>
+      `You helped ${name} open the last box of books from the rental you found together. A folded list of places to call still marked a page in a detective novel. “I never did find out who took the pearls.”`,
+    revisit: (name) =>
+      `You spotted the detective novel on ${name}’s bookshelf. The list had moved all the way to the last page. “The parrot,” said ${name}. “Can you believe it?”`,
+  },
+  {
     id: "friend:housewarming",
     label: "Visit their new place",
     available: (s) =>

@@ -740,6 +740,45 @@ it("school fair choices and the spare key unlock different adult outings", () =>
   ).toBeTruthy();
 });
 
+it("the rental search leads to one box of books and a later bookshelf visit", () => {
+  const offer = act(act(act(start(42, "Jo", 18), "trade"), "age"), "age");
+  const search = act(offer, "decline");
+  expect(search.cash).toBe(offer.cash);
+  expect(search.energy).toBe(offer.energy);
+  expect(search.helped).toBe(false);
+  const outing = "friend:unpack";
+  expect(act(search, outing)).toBe(search);
+  const ready = act(JSON.parse(JSON.stringify(search)), "age");
+  expect(ready.age).toBe(21);
+  expect(actions(ready)[outing]).toBeTruthy();
+  const visit = act(ready, "visit");
+  expect(act(visit, outing)).toBe(visit);
+  const first = act(ready, outing);
+  expect(first.log.at(-1)?.text).toContain("box of books");
+  expect(first.cash).toBe(ready.cash);
+  expect(first.energy).toBe(ready.energy - 20);
+  expect(act(first, "visit")).toBe(first);
+  expect(act(first, "friend:arcade")).toBe(first);
+  const again = act(act(JSON.parse(JSON.stringify(first)), "age"), outing);
+  expect(again.log.at(-1)?.text).toContain("bookshelf");
+  expect(again.memories.filter((id) => id === outing)).toHaveLength(1);
+  const housing = act(again, "age");
+  expect(housing.age).toBe(23);
+  expect(housing.choice?.options.studio).toBeTruthy();
+  expect(housing.choice?.options.share).toBeUndefined();
+  expect(act(housing, "takeRepayment")).toBe(housing);
+  expect(act(housing, "giftRent")).toBe(housing);
+});
+
+it.each(["host", "lendRent"])(
+  "choosing %s skips the rental search outing",
+  (choice) => {
+    const offer = act(act(act(start(42, "Jo", 18), "trade"), "age"), "age");
+    const later = act(act(offer, choice), "age");
+    expect(act(later, "friend:unpack")).toBe(later);
+  },
+);
+
 function rentalFriend(answer: string, ...settlement: string[]) {
   let life = act(start(42, "Jo", 18), "trade");
   for (const id of [

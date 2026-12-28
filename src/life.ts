@@ -663,6 +663,7 @@ export function act(prev: Life, id: string): Life {
         s.choice = movingOut(s);
         break;
       case "decline":
+        s.memories.push("friend:rentalSearch");
         note(
           s,
           "You helped " + s.people.friend.name + " find a short-term rental.",

@@ -62,6 +62,8 @@ const friendStories: Record<string, string> = {
   "friend:parkrun": "You passed a water bottle as a relay baton.",
   "friend:toasties": "You finally got to eat the fair toasties hot.",
   "friend:breakfast": "You talked about the spare key over breakfast.",
+  "friend:rentalSearch": "You helped find a short-term rental.",
+  "friend:unpack": "Your list of rentals bookmarked a detective novel.",
   "friend:arcade": "You built a second level for your magpie game.",
   "friend:interview": "You ran a mock interview together.",
   "friend:rehearseReview":

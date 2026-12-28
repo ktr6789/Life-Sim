@@ -75,3 +75,23 @@ test("a v1 adult resumes at the spare key and can continue after reload", async 
   await page.reload();
   await expect(page.getByText("You gave Maya a spare key.")).toBeVisible();
 });
+
+test("an old spare key decision can lead to the book visit", async ({
+  page,
+}) => {
+  await installSave(page, v1);
+  const button = (name: string | RegExp) => page.getByRole("button", { name });
+  await button("Decide").click();
+  await button("Help look for another place").click();
+  await expect(page.getByRole("main")).toContainText("short-term rental");
+  await page.reload();
+  await button("Age +1").click();
+  await button("People").click();
+  await button(/School friend/).click();
+  await button("Sort through old books").press("Enter");
+  await expect(page.getByRole("main")).toContainText("box of books");
+  await button("People").click();
+  await button(/School friend/).click();
+  await page.getByText("Shared memories", { exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("bookmarked");
+});
