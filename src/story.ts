@@ -49,6 +49,7 @@ export function storyDetails(life: Life) {
   };
 }
 
+export const storyVersion = 1;
 export function storySnapshot(life: Life) {
   const story = storyDetails(life);
   const text = [
@@ -70,5 +71,10 @@ export function storySnapshot(life: Life) {
     ]),
     "",
   ].join("\n");
-  return { version: 1, name: story.name, lifespan: story.lifespan, text };
+  return {
+    version: storyVersion,
+    name: story.name,
+    lifespan: story.lifespan,
+    text,
+  };
 }

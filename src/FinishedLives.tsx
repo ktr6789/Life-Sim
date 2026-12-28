@@ -3,7 +3,7 @@ import { deleteStory, finishedStories } from "./save";
 import { downloadStory } from "./LifeStory";
 
 export function FinishedLives() {
-  const [stories, setStories] =
+  const [archive, setArchive] =
     useState<Awaited<ReturnType<typeof finishedStories>>>();
   const [query, setQuery] = useState("");
   const [confirm, setConfirm] = useState<number>();
@@ -13,7 +13,7 @@ export function FinishedLives() {
   const empty = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     finishedStories()
-      .then(setStories)
+      .then(setArchive)
       .catch(() =>
         setError(
           "Couldn’t load your stories. Reopen Finished lives to try again.",
@@ -24,7 +24,13 @@ export function FinishedLives() {
     setDeleting(true);
     try {
       await deleteStory(id);
-      setStories((current) => current?.filter((story) => story.id !== id));
+      setArchive(
+        (current) =>
+          current && {
+            ...current,
+            readable: current.readable.filter((story) => story.id !== id),
+          },
+      );
       setConfirm(undefined);
       setError("");
       requestAnimationFrame(() => (search.current ?? empty.current)?.focus());
@@ -34,17 +40,27 @@ export function FinishedLives() {
       setDeleting(false);
     }
   }
-  if (!stories)
+  if (!archive)
     return error ? (
       <p role="alert">{error}</p>
     ) : (
       <p role="status">Loading stories…</p>
     );
+  const { readable: stories, unreadable } = archive;
+  const warning = unreadable > 0 && (
+    <aside role="alert">
+      {unreadable === 1 ? "1 story" : unreadable + " stories"} couldn’t be
+      opened. They remain on this device. Check for a game update.
+    </aside>
+  );
   if (!stories.length)
     return (
       <>
+        {warning}
         <p ref={empty} tabIndex={-1}>
-          No finished lives saved yet.
+          {unreadable
+            ? "No readable stories available."
+            : "No finished lives saved yet."}
         </p>
         <p>When a life ends, choose New life and keep its story here.</p>
       </>
@@ -55,6 +71,7 @@ export function FinishedLives() {
   );
   return (
     <>
+      {warning}
       <p>
         These summaries stay in this browser. You can’t resume them. Download
         any you want to keep before clearing site data. Game backups only

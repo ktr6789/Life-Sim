@@ -12,7 +12,7 @@ D130 authorises development. D133 prioritises relationships. D134 sets the [effi
 
 One Sydney life, four contacts, seeded birthday decisions, quiet-year skips, offline play and v3 saves with v1/v2 upgrades. See [playtest routes](README.md#playtest-routes) for reproductions. Keep gameplay free, text-led, second-person and lightweight. The main attraction is each life. Keep stats off the main screen. During planning, “rd” accepts recommendations except where the owner disagrees.
 
-Assets and People show whether a hosted friend can share a flat and how to rebuild trust. A friend who borrowed rent has a housewarming outing from age 24 after either settlement. See @housing, @friendship and the offline People tests. Next verify updates and backups on an installed phone.
+Finished lives now isolates unreadable or newer archive entries, preserving them and keeping healthy summaries searchable. See @life-story, YB-06 and the offline archive test. Next verify updates and backups on an installed phone.
 
 Run `npm run check` once per code checkpoint. Verify [Actions](https://github.com/ktr6789/Life-Sim/actions/workflows/game.yml) for the pushed SHA. [Play online](https://ktr6789.github.io/Life-Sim/) or use [local preview instructions](README.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
 

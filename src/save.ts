@@ -1,7 +1,7 @@
 import Dexie from "dexie";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
-import { storySnapshot } from "./story";
+import { storySnapshot, storyVersion } from "./story";
 const db = new Dexie("years-between");
 db.version(1).stores({ slots: "id" });
 db.version(2).stores({ stories: "++id" });
@@ -10,8 +10,19 @@ const stories = db.table<Snapshot & { id: number }, number, Snapshot>(
   "stories",
 );
 
-export function finishedStories() {
-  return stories.orderBy("id").reverse().toArray();
+export async function finishedStories() {
+  const rows = await stories.orderBy("id").reverse().toArray();
+  // Leave damaged records and newer formats intact for recovery or an update.
+  const readable = rows.filter(
+    (row) =>
+      row?.version === storyVersion &&
+      Number.isSafeInteger(row.id) &&
+      row.id > 0 &&
+      [row.name, row.lifespan, row.text].every(
+        (field) => typeof field === "string" && field.trim().length > 0,
+      ),
+  );
+  return { readable, unreadable: rows.length - readable.length };
 }
 
 export function deleteStory(id: number) {

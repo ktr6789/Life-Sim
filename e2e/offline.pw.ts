@@ -128,6 +128,84 @@ test("same-name stories stay private and deleting a search result keeps the othe
   await expect(archive).not.toContainText("Barista");
 });
 
+test("unreadable stories leave healthy stories and the active save intact", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("./");
+  await restoreFinished(page, "trade");
+  await page.getByLabel("Your name").fill("Lee");
+  await click("Replace and start again");
+  await expect(page.getByText("Lee", { exact: true })).toBeVisible();
+
+  const snapshot = (seed: boolean) =>
+    page.evaluate(
+      (seed) =>
+        new Promise((resolve, reject) => {
+          const request = indexedDB.open("years-between");
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            const tx = db.transaction(
+              ["slots", "stories"],
+              seed ? "readwrite" : "readonly",
+            );
+            const stories = tx.objectStore("stories");
+            if (seed) {
+              const row = {
+                version: 1,
+                name: "Hidden",
+                lifespan: "84 years",
+                text: "Unreadable sentinel",
+              };
+              stories.add({ ...row, id: 101, text: null });
+              stories.add({ ...row, id: 102, version: 99 });
+              stories.add({ ...row, id: 103, name: {} });
+            }
+            const rows = stories.getAll(IDBKeyRange.lowerBound(101));
+            const slot = tx.objectStore("slots").get(1);
+            tx.oncomplete = () =>
+              resolve({ rows: rows.result, slot: slot.result });
+            tx.onabort = () => reject(tx.error);
+            db.close();
+          };
+        }),
+      seed,
+    );
+  const original = await snapshot(true);
+  await click("Settings");
+  await click("Finished lives");
+  const archive = page.getByRole("dialog", { name: "Finished lives" });
+  const warning = "3 stories couldn’t be opened";
+  await expect(archive).toContainText(warning);
+  await expect(archive.locator("summary")).toHaveCount(1);
+  await expect(archive).not.toContainText("Unreadable sentinel");
+  const search = archive.getByRole("searchbox");
+  await search.fill("sentinel");
+  await expect(archive).toContainText("No matching stories");
+  await search.fill("electrician");
+  await archive.locator("summary").click();
+  await expect(archive).toContainText("Taylor");
+  const pending = page.waitForEvent("download");
+  await click("Download life story");
+  const text = await readFile(await (await pending).path(), "utf8");
+  expect(text).toContain("Electrician");
+  expect(text).not.toContain("Unreadable sentinel");
+  await click("Delete story");
+  await click("Confirm deletion");
+  await expect(archive.locator("summary")).toHaveCount(0);
+  await page.reload();
+  await click("Settings");
+  await click("Finished lives");
+  await expect(archive).toContainText(warning);
+  await expect(archive.locator("summary")).toHaveCount(0);
+  expect(await snapshot(false)).toEqual(original);
+  expect(errors).toEqual([]);
+});
+
 test("an update replaces cached HTML and opens the new version offline", async ({
   page,
   context,
