@@ -107,6 +107,18 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("People").click();
   await peer.click();
   await choose("Team up for trivia", /octopus/);
+  await button("Activities").click();
+  await button("Plan a group dinner").press("Enter", { timeout: 3000 });
+  await expect(page.getByRole("dialog")).toHaveAccessibleName(
+    "Dinner for three",
+  );
+  await page.reload();
+  await button("Decide").press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("Maya and Jamie");
+  await choose("Host a potluck · 40 energy", /three different desserts/);
+  await button("Activities").click();
+  await expect(button("Plan a group dinner")).toHaveCount(0);
+  await button("Close").click();
   await ageTo(19, 20);
   await button("Decide").click();
   await choose("Offer the spare room", /gave Maya/);
@@ -117,6 +129,10 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await page.getByRole("button", { name: /School friend/ }).click();
   await expect(button("Run a relay in the park")).toBeVisible();
   await choose("Meet for an early breakfast", /first night in weeks/);
+  await button("Activities").click();
+  await button("Plan a group dinner").click();
+  await expect(page.getByRole("dialog")).toContainText("left in savings");
+  await choose("Book a table · $180 · 20 energy", /dinner tradition/);
   await page.reload();
   await button("People").click();
   await page.getByRole("button", { name: /School friend/ }).click();
@@ -364,6 +380,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
     "A player helped you test the striped gate.",
   );
   await expect(story).toContainText("trivia team came second");
+  await expect(story).toContainText("dinner tradition");
   await expect(story).toContainText("looked for whales on the walk to Bronte");
   await expect(story).toContainText("blind tasting");
   await expect(story).toContainText("won trivia by one point");
@@ -384,6 +401,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   expect(text).toContain("apprentice named Kit");
   expect(text).toContain("postcard from Melbourne");
   expect(text).toContain("hosted a quiz night");
+  expect(text).toContain("dinner tradition");
   expect(text).toContain("edited recordings at the reunion");
   expect(text).toContain("paper boat rematch");
   expect(text).toContain("Last Bus to Bronte");

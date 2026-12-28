@@ -39,6 +39,7 @@ export function contactUpdate(s: Life, id: Contact) {
 }
 
 const friendStories: Record<string, string> = {
+  "dinner:first": "You brought two friends together for dinner.",
   lendRent: "You lent your friend the rent for a temporary room.",
   takeRepayment: "Your friend repaid the rental loan as you packed to move.",
   giftRent: "You turned the loan into a gift towards a deposit.",
@@ -89,6 +90,12 @@ const friendStories: Record<string, string> = {
 };
 
 const peerStories: Record<string, string> = {
+  "dinner:quiz":
+    "Your dinner tradition was a quiz with a ban on sea creatures.",
+  "dinner:photos":
+    "Your dinner tradition was a photo and a story from each guest.",
+  "dinner:toasties":
+    "Your dinner tradition was inventing new toastie fillings.",
   "peer:trivia": "Your first trivia team came second.",
   "peer:coast": "You looked for whales on the walk to Bronte.",
   "peer:triviaWin": "You won trivia by one point with a question about squid.",

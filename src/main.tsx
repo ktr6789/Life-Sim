@@ -303,6 +303,7 @@ function App() {
             id === "fiveK" ||
             id === "returnWork" ||
             id === "trip" ||
+            id === "groupDinner" ||
             id === "weekend") &&
             next.choice
             ? "Decision"
@@ -685,7 +686,7 @@ function App() {
           )}
           {!early &&
             panel === "Activities" &&
-            buttons(["trip", "fiveK", "run", "game"])}
+            buttons(["trip", "groupDinner", "fiveK", "run", "game"])}
           {["School", "Work", "People", "Activities"].includes(panel) &&
             !(
               panel === "Work" &&

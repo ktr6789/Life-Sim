@@ -188,6 +188,11 @@ it("a partner can leave over a missed promise, while time together keeps it", ()
   for (const id of ["age", "age", "age", "stay", "age"]) s = act(s, id);
   const promise = act(s, "peer:promise");
   expect(promise.choice).toBeNull();
+  const dinner = act(promise, "groupDinner");
+  expect(dinner.choice?.text).toContain("one-on-one");
+  const group = act(dinner, "dinner:potluck");
+  expect(act(group, "age").dating).toBe(false);
+  expect(act(act(group, "peer:chat"), "age").dating).toBe(true);
   const kept = act(act(promise, "peer:chat"), "age");
   expect(kept.dating).toBe(true);
   expect(kept.people.peer.trust).toBeGreaterThan(promise.people.peer.trust);

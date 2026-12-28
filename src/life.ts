@@ -28,6 +28,11 @@ import {
 } from "./relationships/romance";
 import { activityInvitation } from "./relationships/peer";
 import {
+  canPlanDinner,
+  dinnerPlans,
+  finishDinner,
+} from "./relationships/groupDinner";
+import {
   familyBirthday,
   familyRequest,
   marketCheckIn,
@@ -522,6 +527,7 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
     if (id.startsWith("trip:")) return finishTrip(s, id) ? s : prev;
+    if (id.startsWith("dinner:")) return finishDinner(s, id) ? s : prev;
     if (interact(s, id)) return s;
     switch (id) {
       case "map":
@@ -770,6 +776,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "groupDinner") {
+      s.choice = dinnerPlans(s, money);
+      return s;
+    }
     if (id === "trip") {
       s.choice = planTrip(s, money);
       return s;
@@ -900,6 +910,7 @@ export function actions(s: Life) {
   }
   options.run = "Go running";
   if (canRace(s)) options.fiveK = "Join the community 5K";
+  if (canPlanDinner(s)) options.groupDinner = "Plan a group dinner";
   if (canTravel(s)) options.trip = "Plan a trip with " + s.people.friend.name;
   if (s.age >= 18)
     options.game = `Work on your game (${Math.min(projectSteps, s.project + 1)}/${projectSteps})`;

@@ -110,6 +110,97 @@ it("a paper boat rematch needs a shared childhood race and Mum wins a tie", () =
   expect(afterFamilyPhotos(start(42, "Jo", 18)).age).toBe(48);
 });
 
+it.each([
+  ["dinner:potluck", 40, 0],
+  ["dinner:table", 20, 180],
+] as const)(
+  "a group dinner via %s brings both guests closer once a year",
+  (id, energy, cost) => {
+    const young = act(start(42, "Jo", 18), "trade");
+    expect(act(young, "groupDinner")).toBe(young);
+    const met = act(young, "age");
+    const plan = act(met, "groupDinner");
+    expect(plan.choice?.options[id]).toBeTruthy();
+    expect(act(plan, "dinner:cancel")).toEqual(met);
+    const first = act(JSON.parse(JSON.stringify(plan)), id);
+    expect(first.energy).toBe(met.energy - energy);
+    expect(first.cash).toBe(met.cash - cost);
+    for (const guest of ["peer", "friend"] as const)
+      expect(first.people[guest].closeness).toBe(
+        met.people[guest].closeness + 5,
+      );
+    expect(first.dating).toBe(false);
+    expect(act(first, "groupDinner")).toBe(first);
+    const next = act(act(first, "age"), "host");
+    const second = act(
+      act(next, "groupDinner"),
+      cost ? "dinner:potluck" : "dinner:table",
+    );
+    expect(second.log.at(-1)?.text).toContain("tradition");
+    const later = act(JSON.parse(JSON.stringify(second)), "age");
+    const third = act(act(later, "groupDinner"), id);
+    expect(third.energy).toBe(later.energy - energy);
+    expect(third.log.at(-1)?.text).not.toContain("tradition");
+  },
+);
+
+it.each(["photo", "question"])(
+  "the group dinner keeps the %s tradition chosen at the second meal",
+  (detail) => {
+    let s = act(start(42, "Jo", 18), "trade");
+    for (const id of ["age", "groupDinner", "dinner:table", "age", "host"])
+      s = act(s, id);
+    if (detail === "question") s = act(s, "peer:trivia");
+    const second = act(act(s, "groupDinner"), "dinner:potluck");
+    expect(second.log.at(-1)?.text).toContain(detail);
+    const birthday = act(JSON.parse(JSON.stringify(second)), "age");
+    expect(birthday.age).toBe(21);
+    const next = act(
+      birthday,
+      detail === "question" ? "peer:pass" : "peer:trivia",
+    );
+    expect(next.choice).toBeNull();
+    if (detail === "photo") expect(next.log.at(-1)?.text).toContain("octopus");
+    const third = act(act(next, "groupDinner"), "dinner:table");
+    expect(third.log.at(-1)?.text).toContain(detail);
+  },
+);
+
+it("a group dinner checks cash and energy before planning and again on reload", () => {
+  const met = act(act(start(42, "Jo", 18), "trade"), "age");
+  const short = { ...met, cash: 179, energy: 39 };
+  expect(act(short, "groupDinner")).toBe(short);
+  const tired = { ...met, energy: 19 };
+  expect(act(tired, "groupDinner")).toBe(tired);
+  const free = act({ ...met, cash: 0, energy: 40 }, "groupDinner");
+  expect(free.choice?.options["dinner:table"]).toBeUndefined();
+  expect(act(free, "dinner:potluck").energy).toBe(0);
+  const paid = act({ ...met, cash: 180, energy: 20 }, "groupDinner");
+  expect(paid.choice?.options["dinner:potluck"]).toBeUndefined();
+  expect(act(paid, "dinner:table").cash).toBe(0);
+  const restored = JSON.parse(JSON.stringify(act(met, "groupDinner")));
+  for (const [id, patch] of [
+    ["dinner:table", { cash: 179 }],
+    ["dinner:table", { energy: 19 }],
+    ["dinner:potluck", { energy: 39 }],
+  ] as const) {
+    const stale = { ...restored, ...patch };
+    expect(act(stale, id)).toBe(stale);
+  }
+});
+
+it("a group dinner remains available after retirement and caps both bonds", () => {
+  let life = act(start(42, "Jo", 18), "trade");
+  for (let i = 0; i < 70 && life.age < 65; i++)
+    life = act(life, life.choice ? Object.keys(life.choice.options)[0] : "age");
+  expect(life.age).toBe(65);
+  life.people.friend.closeness = 98;
+  life.people.peer.closeness = 99;
+  const result = act(act(life, "groupDinner"), "dinner:potluck");
+  expect(result.people.friend.closeness).toBe(100);
+  expect(result.people.peer.closeness).toBe(100);
+});
+
 it("a peer can become a trusted friend without dating, and only after you meet", () => {
   const young = act(start(42, "Jo", 18), "trade");
   expect(act(young, "peer:chat")).toBe(young);
