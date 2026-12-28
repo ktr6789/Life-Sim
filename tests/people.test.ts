@@ -645,11 +645,46 @@ it("a new friend invites you back on a free birthday and accepts a no without pe
 });
 
 it.each([
-  ["peer:trivia", "peer:hostTrivia", "peer:whaleCount", "quiz night"],
-  ["peer:coast", "peer:whaleCount", "peer:hostTrivia", "whale count"],
+  ["peer:trivia", "peer:coast", "octopus"],
+  ["peer:coast", "peer:trivia", "whales"],
+])(
+  "repeat outings remember both activities but invite you back to %s first",
+  (first, second, clue) => {
+    let life = act(start(42, "Jo", 18), "trade");
+    for (const id of ["age", first, "age", "host", second])
+      life = act(life, id);
+    const invite = act(JSON.parse(JSON.stringify(life)), "age");
+    expect(invite.choice?.text).toContain(clue);
+    const pass = act(invite, "peer:pass");
+    for (const activity of [first, second]) {
+      const again = act(pass, activity);
+      expect(again.energy).toBe(pass.energy - 20);
+      expect(again.log.at(-1)?.text).not.toMatch(/octopus|looking for whales/);
+      const later = act(act(again, "age"), activity);
+      expect(later.log.at(-1)?.text).not.toMatch(/octopus|looking for whales/);
+      expect(later.log.at(-1)?.text).not.toBe(again.log.at(-1)?.text);
+    }
+  },
+);
+
+it.each([
+  [
+    "peer:trivia",
+    "peer:hostTrivia",
+    "peer:whaleCount",
+    "quiz night",
+    "blind tasting",
+  ],
+  [
+    "peer:coast",
+    "peer:whaleCount",
+    "peer:hostTrivia",
+    "whale count",
+    "crooked fin",
+  ],
 ])(
   "a friend group project follows an accepted %s invitation",
-  (activity, project, other, detail) => {
+  (activity, project, other, detail, callback) => {
     let invite = act(start(42, "Jo", 18), "trade");
     for (const id of ["age", activity, "peer:chat", "age", "host", "age"])
       invite = act(invite, id);
@@ -675,6 +710,13 @@ it.each([
     expect(hosted.dating).toBe(false);
     expect(act(hosted, "peer:trivia")).toBe(hosted);
     expect(act(hosted, "peer:coast")).toBe(hosted);
+    if (activity === "peer:trivia") {
+      const fair = act(act(hosted, "age"), "returnFair");
+      const tasted = act(fair, activity);
+      expect(act(tasted, "peer:chat").log.at(-1)?.text).toContain(
+        "mystery ingredient",
+      );
+    }
     const chat = act(JSON.parse(JSON.stringify(hosted)), "peer:chat");
     expect(chat.log.at(-1)?.text).toContain(detail);
     const later = act(act(chat, "age"), "returnFair");
@@ -682,6 +724,13 @@ it.each([
     const normal = act(later, "peer:chat");
     expect(normal.log.at(-1)?.text).toContain("school");
     expect(normal.log.at(-1)?.text).not.toContain(detail);
+    const reunion = act(normal, activity);
+    expect(reunion.log.at(-1)?.text).toContain(callback);
+    const next = act(JSON.parse(JSON.stringify(reunion)), "age");
+    const again = act(next, activity);
+    expect(again.energy).toBe(next.energy - 20);
+    expect(again.log.at(-1)?.text).not.toContain(callback);
+    expect(again.log.at(-1)?.text).not.toMatch(/octopus|looking for whales/);
   },
 );
 

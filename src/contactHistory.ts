@@ -85,6 +85,9 @@ const peerStories: Record<string, string> = {
   "peer:calf": "You spotted a whale calf beside its mother.",
   "peer:hostTrivia": "You hosted a quiz night at the community hall.",
   "peer:whaleCount": "You led a whale count on the headland.",
+  "peer:hostTrivia:return": "You tried the baker’s blind tasting at trivia.",
+  "peer:whaleCount:return":
+    "You recognised the returning whale by its crooked fin.",
   "date:pottery": "You made a matching mug and saucer.",
   "date:picnic": "You watched the ferries over a picnic.",
   "date:stars": "You saw Saturn together at the observatory.",

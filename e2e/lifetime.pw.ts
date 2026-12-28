@@ -111,6 +111,9 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").click();
   await choose("Offer the spare room", /gave Maya/);
   await button("People").click();
+  await page.getByRole("button", { name: /Jamie.*Friend/ }).click();
+  await choose("Walk the coastal track", /looking for whales/);
+  await button("People").click();
   await page.getByRole("button", { name: /School friend/ }).click();
   await expect(button("Run a relay in the park")).toBeVisible();
   await choose("Meet for an early breakfast", /first night in weeks/);
@@ -203,6 +206,9 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").click();
   await expect(page.getByRole("dialog")).toContainText("relay");
   await choose("Run the event · earn $500", /earned \$500/);
+  await button("People").click();
+  await page.getByRole("button", { name: /Jamie.*Friend/ }).click();
+  await choose("Team up for trivia", /lemon myrtle/);
   for (const [index, detail] of [
     /cardboard cyclists/,
     /on a roof/,
@@ -324,6 +330,8 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
     "A player helped you test the striped gate.",
   );
   await expect(story).toContainText("trivia team came second");
+  await expect(story).toContainText("looked for whales on the walk to Bronte");
+  await expect(story).toContainText("blind tasting");
   await expect(story).toContainText("won trivia by one point");
   await expect(story).toContainText("hosted a quiz night");
   const download = button("Download life story");

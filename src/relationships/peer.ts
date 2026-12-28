@@ -37,6 +37,41 @@ function projectUpdate(s: Life) {
   );
 }
 
+function repeatOuting(s: Life, activity: string) {
+  const { name } = s.people.peer;
+  const trivia = activity === "peer:trivia";
+  const project = trivia ? "peer:hostTrivia" : "peer:whaleCount";
+  const reunion = project + ":return";
+  if (s.memories.includes(project) && !s.memories.includes(reunion)) {
+    s.memories.push(reunion);
+    return trivia
+      ? `The baker ran a blind tasting at trivia. You guessed lime. ${name} wrote down lemon myrtle and slid the last biscuit into your pocket for the walk home.`
+      : `Halfway along the coastal track, ${name} spotted a crooked fin. You checked the drawings from the whale count. The very same whale was back.`;
+  }
+
+  const stories = trivia
+    ? [
+        `You and ${name} lost a point for spelling the quizmaster’s name wrong. He’d been wearing a name tag all evening.`,
+        `${name} tapped out a rhythm on the table. You recognised the song just as the music round ended.`,
+        `You drew a map of the train network on a napkin. ${name} added the one station you’d missed and won you both a bowl of chips.`,
+      ]
+    : [
+        `You and ${name} stopped on the coastal track to watch a kestrel hanging perfectly still in the wind.`,
+        `Rain caught you halfway to Bronte. ${name} made room under a tiny umbrella. You got one dry shoulder each.`,
+        `You and ${name} took the steps down to the rock pool and spent ten minutes watching a crab rearrange its pebbles.`,
+      ];
+  // Keep one position per activity even when years pass between outings.
+  const prefix = activity + ":story:";
+  const index = s.memories.findIndex((key) => key.startsWith(prefix));
+  const previous = stories.findIndex(
+    (_, i) => s.memories[index] === prefix + i,
+  );
+  const next = (previous + 1) % stories.length;
+  if (index < 0) s.memories.push(prefix + next);
+  else s.memories[index] = prefix + next;
+  return stories[next];
+}
+
 export function activityInvitation(s: Life): Life["choice"] {
   if (!closeToPeer(s) || s.memories.includes("peer:invited")) return null;
   const activity = firstPeerActivity(s);
@@ -105,18 +140,24 @@ export function interactPeer(s: Life, command: string): boolean {
       );
       s.used.push(first);
       s.energy -= 20;
-    } else if (!first) s.memories.push(command);
+    }
     peer.trust = clamp(peer.trust + 6);
     peer.closeness = clamp(peer.closeness + 10);
-    if ((joining ? first : command) === "peer:trivia") {
-      s.skill = clamp(s.skill + 5);
+    const trivia = (joining ? first : command) === "peer:trivia";
+    if (trivia) s.skill = clamp(s.skill + 5);
+    else s.fitness = clamp(s.fitness + 5);
+    if (!joining && s.memories.includes(command)) {
+      note(repeatOuting(s, command));
+      return true;
+    }
+    if (!joining) s.memories.push(command);
+    if (trivia) {
       note(
         joining
           ? `You and ${peer.name} won trivia by one point. The deciding question was about squid.`
           : `You and ${peer.name} came second at trivia. Neither of you will ever forget how many hearts an octopus has.`,
       );
     } else {
-      s.fitness = clamp(s.fitness + 5);
       note(
         joining
           ? `${peer.name} spotted the first spout. A calf surfaced beside its mother before you could get the binoculars in focus.`
@@ -132,7 +173,12 @@ export function interactPeer(s: Life, command: string): boolean {
     const update = !s.dating && projectUpdate(s);
     if (update) {
       s.memories.push(update.id + ":chat");
-      note(update.followUp(peer.name));
+      note(
+        update.id === "peer:hostTrivia" &&
+          s.memories.includes("peer:hostTrivia:return")
+          ? `${peer.name} showed you the next quiz night menu. The baker wants you both to suggest a mystery ingredient this time.`
+          : update.followUp(peer.name),
+      );
       return true;
     }
     note(
