@@ -165,32 +165,35 @@ it("a release waits for the housing decision before bringing player feedback", (
   ).toBeTruthy();
 });
 
-it("skips quiet years exactly like annual play, stopping at decisions and retirement", () => {
+it("skips quiet years exactly like annual play through anniversaries, decisions and retirement", () => {
   const nextYear = (s: ReturnType<typeof start>, age: number) => {
     for (let i = s.age; i < age; i++) s = act(s, "age");
     return s;
+  };
+  const skipTo = (life: ReturnType<typeof start>, ...stops: number[]) => {
+    for (const age of stops) {
+      const skipped = act(life, "skipYears");
+      expect(skipped.age).toBe(age);
+      expect(skipped).toEqual(nextYear(life, age));
+      life = skipped;
+    }
+    return life;
   };
   let s = start(42, "Arun", 18);
   expect(act(s, "skipYears")).toBe(s);
   for (const id of ["food", "host", "stay", "returnFair", "rest"])
     s = act(untilChoice(s), id);
   s = act(s, "date");
-  const check = act(s, "skipYears");
-  expect(check.age).toBe(34);
-  expect(check).toEqual(nextYear(s, 34));
+  const check = skipTo(s, 31, 34);
   expect(check.choice?.options["peer:ritual"]).toBeTruthy();
   s = act(check, "peer:ritual");
-  const request = act(s, "skipYears");
-  expect(request.age).toBe(38);
-  expect(request).toEqual(nextYear(s, 38));
+  const request = skipTo(s, 35, 38);
   expect(request.choice?.options["mum:record"]).toBeTruthy();
   expect(act(request, "skipYears")).toBe(request);
   s = act(request, "mum:decline");
-  const mentor = act(s, "skipYears");
-  expect(mentor.age).toBe(48);
-  expect(mentor).toEqual(nextYear(s, 48));
+  const mentor = skipTo(s, 40, 45, 48);
   expect(act(mentor, "skipYears")).toBe(mentor);
-  const retired = act(act(mentor, "mentor"), "skipYears");
+  const retired = skipTo(act(mentor, "mentor"), 50, 55, 60, 65);
   expect(retired.age).toBe(65);
   expect(retired.job).toBe("Retired");
   const reunion = act(retired, "skipYears");

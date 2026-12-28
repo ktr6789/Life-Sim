@@ -166,17 +166,20 @@ test("an anniversary remains a shared memory after separation", async ({
     "Age +1",
     "Decide",
     "Offer the spare room",
-    "People",
-    /Jamie/,
-    "Plan a date",
   ])
     await button(name).click();
+  await expect(page.getByRole("main")).toContainText("1 year with Jamie");
+  await button("Plan anniversary").press("Enter");
+  await button("Decide later").click();
+  await expect(button("Plan anniversary")).toBeFocused();
+  await button("Plan anniversary").press("Enter");
   const celebrate = button("Celebrate 1 year together at home (free)");
   await expect(celebrate).toBeVisible();
   await page.reload();
   await button("Decide").press("Enter");
   await celebrate.press("Enter");
   await expect(page.getByRole("main")).toContainText("sauce split");
+  await expect(button("Plan anniversary")).toHaveCount(0);
   await button("People").click();
   await button(/Jamie/).click();
   await button(/End relationship/).click();

@@ -59,7 +59,7 @@ export function returnInvitation(s: Life): Life["choice"] {
   };
 }
 
-function anniversary(s: Life) {
+export function anniversary(s: Life) {
   const start = datingStart(s);
   if (!s.dating || start === null) return null;
   const years = s.age - start;

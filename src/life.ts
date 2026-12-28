@@ -1,6 +1,6 @@
 import { schoolYear } from "./childhood";
 import { magazineRequest, magazineOutcome } from "./schoolMagazine";
-import { datePlans, finishDate, returnInvitation } from "./dates";
+import { anniversary, datePlans, finishDate, returnInvitation } from "./dates";
 import { socialOptions, interact } from "./people";
 import {
   contacts,
@@ -439,7 +439,7 @@ export function act(prev: Life, id: string): Life {
   if (id === "skipYears" && canSkipYears(s)) {
     do {
       advance(s);
-    } while (s.age !== 65 && canSkipYears(s));
+    } while (s.age !== retirementAge && canSkipYears(s) && !anniversary(s));
     return s;
   }
   if (id === "startSchool" && s.age < 5) {

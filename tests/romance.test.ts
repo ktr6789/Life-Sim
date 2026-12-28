@@ -203,11 +203,47 @@ it("a partner can leave over a missed promise, while time together keeps it", ()
   expect(actions(later)["peer:chat"]).toBeTruthy();
 });
 
+it("quiet years pause for anniversaries without spending the date or hiding earlier decisions", () => {
+  let s = couple();
+  for (const id of [
+    "age",
+    "age",
+    "age",
+    "stay",
+    "age",
+    "peer:ritual",
+    "age",
+    "passFair",
+    "age",
+    "age",
+    "age",
+  ])
+    s = act(s, id);
+  expect(s.age).toBe(28);
+  const tenth = act(s, "skipYears");
+  expect(tenth).toEqual(act(s, "age"));
+  expect(tenth.age).toBe(29);
+  expect(tenth.choice).toBeNull();
+  expect(act(tenth, "peer:plan").choice?.options["date:anniversary"]).toContain(
+    "10 years",
+  );
+  const night = act(tenth, "skipYears");
+  expect(night.age).toBe(30);
+  expect(night.choice?.options.rest).toBeTruthy();
+  const next = act(act(night, "rest"), "skipYears");
+  expect(next.age).toBe(34);
+  expect(act(next, "peer:plan").choice?.options["date:anniversary"]).toContain(
+    "15 years",
+  );
+});
+
 it("a pending promise stops multi-year skips and cancelling a split returns to the conversation", () => {
   let s = act(start(42, "Jo", 18), "food");
   for (let i = 0; i < 24 && s.age < 30; i++)
     s = act(s, s.choice ? Object.keys(s.choice.options)[0] : "age");
-  const talk = act(act(act(s, "rest"), "date"), "skipYears");
+  const first = act(act(act(s, "rest"), "date"), "skipYears");
+  expect(first.age).toBe(31);
+  const talk = act(first, "skipYears");
   expect(talk.age).toBe(34);
   const confirm = act(talk, "peer:discussSplit");
   expect(confirm.choice?.options["peer:end"]).toBeTruthy();

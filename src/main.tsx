@@ -31,6 +31,7 @@ import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
 import { Backups } from "./Backups";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
+import { anniversary } from "./dates";
 import { promiseReminder } from "./contactHistory";
 import "./style.css";
 
@@ -261,7 +262,8 @@ function App() {
       notify("");
       if (id !== "toggle")
         open(
-          (panel === "People" || id === "move") && next.choice
+          (panel === "People" || id === "move" || id === "peer:plan") &&
+            next.choice
             ? "Decision"
             : "",
         );
@@ -275,6 +277,7 @@ function App() {
     }
   }
   const options = actions(s);
+  const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
@@ -400,8 +403,21 @@ function App() {
             <button onClick={() => play("skipYears")}>
               Skip quiet years <ArrowRight size={17} />
             </button>
-            <small>Stop at your next decision or retirement.</small>
+            <small>
+              Stop at your next decision, anniversary or retirement.
+            </small>
           </div>
+        )}
+        {milestone && (
+          <section className="decision">
+            <strong>
+              {milestone.years} {milestone.years === 1 ? "year" : "years"} with{" "}
+              {s.people.peer.name}
+            </strong>
+            <button ref={nextDecision} onClick={() => play("peer:plan")}>
+              Plan anniversary <ArrowRight size={17} />
+            </button>
+          </section>
         )}
         {ended && (
           <p>

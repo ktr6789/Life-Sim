@@ -4,13 +4,13 @@
 
 New lives start at birth in Sydney. Tap **Age +1** for each birthday, **Start school at 5** to jump to the first playground decision, or **Skip to 18** at birth to use the original school recap. Choose a club at 12 and see what it leads to at the Year 12 fair. At 23, compare the amount left each month under each housing offer. Assets shows monthly and yearly savings before optional purchases. From 24, open **Assets → Compare homes** when another home is available and you have 20 energy. Keep your current home for free or spend 20 energy to move once a year. You can return to family while either parent is alive or share with a trusted school friend you hosted. The school menu changes to Work at 18. Check your next role, monthly pay and training needs there. Apprentices and engineering students qualify at 22. You can ask for one promotion review per year until retirement.
 
-Open the character profile for stats. From age 28, **Skip quiet years** advances to a decision or retirement, applying the same income, bills and relationship changes as individual birthdays. After 70, use Age +1. Settings contains the optional adult content switch and **New life**, which replaces the current journal.
+Open the character profile for stats. From age 28, **Skip quiet years** advances to a decision, a relationship anniversary or retirement, applying the same income, bills and relationship changes as individual birthdays. After 70, use Age +1. Settings contains the optional adult content switch and **New life**, which replaces the current journal.
 
 To move a playable life, choose **Settings → Backups → Download backup**. Keep the JSON file private. It includes hidden journal entries in plain text. On the other device, back up any life you want to keep, then use **Choose backup file** in Backups. Check the name, age, pending decision and content setting before selecting **Replace and restore**. Close the panel to cancel. Use only trusted, unedited files.
 
 Try **Activities → Work on your game** across three years. A release pays you immediately. On the next free birthday after your first recorded release, a player asks for a visual signal at a railway crossing. Your reply appears in Shared memories.
 
-Under **People → Partner → Plan a date**, celebrate one year together or a multiple of five years. Dinner at home costs no cash and uses the annual date and 20 energy. Relationships that started in older versions have no recorded anniversary.
+Under **People → Partner → Plan a date**, celebrate one year together or a multiple of five years. Use **Plan anniversary** in the journal or skip again to pass. Dinner at home costs no cash and uses the annual date and 20 energy. Relationships that started in older versions have no recorded anniversary.
 
 Tap the book beside **Years Between** to search the journal. Enter an age to find its year or the period covering it, or enter a phrase to find the first matching line in each period. Results show the newest years first. Choose **Latest entry** to return to the present. Hidden text stays out of search.
 
