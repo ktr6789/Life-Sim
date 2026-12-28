@@ -284,6 +284,7 @@ function App() {
             id === "peer:plan" ||
             id === "fiveK" ||
             id === "returnWork" ||
+            id === "trip" ||
             id === "weekend") &&
             next.choice
             ? "Decision"
@@ -654,7 +655,7 @@ function App() {
           )}
           {!early &&
             panel === "Activities" &&
-            buttons(["fiveK", "run", "game"])}
+            buttons(["trip", "fiveK", "run", "game"])}
           {["School", "Work", "People", "Activities"].includes(panel) &&
             !(
               panel === "Work" &&

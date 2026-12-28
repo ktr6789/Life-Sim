@@ -12,7 +12,7 @@ D130 authorises development. D133 prioritises relationships. D134 sets the [effi
 
 One Sydney life, four contacts, seeded birthday decisions, quiet-year skips, offline play and v3 saves with v1/v2 upgrades. See [playtest routes](README.md#playtest-routes) for reproductions. Keep gameplay free, text-led, second-person and lightweight. The main attraction is each life. Keep stats off the main screen. During planning, “rd” accepts recommendations except where the owner disagrees.
 
-Work offers a one-time return after retirement. Take a paid contract or mentor someone who sends a message the following year. The result appears in Work and Life story. See @careers and the offline lifetime test. Next verify updates and backups on an installed phone.
+From 70, Activities offers a trip with your school friend. Take the free ferry to Manly or spend $800 on the Melbourne sleeper. The postcard appears in Activities, Shared memories and Life story. See @activities and the offline lifetime test. Next verify updates and backups on an installed phone.
 
 Run `npm run check` once per code checkpoint. Verify [Actions](https://github.com/ktr6789/Life-Sim/actions/workflows/game.yml) for the pushed SHA. [Play online](https://ktr6789.github.io/Life-Sim/) or use [local preview instructions](README.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
 

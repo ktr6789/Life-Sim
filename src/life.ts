@@ -2,6 +2,7 @@ import { schoolYear } from "./childhood";
 import { canRace, raceDay, finishRace, goRunning } from "./running";
 import { weekendOffer, finishWeekend } from "./weekendWork";
 import { trainedSkill } from "./training";
+import { canTravel, planTrip, finishTrip } from "./travel";
 import {
   canReturnToWork,
   contractFee,
@@ -467,6 +468,7 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
+    if (id.startsWith("trip:")) return finishTrip(s, id) ? s : prev;
     if (interact(s, id)) return s;
     switch (id) {
       case "map":
@@ -686,6 +688,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "trip") {
+      s.choice = planTrip(s, money);
+      return s;
+    }
     if (id === "returnWork") {
       s.choice = {
         title: "One more job",
@@ -812,6 +818,7 @@ export function actions(s: Life) {
   }
   options.run = "Go running";
   if (canRace(s)) options.fiveK = "Join the community 5K";
+  if (canTravel(s)) options.trip = "Plan a trip with " + s.people.friend.name;
   if (s.age >= 18)
     options.game = `Work on your game (${Math.min(projectSteps, s.project + 1)}/${projectSteps})`;
   for (const key of s.used) delete options[key];

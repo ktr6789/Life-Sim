@@ -1,4 +1,5 @@
 import type { Life } from "./life";
+import { postcards } from "./travel";
 import { datingStart, isEx, partnerTime } from "./relationships/romance";
 import type { Contact } from "./relationships/shared";
 
@@ -35,6 +36,7 @@ export function contactUpdate(s: Life, id: Contact) {
 }
 
 const friendStories: Record<string, string> = {
+  ...postcards,
   "race:pair": "You crossed the community 5K finish line together.",
   "friend:release": "You released your first game together.",
   "friend:visualCue": "You made the crossing bell visible to players.",

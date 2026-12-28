@@ -284,6 +284,65 @@ it.each(["food", "trade", "tech"])(
   },
 );
 
+function beforeCapsule() {
+  let life = act(start(42, "Jo", 18), "trade");
+  for (let i = 0; i < 75 && life.age < 69; i++)
+    life = act(life, life.choice ? Object.keys(life.choice.options)[0] : "age");
+  return life;
+}
+
+it.each([
+  ["trip:rail", 800],
+  ["trip:ferry", 0],
+] as const)(
+  "a retirement trip by %s costs %i once and brings school friends closer",
+  (route, fare) => {
+    const early = beforeCapsule();
+    expect(early.age).toBe(69);
+    expect(act(early, "trip")).toBe(early);
+    const pending = act(early, "age");
+    expect(act(pending, "trip")).toBe(pending);
+    const ready = { ...act(pending, "letter"), cash: fare, energy: 20 };
+    const offer = act(ready, "trip");
+    expect(offer.choice?.options[route]).toBeTruthy();
+    expect(act(offer, "trip:later")).toEqual(ready);
+    const taken = act(JSON.parse(JSON.stringify(offer)), route);
+    expect(taken.choice).toBeNull();
+    expect(taken.log.at(-1)?.text).toContain("your letter");
+    expect(taken.cash).toBe(0);
+    expect(taken.energy).toBe(0);
+    expect(taken.mood).toBe(ready.mood + 5);
+    expect(taken.people.friend.closeness).toBe(
+      ready.people.friend.closeness + 5,
+    );
+    const later = act(taken, "age");
+    expect(act(later, "trip")).toBe(later);
+    const happy = act(ready, "age");
+    happy.mood = 98;
+    happy.people.friend.closeness = 99;
+    const capped = act(act(happy, "trip"), route);
+    expect(capped.mood).toBe(100);
+    expect(capped.people.friend.closeness).toBe(100);
+  },
+);
+
+it("a retirement trip rechecks the fare and energy even after restoring a choice", () => {
+  const ready = act(act(beforeCapsule(), "age"), "reunion");
+  const broke = act({ ...ready, cash: 799 }, "trip");
+  expect(broke.choice?.options["trip:rail"]).toBeUndefined();
+  expect(broke.choice?.options["trip:ferry"]).toBeTruthy();
+  expect(act(broke, "trip:rail")).toBe(broke);
+  const tired = { ...ready, energy: 19 };
+  expect(act(tired, "trip")).toBe(tired);
+  const restored = JSON.parse(JSON.stringify(act(ready, "trip")));
+  expect(restored.choice?.options["trip:rail"]).toBeTruthy();
+  const short = { ...restored, cash: 799 };
+  expect(act(short, "trip:rail")).toBe(short);
+  const exhausted = { ...restored, energy: 19 };
+  expect(act(exhausted, "trip:rail")).toBe(exhausted);
+  expect(act(exhausted, "trip:ferry")).toBe(exhausted);
+});
+
 it("the school magazine remembers your capsule decision and respects your byline", () => {
   let s = start(42, "Jo", 18);
   for (const id of ["food", "decline", "studio", "passFair", "rest"])

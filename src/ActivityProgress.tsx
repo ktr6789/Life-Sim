@@ -1,5 +1,6 @@
 import { gamePayout, money, projectSteps, type Life } from "./life";
 import { raceMemory, trainingYears } from "./running";
+import { tripMemory } from "./travel";
 
 function runningHint(life: Life) {
   const result = raceMemory(life);
@@ -31,8 +32,15 @@ function projectHint(life: Life) {
 }
 
 export function ActivityProgress({ life }: { life: Life }) {
+  const postcard = tripMemory(life);
   return (
     <div className="activity-progress">
+      {postcard && (
+        <section>
+          <strong>Trip with {life.people.friend.name}</strong>
+          <small>{postcard}</small>
+        </section>
+      )}
       <section>
         <strong>Running · Fitness {life.fitness}/100</strong>
         <small>{runningHint(life)}</small>
