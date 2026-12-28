@@ -1,8 +1,22 @@
 import Dexie from "dexie";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
+import { storySnapshot } from "./story";
 const db = new Dexie("years-between");
 db.version(1).stores({ slots: "id" });
+db.version(2).stores({ stories: "++id" });
+type Snapshot = ReturnType<typeof storySnapshot>;
+const stories = db.table<Snapshot & { id: number }, number, Snapshot>(
+  "stories",
+);
+
+export function finishedStories() {
+  return stories.orderBy("id").reverse().toArray();
+}
+
+export function deleteStory(id: number) {
+  return stories.delete(id);
+}
 type Slot = {
   id: number;
   version: number;
@@ -193,10 +207,17 @@ export async function resume() {
     return { slot, message };
   });
 }
-export async function commit(slot: Slot, current: Life) {
-  return db.transaction("rw", slots, async () => {
-    if ((await slots.get(1))?.revision !== slot.revision)
+export async function commit(
+  slot: Slot,
+  current: Life,
+  archiveFinished = false,
+) {
+  return db.transaction("rw", slots, stories, async () => {
+    const row = await slots.get(1);
+    if (!row || row.revision !== slot.revision)
       throw Error("Another tab changed this life. Reload to continue.");
+    if (archiveFinished && row.current.age >= row.current.end)
+      await stories.add(storySnapshot(row.current));
     const next = {
       ...slot,
       current,

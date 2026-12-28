@@ -303,6 +303,10 @@ dialog::backdrop {
   font-weight: 600;
   color: var(--ink);
 }
+.saved-story {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
 .memories ul {
   padding: 0 0 0.9rem 1.2rem;
   margin: 0;

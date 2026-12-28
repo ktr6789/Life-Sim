@@ -1,8 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { readFileSync, readdirSync } from "node:fs";
+import { act, start } from "../src/life";
+import { exportBackup } from "../src/save";
+
 test("resume offline, then start a named life", async ({ page, context }) => {
   await page.goto("./");
   await expect(page.getByText("Skip to 18")).toBeVisible();
@@ -27,11 +30,102 @@ test("resume offline, then start a named life", async ({ page, context }) => {
   await expect(page.getByText(/You enrolled/)).toBeVisible();
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByText("New life").click();
+  await expect(
+    page.getByLabel("Keep this life story on this device"),
+  ).toHaveCount(0);
   await page.getByLabel("Your name").fill("Taylor");
   await page.getByText("Replace and start again").click();
   await expect(page.getByText("Taylor")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Taylor")).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page
+    .getByRole("button", { name: "Finished lives" })
+    .click({ timeout: 3000 });
+  await expect(page.getByText("No finished lives saved yet.")).toBeVisible();
+});
+
+async function restoreFinished(page: Page, track: "trade" | "food") {
+  let life = act(start(42, "Taylor", 18), track);
+  if (track === "food") {
+    for (const id of ["age", "date", "toggle", "ask", "sex"])
+      life = act(life, id);
+    expect(life.log.at(-1)?.private).toBe(true);
+  }
+  for (let i = 0; i < 120 && life.age < life.end; i++)
+    life = act(life, life.choice ? Object.keys(life.choice.options)[0] : "age");
+  expect(life.age).toBe(life.end);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Backups" }).click();
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "finished.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(life)),
+  });
+  await page.getByRole("button", { name: "Replace and restore" }).click();
+  await page.getByRole("button", { name: "New life" }).click();
+}
+
+test("a stale tab cannot archive a finished life after another tab opted out", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./");
+  await restoreFinished(page, "trade");
+  const keep = "Keep this life story on this device";
+  await expect(page.getByLabel(keep)).toBeChecked();
+  await page.getByLabel("Your name").fill("Jo");
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await other.getByRole("button", { name: "New life" }).click();
+  await other.getByLabel(keep).uncheck();
+  await other.getByLabel("Your name").fill("Lee");
+  const replace = "Replace and start again";
+  await other.getByRole("button", { name: replace }).click();
+  await expect(other.getByText("Lee", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: replace }).click();
+  await expect(page.getByRole("alert")).toContainText("Another tab");
+  await page.reload();
+  await expect(page.getByText("Lee", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Finished lives" }).click();
+  await expect(page.getByText("No finished lives saved yet.")).toBeVisible();
+});
+
+test("same-name stories stay private and deleting a search result keeps the other career", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  for (const track of ["food", "trade"] as const) {
+    await restoreFinished(page, track);
+    await page.getByLabel("Your name").fill("Lee");
+    await click("Replace and start again");
+    await expect(page.getByText("Lee", { exact: true })).toBeVisible();
+  }
+  await click("Settings");
+  await click("Finished lives");
+  const archive = page.getByRole("dialog", { name: "Finished lives" });
+  const summaries = archive.locator("summary").filter({ hasText: "Taylor" });
+  await expect(summaries).toHaveCount(2);
+  const search = archive.getByRole("searchbox");
+  await search.fill("had sex");
+  await expect(archive).toContainText("No matching stories");
+  await search.fill("barista");
+  await summaries.click();
+  await expect(archive).toContainText("Barista");
+  await expect(archive).not.toContainText("had sex");
+  await click("Delete story");
+  await click("Confirm deletion");
+  await expect(archive).toContainText("No matching stories");
+  await page.reload();
+  await click("Settings");
+  await click("Finished lives");
+  await expect(summaries).toHaveCount(1);
+  await summaries.click();
+  await expect(archive).toContainText("Electrician");
+  await expect(archive).not.toContainText("Barista");
 });
 
 test("an update replaces cached HTML and opens the new version offline", async ({

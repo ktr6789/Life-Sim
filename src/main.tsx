@@ -32,6 +32,7 @@ import { weekendOffer } from "./weekendWork";
 import { retirementStory } from "./retirementWork";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
+import { FinishedLives } from "./FinishedLives";
 import { Backups } from "./Backups";
 import { ActivityProgress } from "./ActivityProgress";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
@@ -265,11 +266,11 @@ function App() {
     c = s.choice?.options["weekend:teach"]
       ? (weekendOffer(s) ?? s.choice)
       : s.choice;
-  async function play(id: string, next: Life = act(s, id)) {
+  async function play(id: string, next: Life = act(s, id), keepStory = false) {
     if (!slot || busy.current || next === s) return;
     busy.current = true;
     try {
-      const saved = await commit(slot, next);
+      const saved = await commit(slot, next, id === "new" && keepStory);
       restoreFocus.current =
         panel === "Decision" ||
         ["startSchool", "skipSchool", "new", "skipYears", "restore"].includes(
@@ -548,11 +549,15 @@ function App() {
               <button className="row" onClick={() => open("Backups")}>
                 Backups <ArrowRight />
               </button>
+              <button className="row" onClick={() => open("Finished lives")}>
+                Finished lives <ArrowRight />
+              </button>
               <button className="row" onClick={() => open("New life")}>
                 New life <ArrowRight />
               </button>
             </>
           )}
+          {panel === "Finished lives" && <FinishedLives />}
           {panel === "Backups" && (
             <Backups life={s} restore={(next) => play("restore", next)} />
           )}
@@ -560,18 +565,30 @@ function App() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                const name = String(
-                  new FormData(e.currentTarget).get("name"),
-                ).trim();
+                const form = new FormData(e.currentTarget);
+                const name = String(form.get("name")).trim();
                 if (name)
                   play(
                     "new",
                     start(crypto.getRandomValues(new Uint32Array(1))[0], name),
+                    form.has("keepStory"),
                   );
               }}
             >
               {ended && <StoryDownload life={s} />}
               <p>This replaces {s.name}’s life and journal.</p>
+              {ended && (
+                <>
+                  <label>
+                    <input type="checkbox" name="keepStory" defaultChecked />{" "}
+                    Keep this life story on this device
+                  </label>
+                  <p>
+                    Find the summary in Settings → Finished lives. It includes
+                    names and savings and leaves out private journal entries.
+                  </p>
+                </>
+              )}
               <label>
                 Your name
                 <input name="name" maxLength={30} required pattern=".*\S.*" />

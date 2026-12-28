@@ -12,12 +12,15 @@
     "journal": "Offline search across visible life entries and grouped ages.",
     "activities": "Retirement travel, training progress and game release previews in Activities.",
     "running": "Training, community 5K participation and finished-life results.",
-    "life-story": "End-of-life career, home and shared memories from the current save.",
+    "life-story": "End-of-life summaries, local finished lives archive and text downloads.",
     "people-panel": "Contact list, current reminders and recorded shared memories.",
     "efficient-development": "Use budgeted lookups, focused checks and one verified checkpoint for related work to reduce usage.",
     "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
   },
   "links": [
+    ["@life-story", "covers", "src/story.ts#storySnapshot"],
+    ["@life-story", "covers", "src/FinishedLives.tsx#FinishedLives"],
+    ["@life-story", "covers", "src/save.ts#finishedStories"],
     ["@activities", "covers", "src/travel.ts#planTrip"],
     ["@activities", "covers", "src/travel.ts#finishTrip"],
     ["@careers", "covers", "src/retirementWork.ts#retirementOffer"],

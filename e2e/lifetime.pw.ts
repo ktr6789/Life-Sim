@@ -395,6 +395,9 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await page.keyboard.press("Escape");
   await expect(button("Life story")).toBeFocused();
   await button("New life").click();
+  await expect(
+    page.getByLabel("Keep this life story on this device"),
+  ).toBeChecked();
   await page.getByLabel("Your name").fill("Jo");
   expect(await exportStory()).toBe(text);
   await expect(page.getByLabel("Your name")).toHaveValue("Jo");
@@ -403,6 +406,34 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await page.reload();
   await expect(page.getByText("Jo", { exact: true })).toBeVisible();
   await expect(button("Life story")).toHaveCount(0);
+  await button("Settings").click();
+  await button("Finished lives").press("Enter");
+  const archive = page.getByRole("dialog", { name: "Finished lives" });
+  const search = archive.getByRole("searchbox");
+  await search.fill("missing name");
+  await expect(archive).toContainText("No matching stories");
+  await search.fill("electrician");
+  await archive
+    .locator("summary")
+    .filter({ hasText: "Arun Das" })
+    .press("Enter");
+  await expect(archive).toContainText("postcard from Melbourne");
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  expect(await archive.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  expect(await exportStory()).toBe(text);
+  await button("Delete story").click();
+  await button("Keep story").click();
+  await button("Delete story").click();
+  await button("Confirm deletion").click();
+  await expect(archive).toContainText("No finished lives saved yet.");
+  await page.reload();
+  await expect(page.getByText("Jo", { exact: true })).toBeVisible();
+  await button("Settings").click();
+  await button("Finished lives").click();
+  await expect(archive).toContainText("No finished lives saved yet.");
+  await button("Close").click();
   await button("Settings").click();
   await button("New life").click();
   await expect(download).toHaveCount(0);
