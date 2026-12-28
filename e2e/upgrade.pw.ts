@@ -87,11 +87,24 @@ test("an old spare key decision can lead to the book visit", async ({
   await page.reload();
   await button("Age +1").click();
   await button("People").click();
+  await expect(button(/School friend/)).toContainText("Sort through old books");
   await button(/School friend/).click();
   await button("Sort through old books").press("Enter");
   await expect(page.getByRole("main")).toContainText("box of books");
   await button("People").click();
+  await expect(button(/School friend/)).not.toContainText(
+    "Sort through old books",
+  );
   await button(/School friend/).click();
   await page.getByText("Shared memories", { exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("bookmarked");
+  await button("Close").click();
+  await button("Age +1").click();
+  await button("People").click();
+  await expect(button(/School friend/)).not.toContainText(
+    "Sort through old books",
+  );
+  await button(/School friend/).click();
+  await button("Sort through old books").click();
+  await expect(page.getByRole("main")).toContainText("bookshelf");
 });

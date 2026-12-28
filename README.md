@@ -10,6 +10,8 @@ Open the character profile for stats. From age 28, **Skip quiet years** advances
 
 To move a playable life, choose **Settings → Backups → Download backup**. Keep the JSON file private. It includes hidden journal entries in plain text. On the other device, back up any life you want to keep, then use **Choose backup file** in Backups. Check the name, age, pending decision and content setting before selecting **Replace and restore**. Close the panel to cancel. Use only trusted, unedited files.
 
+Look in **People** for a first outing linked to how you helped your school friend at 20. The hint appears when you can take the outing and clears once you do.
+
 After losing a parent, open **People**, choose that parent and select **Open the family recipe tin**. It costs 20 energy once per life. Visit the surviving parent for lunch to share what you baked. If you skipped past both losses, choose either parent to open the tin on your own.
 
 From age 19, try **Activities → Plan a group dinner** once a year. Host for 40 energy or pay $180 and spend 20 energy to eat out. Your school friend and the person you met at the housewarming start a tradition at the second meal. Try a third dinner to see what they bring. Group dinners leave one-on-one plans and partner promises separate. From 65, once you have a tradition, choose **Let them host** for a free retirement dinner. It costs 20 energy and counts as your dinner for the year. Your friends keep the invitation open if you decide to host yourself.

@@ -326,12 +326,32 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("People").click();
   await page.getByRole("button", { name: /Mum/ }).click();
   await choose("Revisit a memory", /Mum's voice/);
-  await button("People").click();
-  await page.getByRole("button", { name: /Mum/ }).click();
-  await choose("Open the family recipe tin", /lemon slice/);
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 640 });
+  const recipeText = await page.addStyleTag({
+    content: "html{font-size:200%}",
+  });
+  await button("People").press("Enter");
+  const people = page.getByRole("dialog");
+  const mum = people.getByRole("button", { name: /Mum/ });
+  const dad = people.getByRole("button", { name: /Dad/ });
+  await expect(mum).toContainText("Recipe tin available");
+  await expect(dad).toContainText("Recipe tin available");
+  expect(await people.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await mum.press("Enter");
+  await expect(button("← All people")).toBeFocused();
+  await button("Open the family recipe tin").press("Enter");
+  await expect(page.getByRole("main")).toContainText(/lemon slice/);
+  await recipeText.evaluate((el) => el.remove());
+  if (viewport) await page.setViewportSize(viewport);
   await page.reload();
+  // Replenish energy so the missing cue cannot be explained by exhaustion.
+  await ageTo(65, 66);
   await button("People").click();
-  await page.getByRole("button", { name: /Dad/ }).click();
+  await expect(people).not.toContainText("Recipe tin available");
+  await dad.press("Enter");
   await expect(button("Open the family recipe tin")).toHaveCount(0);
   await button("Close").click();
   await choose("Skip quiet years", /The time capsule/);

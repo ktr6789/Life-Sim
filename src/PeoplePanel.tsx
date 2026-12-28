@@ -16,6 +16,21 @@ type Props = {
   life: Life;
   buttons: (keys: string[], labels: Record<string, string>) => ReactNode;
 };
+
+function storyHint(life: Life, id: Contact) {
+  if (id === "peer") return null;
+  const options = socialOptions(life, id);
+  if (id === "friend") {
+    for (const key of [
+      "friend:unpack",
+      "friend:breakfast",
+      "friend:housewarming",
+    ])
+      if (options[key] && !life.memories.includes(key)) return options[key];
+  } else if (options[id + ":recipe"]) return "Recipe tin available";
+  return null;
+}
+
 export function PeoplePanel({ life, buttons }: Props) {
   const [selected, select] = useState<Contact | null>(null);
   const back = useRef<HTMLButtonElement>(null);
@@ -69,7 +84,9 @@ export function PeoplePanel({ life, buttons }: Props) {
               <span>
                 {life.people[id].name}
                 <small>
-                  {[role(id), details(id)].filter(Boolean).join(" · ")}
+                  {[role(id), details(id), storyHint(life, id)]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </small>
               </span>
               <ArrowRight size={17} />
