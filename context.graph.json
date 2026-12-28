@@ -18,6 +18,8 @@
     "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
   },
   "links": [
+    ["@housing", "covers", "src/life.ts#housingOutlook"],
+    ["@friendship", "covers", "src/life.ts#housingOutlook"],
     ["@housing", "covers", "src/life.ts#rentOutstanding"],
     ["@housing", "covers", "src/life.ts#movingOut"],
     ["@housing", "covers", "src/main.tsx#actionPreview"],

@@ -26,6 +26,9 @@ test("a rental loan survives offline and settles before the housing decision", a
   await loan.press("Enter");
   await expect(page.getByRole("main")).toContainText("lent Maya");
   await page.reload();
+  await button("Assets").click();
+  await expect(page.getByRole("dialog")).toContainText("owes you $1,200");
+  await button("Close").click();
   await button("People").click();
   await button(/School friend/).click();
   await expect(page.getByRole("dialog")).toContainText("owes you $1,200");
@@ -55,6 +58,76 @@ test("a rental loan survives offline and settles before the housing decision", a
   await expect(panel).not.toContainText("owes you");
   await panel.getByText("Shared memories").click();
   await expect(panel).toContainText("turned the loan into a gift");
+  await button("Close").click();
+  await button("Age +1").click();
+  await button("Assets").click();
+  await expect(panel).toContainText("Maya used your gift");
+  await button("Close").click();
+  await button("People").click();
+  await button(/School friend/).click();
+  await button("Visit their new place").press("Enter");
+  await expect(page.getByRole("main")).toContainText(
+    "The old kettle was already boiling",
+  );
+  await page.reload();
+  await button("People").click();
+  await button(/School friend/).click();
+  await panel.getByText("Shared memories").click();
+  await expect(panel).toContainText("tea in the new kitchen");
+});
+
+test("housing guidance tracks trust after hosting a school friend", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  const click = async (...labels: (string | RegExp)[]) => {
+    for (const label of labels) await button(label).click();
+  };
+  await click(
+    "Skip to 18",
+    "Choose your path",
+    /Work at the caf/,
+    "People",
+    /School friend/,
+    "Have a heart-to-heart",
+    "Show someone your favourite page anyway",
+    "Age +1",
+    "Age +1",
+    "Decide",
+    "Offer the spare room",
+    "Age +1",
+    "Age +1",
+    "Age +1",
+    "Decide",
+  );
+  const panel = page.getByRole("dialog");
+  await expect(panel).toContainText("30/60 trust");
+  await expect(panel).toContainText("compare homes from 24");
+  await expect(button(/Move in with Maya/)).toHaveCount(0);
+  await click(/Rent a studio/, "People", /School friend/);
+  await expect(panel).toContainText("30/60 trust");
+  await expect(panel).toContainText("haven't apologised");
+  await click(
+    "Apologise for sharing the secret",
+    "People",
+    /School friend/,
+    "Catch up with Maya",
+    "Age +1",
+    "Assets",
+  );
+  await expect(panel).toContainText("51/60 trust");
+  await click(
+    "Close",
+    "People",
+    /School friend/,
+    "Catch up with Maya",
+    "Assets",
+  );
+  await expect(panel).toContainText("Maya is open to sharing");
+  await click("Compare homes");
+  await expect(button(/Move in with Maya/)).toBeVisible();
 });
 
 test("a friend returns interview help after a failed promotion review offline", async ({

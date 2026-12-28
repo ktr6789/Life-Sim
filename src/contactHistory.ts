@@ -1,4 +1,4 @@
-import { money, rentLoan, rentOutstanding, type Life } from "./life";
+import { housingOutlook, type Life } from "./life";
 import { postcards } from "./travel";
 import { datingStart, isEx, partnerTime } from "./relationships/romance";
 import type { Contact } from "./relationships/shared";
@@ -23,10 +23,8 @@ export function contactUpdate(s: Life, id: Contact) {
   }
   if (id === "friend") {
     const reminders = [];
-    if (rentOutstanding(s))
-      reminders.push(
-        `${s.people.friend.name} owes you ${money(rentLoan)} for rent, due at 23.`,
-      );
+    const housing = housingOutlook(s);
+    if (housing) reminders.push(housing);
     if (s.memories.includes("betrayed") && !s.memories.includes("apologised"))
       reminders.push("You shared a private story. You haven't apologised yet.");
     return reminders.join(" ") || null;
@@ -44,6 +42,8 @@ const friendStories: Record<string, string> = {
   lendRent: "You lent your friend the rent for a temporary room.",
   takeRepayment: "Your friend repaid the rental loan as you packed to move.",
   giftRent: "You turned the loan into a gift towards a deposit.",
+  "friend:housewarming":
+    "You shared tea in the new kitchen with the old kettle.",
   ...postcards,
   "race:pair": "You crossed the community 5K finish line together.",
   "friend:release": "You released your first game together.",

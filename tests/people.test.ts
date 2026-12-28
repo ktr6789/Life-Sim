@@ -588,6 +588,67 @@ it("school fair choices and the spare key unlock different adult outings", () =>
   ).toBeTruthy();
 });
 
+function rentalFriend(answer: string, ...settlement: string[]) {
+  let life = act(start(42, "Jo", 18), "trade");
+  for (const id of [
+    "age",
+    "age",
+    answer,
+    "age",
+    "age",
+    "age",
+    ...settlement,
+    "studio",
+  ])
+    life = act(life, id);
+  return life;
+}
+
+it.each([
+  ["giftRent", "deposit"],
+  ["takeRepayment", "bank transfer"],
+])(
+  "a housewarming after %s uses the annual visit and recalls the kettle",
+  (reply, detail) => {
+    const early = rentalFriend("lendRent", reply);
+    const outing = "friend:housewarming";
+    expect(early.age).toBe(23);
+    expect(act(early, outing)).toBe(early);
+    const ready = act(early, "age");
+    const visit = act(ready, "visit");
+    expect(act(visit, outing)).toBe(visit);
+    const first = act(JSON.parse(JSON.stringify(ready)), outing);
+    expect(first.log.at(-1)?.text).toContain(detail);
+    expect(first.log.at(-1)?.text).toContain("kettle");
+    expect(first.energy).toBe(ready.energy - 20);
+    expect(first.people.friend.trust).toBe(ready.people.friend.trust + 6);
+    expect(first.people.friend.closeness).toBe(
+      ready.people.friend.closeness + 12,
+    );
+    expect(first.mood).toBe(ready.mood + 5);
+    expect(act(first, "visit")).toBe(first);
+    expect(act(first, "friend:arcade")).toBe(first);
+    const next = act(act(first, "age"), "returnFair");
+    const again = act(next, outing);
+    expect(again.log.at(-1)?.text).toContain("kettle");
+    expect(again.log.at(-1)?.text).not.toBe(first.log.at(-1)?.text);
+    expect(again.memories.filter((id) => id === outing)).toHaveLength(1);
+  },
+);
+
+it("a housewarming needs a settled loan and at least 45 trust", () => {
+  const outing = "friend:housewarming";
+  for (const reply of ["host", "decline"]) {
+    const friend = act(rentalFriend(reply), "age");
+    expect(act(friend, outing)).toBe(friend);
+  }
+  const friend = act(rentalFriend("lendRent", "takeRepayment"), "age");
+  friend.people.friend.trust = 44;
+  expect(act(friend, outing)).toBe(friend);
+  friend.people.friend.trust = 45;
+  expect(actions(friend)[outing]).toBeTruthy();
+});
+
 it("quick adult visits vary across birthdays and replay after a reload", () => {
   const s = act(start(42, "Jo", 18), "trade");
   const first = act(s, "visit");

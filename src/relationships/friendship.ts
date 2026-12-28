@@ -5,7 +5,7 @@ type Outing = {
   label: string;
   available: (life: Life) => boolean;
   benefit: "skill" | "fitness" | "mood";
-  story: (name: string) => string;
+  story: (name: string, life: Life) => string;
   revisit: (name: string) => string;
 };
 
@@ -69,6 +69,20 @@ const outings: Outing[] = [
     benefit: "mood",
     story: (name) =>
       `Over breakfast, ${name} told you what the spare key meant. "It was the first night in weeks I slept right through."`,
+  },
+  {
+    id: "friend:housewarming",
+    label: "Visit their new place",
+    available: (s) =>
+      s.age >= 24 &&
+      (s.memories.includes("giftRent") || s.memories.includes("takeRepayment")),
+    benefit: "mood",
+    story: (name, s) =>
+      s.memories.includes("giftRent")
+        ? `“Your gift covered the deposit,” said ${name}, opening the front door. The old kettle was already boiling. You drank tea out of the only two mugs unpacked.`
+        : `${name} had taped a copy of the bank transfer to the fridge. “Mattress and kettle,” you read aloud. “And now a table,” said ${name}, pouring the tea.`,
+    revisit: (name) =>
+      `You found the mugs without asking. “You know your way around now,” said ${name}. The old kettle still needed a tap on the lid.`,
   },
   {
     id: "friend:arcade",
@@ -244,7 +258,9 @@ export function interactFriend(s: Life, command: string): boolean {
     s[outing.benefit] = clamp(s[outing.benefit] + 5);
     const returning = s.memories.includes(command);
     if (!returning) s.memories.push(command);
-    note(returning ? outing.revisit(friend.name) : outing.story(friend.name));
+    note(
+      returning ? outing.revisit(friend.name) : outing.story(friend.name, s),
+    );
     return true;
   }
   if (command === "visit" && s.age < 18) {

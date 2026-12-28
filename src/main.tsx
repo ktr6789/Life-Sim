@@ -17,6 +17,7 @@ import {
   canSkipYears,
   cost,
   housingPreview,
+  housingOutlook,
   rentLoan,
   monthlyBalance,
   display,
@@ -319,6 +320,7 @@ function App() {
   const options = actions(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
+  const housing = panel === "Assets" && housingOutlook(s);
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
     return available.length ? (
@@ -638,6 +640,7 @@ function App() {
                       Annual savings · {money(monthlyBalance(s) * 12)}
                     </p>
                   )}
+                  {housing && <p className="contact-update">{housing}</p>}
                   {options.move && buttons(["move"])}
                 </>
               )}

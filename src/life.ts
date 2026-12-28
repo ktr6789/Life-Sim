@@ -197,10 +197,15 @@ export function housingPreview(s: Life, action: string) {
   return monthlyBalance(s, action);
 }
 
+const shareTrust = 60;
+function canShare(s: Life) {
+  return s.helped && s.people.friend.trust >= shareTrust;
+}
+
 function housingOptions(s: Life) {
   const options: Record<string, string> = {};
   const current = currentHousing(s);
-  if (current !== "share" && s.helped && s.people.friend.trust >= 60)
+  if (current !== "share" && canShare(s))
     options.share = `Move in with ${s.people.friend.name} · ${money(livingCosts.share)}/mo`;
   if (current !== "studio")
     options.studio = `Rent a studio · ${money(livingCosts.studio)}/mo`;
@@ -220,15 +225,37 @@ export function rentOutstanding(s: Life) {
   );
 }
 
+export function housingOutlook(s: Life) {
+  if (s.age >= s.end || currentHousing(s) === "share") return null;
+  const { name, trust } = s.people.friend;
+  if (rentOutstanding(s))
+    return `${name} owes you ${money(rentLoan)} for rent, due at 23.`;
+  if (s.helped) {
+    if (!canShare(s)) {
+      const hint =
+        s.age === 23
+          ? "Catch up in People after moving, then compare homes from 24."
+          : "Catch up in People to rebuild trust before moving in together.";
+      return `Shared flat with ${name} · ${trust}/${shareTrust} trust. ${hint}`;
+    }
+    if (s.age < 23)
+      return `${name} could offer a room at 23. Keep trust at ${shareTrust} or higher.`;
+    return `${name} is open to sharing a flat after you offered the spare room.`;
+  }
+  if (s.memories.includes("friend:housewarming")) return null;
+  if (s.memories.includes("giftRent"))
+    return `${name} used your gift for a deposit on a place of their own.`;
+  if (s.memories.includes("takeRepayment"))
+    return `${name} paid you back and found a place of their own.`;
+  return null;
+}
+
 function movingOut(s: Life): Choice {
   const options = housingOptions(s);
+  const outlook = housingOutlook(s);
   return {
     title: "Moving out",
-    text:
-      "Your family is downsizing." +
-      (options.share
-        ? ` ${s.people.friend.name} remembers the spare room and offers you one in return.`
-        : ""),
+    text: "Your family is downsizing." + (outlook ? " " + outlook : ""),
     options,
   };
 }
