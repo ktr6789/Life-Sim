@@ -3,6 +3,7 @@ import { sharedMemories } from "./contactHistory";
 import { contacts, known } from "./relationships/shared";
 import { downloadText } from "./download";
 import { magazineOutcome } from "./schoolMagazine";
+import { raceMemory } from "./running";
 
 // Both the screen and download use these public details, never the raw journal.
 function storyDetails(life: Life) {
@@ -36,6 +37,7 @@ function storyDetails(life: Life) {
     name: life.name,
     lifespan: "Sydney · " + life.age + " years",
     school: magazineOutcome(life),
+    race: raceMemory(life),
     work,
     people,
   };
@@ -50,6 +52,7 @@ function downloadStory(life: Life) {
     "",
     "Work and home",
     ...story.work,
+    ...(story.race ? ["", "By the bay", story.race] : []),
     ...(story.school ? ["", "Back at school", story.school] : []),
     "",
     "People in your story",
@@ -88,6 +91,12 @@ export function LifeStory({ life }: { life: Life }) {
       {story.work.map((line) => (
         <p key={line}>{line}</p>
       ))}
+      {story.race && (
+        <>
+          <h4>By the bay</h4>
+          <p>{story.race}</p>
+        </>
+      )}
       {story.school && (
         <>
           <h4>Back at school</h4>

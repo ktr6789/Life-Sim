@@ -8,6 +8,8 @@ Open the character profile for stats. From age 28, **Skip quiet years** advances
 
 To move a playable life, choose **Settings → Backups → Download backup**. Keep the JSON file private. It includes hidden journal entries in plain text. On the other device, back up any life you want to keep, then use **Choose backup file** in Backups. Check the name, age, pending decision and content setting before selecting **Replace and restore**. Close the panel to cancel. Use only trusted, unedited files.
 
+From 18, choose **Activities → Join the community 5K** after school relay training or two years of running. Run for a time, finish with a trusted friend or volunteer. Each choice uses the annual run and 20 energy. The result appears in Life story.
+
 Try **Activities → Work on your game** across three years. A release pays you immediately. On the next free birthday after your first recorded release, a player asks for a visual signal at a railway crossing. Your reply appears in Shared memories.
 
 Under **People → Partner → Plan a date**, celebrate one year together or a multiple of five years. Use **Plan anniversary** in the journal or skip again to pass. Dinner at home costs no cash and uses the annual date and 20 energy. Relationships that started in older versions have no recorded anniversary.

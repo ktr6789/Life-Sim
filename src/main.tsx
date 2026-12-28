@@ -262,7 +262,10 @@ function App() {
       notify("");
       if (id !== "toggle")
         open(
-          (panel === "People" || id === "move" || id === "peer:plan") &&
+          (panel === "People" ||
+            id === "move" ||
+            id === "peer:plan" ||
+            id === "fiveK") &&
             next.choice
             ? "Decision"
             : "",
@@ -619,7 +622,9 @@ function App() {
             <p>You'll have more to do when you start school at 5.</p>
           )}
           {panel === "People" && <PeoplePanel life={s} buttons={buttons} />}
-          {!early && panel === "Activities" && buttons(["run", "game"])}
+          {!early &&
+            panel === "Activities" &&
+            buttons(["fiveK", "run", "game"])}
           {["School", "Work", "People", "Activities"].includes(panel) &&
             !(panel === "Work" && s.age >= retirementAge) &&
             (!early || panel === "People") &&

@@ -10,12 +10,17 @@
     "housing": "Housing offers, recurring living costs and savings previews.",
     "careers": "Qualification, career progression and promotion guidance in Work.",
     "journal": "Offline search across visible life entries and grouped ages.",
+    "running": "Training, community 5K participation and finished-life results.",
     "life-story": "End-of-life career, home and shared memories from the current save.",
     "people-panel": "Contact list, current reminders and recorded shared memories.",
     "efficient-development": "Use budgeted lookups, focused checks and one verified checkpoint for related work to reduce usage.",
     "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
   },
   "links": [
+    ["@running", "covers", "src/running.ts#goRunning"],
+    ["@running", "covers", "src/running.ts#canRace"],
+    ["@running", "covers", "src/running.ts#finishRace"],
+    ["@running", "covers", "src/running.ts#raceMemory"],
     ["@romance", "covers", "src/dates.ts#anniversary"],
     ["@romance", "covers", "src/relationships/romance.ts#datingStart"],
     ["@journal", "covers", "src/JournalSearch.tsx#JournalSearch"],

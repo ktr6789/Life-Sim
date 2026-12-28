@@ -1,4 +1,5 @@
 import { schoolYear } from "./childhood";
+import { canRace, raceDay, finishRace, goRunning } from "./running";
 import { magazineRequest, magazineOutcome } from "./schoolMagazine";
 import { anniversary, datePlans, finishDate, returnInvitation } from "./dates";
 import { socialOptions, interact } from "./people";
@@ -449,6 +450,7 @@ export function act(prev: Life, id: string): Life {
   if (prev.choice) {
     s.choice = null;
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
+    if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (interact(s, id)) return s;
     switch (id) {
       case "map":
@@ -668,6 +670,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "fiveK") {
+      s.choice = raceDay(s);
+      return s;
+    }
     if (id === "move") {
       s.choice = {
         title: "Compare homes",
@@ -741,8 +747,7 @@ export function act(prev: Life, id: string): Life {
         }
         break;
       case "run":
-        s.fitness = clamp(s.fitness + 10);
-        note(s, "You joined a running group in the park.");
+        goRunning(s);
         break;
       case "game":
         workOnGame(s);
@@ -770,6 +775,7 @@ export function actions(s: Life) {
     if (role && !role.qualifyAt) options.raise = "Ask for a promotion";
   }
   options.run = "Go running";
+  if (canRace(s)) options.fiveK = "Join the community 5K";
   if (s.age >= 18)
     options.game = "Work on your game (" + Math.min(3, s.project + 1) + "/3)";
   for (const key of s.used) delete options[key];

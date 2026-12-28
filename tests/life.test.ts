@@ -12,6 +12,40 @@ it("starts at birth with no bills, future memories or adult actions, and can jum
   expect(act(baby, "skipSchool")).toEqual(start(42, "Arun", 18));
 });
 
+it("two years of running unlock a 5K with one energy cost and a lasting result", () => {
+  const adult = act(start(42, "Jo", 18), "trade");
+  expect(act(adult, "fiveK")).toBe(adult);
+  const first = act(adult, "run");
+  expect(act(first, "run")).toBe(first);
+  const second = act(first, "age");
+  expect(act(second, "fiveK")).toBe(second);
+  const trained = act(second, "run");
+  expect(act(trained, "fiveK")).toBe(trained);
+  const ready = act(act(trained, "age"), "host");
+  const event = act(ready, "fiveK");
+  expect(event.choice?.options["race:pair"]).toBeTruthy();
+  expect(act(event, "race:cancel")).toEqual(ready);
+  const solo = act(event, "race:time");
+  expect(solo.energy).toBe(ready.energy - 20);
+  expect(solo.log.at(-1)?.text).toContain("minutes");
+  expect(solo).toEqual(act(JSON.parse(JSON.stringify(event)), "race:time"));
+  expect(act(solo, "run")).toBe(solo);
+  expect(act(solo, "fiveK")).toBe(solo);
+  const next = act(solo, "age");
+  expect(act(next, "fiveK")).toBe(next);
+  expect(act(next, "run").log.at(-1)?.text).toContain("finish line");
+  const pair = act(event, "race:pair");
+  expect(pair.people.friend.closeness).toBeGreaterThan(
+    ready.people.friend.closeness,
+  );
+  const volunteer = act(event, "race:help");
+  expect(volunteer.mood).toBeGreaterThan(ready.mood);
+  const hurt = act(act(ready, "friend:talk"), "friend:betray");
+  const alone = act(hurt, "fiveK");
+  expect(alone.choice?.options["race:time"]).toBeTruthy();
+  expect(act(alone, "race:pair")).toBe(alone);
+});
+
 it("a guest can offer housing years later, provided you kept in touch", () => {
   let s = act(start(42, "Arun", 18), "food");
   for (let i = 0; i < 2; i++) s = act(s, "age");

@@ -61,6 +61,15 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(page.getByRole("dialog")).toContainText("automatically at 22");
   await expect(button("Ask for a promotion")).toHaveCount(0);
   await button("Close").click();
+  await button("Activities").click();
+  await button("Join the community 5K").press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("relay team");
+  await page.reload();
+  await button("Decide").press("Enter");
+  await choose("Run together with Maya", /crossed the line together/);
+  await button("Activities").click();
+  await expect(button("Go running")).toHaveCount(0);
+  await button("Close").click();
   await button("People").click();
   await page.getByRole("button", { name: /School friend/ }).click();
   await button("Have a heart-to-heart").click();
@@ -255,6 +264,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   const story = page.getByRole("dialog", { name: "Life story" });
   await expect(story).toContainText("Arun Das");
   await expect(story).toContainText("84 years");
+  await expect(story).toContainText("community 5K");
   await expect(story).toContainText("school magazine");
   await expect(story).toContainText("Electrician");
   await expect(story).toContainText("Studio");
