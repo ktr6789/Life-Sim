@@ -17,6 +17,7 @@ import {
   canSkipYears,
   cost,
   housingPreview,
+  rentLoan,
   monthlyBalance,
   display,
   money,
@@ -168,6 +169,21 @@ function balanceLabel(amount: number) {
     : money(amount) + " left each month";
 }
 
+function actionPreview(s: Life, id: string) {
+  if (id === "lendRent") return money(s.cash - rentLoan) + " left in savings";
+  if (id === "takeRepayment") return money(s.cash + rentLoan) + " in savings";
+  if (id === "giftRent")
+    return (
+      money(s.cash) +
+      " in savings" +
+      (s.people.friend.trust < 100 ? " · Build trust" : "")
+    );
+  if (id === "study" || id === "practice")
+    return trainingLabel(s.skill, id) + " · 20 energy";
+  const balance = housingPreview(s, id);
+  return balance === null ? null : balanceLabel(balance);
+}
+
 function WorkOutlook({ life }: { life: Life }) {
   if (life.age >= retirementAge) {
     const story = retirementStory(life);
@@ -307,13 +323,7 @@ function App() {
     const available = keys.filter((k) => labels[k]);
     return available.length ? (
       available.map((k) => {
-        const balance = housingPreview(s, k);
-        const preview =
-          k === "study" || k === "practice"
-            ? trainingLabel(s.skill, k) + " · 20 energy"
-            : balance === null
-              ? null
-              : balanceLabel(balance);
+        const preview = actionPreview(s, k);
         return (
           <button
             className="row"

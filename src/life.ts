@@ -210,6 +210,29 @@ function housingOptions(s: Life) {
     options.stay = `Move with family · ${money(livingCosts.stay)}/mo`;
   return options;
 }
+export const rentLoan = 1200;
+
+export function rentOutstanding(s: Life) {
+  return (
+    s.memories.includes("lendRent") &&
+    !s.memories.includes("takeRepayment") &&
+    !s.memories.includes("giftRent")
+  );
+}
+
+function movingOut(s: Life): Choice {
+  const options = housingOptions(s);
+  return {
+    title: "Moving out",
+    text:
+      "Your family is downsizing." +
+      (options.share
+        ? ` ${s.people.friend.name} remembers the spare room and offers you one in return.`
+        : ""),
+    options,
+  };
+}
+
 function note(s: Life, text: string) {
   s.log.push({ age: s.age, text });
 }
@@ -334,30 +357,33 @@ function advance(s: Life) {
   familyBirthday(s);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
-  if (s.age === 20)
+  if (s.age === 20) {
+    const canLend = s.cash >= rentLoan;
     s.choice = {
       title: "A spare key",
       text:
-        s.people.friend.name +
-        " needs somewhere to stay for a few weeks. Your family has a spare room.",
+        `${s.people.friend.name} needs somewhere to stay for a few weeks. Your family has a spare room.` +
+        (canLend
+          ? " A short-term rental is available too. “If you lend me the rent, I can pay you back in three years.”"
+          : ""),
       options: {
         host: "Offer the spare room",
         decline: "Help look for another place",
       },
     };
+    if (canLend) s.choice.options.lendRent = `Lend ${money(rentLoan)} for rent`;
+  }
   if (s.age === 23) {
-    const options = housingOptions(s);
-    s.choice = {
-      title: "Moving out",
-      text:
-        "Your family is downsizing." +
-        (options.share
-          ? " " +
-            s.people.friend.name +
-            " remembers the spare room and offers you one in return."
-          : ""),
-      options,
-    };
+    s.choice = rentOutstanding(s)
+      ? {
+          title: "The rent money",
+          text: `${s.people.friend.name} calls just as you start packing. “Remember the room you paid for? I’ve saved enough to pay you back.”`,
+          options: {
+            takeRepayment: `Accept ${money(rentLoan)} back`,
+            giftRent: "Make it a gift",
+          },
+        }
+      : movingOut(s);
   }
   if (s.age === 25) {
     const event = s.memories.includes("fairRun")
@@ -569,6 +595,35 @@ export function act(prev: Life, id: string): Life {
         s.helped = true;
         s.people.friend.trust = clamp(s.people.friend.trust + 20);
         note(s, "You gave " + s.people.friend.name + " a spare key.");
+        break;
+      case "lendRent":
+        if (s.age !== 20 || s.cash < rentLoan || s.memories.includes(id))
+          return prev;
+        s.cash -= rentLoan;
+        s.memories.push(id);
+        note(
+          s,
+          `You lent ${s.people.friend.name} ${money(rentLoan)} for a short-term rental. The first photo from the new room showed a mattress and a kettle.`,
+        );
+        break;
+      case "takeRepayment":
+      case "giftRent":
+        if (s.age !== 23 || !rentOutstanding(s)) return prev;
+        s.memories.push(id);
+        if (id === "takeRepayment") {
+          s.cash += rentLoan;
+          note(
+            s,
+            `${s.people.friend.name} paid back ${money(rentLoan)}. The bank transfer was labelled “Mattress and kettle”.`,
+          );
+        } else {
+          s.people.friend.trust = clamp(s.people.friend.trust + 10);
+          note(
+            s,
+            `You told ${s.people.friend.name} to keep the money for a deposit. “You know I still have that kettle?”`,
+          );
+        }
+        s.choice = movingOut(s);
         break;
       case "decline":
         note(

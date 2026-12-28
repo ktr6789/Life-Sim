@@ -65,6 +65,68 @@ it("a guest can offer housing years later, provided you kept in touch", () => {
     expect(act(moved, "age").cash).toBe(s.cash + 12 * (s.pay - rent));
   }
 });
+
+it("a rental loan needs $1,200 available both at the offer and after a reload", () => {
+  const teen = act(act(start(42, "Jo", 18), "food"), "age");
+  const offerAt = (cash: number) =>
+    act({ ...teen, cash, pay: cost(teen) }, "age");
+  const low = offerAt(1199);
+  expect(low.choice?.options.lendRent).toBeUndefined();
+  expect(act(low, "lendRent")).toBe(low);
+  const exact = offerAt(1200);
+  expect(exact.choice?.options.lendRent).toBeTruthy();
+  const stale = { ...JSON.parse(JSON.stringify(exact)), cash: 1199 };
+  expect(act(stale, "lendRent")).toBe(stale);
+  expect(act(exact, "lendRent").cash).toBe(0);
+});
+
+it("a rental loan can be repaid or gifted just once before choosing housing at 23", () => {
+  const offer = untilChoice(act(start(42, "Jo", 18), "trade"));
+  expect(offer.age).toBe(20);
+  const lent = act(JSON.parse(JSON.stringify(offer)), "lendRent");
+  expect(lent.cash).toBe(offer.cash - 1200);
+  expect(lent.energy).toBe(offer.energy);
+  expect(lent.helped).toBe(false);
+  expect(act(lent, "lendRent")).toBe(lent);
+  const due = untilChoice(lent);
+  expect(due.age).toBe(23);
+  expect(act(due, "studio")).toBe(due);
+  const repaid = act(JSON.parse(JSON.stringify(due)), "takeRepayment");
+  expect(repaid.cash).toBe(due.cash + 1200);
+  const gift = act(due, "giftRent");
+  expect(gift.cash).toBe(due.cash);
+  expect(gift.people.friend.trust).toBe(due.people.friend.trust + 10);
+  const close = JSON.parse(JSON.stringify(due));
+  close.people.friend.trust = 96;
+  expect(act(close, "giftRent").people.friend.trust).toBe(100);
+  for (const housing of [repaid, gift]) {
+    expect(housing.age).toBe(23);
+    expect(housing.choice?.options.share).toBeUndefined();
+    expect(housing.choice?.options.stay).toBeTruthy();
+    expect(act(housing, "takeRepayment")).toBe(housing);
+    expect(act(housing, "giftRent")).toBe(housing);
+    const moved = act(housing, "studio");
+    expect(moved.home).toBe("Studio");
+    expect(moved.cash).toBe(housing.cash);
+    expect(act(moved, "takeRepayment")).toBe(moved);
+  }
+});
+
+it.each(["host", "decline"])(
+  "choosing %s skips rental loan repayment",
+  (answer) => {
+    const offer = untilChoice(act(start(42, "Jo", 18), "trade"));
+    const next = act(offer, answer);
+    expect(next.cash).toBe(offer.cash);
+    expect(act(next, "lendRent")).toBe(next);
+    const housing = untilChoice(next);
+    expect(housing.age).toBe(23);
+    expect(housing.choice?.options.studio).toBeTruthy();
+    expect(act(housing, "takeRepayment")).toBe(housing);
+    expect(act(housing, "giftRent")).toBe(housing);
+  },
+);
+
 it("housing comparisons are free and a confirmed move changes the next year's costs", () => {
   let s = act(start(42, "Arun", 18), "food");
   for (const command of ["age", "age", "host", "age", "age", "age", "studio"])

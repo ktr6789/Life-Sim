@@ -1,5 +1,62 @@
 import { test, expect } from "@playwright/test";
 
+test("a rental loan survives offline and settles before the housing decision", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  for (const name of [
+    "Skip to 18",
+    "Choose your path",
+    /Work at the caf/,
+    "Age +1",
+    "Age +1",
+    "Decide",
+  ])
+    await button(name).click();
+  const loan = button("Lend $1,200 for rent");
+  await expect(loan).toHaveAccessibleDescription("$60,000 left in savings");
+  await loan.press("Enter");
+  await expect(page.getByRole("main")).toContainText("lent Maya");
+  await page.reload();
+  await button("People").click();
+  await button(/School friend/).click();
+  await expect(page.getByRole("dialog")).toContainText("owes you $1,200");
+  await button("Close").click();
+  for (let i = 0; i < 3; i++) await button("Age +1").click();
+  await expect(page.getByRole("main")).toContainText("The rent money");
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Decide").press("Enter");
+  await expect(button("Accept $1,200 back")).toHaveAccessibleDescription(
+    "$149,400 in savings",
+  );
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await button("Make it a gift").press("Enter");
+  await expect(page.getByRole("main")).toContainText("Moving out");
+  await page.reload();
+  await button("Decide").click();
+  await expect(button(/Move in with Maya/)).toHaveCount(0);
+  await button(/Rent a studio/).click();
+  await button("People").click();
+  await button(/School friend/).click();
+  const panel = page.getByRole("dialog");
+  await expect(panel).not.toContainText("owes you");
+  await panel.getByText("Shared memories").click();
+  await expect(panel).toContainText("turned the loan into a gift");
+});
+
 test("a friend returns interview help after a failed promotion review offline", async ({
   page,
   context,
