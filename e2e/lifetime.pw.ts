@@ -326,7 +326,14 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("People").click();
   await page.getByRole("button", { name: /Mum/ }).click();
   await choose("Revisit a memory", /Mum's voice/);
+  await button("People").click();
+  await page.getByRole("button", { name: /Mum/ }).click();
+  await choose("Open the family recipe tin", /lemon slice/);
   await page.reload();
+  await button("People").click();
+  await page.getByRole("button", { name: /Dad/ }).click();
+  await expect(button("Open the family recipe tin")).toHaveCount(0);
+  await button("Close").click();
   await choose("Skip quiet years", /The time capsule/);
   await expect(page.getByRole("main")).toContainText("message from Kit");
   await button("Decide").click();
@@ -378,6 +385,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(story).toContainText("postcard from Melbourne");
   await expect(story).toContainText("Studio");
   await expect(story).toContainText("edited recordings at the reunion");
+  await expect(story).toContainText("family recipe tin");
   await expect(story).toContainText("paper boat rematch");
   await expect(story).toContainText("Last Bus to Bronte");
   await expect(story).toContainText("spare key over breakfast");
@@ -410,6 +418,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   expect(text).toContain("hosted a quiz night");
   expect(text).toContain("dinner tradition");
   expect(text).toContain("hosted a retirement dinner");
+  expect(text).toContain("family recipe tin");
   expect(text).toContain("edited recordings at the reunion");
   expect(text).toContain("paper boat rematch");
   expect(text).toContain("Last Bus to Bronte");

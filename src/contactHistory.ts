@@ -136,6 +136,10 @@ export function sharedMemories(s: Life, id: Contact) {
       stories.push("You recorded family stories from a shoebox of photos.");
     if (s.memories.includes(id + ":finish"))
       stories.push("You played the edited recordings at the reunion.");
+    if (s.memories.includes(id + ":recipe"))
+      stories.push("You found the lemon slice card in the family recipe tin.");
+    if (s.memories.includes(id + ":bake:lunch"))
+      stories.push("You swapped half a tray of lemon slice after lunch.");
     if (s.memories.includes(id + ":rematch"))
       stories.push(
         "Your paper boat rematch ended with both boats stuck together.",

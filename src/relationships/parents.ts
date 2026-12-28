@@ -4,6 +4,10 @@ import { clamp } from "./shared";
 function familyLunch(s: Life, id: "mum" | "dad", who: string) {
   const stories = [
     [
+      "bake",
+      `${who} lifted the lid of the recipe tin after lunch. You had each made a lemon slice. You cut both into squares and swapped half the trays.`,
+    ],
+    [
       "cook",
       `You and ${who} made dumplings for lunch. Every single one stayed shut. "I miss eating the broken ones over the sink."`,
     ],
@@ -51,6 +55,10 @@ function adviceStory(s: Life, id: "mum" | "dad", who: string) {
 
 function revisitMemory(s: Life, id: "mum" | "dad", who: string) {
   const stories = [
+    [
+      "recipe",
+      `You opened the recipe tin to check the baking time. Under “until golden”, ${who} had written “long enough to do the washing up”.`,
+    ],
     [
       "finish",
       `You played the reunion recording. Before the first story, you heard ${who}'s voice asking if the little red light meant it was working.`,
@@ -101,6 +109,11 @@ export function parentOptions(s: Life, id: "mum" | "dad") {
   if (s.age >= person.lostAt) {
     if (!s.used.includes(id + ":remember"))
       options[id + ":remember"] = "Revisit a memory";
+    if (
+      !s.memories.includes("mum:recipe") &&
+      !s.memories.includes("dad:recipe")
+    )
+      options[id + ":recipe"] = "Open the family recipe tin";
     return options;
   }
   options[id + ":time"] =
@@ -179,6 +192,24 @@ export function interactParent(s: Life, command: string): boolean {
       person.closeness = clamp(person.closeness + 4);
       note(adviceStory(s, id, who));
       return true;
+    case "recipe": {
+      const other = id === "mum" ? "dad" : "mum";
+      const survivor = s.people[other];
+      s.memories.push(command);
+      s.mood = clamp(s.mood + 5);
+      if (s.age < survivor.lostAt) {
+        survivor.closeness = clamp(survivor.closeness + 5);
+        s.memories.push(other + ":bake");
+        note(
+          `You and ${other === "mum" ? "Mum" : "Dad"} sorted through the family recipe tin. ${who}’s lemon slice was easy to find. It was the only card you could smell through the paper.`,
+        );
+      } else {
+        note(
+          `You opened the family recipe tin and found ${who}’s lemon slice recipe. A small, sticky thumbprint covered the last ingredient. You knew it by heart.`,
+        );
+      }
+      return true;
+    }
     case "remember":
       s.mood = clamp(s.mood + 5);
       note(revisitMemory(s, id, who));

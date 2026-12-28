@@ -9,7 +9,7 @@ Use the topic for the rule you are changing. The simulation imports each module 
 | Context Graph topic | Entry points | Responsibility |
 | --- | --- | --- |
 | @relationship-modules | [people.ts](src/people.ts), [shared.ts](src/relationships/shared.ts) | Route actions, filter used options, initialise contacts and cap stats |
-| @parents | [parents.ts](src/relationships/parents.ts) | Permissions, school and career advice, reunion promises, a paper boat rematch at 45 and bereavement |
+| @parents | [parents.ts](src/relationships/parents.ts) | Permissions, school and career advice, reunion promises, a paper boat rematch at 45 and bereavement. One recipe tin belongs to the family. The selected parent gains a memory and a surviving parent can share a follow-up lunch. |
 | @friendship | [friendship.ts](src/relationships/friendship.ts) | School friend, visits, writing and favours. The rental search unlocks a book outing using the regular visit limit. Only the hosting path sets helped. The age-43 book launch uses the library reply and subsequent advice history. The most recent writing memory selects a follow-up conversation, so an apology after the launch still matters. |
 | @peer | [peer.ts](src/relationships/peer.ts) | Housewarming acquaintance, activities and invitations |
 | @romance | [romance.ts](src/relationships/romance.ts), [dates.ts](src/dates.ts) | Dating interest, dates, check-ins and breakups |

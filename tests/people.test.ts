@@ -316,6 +316,61 @@ it("parents offer advice into adulthood and are remembered after they die", () =
   expect(act(s, "dad:remember").mood).toBeGreaterThan(s.mood);
 });
 
+function reachBirthday(life: ReturnType<typeof start>, age: number) {
+  for (let i = 0; i < 80 && life.age < age; i++)
+    life = act(life, life.choice ? Object.keys(life.choice.options)[0] : "age");
+  expect(life.age).toBe(age);
+  return life;
+}
+
+it("opening Dad's recipe tin with Mum gives them one special lunch", () => {
+  const young = act(start(42, "Jo", 18), "food");
+  const before = reachBirthday(young, young.people.dad.lostAt - 1);
+  expect(act(before, "dad:recipe")).toBe(before);
+  const loss = act(before, "age");
+  expect(act(loss, "mum:recipe")).toBe(loss);
+  const tired = { ...loss, energy: 19 };
+  expect(act(tired, "dad:recipe")).toBe(tired);
+  expect(actions(loss)["dad:recipe"]).toBeTruthy();
+  const shared = act(loss, "dad:recipe");
+  expect(shared.energy).toBe(loss.energy - 20);
+  expect(shared.mood).toBe(loss.mood + 5);
+  expect(shared.people.dad).toEqual(loss.people.dad);
+  expect(shared.people.mum.closeness).toBe(loss.people.mum.closeness + 5);
+  expect(act(shared, "dad:recipe")).toBe(shared);
+  const lunch = act(act(JSON.parse(JSON.stringify(shared)), "age"), "mum:time");
+  expect(lunch.log.at(-1)?.text).toContain("recipe tin");
+  const next = act(act(lunch, "age"), "mum:time");
+  expect(next.log.at(-1)?.text).not.toContain("recipe tin");
+  const later = reachBirthday(next, 65);
+  expect(act(later, "mum:recipe")).toBe(later);
+  expect(act(later, "dad:recipe")).toBe(later);
+});
+
+it.each(["mum", "dad"] as const)(
+  "opening the recipe tin alone adds it only to %s's memories",
+  (parent) => {
+    const other = parent === "mum" ? "dad" : "mum";
+    const retired = reachBirthday(act(start(42, "Jo", 18), "food"), 65);
+    const ready = { ...retired, mood: 98 };
+    const solo = act(ready, parent + ":recipe");
+    expect(solo.energy).toBe(ready.energy - 20);
+    expect(solo.mood).toBe(100);
+    expect(solo.people).toEqual(ready.people);
+    let life: typeof solo = JSON.parse(JSON.stringify(solo));
+    expect(act(life, other + ":recipe")).toBe(life);
+    const stories = [];
+    for (let i = 0; i < 4; i++) {
+      life = act(life, other + ":remember");
+      expect(life.log.at(-1)?.text).not.toContain("recipe tin");
+      life = act(life, parent + ":remember");
+      stories.push(life.log.at(-1)?.text);
+      life = act(life, "age");
+    }
+    expect(stories.join(" ")).toContain("recipe tin");
+  },
+);
+
 it("a school friend can confide in you, remember a betrayal and withdraw the housing invitation", () => {
   const s = act(start(42, "Jo", 18), "trade");
   const secret = act(s, "friend:talk");

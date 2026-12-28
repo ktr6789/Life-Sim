@@ -36,6 +36,8 @@
     ["@careers", "covers", "src/retirementWork.ts#retirementOffer"],
     ["@careers", "covers", "src/retirementWork.ts#mentorReply"],
     ["@peer", "covers", "src/relationships/peer.ts#repeatOuting"],
+    ["@parents", "covers", "src/relationships/parents.ts#familyLunch"],
+    ["@parents", "covers", "src/relationships/parents.ts#revisitMemory"],
     ["@parents", "covers", "src/relationships/parents.ts#adviceStory"],
     ["@activities", "covers", "src/ActivityProgress.tsx#ActivityProgress"],
     ["@activities", "covers", "src/running.ts#trainingYears"],
