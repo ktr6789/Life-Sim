@@ -190,7 +190,15 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
     page.getByRole("button", { name: /School friend/ }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /Flatmate/ })).toHaveCount(0);
-  await button("Close").click();
+  await page.getByRole("button", { name: /Jamie.*Friend/ }).click();
+  await button("Host trivia together").press("Enter", { timeout: 3000 });
+  await expect(page.getByRole("main")).toContainText("picture round");
+  await page.reload();
+  await button("People").click();
+  await page.getByRole("button", { name: /Jamie.*Friend/ }).click();
+  await expect(button("Walk the coastal track")).toHaveCount(0);
+  await expect(button("Host trivia together")).toHaveCount(0);
+  await choose("Ask about the quiz night", /quiz night/);
   await ageTo(24, 25);
   await button("Decide").click();
   await expect(page.getByRole("dialog")).toContainText("relay");
@@ -316,6 +324,8 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
     "A player helped you test the striped gate.",
   );
   await expect(story).toContainText("trivia team came second");
+  await expect(story).toContainText("won trivia by one point");
+  await expect(story).toContainText("hosted a quiz night");
   const download = button("Download life story");
   await expect(download).toBeVisible({ timeout: 3000 });
   const exportStory = async () => {
@@ -329,6 +339,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   expect(text).toContain("Arun Das");
   expect(text).toContain("school magazine");
   expect(text).toContain("Electrician");
+  expect(text).toContain("hosted a quiz night");
   expect(text).toContain("edited recordings at the reunion");
   expect(text).toContain("paper boat rematch");
   expect(text).toContain("Last Bus to Bronte");

@@ -644,6 +644,47 @@ it("a new friend invites you back on a free birthday and accepts a no without pe
   expect(act(coast, "peer:join").log.at(-1)?.text).toContain("spout");
 });
 
+it.each([
+  ["peer:trivia", "peer:hostTrivia", "peer:whaleCount", "quiz night"],
+  ["peer:coast", "peer:whaleCount", "peer:hostTrivia", "whale count"],
+])(
+  "a friend group project follows an accepted %s invitation",
+  (activity, project, other, detail) => {
+    let invite = act(start(42, "Jo", 18), "trade");
+    for (const id of ["age", activity, "peer:chat", "age", "host", "age"])
+      invite = act(invite, id);
+    expect(invite.choice?.options["peer:join"]).toBeTruthy();
+    const move = (reply: string) =>
+      act(act(act(act(invite, reply), "age"), "age"), "studio");
+    const early = move("peer:join");
+    expect(early.age).toBe(23);
+    expect(act(early, project)).toBe(early);
+    const passed = act(move("peer:pass"), "age");
+    expect(act(passed, project)).toBe(passed);
+    const ready = act(JSON.parse(JSON.stringify(early)), "age");
+    expect(actions(ready)[project]).toBeTruthy();
+    expect(act(ready, other)).toBe(ready);
+    const dating = act(ready, "date");
+    expect(dating.dating).toBe(true);
+    expect(act(dating, project)).toBe(dating);
+    const outing = act(ready, activity);
+    expect(act(outing, project)).toBe(outing);
+    const hosted = act(ready, project);
+    expect(hosted.energy).toBe(ready.energy - 20);
+    expect(hosted.people.peer.closeness).toBe(ready.people.peer.closeness + 8);
+    expect(hosted.dating).toBe(false);
+    expect(act(hosted, "peer:trivia")).toBe(hosted);
+    expect(act(hosted, "peer:coast")).toBe(hosted);
+    const chat = act(JSON.parse(JSON.stringify(hosted)), "peer:chat");
+    expect(chat.log.at(-1)?.text).toContain(detail);
+    const later = act(act(chat, "age"), "returnFair");
+    expect(act(later, project)).toBe(later);
+    const normal = act(later, "peer:chat");
+    expect(normal.log.at(-1)?.text).toContain("school");
+    expect(normal.log.at(-1)?.text).not.toContain(detail);
+  },
+);
+
 it("you can apologise once for editing when asked to listen", () => {
   const call = act(
     act(writingNight("friend:betray"), "friend:attend"),

@@ -81,6 +81,10 @@ const friendStories: Record<string, string> = {
 const peerStories: Record<string, string> = {
   "peer:trivia": "Your first trivia team came second.",
   "peer:coast": "You looked for whales on the walk to Bronte.",
+  "peer:triviaWin": "You won trivia by one point with a question about squid.",
+  "peer:calf": "You spotted a whale calf beside its mother.",
+  "peer:hostTrivia": "You hosted a quiz night at the community hall.",
+  "peer:whaleCount": "You led a whale count on the headland.",
   "date:pottery": "You made a matching mug and saucer.",
   "date:picnic": "You watched the ferries over a picnic.",
   "date:stars": "You saw Saturn together at the observatory.",
