@@ -64,7 +64,16 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(page.getByRole("dialog")).toContainText("bakery");
   await page.reload();
   await button("Decide").press("Enter");
-  await choose("Train the new starter · build skills", /first tray/);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const enlarged = await page.addStyleTag({ content: "html{font-size:200%}" });
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await button("Train the new starter · +10 skills").press("Enter");
+  await expect(page.getByRole("main")).toContainText(/first tray/);
+  await enlarged.evaluate((el) => el.remove());
   await button("Work").click();
   await expect(button("Return to the bakery")).toHaveCount(0);
   await button("Close").click();

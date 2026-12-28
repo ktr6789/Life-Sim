@@ -14,6 +14,7 @@ All prototype families have two parents. Their names, strictness and years of de
 | YB-02 | In the school prototype at 320 × 640 with 200% text, start a life with 30 W characters in the name. The journal shrank to 60 px, making decisions hard to read. | The header truncates the name, Profile shows it in full and navigation reflows. The [phone regression](e2e/school.pw.ts) checks usable journal space and reachable controls. |
 | YB-03 | Serving the initial build below `/Life-Sim/` left the journal blank. Absolute asset URLs and worker registration pointed to the domain root. | Relative assets and a scoped worker now pass the [offline check](e2e/offline.pw.ts) under the project path. |
 | YB-04 | Opening the night market decision by keyboard removed the focused contact action while leaving the dialog open. | A new panel in an open dialog moves focus to Close. The [family flow](e2e/people.pw.ts) covers this and restoring focus to a selected contact. |
+| YB-05 | Updating within the HTTP cache lifetime could install old HTML alongside the new script. | Install requests bypass the HTTP cache. The [two-release test](e2e/offline.pw.ts) verifies the version after applying the update and reloading offline. |
 
 ## Risks to test during development
 

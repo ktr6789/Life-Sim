@@ -170,6 +170,9 @@ test("Work explains the next review, training and a successful promotion", async
   expect(await work.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
+  await expect(button("Take a course")).toHaveAccessibleDescription(
+    "+20 skills · 20 energy",
+  );
   await button("Take a course").press("Enter");
   await button("Work").click();
   await expect(work).toContainText("Your skills meet the target");

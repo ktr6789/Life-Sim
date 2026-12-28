@@ -4,7 +4,16 @@ self.addEventListener("message", (event) => {
 });
 const assets = urls.map((path) => new URL(path.slice(1), scope).href);
 self.addEventListener("install", (event) =>
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets))),
+  // A fresh cache name alone can still pick up yesterday's HTML from HTTP.
+  event.waitUntil(
+    caches
+      .open(cacheName)
+      .then((cache) =>
+        cache.addAll(
+          assets.map((url) => new Request(url, { cache: "reload" })),
+        ),
+      ),
+  ),
 );
 self.addEventListener("activate", (event) =>
   event.waitUntil(

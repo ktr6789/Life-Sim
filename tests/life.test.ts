@@ -378,6 +378,28 @@ it.each(["shifts", "tutor"])(
   },
 );
 
+it.each([
+  { skill: 50, preview: "+10 skills", result: 60 },
+  { skill: 99, preview: "+1 skill", result: 100 },
+  { skill: 100, preview: "Skills at maximum", result: 100 },
+])(
+  "weekend teaching at $skill skills previews the actual gain",
+  ({ skill, preview, result }) => {
+    for (const path of ["shifts", "tutor"]) {
+      let s = act(start(42, "Jo"), "startSchool");
+      for (const id of ["map", "lead", "coding", path, "fairFood"])
+        s = untilChoice(act(s, id));
+      const offer = act({ ...act(s, "trade"), skill }, "weekend");
+      const label =
+        path === "shifts" ? "Train the new starter" : "Coach the volunteer";
+      expect(offer.choice?.options["weekend:teach"]).toBe(
+        label + " · " + preview,
+      );
+      expect(act(offer, "weekend:teach").skill).toBe(result);
+    }
+  },
+);
+
 it("skipping infancy reaches the same first day and school actions as individual years", () => {
   const baby = start(42, "Arun");
   let s = baby;

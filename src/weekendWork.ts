@@ -1,5 +1,5 @@
 import type { Choice, Life } from "./life";
-import { clamp } from "./relationships/shared";
+import { trainedSkill, trainingLabel } from "./training";
 
 const bakery = {
   label: "Return to the bakery",
@@ -42,7 +42,8 @@ export function weekendOffer(s: Life): Choice | null {
     text: place.text + " You can help once for 20 energy.",
     options: {
       "weekend:paid": place.paid + " · $500",
-      "weekend:teach": place.teach + " · build skills",
+      "weekend:teach":
+        place.teach + " · " + trainingLabel(s.skill, "weekend:teach"),
       "weekend:later": "Decide later",
     },
   };
@@ -52,7 +53,7 @@ export function finishWeekend(s: Life, id: string) {
   if (id === "weekend:later") return true;
   if (s.energy < 20 || !weekendOffer(s)) return false;
   if (id === "weekend:paid") s.cash += 500;
-  else if (id === "weekend:teach") s.skill = clamp(s.skill + 10);
+  else if (id === "weekend:teach") s.skill = trainedSkill(s.skill, id);
   else return false;
   s.energy -= 20;
   s.memories.push(id);

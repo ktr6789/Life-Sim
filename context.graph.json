@@ -37,6 +37,7 @@
     ["@housing", "covers", "src/life.ts#housingPreview"],
     ["@housing", "covers", "src/life.ts#monthlyBalance"],
     ["@housing", "covers", "src/main.tsx#balanceLabel"],
+    ["@careers", "covers", "src/training.ts#trainedSkill"],
     ["@careers", "covers", "src/weekendWork.ts#weekendOffer"],
     ["@careers", "covers", "src/main.tsx#WorkOutlook"],
     ["@careers", "covers", "src/life.ts#nextRole"],

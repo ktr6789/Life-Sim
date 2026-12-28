@@ -27,6 +27,8 @@ import {
   type Life,
 } from "./life";
 import { resume, commit } from "./save";
+import { trainingLabel } from "./training";
+import { weekendOffer } from "./weekendWork";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
 import { Backups } from "./Backups";
@@ -248,7 +250,9 @@ function App() {
     child = s.age < 18,
     early = s.age < 5,
     ended = s.age >= s.end,
-    c = s.choice;
+    c = s.choice?.options["weekend:teach"]
+      ? (weekendOffer(s) ?? s.choice)
+      : s.choice;
   async function play(id: string, next: Life = act(s, id)) {
     if (!slot || busy.current || next === s) return;
     busy.current = true;
@@ -288,21 +292,27 @@ function App() {
     const available = keys.filter((k) => labels[k]);
     return available.length ? (
       available.map((k) => {
-        const preview = housingPreview(s, k);
+        const balance = housingPreview(s, k);
+        const preview =
+          k === "study" || k === "practice"
+            ? trainingLabel(s.skill, k) + " · 20 energy"
+            : balance === null
+              ? null
+              : balanceLabel(balance);
         return (
           <button
             className="row"
             key={k}
             onClick={() => play(k)}
             aria-label={preview === null ? undefined : labels[k]}
-            aria-describedby={preview === null ? undefined : "budget-" + k}
+            aria-describedby={preview === null ? undefined : "preview-" + k}
           >
             {preview === null ? (
               labels[k]
             ) : (
               <span>
                 {labels[k]}
-                <small id={"budget-" + k}>{balanceLabel(preview)}</small>
+                <small id={"preview-" + k}>{preview}</small>
               </span>
             )}
             <ArrowRight size={17} />

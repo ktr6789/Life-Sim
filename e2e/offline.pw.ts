@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { readFileSync, readdirSync } from "node:fs";
 test("resume offline, then start a named life", async ({ page, context }) => {
   await page.goto("./");
   await expect(page.getByText("Skip to 18")).toBeVisible();
@@ -31,25 +34,83 @@ test("resume offline, then start a named life", async ({ page, context }) => {
   await expect(page.getByText("Taylor")).toBeVisible();
 });
 
-test("a waiting build updates by keyboard and keeps the life", async ({
+test("an update replaces cached HTML and opens the new version offline", async ({
   page,
+  context,
 }) => {
-  await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("./");
-  await page.getByText("Skip to 18").click();
-  await expect(page.getByText("Choose your path")).toBeVisible();
-  await page.evaluate(async () => {
-    document.documentElement.style.fontSize = "200%";
-    await navigator.serviceWorker.ready;
-    await navigator.serviceWorker.register("./sw.js?next");
+  // A real HTTP cache matters here. Playwright routing disables it.
+  const html = readFileSync("dist/index.html", "utf8");
+  const script = html.match(/src="\.(\/assets\/[^"]+\.js)"/)![1];
+  const js = readFileSync("dist" + script, "utf8");
+  const worker = readFileSync("dist/sw.js", "utf8");
+  const files = new Map(
+    [
+      "/book.svg",
+      "/manifest.webmanifest",
+      "/licenses.txt",
+      ...readdirSync("dist/assets").map((name) => "/assets/" + name),
+    ].map((path) => [path, readFileSync("dist" + path)]),
+  );
+  let release = 41;
+  const server = createServer((req, res) => {
+    const path = req.url === "/" ? "/index.html" : req.url!;
+    const asset = "/assets/release-" + release + ".js";
+    res.setHeader("Cache-Control", "max-age=600");
+    if (path.endsWith(".js")) res.setHeader("Content-Type", "text/javascript");
+    if (path === "/sw.js")
+      return res.end(
+        worker
+          .replace(script, asset)
+          .replace("years-between-", "years-between-" + release + "-"),
+      );
+    if (path === asset)
+      return res.end(
+        js.replace(/"0\.1\.\d+(?:-local)?"/, '"0.1.' + release + '"'),
+      );
+    if (path === "/index.html") {
+      res.setHeader("Content-Type", "text/html");
+      return res.end(html.replace(script, asset));
+    }
+    if (path.endsWith(".css")) res.setHeader("Content-Type", "text/css");
+    const file = files.get(path);
+    if (!file) return res.writeHead(404).end();
+    res.end(file);
   });
-  const update = page.getByRole("button", { name: "Update available" });
-  await expect(update).toBeVisible();
-  await update.focus();
-  await Promise.all([page.waitForEvent("load"), update.press("Enter")]);
-  await expect(page.getByText("Choose your path")).toBeVisible();
-  await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByText(/^Version \d/)).toBeVisible();
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const address = server.address();
+    if (!address || typeof address === "string")
+      throw new Error("Missing port");
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto("http://127.0.0.1:" + address.port);
+    await page.getByText("Skip to 18").click();
+    await expect(page.getByText("Choose your path")).toBeVisible();
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = "200%";
+      await navigator.serviceWorker.ready;
+    });
+    const settings = page.getByRole("button", { name: "Settings" });
+    await settings.click();
+    await expect(page.getByText("Version 0.1.41")).toBeVisible();
+    release++;
+    await page.getByRole("button", { name: "Check for updates" }).click();
+    const update = page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Update available" });
+    await expect(update).toBeVisible();
+    await update.focus();
+    await Promise.all([page.waitForEvent("load"), update.press("Enter")]);
+    await expect(page.getByText("Choose your path")).toBeVisible();
+    await settings.click();
+    await expect(page.getByText("Version 0.1.42")).toBeVisible();
+    await context.setOffline(true);
+    await page.reload();
+    await settings.click();
+    await expect(page.getByText("Version 0.1.42")).toBeVisible();
+  } finally {
+    server.close();
+  }
 });
 
 test("check for updates offline and retry online", async ({

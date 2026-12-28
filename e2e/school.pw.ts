@@ -62,6 +62,9 @@ test("first day stays playable offline by keyboard at 320px and 200% text", asyn
   await expect(page.getByText(/buried a biscuit/)).toBeVisible();
   await expect(button("Age +1")).toBeFocused();
   await button("School").click();
+  await expect(button("Study after class")).toHaveAccessibleDescription(
+    "+5 skills · 20 energy",
+  );
   await button("Study after class").click();
   await expect(page.getByText(/stayed after class/)).toBeVisible();
   await page.reload();

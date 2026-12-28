@@ -8,7 +8,7 @@ Open the character profile for stats. From age 28, **Skip quiet years** advances
 
 To move a playable life, choose **Settings → Backups → Download backup**. Keep the JSON file private. It includes hidden journal entries in plain text. On the other device, back up any life you want to keep, then use **Choose backup file** in Backups. Check the name, age, pending decision and content setting before selecting **Replace and restore**. Close the panel to cancel. Use only trusted, unedited files.
 
-From 18 until retirement, open **Work** to revisit the bakery or primary school you helped at 15. Earn $500 or teach someone to build your skills. Either choice costs 20 energy once. You can decide later. Starting directly at 18 skips this invitation.
+From 18 until retirement, open **Work** to revisit the bakery or primary school you helped at 15. Earn $500 or teach someone for up to 10 skill points. School study, courses and teaching show how many points you can gain before the 100-point limit. Either choice costs 20 energy once. You can decide later. Starting directly at 18 skips this invitation.
 
 Open **Activities** to check your fitness, training and race result. From 18, choose **Activities → Join the community 5K** after school relay training or two years of running. Run for a time, finish with a trusted friend or volunteer. Each choice uses the annual run and 20 energy. The result appears in Life story.
 

@@ -1,6 +1,7 @@
 import { schoolYear } from "./childhood";
 import { canRace, raceDay, finishRace, goRunning } from "./running";
 import { weekendOffer, finishWeekend } from "./weekendWork";
+import { trainedSkill } from "./training";
 import { magazineRequest, magazineOutcome } from "./schoolMagazine";
 import { anniversary, datePlans, finishDate, returnInvitation } from "./dates";
 import { socialOptions, interact } from "./people";
@@ -703,7 +704,7 @@ export function act(prev: Life, id: string): Life {
     if (interact(s, id)) return s;
     switch (id) {
       case "study":
-        s.skill = clamp(s.skill + 5);
+        s.skill = trainedSkill(s.skill, id);
         note(s, "You stayed after class until the tricky bits made sense.");
         break;
       case "ask":
@@ -725,7 +726,7 @@ export function act(prev: Life, id: string): Life {
           };
         break;
       case "practice":
-        s.skill = clamp(s.skill + 20);
+        s.skill = trainedSkill(s.skill, id);
         note(s, "You took a short course. Your work skills improved.");
         break;
       case "raise":
