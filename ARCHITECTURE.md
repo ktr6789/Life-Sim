@@ -9,7 +9,7 @@ Use the topic for the rule you are changing. The simulation imports each module 
 | Context Graph topic | Entry points | Responsibility |
 | --- | --- | --- |
 | @relationship-modules | [people.ts](src/people.ts), [shared.ts](src/relationships/shared.ts) | Route actions, filter used options, initialise contacts and cap stats |
-| @parents | [parents.ts](src/relationships/parents.ts) | Permissions, reunion promises and bereavement |
+| @parents | [parents.ts](src/relationships/parents.ts) | Permissions, school and career advice, reunion promises and bereavement |
 | @friendship | [friendship.ts](src/relationships/friendship.ts) | School friend, visits, writing and favours |
 | @peer | [peer.ts](src/relationships/peer.ts) | Housewarming acquaintance, activities and invitations |
 | @romance | [romance.ts](src/relationships/romance.ts), [dates.ts](src/dates.ts) | Dating interest, dates, check-ins and breakups |

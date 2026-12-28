@@ -87,6 +87,12 @@ export function sharedMemories(s: Life, id: Contact) {
     const stories = [];
     if (s.memories.includes(id + ":boats"))
       stories.push("You raced paper boats down the gutter.");
+    if (s.memories.includes(id + ":presentation"))
+      stories.push(
+        "You rehearsed a school presentation for the kitchen chairs.",
+      );
+    if (s.memories.includes(id + ":presentation:career"))
+      stories.push("You brought the chairs back for career practice.");
     if (s.memories.includes(id + ":cook"))
       stories.push("Only three of your first dumplings stayed shut.");
     if (s.memories.includes(id + ":route"))

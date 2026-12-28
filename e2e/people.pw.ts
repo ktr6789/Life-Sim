@@ -128,7 +128,8 @@ test("family permission choices survive offline and preserve keyboard focus", as
   await button(/Mum/).click();
   await expect(dialog).toContainText("Trust 66");
   await expect(button(/night market/)).toHaveCount(0);
-  await button("Close").click();
+  await button("Ask for help with school").click();
+  await expect(page.getByRole("main")).toContainText("kitchen chairs");
   await button("Age +1").click();
   await button("Decide").click();
   await button("Share the job with Maya").click();
@@ -147,6 +148,14 @@ test("family permission choices survive offline and preserve keyboard focus", as
   await expect(dialog).toContainText("Trust 75");
   await dialog.getByText("Shared memories", { exact: true }).click();
   await expect(dialog).toContainText("shortcut past the bakery");
+  await expect(
+    dialog.getByText(
+      "You rehearsed a school presentation for the kitchen chairs.",
+      {
+        exact: true,
+      },
+    ),
+  ).toBeVisible();
   await button("Ask to go to the night market").click();
   await expect(button("Go and be home by nine")).toBeVisible();
 });

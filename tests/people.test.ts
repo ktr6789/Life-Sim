@@ -74,6 +74,33 @@ it("a peer can become a trusted friend without dating, and only after you meet",
   expect(act(chat, "peer:chat")).toBe(chat);
 });
 
+it.each(["mum", "dad"] as const)(
+  "only %s recalls practising the school presentation once during career advice",
+  (parent) => {
+    const command = parent + ":advice";
+    const other = parent === "mum" ? "dad" : "mum";
+    let life = act(atNine(), command);
+    expect(life.log.at(-1)?.text).toContain("kitchen chairs");
+    for (let i = 0; i < 25 && (life.age < 18 || life.choice); i++)
+      life = act(
+        life,
+        life.choice ? Object.keys(life.choice.options)[0] : "age",
+      );
+    expect(life.age).toBe(18);
+    const adult = act(JSON.parse(JSON.stringify(life)), other + ":advice");
+    expect(adult.log.at(-1)?.text).not.toContain("kitchen chairs");
+    const advice = act(adult, command);
+    expect(advice.skill).toBe(adult.skill + 5);
+    expect(advice.people[parent].closeness).toBe(
+      adult.people[parent].closeness + 4,
+    );
+    expect(advice.log.at(-1)?.text).toContain("kitchen chairs");
+    const later = act(act(advice, "age"), command);
+    expect(later.log.at(-1)?.age).toBe(19);
+    expect(later.log.at(-1)?.text).not.toContain("kitchen chairs");
+  },
+);
+
 it("parents offer advice into adulthood and are remembered after they die", () => {
   let s = act(start(42, "Jo", 18), "food");
   expect(actions(s)["dad:advice"]).toBeTruthy();

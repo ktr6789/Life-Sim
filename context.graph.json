@@ -2,7 +2,7 @@
   "topics": {
     "github-pages": "Run checks on pull requests and main, then publish the tested main build to GitHub Pages so the game works on phones without a local server.",
     "relationship-priority": "Start relationship development with family and childhood interactions, because other gameplay depends on people the player knows.",
-    "parents": "Parent permissions, the market follow-up, reunion and loss.",
+    "parents": "Parent advice, permissions, the market follow-up, reunion and loss.",
     "friendship": "School friend visits, writing and returning interview help.",
     "peer": "Adult friendships, activities and invitations.",
     "romance": "Dating interest, dates, partner time and separation.",
@@ -18,6 +18,7 @@
     "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
   },
   "links": [
+    ["@parents", "covers", "src/relationships/parents.ts#adviceStory"],
     ["@activities", "covers", "src/ActivityProgress.tsx#ActivityProgress"],
     ["@activities", "covers", "src/running.ts#trainingYears"],
     ["@activities", "covers", "src/life.ts#gamePayout"],

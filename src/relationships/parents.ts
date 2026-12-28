@@ -29,6 +29,26 @@ function familyLunch(s: Life, id: "mum" | "dad", who: string) {
   return `You had lunch with ${who} and left with enough leftovers for a week.`;
 }
 
+function adviceStory(s: Life, id: "mum" | "dad", who: string) {
+  const rehearsal = id + ":presentation";
+  const callback = rehearsal + ":career";
+  if (s.age < 18) {
+    if (s.memories.includes(rehearsal))
+      return `You lined up the kitchen chairs again. This time ${who} sat in the back row and put a hand up just as you were getting to the good bit.`;
+    s.memories.push(rehearsal);
+    return `${who} helped you practise a class presentation. The kitchen chairs stood in for your classmates.`;
+  }
+  if (s.memories.includes(rehearsal) && !s.memories.includes(callback)) {
+    s.memories.push(callback);
+    return s.people[id].strict
+      ? `${who} lined up the kitchen chairs like you used to after school. “Convince them you deserve a raise.” By the third try you’d stopped saying sorry.`
+      : `${who} turned the kitchen chairs into an interview panel. “That one looks familiar,” you said. “Same one who always puts a hand up at the end.”`;
+  }
+  return s.people[id].strict
+    ? `${who} talked you through asking for a raise. You practised until you stopped apologising for asking.`
+    : `${who} told you about a terrible first job and taught you how to spot a bad offer.`;
+}
+
 function revisitMemory(s: Life, id: "mum" | "dad", who: string) {
   const stories = [
     [
@@ -141,13 +161,7 @@ export function interactParent(s: Life, command: string): boolean {
     case "advice":
       s.skill = clamp(s.skill + 5);
       person.closeness = clamp(person.closeness + 4);
-      note(
-        s.age < 18
-          ? `${who} helped you practise a class presentation. The kitchen chairs stood in for your classmates.`
-          : person.strict
-            ? `${who} talked you through asking for a raise. You practised until you stopped apologising for asking.`
-            : `${who} told you about a terrible first job and taught you how to spot a bad offer.`,
-      );
+      note(adviceStory(s, id, who));
       return true;
     case "remember":
       s.mood = clamp(s.mood + 5);
