@@ -349,6 +349,35 @@ it("carries playground memories through both school stages and settles only actu
   expect(volunteer.skill).toBeGreaterThan(fair.skill);
 });
 
+it.each(["shifts", "tutor"])(
+  "a %s invitation follows school experience and pays only for completed work",
+  (path) => {
+    let s = act(start(42, "Jo"), "startSchool");
+    for (const id of ["map", "lead", "coding", path, "fairFood"])
+      s = untilChoice(act(s, id));
+    const adult = act(s, "trade");
+    const offer = act(adult, "weekend");
+    expect(offer.choice?.text).toContain(
+      path === "shifts" ? "bakery" : "primary school",
+    );
+    expect(act(offer, "weekend:later")).toEqual(adult);
+    const paid = act(JSON.parse(JSON.stringify(offer)), "weekend:paid");
+    expect(paid.cash).toBe(adult.cash + 500);
+    expect(paid.pay).toBe(adult.pay);
+    expect(paid.energy).toBe(adult.energy - 20);
+    expect(act(paid, "weekend:paid")).toBe(paid);
+    const next = act(paid, "age");
+    expect(act(next, "weekend")).toBe(next);
+    const teach = act(offer, "weekend:teach");
+    expect(teach.cash).toBe(adult.cash);
+    expect(teach.energy).toBe(adult.energy - 20);
+    expect(teach.skill).toBeGreaterThan(adult.skill);
+    expect(act(teach, "weekend")).toBe(teach);
+    const quick = act(start(42, "Jo", 18), "trade");
+    expect(act(quick, "weekend")).toBe(quick);
+  },
+);
+
 it("skipping infancy reaches the same first day and school actions as individual years", () => {
   const baby = start(42, "Arun");
   let s = baby;

@@ -1,5 +1,6 @@
 import { schoolYear } from "./childhood";
 import { canRace, raceDay, finishRace, goRunning } from "./running";
+import { weekendOffer, finishWeekend } from "./weekendWork";
 import { magazineRequest, magazineOutcome } from "./schoolMagazine";
 import { anniversary, datePlans, finishDate, returnInvitation } from "./dates";
 import { socialOptions, interact } from "./people";
@@ -455,6 +456,7 @@ export function act(prev: Life, id: string): Life {
     s.choice = null;
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
+    if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
     if (interact(s, id)) return s;
     switch (id) {
       case "map":
@@ -674,6 +676,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "weekend") {
+      s.choice = weekendOffer(s);
+      return s;
+    }
     if (id === "fiveK") {
       s.choice = raceDay(s);
       return s;
@@ -774,6 +780,8 @@ export function actions(s: Life) {
     options.move = "Compare homes";
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
   if (s.age >= 18 && s.age < retirementAge) {
+    const offer = weekendOffer(s);
+    if (offer) options.weekend = offer.title;
     if (s.skill < 100) options.practice = "Take a course";
     const role = nextRole(s);
     if (role && !role.qualifyAt) options.raise = "Ask for a promotion";

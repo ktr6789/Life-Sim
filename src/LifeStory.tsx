@@ -4,6 +4,7 @@ import { contacts, known } from "./relationships/shared";
 import { downloadText } from "./download";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
+import { weekendMemory } from "./weekendWork";
 
 // Both the screen and download use these public details, never the raw journal.
 function storyDetails(life: Life) {
@@ -11,6 +12,8 @@ function storyDetails(life: Life) {
     careerPath(life).join(" → "),
     life.home + " · " + money(life.cash) + " in savings",
   ];
+  const weekend = weekendMemory(life);
+  if (weekend) work.push(weekend);
   if (life.memories.includes("mentor"))
     work.push(
       "You coached the next school fair organisers. They chose you as a referee for their first jobs.",

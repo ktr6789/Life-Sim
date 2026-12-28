@@ -60,6 +60,13 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   );
   await expect(page.getByRole("dialog")).toContainText("automatically at 22");
   await expect(button("Ask for a promotion")).toHaveCount(0);
+  await button("Return to the bakery").press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("bakery");
+  await page.reload();
+  await button("Decide").press("Enter");
+  await choose("Train the new starter · build skills", /first tray/);
+  await button("Work").click();
+  await expect(button("Return to the bakery")).toHaveCount(0);
   await button("Close").click();
   await button("Activities").click();
   await button("Join the community 5K").press("Enter");
@@ -264,6 +271,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   const story = page.getByRole("dialog", { name: "Life story" });
   await expect(story).toContainText("Arun Das");
   await expect(story).toContainText("84 years");
+  await expect(story).toContainText("bakery");
   await expect(story).toContainText("community 5K");
   await expect(story).toContainText("school magazine");
   await expect(story).toContainText("Electrician");

@@ -266,7 +266,8 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "peer:plan" ||
-            id === "fiveK") &&
+            id === "fiveK" ||
+            id === "weekend") &&
             next.choice
             ? "Decision"
             : "",
@@ -616,7 +617,8 @@ function App() {
                 {money(s.pay)} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
-              {s.age < retirementAge && buttons(["practice", "raise"])}
+              {s.age < retirementAge &&
+                buttons(["practice", "raise", "weekend"])}
             </>
           )}
           {early && panel === "Activities" && (
