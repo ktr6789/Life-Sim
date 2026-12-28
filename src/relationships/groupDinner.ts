@@ -1,4 +1,5 @@
 import type { Choice, Life } from "../life";
+import { retirementAge } from "../retirementWork";
 import { clamp, known } from "./shared";
 
 const potluck = {
@@ -14,9 +15,29 @@ const table = {
   cost: 180,
 };
 
+const guestMeal = {
+  id: "dinner:guest",
+  label: "Let them host · free",
+  energy: 20,
+  cost: 0,
+};
+
+function retirementDinner(s: Life) {
+  if (s.age < retirementAge || s.memories.includes(guestMeal.id)) return;
+  const { friend, peer } = s.people;
+  if (s.memories.includes("dinner:quiz"))
+    return `${friend.name} opened the retirement quiz with a question about your first job. You got it wrong. ${peer.name} had brought an old payslip as proof.`;
+  if (s.memories.includes("dinner:toasties"))
+    return `${peer.name} served a retirement toastie named after you. ${friend.name} handed you the recipe. The last step was “Put your feet up.”`;
+  if (s.memories.includes("dinner:photos"))
+    return `${friend.name} set the timer for a group photo. You and ${peer.name} squeezed into the frame, elbows overlapping just like at your first dinner together.`;
+}
+
 function availableMeals(s: Life) {
   if (!known(s, "peer") || s.used.includes("groupDinner")) return [];
-  return [potluck, table].filter(
+  const meals = [potluck, table];
+  if (retirementDinner(s)) meals.unshift(guestMeal);
+  return meals.filter(
     ({ cost, energy }) => s.energy >= energy && (!cost || s.cash >= cost),
   );
 }
@@ -38,6 +59,9 @@ export function dinnerPlans(
     if (cost)
       text += ` After paying for all three, you’ll have ${money(s.cash - cost)} left in savings.`;
   }
+  if (options[guestMeal.id])
+    text +=
+      " To celebrate your retirement, your friends have offered to host once. You can save their invitation for another year.";
   if (!options[table.id])
     text += ` A restaurant meal for three costs ${money(table.cost)}. You have ${money(s.cash)}.`;
   if (s.dating)
@@ -113,6 +137,11 @@ export function finishDinner(s: Life, id: string) {
   s.used.push("groupDinner");
   for (const guest of [s.people.friend, s.people.peer])
     guest.closeness = clamp(guest.closeness + 5);
-  s.log.push({ age: s.age, text: dinnerStory(s, id === potluck.id) });
+  if (id === guestMeal.id) {
+    s.log.push({ age: s.age, text: retirementDinner(s)! });
+    s.memories.push(id);
+  } else {
+    s.log.push({ age: s.age, text: dinnerStory(s, id === potluck.id) });
+  }
   return true;
 }

@@ -1,6 +1,7 @@
 import type { Life } from "./life";
 import { clamp } from "./relationships/shared";
 
+export const retirementAge = 65;
 export const contractFee = 1200;
 const jobs: Record<
   string,

@@ -6,6 +6,7 @@ import { trainedSkill } from "./training";
 import { canTravel, planTrip, finishTrip } from "./travel";
 import {
   canReturnToWork,
+  retirementAge,
   contractFee,
   retirementOffer,
   finishRetirementWork,
@@ -169,7 +170,7 @@ export function careerPath(s: Life) {
 }
 
 const qualificationAge = 22;
-export const retirementAge = 65;
+export { retirementAge };
 const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20;
 

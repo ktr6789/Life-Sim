@@ -317,6 +317,12 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(button("Return to work")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toContainText("$3,100 per month");
   await button("Close").click();
+  await button("Activities").click();
+  await button("Plan a group dinner").click();
+  await expect(page.getByRole("dialog")).toContainText("offered to host");
+  await page.reload();
+  await button("Decide").press("Enter");
+  await choose("Let them host · free · 20 energy", /retirement quiz/);
   await button("People").click();
   await page.getByRole("button", { name: /Mum/ }).click();
   await choose("Revisit a memory", /Mum's voice/);
@@ -381,6 +387,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   );
   await expect(story).toContainText("trivia team came second");
   await expect(story).toContainText("dinner tradition");
+  await expect(story).toContainText("hosted a retirement dinner");
   await expect(story).toContainText("looked for whales on the walk to Bronte");
   await expect(story).toContainText("blind tasting");
   await expect(story).toContainText("won trivia by one point");
@@ -402,6 +409,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   expect(text).toContain("postcard from Melbourne");
   expect(text).toContain("hosted a quiz night");
   expect(text).toContain("dinner tradition");
+  expect(text).toContain("hosted a retirement dinner");
   expect(text).toContain("edited recordings at the reunion");
   expect(text).toContain("paper boat rematch");
   expect(text).toContain("Last Bus to Bronte");

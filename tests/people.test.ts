@@ -189,11 +189,72 @@ it("a group dinner checks cash and energy before planning and again on reload", 
   }
 });
 
+it.each([
+  ["quiz", "first job"],
+  ["photos", "group photo"],
+  ["toasties", "toastie"],
+])(
+  "friends host one retirement dinner for the %s tradition",
+  (tradition, detail) => {
+    let s = start(42, "Jo", 18);
+    if (tradition === "toasties") {
+      s = act(start(42, "Jo"), "startSchool");
+      for (const id of ["map", "lead", "coding", "shifts", "fairFood"]) {
+        s = act(s, id);
+        while (!s.choice && s.age < 18) s = act(s, "age");
+      }
+    }
+    for (const id of [
+      "trade",
+      "age",
+      "groupDinner",
+      "dinner:table",
+      "age",
+      "host",
+    ])
+      s = act(s, id);
+    if (tradition === "quiz") s = act(s, "peer:trivia");
+    s = act(act(s, "groupDinner"), "dinner:potluck");
+    expect(s.log.at(-1)?.text).toContain("tradition");
+    if (tradition === "photos")
+      s = act(act(act(s, "age"), "groupDinner"), "dinner:table");
+    for (let i = 0; i < 70 && s.age < 64; i++)
+      s = act(s, s.choice ? Object.keys(s.choice.options)[0] : "age");
+    expect(
+      act(s, "groupDinner").choice?.options["dinner:guest"],
+    ).toBeUndefined();
+    const retired = act(s, "age");
+    expect(retired.age).toBe(65);
+    const plan = act(retired, "groupDinner");
+    expect(plan.choice?.options["dinner:guest"]).toBeTruthy();
+    expect(act(plan, "dinner:cancel")).toEqual(retired);
+    const deferred = act(act(plan, "dinner:cancel"), "age");
+    expect(
+      act(deferred, "groupDinner").choice?.options["dinner:guest"],
+    ).toBeTruthy();
+    const guest = act(JSON.parse(JSON.stringify(plan)), "dinner:guest");
+    expect(guest.log.at(-1)?.text).toContain(detail);
+    expect(guest.cash).toBe(retired.cash);
+    expect(guest.energy).toBe(retired.energy - 20);
+    for (const id of ["friend", "peer"] as const)
+      expect(guest.people[id].closeness).toBe(retired.people[id].closeness + 5);
+    expect(act(guest, "groupDinner")).toBe(guest);
+    const next = act(act(guest, "age"), "groupDinner");
+    expect(next.choice?.options["dinner:guest"]).toBeUndefined();
+    expect(act(next, "dinner:potluck").energy).toBe(next.energy - 40);
+    const broke = act({ ...retired, cash: 0, energy: 20 }, "groupDinner");
+    expect(act(broke, "dinner:guest").energy).toBe(0);
+  },
+);
+
 it("a group dinner remains available after retirement and caps both bonds", () => {
   let life = act(start(42, "Jo", 18), "trade");
   for (let i = 0; i < 70 && life.age < 65; i++)
     life = act(life, life.choice ? Object.keys(life.choice.options)[0] : "age");
   expect(life.age).toBe(65);
+  expect(
+    act(life, "groupDinner").choice?.options["dinner:guest"],
+  ).toBeUndefined();
   life.people.friend.closeness = 98;
   life.people.peer.closeness = 99;
   const result = act(act(life, "groupDinner"), "dinner:potluck");

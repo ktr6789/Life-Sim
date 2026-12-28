@@ -39,6 +39,7 @@ export function contactUpdate(s: Life, id: Contact) {
 }
 
 const friendStories: Record<string, string> = {
+  "dinner:guest": "Your friends hosted a retirement dinner for you.",
   "dinner:first": "You brought two friends together for dinner.",
   lendRent: "You lent your friend the rent for a temporary room.",
   takeRepayment: "Your friend repaid the rental loan as you packed to move.",
