@@ -103,6 +103,10 @@ export function sharedMemories(s: Life, id: Contact) {
       stories.push("You recorded family stories from a shoebox of photos.");
     if (s.memories.includes(id + ":finish"))
       stories.push("You played the edited recordings at the reunion.");
+    if (s.memories.includes(id + ":rematch"))
+      stories.push(
+        "Your paper boat rematch ended with both boats stuck together.",
+      );
     return stories;
   }
   const stories = id === "friend" ? friendStories : peerStories;

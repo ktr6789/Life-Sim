@@ -62,6 +62,54 @@ it("the closer parent follows up on a recording promise even after a reload", ()
   expect(remember(missed)).not.toContain("Dad's voice");
 });
 
+function afterFamilyPhotos(life: ReturnType<typeof start>) {
+  for (let i = 0; i < 50 && life.age < 38; i++)
+    life = act(life, life.choice ? Object.keys(life.choice.options)[0] : "age");
+  const decline = life.choice?.options["mum:decline"]
+    ? "mum:decline"
+    : "dad:decline";
+  return act(act(life, decline), "skipYears");
+}
+
+it("the closer parent offers a paper boat rematch and remembers only a race you accepted", () => {
+  const both = act(act(atNine(), "mum:time"), "dad:time");
+  const offer = afterFamilyPhotos(act(both, "dad:advice"));
+  expect(offer.age).toBe(45);
+  expect(offer.choice?.options["dad:rematch"]).toBeTruthy();
+  expect(act(offer, "mum:rematch")).toBe(offer);
+  const raced = act(JSON.parse(JSON.stringify(offer)), "dad:rematch");
+  expect(raced.energy).toBe(offer.energy - 20);
+  expect(raced.mood).toBe(offer.mood + 5);
+  expect(raced.people.dad.closeness).toBe(offer.people.dad.closeness + 5);
+  expect(raced.people.mum).toEqual(offer.people.mum);
+  const passed = act(offer, "dad:passRace");
+  expect(passed.choice).toBeNull();
+  expect(passed.energy).toBe(offer.energy);
+  expect(passed.mood).toBe(offer.mood);
+  expect(passed.people).toEqual(offer.people);
+  const recall = (life: typeof offer) => {
+    const retired = act(act(act(life, "skipYears"), "mentor"), "skipYears");
+    expect(retired.age).toBe(65);
+    return act(retired, "dad:remember").log.at(-1)?.text;
+  };
+  expect(recall(raced)).toContain("rematch");
+  expect(recall(passed)).not.toContain("rematch");
+});
+
+it("a paper boat rematch needs a shared childhood race and Mum wins a tie", () => {
+  const mum = act(atNine(), "mum:time");
+  const tied = afterFamilyPhotos(act(mum, "dad:time"));
+  expect(tied.choice?.options["mum:rematch"]).toBeTruthy();
+  expect(tied.choice?.options["dad:rematch"]).toBeUndefined();
+  let closerDad = mum;
+  for (let i = 0; i < 3; i++)
+    closerDad = act(act(closerDad, "dad:advice"), "age");
+  expect(
+    afterFamilyPhotos(closerDad).choice?.options["mum:rematch"],
+  ).toBeTruthy();
+  expect(afterFamilyPhotos(start(42, "Jo", 18)).age).toBe(48);
+});
+
 it("a peer can become a trusted friend without dating, and only after you meet", () => {
   const young = act(start(42, "Jo", 18), "trade");
   expect(act(young, "peer:chat")).toBe(young);

@@ -57,7 +57,9 @@ function revisitMemory(s: Life, id: "mum" | "dad", who: string) {
     ],
     [
       "boats",
-      `You floated a paper boat down the gutter, just like you used to with ${who}.`,
+      s.memories.includes(id + ":rematch")
+        ? `You folded a paper boat and wrote “Still a draw” on the side. You could hear ${who} arguing about the finish of your rematch.`
+        : `You floated a paper boat down the gutter, just like you used to with ${who}.`,
     ],
     [
       "cook",
@@ -132,6 +134,20 @@ export function interactParent(s: Life, command: string): boolean {
   )
     s.memories.push(command);
   switch (action) {
+    case "rematch":
+      s.energy -= 20;
+      s.mood = clamp(s.mood + 5);
+      person.closeness = clamp(person.closeness + 5);
+      s.memories.push(command);
+      note(
+        `You and ${who} folded two boats from a takeaway menu. They crossed the chalk finish line stuck together. You called it a draw. ${who} demanded a photo finish.`,
+      );
+      return true;
+    case "passRace":
+      note(
+        `You couldn't make the race. ${who} sent a photo of a paper boat with “Winner by default” written on the sail.`,
+      );
+      return true;
     case "record":
       person.closeness = clamp(person.closeness + 6);
       s.memories.push(command);
@@ -308,6 +324,25 @@ export function marketCheckIn(s: Life): Life["choice"] {
 }
 
 export function familyRequest(s: Life): Life["choice"] {
+  if (s.age === 45) {
+    const [id] = (["mum", "dad"] as const)
+      .filter(
+        (parent) =>
+          s.age < s.people[parent].lostAt &&
+          s.memories.includes(parent + ":boats"),
+      )
+      .sort((a, b) => s.people[b].closeness - s.people[a].closeness);
+    if (!id) return null;
+    const who = id === "mum" ? "Mum" : "Dad";
+    return {
+      title: "A paper boat rematch",
+      text: `${who} sends a video of rainwater running down the gutter outside your old home. “Remember our paper boats? I’ve got a new folding trick. Free this afternoon?”`,
+      options: {
+        [id + ":rematch"]: `Race ${who} again (20 energy)`,
+        [id + ":passRace"]: "Ask for a photo instead",
+      },
+    };
+  }
   if (s.age === 40) {
     const id = (["mum", "dad"] as const).find((parent) =>
       s.memories.includes(parent + ":record"),
