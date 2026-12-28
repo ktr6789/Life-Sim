@@ -217,9 +217,13 @@ function recordSavings(s: Life, amount: number) {
     text: "You saved " + money(saved) + " after living costs.",
   });
 }
+export const projectSteps = 3;
+export const gamePayout = (s: Life) =>
+  500 + s.skill * 50 + s.people.friend.trust * 10;
+
 function workOnGame(s: Life) {
   s.project++;
-  if (s.project < 3) {
+  if (s.project < projectSteps) {
     const name = s.people.friend.name;
     note(
       s,
@@ -229,7 +233,7 @@ function workOnGame(s: Life) {
     );
     return;
   }
-  const sales = 500 + s.skill * 50 + s.people.friend.trust * 10;
+  const sales = gamePayout(s);
   s.cash += sales;
   if (!s.memories.includes("friend:release")) s.memories.push("friend:release");
   note(
@@ -777,7 +781,7 @@ export function actions(s: Life) {
   options.run = "Go running";
   if (canRace(s)) options.fiveK = "Join the community 5K";
   if (s.age >= 18)
-    options.game = "Work on your game (" + Math.min(3, s.project + 1) + "/3)";
+    options.game = `Work on your game (${Math.min(projectSteps, s.project + 1)}/${projectSteps})`;
   for (const key of s.used) delete options[key];
   return options;
 }

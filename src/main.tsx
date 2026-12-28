@@ -30,6 +30,7 @@ import { resume, commit } from "./save";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
 import { Backups } from "./Backups";
+import { ActivityProgress } from "./ActivityProgress";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
 import { promiseReminder } from "./contactHistory";
@@ -622,6 +623,9 @@ function App() {
             <p>You'll have more to do when you start school at 5.</p>
           )}
           {panel === "People" && <PeoplePanel life={s} buttons={buttons} />}
+          {!early && !ended && panel === "Activities" && (
+            <ActivityProgress life={s} />
+          )}
           {!early &&
             panel === "Activities" &&
             buttons(["fiveK", "run", "game"])}

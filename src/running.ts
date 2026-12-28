@@ -12,12 +12,18 @@ export function raceMemory(s: Life) {
   return null;
 }
 
+export function trainingYears(s: Life) {
+  if (s.memories.includes("athletics") || s.memories.includes("run:trained"))
+    return 2;
+  return s.memories.includes("run:first") ? 1 : 0;
+}
+
 export function canRace(s: Life) {
   return (
     s.age >= 18 &&
     !s.used.includes("run") &&
     !raceMemory(s) &&
-    (s.memories.includes("athletics") || s.memories.includes("run:trained"))
+    trainingYears(s) === 2
   );
 }
 
