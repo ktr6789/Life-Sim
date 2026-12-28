@@ -61,7 +61,10 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(page.getByRole("dialog")).toContainText("automatically at 22");
   await expect(button("Ask for a promotion")).toHaveCount(0);
   await button("Return to the bakery").press("Enter");
-  await expect(page.getByRole("dialog")).toContainText("bakery");
+  // Work already contains "bakery". Wait for the saved decision before reloading.
+  await expect(page.getByRole("dialog")).toHaveAccessibleName(
+    "Return to the bakery",
+  );
   await page.reload();
   await button("Decide").press("Enter");
   await page.setViewportSize({ width: 320, height: 640 });
@@ -79,6 +82,9 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Close").click();
   await button("Activities").click();
   await button("Join the community 5K").press("Enter");
+  await expect(page.getByRole("dialog")).toHaveAccessibleName(
+    "Five kilometres by the bay",
+  );
   await expect(page.getByRole("dialog")).toContainText("relay team");
   await page.reload();
   await button("Decide").press("Enter");
