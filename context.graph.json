@@ -8,7 +8,7 @@
     "romance": "Dating interest, dates, partner time and separation.",
     "backups": "Offline download, preview and confirmed restore of a playable life.",
     "housing": "Housing offers, recurring living costs and savings previews.",
-    "careers": "School weekend offers, qualification, career progression and promotion guidance in Work.",
+    "careers": "School weekend offers, qualification, career progression, promotion guidance and returning to work after retirement.",
     "journal": "Offline search across visible life entries and grouped ages.",
     "activities": "Training progress and game release previews in Activities.",
     "running": "Training, community 5K participation and finished-life results.",
@@ -18,6 +18,8 @@
     "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
   },
   "links": [
+    ["@careers", "covers", "src/retirementWork.ts#retirementOffer"],
+    ["@careers", "covers", "src/retirementWork.ts#mentorReply"],
     ["@peer", "covers", "src/relationships/peer.ts#repeatOuting"],
     ["@parents", "covers", "src/relationships/parents.ts#adviceStory"],
     ["@activities", "covers", "src/ActivityProgress.tsx#ActivityProgress"],

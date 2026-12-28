@@ -29,6 +29,7 @@ import {
 import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
+import { retirementStory } from "./retirementWork";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
 import { Backups } from "./Backups";
@@ -167,7 +168,18 @@ function balanceLabel(amount: number) {
 }
 
 function WorkOutlook({ life }: { life: Life }) {
-  if (life.age >= retirementAge) return <p>{careerPath(life).join(" → ")}</p>;
+  if (life.age >= retirementAge) {
+    const story = retirementStory(life);
+    return (
+      <>
+        <p>{careerPath(life).join(" → ")}</p>
+        {story && <p>{story}</p>}
+        {!story && life.energy < 20 && life.age < life.end && (
+          <p>Return to work once you have 20 energy.</p>
+        )}
+      </>
+    );
+  }
   const role = nextRole(life);
   if (!role) return <p>You reached the top role in this career.</p>;
   const reviewed = life.used.includes("raise");
@@ -271,6 +283,7 @@ function App() {
             id === "move" ||
             id === "peer:plan" ||
             id === "fiveK" ||
+            id === "returnWork" ||
             id === "weekend") &&
             next.choice
             ? "Decision"
@@ -629,6 +642,7 @@ function App() {
               <WorkOutlook life={s} />
               {s.age < retirementAge &&
                 buttons(["practice", "raise", "weekend"])}
+              {options.returnWork && buttons(["returnWork"])}
             </>
           )}
           {early && panel === "Activities" && (
@@ -642,7 +656,11 @@ function App() {
             panel === "Activities" &&
             buttons(["fiveK", "run", "game"])}
           {["School", "Work", "People", "Activities"].includes(panel) &&
-            !(panel === "Work" && s.age >= retirementAge) &&
+            !(
+              panel === "Work" &&
+              s.age >= retirementAge &&
+              !options.returnWork
+            ) &&
             (!early || panel === "People") &&
             !ended && (
               <small>{s.energy} energy left · 20 per action unless shown</small>

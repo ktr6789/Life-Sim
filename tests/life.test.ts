@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { start, act, actions, cost, display } from "../src/life";
+import { start, act, actions, careerPath, cost, display } from "../src/life";
 
 it("starts at birth with no bills, future memories or adult actions, and can jump to the original leaver", () => {
   const baby = start(42, "Arun");
@@ -236,6 +236,53 @@ it("skips quiet years exactly like annual play through anniversaries, decisions 
   const last = act(reunion, "letter");
   expect(act(last, "skipYears")).toBe(last);
 });
+
+it.each(["food", "trade", "tech"])(
+  "retirement work draws on a %s career once without changing the pension",
+  (track) => {
+    let worker = act(start(42, "Jo", 18), track);
+    for (let i = 0; i < 70 && worker.age < 64; i++)
+      worker = act(
+        worker,
+        worker.choice ? Object.keys(worker.choice.options)[0] : "age",
+      );
+    expect(worker.age).toBe(64);
+    expect(act(worker, "returnWork")).toBe(worker);
+    const retired = act(worker, "age");
+    expect(actions(retired).returnWork).toBeTruthy();
+    const offer = act(retired, "returnWork");
+    expect(offer.choice?.text).toContain(careerPath(retired).at(-1));
+    expect(act(offer, "retire:later")).toEqual(retired);
+    expect(
+      act(act(retired, "age"), "returnWork").choice?.options["retire:mentor"],
+    ).toBeTruthy();
+    const paid = act(offer, "retire:paid");
+    const mentor = act(JSON.parse(JSON.stringify(offer)), "retire:mentor");
+    expect(paid.cash).toBe(retired.cash + 1200);
+    expect(mentor.cash).toBe(retired.cash);
+    expect(mentor.mood).toBe(Math.min(100, retired.mood + 5));
+    for (const result of [paid, mentor]) {
+      expect(result.job).toBe("Retired");
+      expect(result.pay).toBe(retired.pay);
+      expect(result.rank).toBe(retired.rank);
+      expect(result.energy).toBe(retired.energy - 20);
+      expect(act(result, "returnWork")).toBe(result);
+      const next = act(result, "age");
+      expect(act(next, "returnWork")).toBe(next);
+    }
+    const messages = (s: typeof retired) =>
+      s.log
+        .filter(
+          (entry) => entry.age >= 65 && entry.text.includes("message from"),
+        )
+        .map((entry) => entry.age);
+    expect(messages(act(paid, "skipYears"))).toEqual([]);
+    const skipped = act(JSON.parse(JSON.stringify(mentor)), "skipYears");
+    expect(skipped.age).toBe(70);
+    expect(messages(skipped)).toEqual([66]);
+    expect(skipped).toEqual(untilChoice(mentor));
+  },
+);
 
 it("the school magazine remembers your capsule decision and respects your byline", () => {
   let s = start(42, "Jo", 18);

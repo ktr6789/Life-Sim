@@ -2,6 +2,13 @@ import { schoolYear } from "./childhood";
 import { canRace, raceDay, finishRace, goRunning } from "./running";
 import { weekendOffer, finishWeekend } from "./weekendWork";
 import { trainedSkill } from "./training";
+import {
+  canReturnToWork,
+  contractFee,
+  retirementOffer,
+  finishRetirementWork,
+  mentorReply,
+} from "./retirementWork";
 import { magazineRequest, magazineOutcome } from "./schoolMagazine";
 import { anniversary, datePlans, finishDate, returnInvitation } from "./dates";
 import { socialOptions, interact } from "./people";
@@ -322,6 +329,7 @@ function advance(s: Life) {
     ];
     note(s, lines[(s.age + s.seed) % lines.length]);
   }
+  if (s.age > retirementAge) mentorReply(s);
   familyBirthday(s);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
@@ -458,6 +466,7 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
+    if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
     if (interact(s, id)) return s;
     switch (id) {
       case "map":
@@ -677,6 +686,18 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "returnWork") {
+      s.choice = {
+        title: "One more job",
+        text: retirementOffer(s, careerPath(s).at(-1)!),
+        options: {
+          "retire:paid": "Take the contract · " + money(contractFee),
+          "retire:mentor": "Mentor a newcomer",
+          "retire:later": "Decide later",
+        },
+      };
+      return s;
+    }
     if (id === "weekend") {
       s.choice = weekendOffer(s);
       return s;
@@ -780,6 +801,8 @@ export function actions(s: Life) {
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
+  if (s.age >= retirementAge && canReturnToWork(s))
+    options.returnWork = "Return to work";
   if (s.age >= 18 && s.age < retirementAge) {
     const offer = weekendOffer(s);
     if (offer) options.weekend = offer.title;

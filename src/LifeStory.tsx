@@ -5,6 +5,7 @@ import { downloadText } from "./download";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
+import { retirementStory } from "./retirementWork";
 
 // Both the screen and download use these public details, never the raw journal.
 function storyDetails(life: Life) {
@@ -18,6 +19,9 @@ function storyDetails(life: Life) {
     work.push(
       "You coached the next school fair organisers. They chose you as a referee for their first jobs.",
     );
+
+  const retirement = retirementStory(life);
+  if (retirement) work.push(retirement);
 
   const people = contacts
     .filter((id) => known(life, id))

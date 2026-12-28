@@ -290,12 +290,23 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
     "Apprentice electrician → Electrician",
   );
   await expect(button("Take a course")).toHaveCount(0);
+  await button("Return to work").press("Enter", { timeout: 3000 });
+  await expect(page.getByRole("dialog")).toHaveAccessibleName("One more job");
+  await page.reload();
+  await button("Decide").press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("Electrician");
+  await expect(button("Take the contract · $1,200")).toBeVisible();
+  await choose("Mentor a newcomer", /apprentice named Kit/);
+  await button("Work").click();
+  await expect(button("Return to work")).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toContainText("$3,100 per month");
   await button("Close").click();
   await button("People").click();
   await page.getByRole("button", { name: /Mum/ }).click();
   await choose("Revisit a memory", /Mum's voice/);
   await page.reload();
   await choose("Skip quiet years", /The time capsule/);
+  await expect(page.getByRole("main")).toContainText("message from Kit");
   await button("Decide").click();
   await expect(page.getByRole("dialog")).toContainText("kids you coached");
   await choose("Go back with Maya", /class roll/);
@@ -320,6 +331,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(story).toContainText("community 5K");
   await expect(story).toContainText("school magazine");
   await expect(story).toContainText("Electrician");
+  await expect(story).toContainText("apprentice named Kit");
   await expect(story).toContainText("Studio");
   await expect(story).toContainText("edited recordings at the reunion");
   await expect(story).toContainText("paper boat rematch");
@@ -347,6 +359,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   expect(text).toContain("Arun Das");
   expect(text).toContain("school magazine");
   expect(text).toContain("Electrician");
+  expect(text).toContain("apprentice named Kit");
   expect(text).toContain("hosted a quiz night");
   expect(text).toContain("edited recordings at the reunion");
   expect(text).toContain("paper boat rematch");
