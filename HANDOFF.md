@@ -12,7 +12,7 @@ D130 authorises development. D133 prioritises relationships. D134 sets the [effi
 
 One Sydney life, four contacts, seeded birthday decisions, quiet-year skips, offline play and v3 saves with v1/v2 upgrades. See [playtest routes](README.md#playtest-routes) for reproductions. Keep gameplay free, text-led, second-person and lightweight. The main attraction is each life. Keep stats off the main screen. During planning, “rd” accepts recommendations except where the owner disagrees.
 
-A parent who raced paper boats with you as a child can now invite you to a rematch at 45. The accepted race returns in Shared memories, Life story and after loss. See @parents and the offline lifetime test. Next verify the update and backups on an installed phone.
+After the library reading invitation at 34, your friend launches Last Bus to Bronte at 43. Rehearsing, listening or apologising unlocks the introduction. Other paths get a guest seat. All three replies have heart-to-heart follow-ups. Older saves that declined before the game tracked that reply skip the launch. See @friendship and the offline lifetime test. Next verify the update and backups on an installed phone.
 
 Run `npm run check` once per code checkpoint. Verify [Actions](https://github.com/ktr6789/Life-Sim/actions/workflows/game.yml) for the pushed SHA. [Play online](https://ktr6789.github.io/Life-Sim/) or use [local preview instructions](README.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
 

@@ -10,7 +10,7 @@ Use the topic for the rule you are changing. The simulation imports each module 
 | --- | --- | --- |
 | @relationship-modules | [people.ts](src/people.ts), [shared.ts](src/relationships/shared.ts) | Route actions, filter used options, initialise contacts and cap stats |
 | @parents | [parents.ts](src/relationships/parents.ts) | Permissions, school and career advice, reunion promises, a paper boat rematch at 45 and bereavement |
-| @friendship | [friendship.ts](src/relationships/friendship.ts) | School friend, visits, writing and favours |
+| @friendship | [friendship.ts](src/relationships/friendship.ts) | School friend, visits, writing and favours. The age-43 book launch uses the library reply and subsequent advice history. The most recent writing memory selects a follow-up conversation, so an apology after the launch still matters. |
 | @peer | [peer.ts](src/relationships/peer.ts) | Housewarming acquaintance, activities and invitations |
 | @romance | [romance.ts](src/relationships/romance.ts), [dates.ts](src/dates.ts) | Dating interest, dates, check-ins and breakups |
 | @backups | [Backups.tsx](src/Backups.tsx), [save.ts](src/save.ts) | Download only the current v3 life. Check the SHA-256 checksum and validate the snapshot before preview. Explicit confirmation uses the same revision-checked commit as gameplay. |

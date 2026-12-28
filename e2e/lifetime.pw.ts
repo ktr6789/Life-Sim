@@ -246,15 +246,23 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
     "edited recordings at the reunion",
   );
   await button("Close").click();
+  await choose("Skip quiet years", /A book launch/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Ages 41–43" })).toBeVisible();
+  await button("Search journal").click();
+  await page.getByRole("searchbox").fill("42");
+  await page
+    .getByRole("button", { name: /Ages 41–43/ })
+    .press("Enter", { timeout: 3000 });
+  await expect(page.getByRole("heading", { name: "Ages 41–43" })).toBeFocused();
+  await button("Decide").press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("Last Bus to Bronte");
+  await choose("Introduce Maya (20 energy)", /first book/);
+  await button("People").click();
+  await page.getByRole("button", { name: /School friend/ }).click();
+  await choose("Have a heart-to-heart", /bus driver/);
   await choose("Skip quiet years", /A paper boat rematch/);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Ages 41–45" })).toBeVisible();
-  await button("Search journal").click();
-  await page.getByRole("searchbox").fill("44");
-  await page
-    .getByRole("button", { name: /Ages 41–45/ })
-    .press("Enter", { timeout: 3000 });
-  await expect(page.getByRole("heading", { name: "Ages 41–45" })).toBeFocused();
   await button("Decide").press("Enter");
   await expect(page.getByRole("dialog")).toContainText("Mum");
   await choose("Race Mum again (20 energy)", /finish line/);
@@ -301,6 +309,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(story).toContainText("Studio");
   await expect(story).toContainText("edited recordings at the reunion");
   await expect(story).toContainText("paper boat rematch");
+  await expect(story).toContainText("Last Bus to Bronte");
   await expect(story).toContainText("spare key over breakfast");
   await expect(story).toContainText("washing-up roster");
   await expect(story).toContainText(
@@ -322,6 +331,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   expect(text).toContain("Electrician");
   expect(text).toContain("edited recordings at the reunion");
   expect(text).toContain("paper boat rematch");
+  expect(text).toContain("Last Bus to Bronte");
   expect(text).not.toContain("You died peacefully");
   expect(text).not.toContain("Download life story");
   expect(await story.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(

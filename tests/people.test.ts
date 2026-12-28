@@ -254,6 +254,56 @@ function writingNight(answer: string, visits = 0, apologise = false) {
   return act(act(s, "rest"), "skipYears");
 }
 
+it.each([
+  ["rehearse", "bookIntro"],
+  ["listen", "bookIntro"],
+  ["retract", "bookIntro"],
+  ["critique", "bookSeat"],
+  ["busy", "bookSeat"],
+  ["pass", "bookSeat"],
+])("the book launch after %s offers %s or a free decline", (reply, role) => {
+  const atReading = reply === "rehearse" || reply === "pass";
+  let life = writingNight(atReading ? "friend:keep" : "friend:betray");
+  if (!atReading) life = act(act(life, "friend:attend"), "skipYears");
+  if (reply === "retract") life = act(life, "friend:critique");
+  const offer = afterFamilyPhotos(act(life, "friend:" + reply));
+  expect(offer.age).toBe(43);
+  const other = role === "bookIntro" ? "friend:bookSeat" : "friend:bookIntro";
+  expect(act(offer, other)).toBe(offer);
+  const accepted = act(JSON.parse(JSON.stringify(offer)), "friend:" + role);
+  expect(accepted.choice).toBeNull();
+  expect(accepted.energy).toBe(offer.energy - 20);
+  expect(accepted.people.friend.closeness).toBe(
+    offer.people.friend.closeness + 5,
+  );
+  expect(accepted.log.at(-1)?.text).toContain("book");
+  const passed = act(offer, "friend:bookPass");
+  expect(passed.choice).toBeNull();
+  expect(passed.energy).toBe(offer.energy);
+  expect(passed.people.friend).toEqual(offer.people.friend);
+  expect(passed.log.at(-1)?.text).toContain("book");
+});
+
+it("a late apology changes the next heart-to-heart after the book launch", () => {
+  const call = act(
+    act(writingNight("friend:betray"), "friend:attend"),
+    "skipYears",
+  );
+  const launch = afterFamilyPhotos(act(call, "friend:critique"));
+  const guest = act(launch, "friend:bookSeat");
+  const talk = act(guest, "friend:talk");
+  expect(talk.log.at(-1)?.text).toContain("book club");
+  const apology = act(act(talk, "age"), "friend:retract");
+  expect(act(apology, "friend:talk").log.at(-1)?.text).toContain("pencil");
+});
+
+it("quiet years skip the book launch without a library invitation", () => {
+  const life = act(start(42, "Jo", 18), "trade");
+  const next = afterFamilyPhotos(life);
+  expect(next.age).toBe(48);
+  expect(next.choice?.options.mentor).toBeTruthy();
+});
+
 it("keeping the notebook private earns a rehearsal before the first public reading", () => {
   const s = writingNight("friend:keep");
   expect(s.age).toBe(34);

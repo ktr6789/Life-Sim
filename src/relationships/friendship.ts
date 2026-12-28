@@ -132,7 +132,19 @@ function heartToHeart(s: Life) {
   const guarded = trust < 45;
   if (!guarded) friend.closeness = clamp(friend.closeness + 8);
 
-  const callbacks = [
+  const callbacks = new Map([
+    [
+      "friend:bookIntro",
+      `${name} showed you a letter from a retired bus driver. “He recognised his route from the story. He wants me to know the last bus left at eleven fifteen.”`,
+    ],
+    [
+      "friend:bookSeat",
+      `${name} asked if you’d spotted the woman taking notes at the launch. “She runs a book club. They want me to come along and defend the ending.”`,
+    ],
+    [
+      "friend:bookPass",
+      `${name} sent you a picture of a library shelf. “That gap between the two big books? Mine’s out on loan again.”`,
+    ],
     [
       "friend:retract",
       `${name} spotted the pencil behind your ear. "Planning to use that?" You put it down. "Good. Here goes."`,
@@ -153,8 +165,9 @@ function heartToHeart(s: Life) {
       "friend:attend",
       `${name} told you why you got that little nod at the library. "I was checking you were still awake."`,
     ],
-  ];
-  const callback = callbacks.find(([id]) => s.memories.includes(id));
+  ]);
+  // An apology can happen before or after the launch.
+  const topic = [...s.memories].reverse().find((id) => callbacks.has(id));
   const kept = s.memories.includes("keptSecret");
   const lines = guarded
     ? [
@@ -173,10 +186,10 @@ function heartToHeart(s: Life) {
   // Keep one marker for the last conversation, even across decades of visits.
   const index = s.memories.findIndex((id) => id.startsWith("friend:topic:"));
   const previous = index < 0 ? "" : s.memories.splice(index, 1)[0];
-  const prefix = "friend:topic:" + (callback?.[0] ?? "notebook") + ":";
-  if (callback && !previous.startsWith(prefix)) {
+  const prefix = "friend:topic:" + (topic ?? "notebook") + ":";
+  if (topic && !previous.startsWith(prefix)) {
     s.memories.push(prefix + "recall");
-    return callback[1];
+    return callbacks.get(topic)!;
   }
   const last = lines.findIndex((_, i) => previous === prefix + i);
   const next = (last + 1) % lines.length;
@@ -407,6 +420,24 @@ export function interactFriend(s: Life, command: string): boolean {
             },
           };
         return true;
+      case "bookIntro":
+      case "bookSeat":
+      case "bookPass":
+        s.memories.push(command);
+        if (action === "bookPass") {
+          note(
+            `You sent congratulations from home. ${friend.name} sent back a photo of the last book on the table, signed and set aside for you.`,
+          );
+          return true;
+        }
+        s.energy -= 20;
+        friend.closeness = clamp(friend.closeness + 5);
+        note(
+          action === "bookIntro"
+            ? `You introduced ${friend.name} and their first book, Last Bus to Bronte. “The first time you read here, you had five minutes,” you said. “Tonight we’ve got the whole library.”`
+            : `From the back row you watched ${friend.name} open their first book, Last Bus to Bronte. Halfway down the first page, they looked up and gave you a little nod.`,
+        );
+        return true;
       case "rehearse":
         friend.closeness = clamp(friend.closeness + 10);
         s.memories.push(command);
@@ -448,6 +479,7 @@ export function interactFriend(s: Life, command: string): boolean {
         );
         return true;
       case "pass":
+        s.memories.push(command);
         note(
           `You couldn't make it to the library. You sent ${friend.name} a good luck message before the doors opened.`,
         );
@@ -513,6 +545,31 @@ export function reviewOffer(s: Life): Life["choice"] {
 }
 
 export function writingRequest(s: Life): Life["choice"] {
+  if (s.age === 43) {
+    const has = (action: string) => s.memories.includes("friend:" + action);
+    if (!has("rehearse") && !has("attend") && !has("pass")) return null;
+    const { name } = s.people.friend;
+    const introduce = has("rehearse") || has("listen") || has("retract");
+    const request = has("retract")
+      ? "Remember that paragraph we argued about? It opens the book. Thanks for apologising. Will you introduce me?"
+      : has("listen")
+        ? "You heard all three endings. Want to introduce me and find out which one made it?"
+        : has("rehearse")
+          ? "Leave the stopwatch at home this time. Will you introduce me?"
+          : has("critique")
+            ? "I’m doing the talking this time. There’s a seat at the back if you’d like to listen."
+            : "I’ve saved you a seat at the library. Can you come?";
+    return {
+      title: "A book launch",
+      text: `${name} sends a photo of a stack of books. “My first collection of short stories, Last Bus to Bronte. ${request}”`,
+      options: {
+        [introduce ? "friend:bookIntro" : "friend:bookSeat"]: introduce
+          ? `Introduce ${name} (20 energy)`
+          : "Take a seat at the reading (20 energy)",
+        "friend:bookPass": "Send congratulations from home",
+      },
+    };
+  }
   if (s.age === 36 && s.memories.includes("friend:attend"))
     return {
       title: "Just listen",

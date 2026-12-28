@@ -67,6 +67,12 @@ const friendStories: Record<string, string> = {
   apologised: "You apologised for sharing the story.",
   "friend:rehearse": "You timed a rehearsal before the library reading.",
   "friend:attend": "You kept your phone away in the front row.",
+  "friend:pass": "You wished your friend luck before the library reading.",
+  "friend:bookIntro":
+    "You introduced your friend at the launch of Last Bus to Bronte.",
+  "friend:bookSeat": "You heard your friend read from Last Bus to Bronte.",
+  "friend:bookPass":
+    "Your friend saved you a signed copy of Last Bus to Bronte.",
   "friend:listen": "You listened to three versions of the same ending.",
   "friend:critique": "You offered editing tips after being asked to listen.",
   "friend:retract": "You apologised for giving unwanted editing advice.",
