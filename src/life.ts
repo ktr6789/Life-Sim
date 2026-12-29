@@ -1,4 +1,5 @@
 import { schoolYear } from "./childhood";
+import { continueChild, type Lineage } from "./legacy";
 import {
   delivery,
   deliver,
@@ -218,6 +219,7 @@ export type Life = {
   report?: Report;
   sibling?: Sibling;
   vehicle?: Vehicle;
+  lineage?: Lineage;
   seed: number;
   name: string;
   age: number;
@@ -367,7 +369,7 @@ export function nextRole(s: Life) {
     title,
     pay: localPay(s, pay),
     qualifyAt:
-      s.track !== "food" && s.age < qualificationAge(s)
+      (s.track === "tech" || s.track === "trade") && s.age < qualificationAge(s)
         ? qualificationAge(s)
         : null,
     target,
@@ -651,7 +653,10 @@ function advance(s: Life, housingConfirmed = false) {
     note(s, "You died peacefully in " + city(s) + " at " + s.age + ".");
     return;
   }
-  if (s.age === qualificationAge(s) && s.track !== "food") {
+  if (
+    s.age === qualificationAge(s) &&
+    (s.track === "tech" || s.track === "trade")
+  ) {
     note(
       s,
       s.track === "tech"
@@ -705,7 +710,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (milestone) note(s, milestone);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
-  if (s.age === 20) {
+  if (s.age === 20 && !s.lineage) {
     const canLend = s.cash >= rentLoan;
     s.choice = {
       title: "A spare key",
@@ -721,7 +726,7 @@ function advance(s: Life, housingConfirmed = false) {
     };
     if (canLend) s.choice.options.lendRent = `Lend ${money(rentLoan)} for rent`;
   }
-  if (s.age === 23) {
+  if (s.age === 23 && !s.lineage) {
     s.choice = rentOutstanding(s)
       ? {
           title: "The rent money",
@@ -822,6 +827,7 @@ export function canSkipYears(s: Life) {
 }
 
 export function act(prev: Life, id: string): Life {
+  if (id === "continueChild") return continueChild(prev, start);
   if (id === "skipSchool" && prev.age === 0) {
     const next = start(
       prev.seed,

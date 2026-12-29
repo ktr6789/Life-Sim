@@ -36,6 +36,8 @@ export function childInfo(s: Life) {
         : "a place studying marine biology";
   return {
     name,
+    field:
+      stories > projects ? "radio" : projects > stories ? "boats" : "marine",
     age,
     born,
     monthly,

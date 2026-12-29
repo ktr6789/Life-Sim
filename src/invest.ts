@@ -10,6 +10,9 @@ const employers: Record<string, string> = {
   tech: "Cloudline Software",
   trade: "Beacon Electrical",
   education: "Inkstone College",
+  radio: "Morning Tides Radio",
+  boats: "Heron Boatworks",
+  marine: "Breakwater Research",
 };
 export type Portfolio = {
   issuer?: string;

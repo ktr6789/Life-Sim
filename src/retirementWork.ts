@@ -7,6 +7,24 @@ const jobs: Record<
   string,
   { offer: string; paid: string; mentor: string; reply: string }
 > = {
+  radio: {
+    offer: "The station wants to digitise its archives.",
+    paid: "You restored the sound of the station’s first broadcast.",
+    mentor: "You trained a presenter to interview callers on air.",
+    reply: "Your former trainee sent a recording of their first live show.",
+  },
+  boats: {
+    offer: "The boatyard has a ferry to restore.",
+    paid: "You rebuilt a retired ferry’s cabin for school visits.",
+    mentor: "You taught a new boatbuilder to bend timber.",
+    reply: "Your apprentice named a skiff after your first workshop.",
+  },
+  marine: {
+    offer: "A field team needs another pair of hands.",
+    paid: "You mapped a thriving new seagrass bed.",
+    mentor: "You helped a field assistant run their first shoreline survey.",
+    reply: "Your trainee sent a photo of the seagrass returning.",
+  },
   education: {
     offer: "The college wants help with a new adult literacy course.",
     paid: "You returned to college to write a reading course built around local bus timetables.",

@@ -52,10 +52,13 @@ function beneficiaries(s: Life) {
   return names;
 }
 
-export function beneficiary(s: Life) {
+export function beneficiaryId(s: Life) {
   const names = beneficiaries(s);
-  const id = s.memories.find((key) => Object.hasOwn(names, key));
-  return id ? names[id] : null;
+  return s.memories.find((key) => Object.hasOwn(names, key));
+}
+export function beneficiary(s: Life) {
+  const id = beneficiaryId(s);
+  return id ? beneficiaries(s)[id] : null;
 }
 
 export function laterOptions(s: Life) {

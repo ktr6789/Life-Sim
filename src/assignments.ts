@@ -9,6 +9,114 @@ type Assignment = {
 };
 
 const assignments: Record<string, Assignment> = {
+  "radio:1": {
+    title: "A silent studio",
+    brief: "A storm has knocked out the studio link before drive time.",
+    cover: [
+      "Run a phone-in",
+      "You hosted drive time from a phone in a parked car.",
+    ],
+    teach: [
+      "Teach field recording",
+      "Your trainee captured a whole street counting down to the return of power.",
+    ],
+  },
+  "radio:2": {
+    title: "The last ferry",
+    brief: "A ferry captain is retiring after forty years on the harbour.",
+    cover: [
+      "Broadcast from the deck",
+      "You rode the final crossing with a microphone tucked inside a woolly sock.",
+    ],
+    teach: [
+      "Coach an interviewer",
+      "You taught a reporter to let the silence run. The captain finally admitted who painted the anchor pink.",
+    ],
+  },
+  "radio:3": {
+    title: "An hour to fill",
+    brief: "The overnight show needs a new format.",
+    cover: [
+      "Host the pilot",
+      "You took calls from bakers as the first loaves came out.",
+    ],
+    teach: [
+      "Train new hosts",
+      "Your new hosts handed the microphone to the night shift at the fruit market.",
+    ],
+  },
+  "boats:1": {
+    title: "A borrowed sail",
+    brief: "A school fleet needs its boats ready for Saturday.",
+    cover: [
+      "Repair the tillers",
+      "You turned a rack of timber offcuts into six matching tillers.",
+    ],
+    teach: [
+      "Run a workshop",
+      "The students carved their initials into the tillers they made.",
+    ],
+  },
+  "boats:2": {
+    title: "Launch day",
+    brief: "Two crews need the same slipway at dawn.",
+    cover: [
+      "Take the early shift",
+      "You launched the first boat under a sky full of stars.",
+    ],
+    teach: [
+      "Train a launch crew",
+      "You coached the apprentices through their first launch. Nobody got wet.",
+    ],
+  },
+  "boats:3": {
+    title: "An old racing hull",
+    brief: "A family wants to save a wooden racer from the scrap heap.",
+    cover: [
+      "Survey the hull",
+      "You found the original builder’s stamp beneath six coats of paint.",
+    ],
+    teach: [
+      "Teach restoration",
+      "Your apprentices steamed a new rib to match the old curve.",
+    ],
+  },
+  "marine:1": {
+    title: "A low tide window",
+    brief: "A rock pool survey has just two hours left.",
+    cover: [
+      "Count the snails",
+      "You counted snails until the sea covered your boots.",
+    ],
+    teach: [
+      "Teach sampling",
+      "You showed a class how much life can fit inside a square of string.",
+    ],
+  },
+  "marine:2": {
+    title: "A reef goes quiet",
+    brief: "A reef recorder has gone silent.",
+    cover: [
+      "Recover the recorder",
+      "You found a tiny octopus living behind the microphone.",
+    ],
+    teach: [
+      "Coach the lab",
+      "You helped an intern hear the difference between static and snapping shrimp.",
+    ],
+  },
+  "marine:3": {
+    title: "An atlas of kelp",
+    brief: "A coastal atlas is missing its final stretch of shoreline.",
+    cover: [
+      "Map the inlet",
+      "You charted a ribbon of kelp along the edge of the inlet.",
+    ],
+    teach: [
+      "Train local divers",
+      "You taught divers to photograph the same patch of kelp every summer.",
+    ],
+  },
   "education:1": {
     title: "The evening class",
     brief:

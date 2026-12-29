@@ -1,6 +1,6 @@
 import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
-import { contacts, known, city } from "./relationships/shared";
+import { contacts, known, city, parentLabel } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
@@ -30,6 +30,16 @@ export function storyDetails(life: Life) {
   ];
   const weekend = weekendMemory(life);
   const sport = footballStory(life);
+  if (life.lineage)
+    work.push(
+      "Generation " +
+        life.lineage.generation +
+        " · " +
+        life.lineage.memory +
+        " Inherited savings " +
+        money(life.lineage.inheritance) +
+        ".",
+    );
   if (life.memories.includes("car:delivery"))
     work.push("You took weekend delivery routes in your own vehicle.");
   if (life.memories.includes("school:award"))
@@ -109,7 +119,7 @@ export function storyDetails(life: Life) {
     .filter((id) => known(life, id))
     .map((id) => {
       const parent = id === "mum" || id === "dad";
-      const role = id === "mum" ? "Mum" : "Dad";
+      const role = parent ? parentLabel(life, id) : "";
       const name = life.people[id].name;
       return {
         id,

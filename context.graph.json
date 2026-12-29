@@ -82,6 +82,8 @@
     ["@housing", "covers", "src/main.tsx#actionPreview"],
     ["@life-story", "covers", "src/laterLife.ts#laterBirthday"],
     ["@life-story", "covers", "src/laterLife.ts#estateStory"],
+    ["@life-story", "covers", "src/legacy.ts#continueChild"],
+    ["@life-story", "covers", "src/legacy.ts#successor"],
     ["@life-story", "covers", "src/story.ts#storySnapshot"],
     ["@life-story", "covers", "src/FinishedLives.tsx#FinishedLives"],
     ["@life-story", "covers", "src/save.ts#finishedStories"],

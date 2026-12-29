@@ -3,6 +3,24 @@ import { localPay } from "./relocation";
 import { money, clamp } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
 export const careers: Record<string, [string, number][]> = {
+  radio: [
+    ["Radio assistant", 3600],
+    ["Radio producer", 4600],
+    ["Presenter", 6100],
+    ["Station manager", 7900],
+  ],
+  boats: [
+    ["Boatbuilding assistant", 3900],
+    ["Boatbuilder", 4900],
+    ["Yard supervisor", 6300],
+    ["Yard manager", 7600],
+  ],
+  marine: [
+    ["Field assistant", 4100],
+    ["Marine biologist", 5400],
+    ["Research lead", 7200],
+    ["Research director", 8900],
+  ],
   education: [
     ["Community tutor", 4400],
     ["Programme teacher", 5300],

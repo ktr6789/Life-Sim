@@ -1,0 +1,101 @@
+import type { Life, start } from "./life";
+import { careers } from "./careers";
+import { beneficiaryId } from "./laterLife";
+import { localPay } from "./relocation";
+import { retirementAge } from "./retirementWork";
+import { childInfo } from "./relationships/parenting";
+import { city, money } from "./relationships/shared";
+
+export type Lineage = {
+  generation: number;
+  entry: number;
+  inheritance: number;
+  memory: string;
+};
+export function validLineage(s: Life) {
+  const l = s.lineage;
+  return (
+    l === undefined ||
+    (!!l &&
+      Number.isSafeInteger(l.generation) &&
+      l.generation >= 2 &&
+      Number.isInteger(l.entry) &&
+      l.entry >= 18 &&
+      l.entry <= s.age &&
+      Number.isSafeInteger(l.inheritance) &&
+      l.inheritance >= 0 &&
+      typeof l.memory === "string")
+  );
+}
+export function successor(s: Life) {
+  if (s.age !== s.end) return null;
+  const child = childInfo(s);
+  if (!child || child.age < 18) return null;
+  const inheritance =
+    beneficiaryId(s) === "will:child" ? Math.max(0, s.cash) : 0;
+  return { ...child, inheritance };
+}
+export function continueChild(parent: Life, create: typeof start): Life {
+  const child = successor(parent);
+  if (!child) return parent;
+  const seed = (Math.imul(parent.seed, 1664525) + 1013904223) >>> 0;
+  const s = create(seed, child.name, 18, child.solo ? "mum" : "both");
+  s.age = child.age;
+  s.end = Math.max(s.end, s.age + 5);
+  s.choice = null;
+  s.memories = child.solo ? ["home:mum"] : [];
+  if (city(parent) === "Newcastle") s.memories.push("city:newcastle");
+  s.home = "Studio";
+  s.track = child.field;
+  s.rank = Math.min(2, Math.floor((child.age - 18) / 10));
+  const [role, pay] = careers[s.track][s.rank];
+  s.job = s.age >= retirementAge ? "Retired" : role;
+  s.pay = s.age >= retirementAge ? 3100 : localPay(s, pay);
+  s.skill = Math.min(
+    90,
+    10 + s.rank * 20 + 3 * (child.stories + child.projects),
+  );
+  s.cash += child.inheritance;
+  s.nsfw = parent.nsfw;
+  if (parent.sandbox) s.sandbox = { promotion: "normal" };
+  // Keep the two original contact slots. Descendant screens use neutral labels.
+  s.people.mum.name = parent.name;
+  s.people.mum.lostAt = s.age;
+  if (!child.solo) {
+    s.people.dad.name = parent.people.peer.name;
+    s.people.dad.lostAt = s.age + 2 + (seed % 7);
+  }
+  const memory =
+    child.stories > child.projects
+      ? "You still remember the stories " + parent.name + " told you."
+      : child.projects
+        ? "You kept the things you made with " + parent.name + "."
+        : "You kept a favourite photo of " + parent.name + ".";
+  s.lineage = {
+    generation: (parent.lineage?.generation ?? 1) + 1,
+    entry: s.age,
+    inheritance: child.inheritance,
+    memory,
+  };
+  s.log = [
+    { age: 18, text: "You chose " + child.path + "." },
+    {
+      age: s.age,
+      text:
+        "Your parent " + parent.name + " died at " + parent.age + ". " + memory,
+    },
+    {
+      age: s.age,
+      text:
+        "You live in " +
+        city(s) +
+        " and " +
+        (s.age >= retirementAge ? "are retired" : "work as a " + role) +
+        ". " +
+        (child.inheritance
+          ? "You inherited " + money(child.inheritance) + " in savings."
+          : "You received no savings under the will."),
+    },
+  ];
+  return s;
+}

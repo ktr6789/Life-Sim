@@ -14,6 +14,7 @@ import { isEx } from "./relationships/romance";
 import { partnerRole } from "./relationships/commitment";
 import {
   contacts,
+  parentLabel,
   currentHousing,
   known,
   type Contact,
@@ -51,7 +52,7 @@ export function PeoplePanel({ life, buttons }: Props) {
     previous.current = selected;
   }, [selected]);
   const role = (id: Contact) => {
-    if (id === "mum" || id === "dad") return id === "mum" ? "Mum" : "Dad";
+    if (id === "mum" || id === "dad") return parentLabel(life, id);
     if (id === "friend")
       return currentHousing(life) === "share"
         ? "School friend · Flatmate"

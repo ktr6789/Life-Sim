@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { clamp, familyParents } from "./shared";
+import { clamp, familyParents, parentLabel } from "./shared";
 
 function familyLunch(s: Life, id: "mum" | "dad", who: string) {
   const stories = [
@@ -53,6 +53,10 @@ function adviceStory(s: Life, id: "mum" | "dad", who: string) {
     : `${who} told you about a terrible first job and taught you how to spot a bad offer.`;
 }
 
+function parentReference(s: Life, key: string) {
+  const id = key === "mum" ? "mum" : "dad";
+  return s.lineage ? s.people[id].name : parentLabel(s, id);
+}
 function revisitMemory(s: Life, id: "mum" | "dad", who: string) {
   const stories = [
     [
@@ -94,6 +98,7 @@ function revisitMemory(s: Life, id: "mum" | "dad", who: string) {
   );
 
   // Keep just the last story for each parent, even across years of visits.
+  if (s.lineage && id === "mum") stories.unshift(["legacy", s.lineage.memory]);
   const prefix = id + ":remember:";
   const index = s.memories.findIndex((key) => key.startsWith(prefix));
   const last = stories.findIndex(([key]) => prefix + key === s.memories[index]);
@@ -139,7 +144,7 @@ export function interactParent(s: Life, command: string): boolean {
   const [id, action] = command.split(":");
   const friend = s.people.friend;
   if (id !== "mum" && id !== "dad") return false;
-  const who = id === "mum" ? "Mum" : "Dad";
+  const who = parentReference(s, id);
   const person = s.people[id];
   if (
     ["route", "cook", "plan"].includes(action) &&
@@ -201,7 +206,7 @@ export function interactParent(s: Life, command: string): boolean {
         survivor.closeness = clamp(survivor.closeness + 5);
         s.memories.push(other + ":bake");
         note(
-          `You and ${other === "mum" ? "Mum" : "Dad"} sorted through the family recipe tin. ${who}’s lemon slice was easy to find. It was the only card you could smell through the paper.`,
+          `You and ${parentLabel(s, other)} sorted through the family recipe tin. ${who}’s lemon slice was easy to find. It was the only card you could smell through the paper.`,
         );
       } else {
         note(
@@ -327,7 +332,7 @@ export function marketCheckIn(s: Life): Life["choice"] {
   const index = s.memories.findIndex((key) => key.startsWith("market:"));
   if (index < 0) return null;
   const [, id, outcome] = s.memories.splice(index, 1)[0].split(":");
-  const who = id === "mum" ? "Mum" : "Dad";
+  const who = parentReference(s, id);
   if (outcome !== "caught") {
     const memory =
       outcome === "go"
@@ -364,7 +369,7 @@ export function familyRequest(s: Life): Life["choice"] {
       )
       .sort((a, b) => s.people[b].closeness - s.people[a].closeness);
     if (!id) return null;
-    const who = id === "mum" ? "Mum" : "Dad";
+    const who = parentReference(s, id);
     return {
       title: "A paper boat rematch",
       text: `${who} sends a video of rainwater running down the gutter outside your old home. “Remember our paper boats? I’ve got a new folding trick. Free this afternoon?”`,
@@ -379,7 +384,7 @@ export function familyRequest(s: Life): Life["choice"] {
       s.memories.includes(parent + ":record"),
     );
     if (!id) return null;
-    const who = id === "mum" ? "Mum" : "Dad";
+    const who = parentReference(s, id);
     return {
       title: "The reunion is tomorrow",
       text: `${who} texts you a photo of the speakers already set up in the hall. "How long will the stories run?" You still have hours of audio to cut down.`,
@@ -390,12 +395,16 @@ export function familyRequest(s: Life): Life["choice"] {
     };
   }
   if (s.age !== 38) return null;
-  const [id] = familyParents(s).sort(
+  const living = familyParents(s).filter(
+    (key) => s.people[key].lostAt > s.age + 2,
+  );
+  if (!living.length) return null;
+  const [id] = living.sort(
     (a, b) =>
       s.people[b].closeness - s.people[a].closeness ||
       (a === (s.seed % 2 === 0 ? "mum" : "dad") ? -1 : 1),
   );
-  const who = id === "mum" ? "Mum" : "Dad";
+  const who = parentReference(s, id);
   return {
     title: "A shoebox of photos",
     text: `${who} calls. "I can still name everyone in these photos. Who else will remember them? Could you record me and put the stories together for the family reunion in two years?"`,
@@ -411,7 +420,7 @@ export function familyBirthday(s: Life) {
     const parent = s.people[id];
     if (s.age !== parent.lostAt) continue;
     s.mood = clamp(s.mood - 12);
-    const who = id === "mum" ? "Mum" : "Dad";
+    const who = parentReference(s, id);
     s.log.push({
       age: s.age,
       text: `${who} passed away. ${parent.closeness >= 80 ? "You kept reaching for the phone to share little bits of your day." : "The family gathered to sort through old photographs."}`,

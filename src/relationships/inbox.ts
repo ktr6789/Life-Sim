@@ -23,7 +23,7 @@ export function inbox(s: Life) {
     if (!s.memories.includes(id) && !s.memories.includes(id + ":no"))
       options[id] = label;
   }
-  if (s.track && s.age < 23) add("mail:pay", "Your first pay");
+  if (s.track && s.age < 23 && !s.lineage) add("mail:pay", "Your first pay");
   if (s.job === "Unemployed" && s.people.friend.trust >= 35)
     add("mail:lead", "An interview lead");
   const child = childInfo(s);

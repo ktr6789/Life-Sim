@@ -47,6 +47,7 @@ import { city } from "./relationships/shared";
 import { retirementStory } from "./retirementWork";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
+import { successor } from "./legacy";
 import { FinishedLives } from "./FinishedLives";
 import { Backups } from "./Backups";
 import { ActivityProgress } from "./ActivityProgress";
@@ -325,6 +326,7 @@ function App() {
     child = s.age < 18,
     early = s.age < 5,
     ended = s.age >= s.end,
+    heir = ended ? successor(s) : null,
     c = s.choice?.options["weekend:teach"]
       ? (weekendOffer(s) ?? s.choice)
       : s.choice;
@@ -777,7 +779,55 @@ function App() {
               </button>
             </form>
           )}
-          {panel === "Life story" && ended && <LifeStory life={s} />}
+          {panel === "Life story" && ended && (
+            <>
+              <LifeStory life={s} />
+              {heir && (
+                <button onClick={() => open("Next generation")}>
+                  Continue as {heir.name}
+                </button>
+              )}
+            </>
+          )}
+          {panel === "Next generation" && heir && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void play(
+                  "new",
+                  act(s, "continueChild"),
+                  new FormData(e.currentTarget).has("keepStory"),
+                );
+              }}
+            >
+              <p>
+                {heir.name} is {heir.age}. At 18 they chose {heir.path}.
+              </p>
+              <p>
+                They start with $2,400 of their own and{" "}
+                {money(heir.inheritance)} in inherited savings. Property,
+                investments and debts stay behind.
+              </p>
+              <p>
+                {slot.branch
+                  ? "Your branch stays in Checkpoints and branches."
+                  : "This replaces " + s.name + "’s life and journal."}{" "}
+                {s.sandbox && "The new life stays in sandbox mode."}
+              </p>
+              <label>
+                <input type="checkbox" name="keepStory" defaultChecked /> Keep
+                this life story on this device
+              </label>
+              <p>
+                Settings → Finished lives keeps a summary with names and
+                savings. Private journal entries are excluded.
+              </p>
+              <button type="submit">Begin as {heir.name}</button>
+              <button type="button" onClick={() => open("Life story")}>
+                Back to life story
+              </button>
+            </form>
+          )}
           {panel === "Profile" && (
             <>
               <strong>

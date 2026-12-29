@@ -10,6 +10,7 @@ import { validStudio } from "./film";
 import { validIncident } from "./justice";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
+import { validLineage } from "./legacy";
 import { validVehicle } from "./vehicle";
 import { validSibling } from "./relationships/siblings";
 import { careers, validCareer } from "./careers";
@@ -102,6 +103,7 @@ function valid(s: Life | null): s is Life {
     validIncident(s) &&
     validWellness(s) &&
     validReport(s) &&
+    validLineage(s) &&
     validVehicle(s) &&
     validSibling(s) &&
     validCareer(s) &&

@@ -15,6 +15,10 @@ export function familyParents(s: Life) {
     (id) => home === "both" || home === id,
   );
 }
+export function parentLabel(s: Life, id: "mum" | "dad") {
+  if (s.lineage) return id === "mum" ? "Parent" : "Other parent";
+  return id === "mum" ? "Mum" : "Dad";
+}
 export const livingCosts = {
   stay: 950,
   studio: 3000,
