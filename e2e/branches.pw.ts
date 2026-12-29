@@ -102,3 +102,50 @@ test("a stale tab cannot fork over another tab's progress", async ({
   await page.reload();
   await expect(button(page, /Apprentice electrician/)).toBeVisible();
 });
+
+test("a sandbox copy changes cash and a promotion without touching the original", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const click = async (...names: (string | RegExp)[]) => {
+    for (const name of names) await button(page, name).click();
+  };
+  await click(
+    "Skip to 18",
+    "Choose your path",
+    "Work at the café",
+    "Settings",
+    "Sandbox",
+  );
+  await page.getByLabel("Sandbox name").fill("Test run");
+  await button(page, "Create sandbox copy").press("Enter");
+  await expect(button(page, /Sandbox · Arun Das/)).toBeVisible();
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await click("Settings", "Sandbox");
+  await page.getByLabel("Cash balance").fill("12345");
+  await page.getByLabel("Next promotion review").selectOption("pass");
+  const dialog = page.getByRole("dialog");
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button(page, "Apply sandbox changes").press("Enter");
+  await expect(button(page, "$12,345")).toBeVisible();
+  await click("Work", "Ask for a promotion");
+  await expect(button(page, /Shift leader/)).toBeVisible();
+  await library(page);
+  await click(/Switch to Arun Das/);
+  await expect(button(page, /Arun Das .*Barista/)).toBeVisible();
+  await expect(button(page, "$2,400")).toBeVisible();
+  await click("Work", "Ask for a promotion");
+  await expect(page.getByRole("main")).toContainText("more training");
+  await library(page);
+  await click(/Switch to Test run/);
+  await expect(button(page, /Sandbox .*Shift leader/)).toBeVisible();
+});

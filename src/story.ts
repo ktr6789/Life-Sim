@@ -90,7 +90,8 @@ export function storyDetails(life: Life) {
   }
   return {
     name: life.name,
-    lifespan: "Sydney · " + life.age + " years",
+    lifespan:
+      (life.sandbox ? "Sandbox · " : "") + "Sydney · " + life.age + " years",
     school: magazineOutcome(life),
     race: raceMemory(life),
     ambitions: ambitionStories(life),

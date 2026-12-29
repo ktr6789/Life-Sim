@@ -37,7 +37,7 @@ Adults can prepare to adopt a school-age child or teenager alone or with a partn
 
 Adults can adopt cats and dogs, pay for care and share time with friends or family. Quiet skips stop for a pet loss. Rehoming keeps past companions in the story.
 
-Players can keep named checkpoints and explore independent autosaving branches offline. The active life can be backed up separately.
+Players can keep named checkpoints and explore independent autosaving branches offline. The active life can be backed up separately. Sandbox copies support cash, stat and promotion changes.
 
 ## Proposed business sequence within and beyond M3
 

@@ -1,4 +1,5 @@
 import Dexie from "dexie";
+import { sandboxCopy, outcomes } from "./sandbox";
 import { validPets } from "./pets";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
@@ -80,6 +81,8 @@ function valid(s: Life | null): s is Life {
     ) &&
     Array.isArray(s.used) &&
     validPets(s) &&
+    (s.sandbox === undefined ||
+      (s.sandbox && outcomes.includes(s.sandbox.promotion))) &&
     contacts.every((id) => {
       const person = s.people?.[id];
       return (
@@ -237,6 +240,8 @@ export async function commit(
 ) {
   return db.transaction("rw", slots, stories, paths, async () => {
     const row = await active(slot);
+    if (!replace && !!row.current.sandbox !== !!current.sandbox)
+      throw Error("A sandbox must be opened as a separate copy.");
     if (archiveFinished && row.current.age >= row.current.end)
       await stories.add(storySnapshot(row.current));
     const next = {
@@ -284,7 +289,7 @@ export async function listPaths() {
       id,
       label,
       kind,
-      description: `${current.name} · Age ${current.age} · ${current.choice ? "Decision pending" : current.job}`,
+      description: `${current.sandbox ? "Sandbox · " : ""}${current.name} · Age ${current.age} · ${current.choice ? "Decision pending" : current.job}`,
     }));
   return { items, unreadable: rows.length - items.length };
 }
@@ -309,10 +314,23 @@ async function saveBranch(row: Slot) {
   await paths.update(row.branch.id, { current: row.current });
 }
 
-export async function openPath(slot: Slot, id: number, label?: string) {
+export async function openPath(
+  slot: Slot,
+  id: number | "sandbox",
+  label?: string,
+) {
   return db.transaction("rw", slots, paths, async () => {
     const row = await active(slot);
-    const path = await paths.get(id);
+    const path =
+      id === "sandbox"
+        ? {
+            kind: "checkpoint" as const,
+            version,
+            id: 0,
+            label: "Sandbox",
+            current: sandboxCopy(row.current),
+          }
+        : await paths.get(id);
     if (!path || !readablePath(path) || row.branch?.id === id)
       throw Error("This saved life is unavailable. Reopen the list.");
     if (row.branch) await saveBranch(row);
@@ -329,7 +347,7 @@ export async function openPath(slot: Slot, id: number, label?: string) {
       current.nsfw = false;
       if (current.choice?.options.sex) current.choice = null;
     }
-    let branch = { id, label: path.label };
+    let branch = { id: path.id, label: path.label };
     if (path.kind === "checkpoint") {
       const name = labelFor(label ?? "");
       const branchId = await paths.add({

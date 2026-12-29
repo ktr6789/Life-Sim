@@ -32,6 +32,7 @@ import {
   type Life,
 } from "./life";
 import { Checkpoints } from "./Checkpoints";
+import { SandboxPanel } from "./SandboxPanel";
 import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
@@ -245,11 +246,14 @@ function WorkOutlook({ life }: { life: Life }) {
         <>
           {reviewed && <div>Next review at {life.age + 1}.</div>}
           <p>
-            {role.gap > 0
-              ? `You need ${role.gap} more skill ${role.gap === 1 ? "point" : "points"} for a chance at promotion.`
-              : life.skill >= role.target
-                ? "Your skills meet the target for promotion."
-                : `You have a chance. Reach ${role.target} skills to be sure.`}
+            {life.sandbox && life.sandbox.promotion !== "normal"
+              ? "Sandbox · Next review will " +
+                (life.sandbox.promotion === "pass" ? "succeed." : "fail.")
+              : role.gap > 0
+                ? `You need ${role.gap} more skill ${role.gap === 1 ? "point" : "points"} for a chance at promotion.`
+                : life.skill >= role.target
+                  ? "Your skills meet the target for promotion."
+                  : `You have a chance. Reach ${role.target} skills to be sure.`}
           </p>
         </>
       )}
@@ -410,6 +414,12 @@ function App() {
     );
   }
   const decision = () => open("Decision");
+  function openedPath(next: NonNullable<typeof slot>) {
+    restoreFocus.current = true;
+    set(next);
+    notify("");
+    open("");
+  }
   const history = new Map<string, JournalYear>();
   for (const entry of s.log) {
     const { age, fromAge } = entry;
@@ -444,7 +454,10 @@ function App() {
         <button className="profile" onClick={() => open("Profile")}>
           <Face />
           <span>
-            <strong>{s.name}</strong>
+            <strong>
+              {s.sandbox ? "Sandbox · " : ""}
+              {s.name}
+            </strong>
             <small>
               {s.age} · Sydney · {ended ? "Deceased" : s.job}
             </small>
@@ -621,6 +634,11 @@ function App() {
               <p>Saved automatically in this browser.</p>
               <small>Version {import.meta.env.VITE_VERSION}</small>
               {updates.settings}
+              {!ended && (
+                <button className="row" onClick={() => open("Sandbox")}>
+                  Sandbox <ArrowRight />
+                </button>
+              )}
               <button
                 className="row"
                 onClick={() => open("Checkpoints and branches")}
@@ -638,16 +656,15 @@ function App() {
               </button>
             </>
           )}
-          {panel === "Checkpoints and branches" && (
-            <Checkpoints
+          {panel === "Sandbox" && !ended && (
+            <SandboxPanel
               slot={slot}
-              opened={(next) => {
-                restoreFocus.current = true;
-                set(next);
-                notify("");
-                open("");
-              }}
+              opened={openedPath}
+              apply={(life) => play("editSandbox", life)}
             />
+          )}
+          {panel === "Checkpoints and branches" && (
+            <Checkpoints slot={slot} opened={openedPath} />
           )}
           {panel === "Finished lives" && <FinishedLives />}
           {panel === "Backups" && (

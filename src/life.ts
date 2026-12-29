@@ -1,4 +1,5 @@
 import { schoolYear } from "./childhood";
+import type { Sandbox } from "./sandbox";
 import {
   type Pet,
   companion,
@@ -101,6 +102,7 @@ export type Choice = {
   options: Record<string, string>;
 };
 export type Life = {
+  sandbox?: Sandbox;
   pets?: Pet[];
   seed: number;
   name: string;
@@ -661,6 +663,14 @@ export function act(prev: Life, id: string): Life {
     const next = start(prev.seed, prev.name, 18, household(prev));
     return {
       ...next,
+      ...(prev.sandbox
+        ? {
+            sandbox: prev.sandbox,
+            cash: prev.cash + next.cash,
+            fitness: prev.fitness,
+            skill: prev.skill,
+          }
+        : {}),
       people: prev.people,
       mood: prev.mood,
       log: [...prev.log, ...next.log.filter((entry) => entry.age > 0)],
@@ -1142,10 +1152,13 @@ export function act(prev: Life, id: string): Life {
         s.skill = trainedSkill(s.skill, id);
         note(s, "You took a short course. Your work skills improved.");
         break;
-      case "raise":
+      case "raise": {
+        const outcome = s.sandbox?.promotion ?? "normal";
+        if (s.sandbox) s.sandbox.promotion = "normal";
         if (
-          s.skill + ((s.seed + s.age) % (reviewBonus + 1)) >=
-          reviewTarget(s)
+          outcome === "pass" ||
+          (outcome === "normal" &&
+            s.skill + ((s.seed + s.age) % (reviewBonus + 1)) >= reviewTarget(s))
         ) {
           s.rank++;
           s.memories = s.memories.filter((key) => key !== "review:pending");
@@ -1170,6 +1183,7 @@ export function act(prev: Life, id: string): Life {
           }
         }
         break;
+      }
       case "run":
         goRunning(s);
         break;

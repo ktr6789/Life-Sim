@@ -69,6 +69,7 @@ export function Backups({
         <>
           <div role="status" className="story-title">
             <strong>
+              {preview.sandbox ? "Sandbox · " : ""}
               {preview.name} · Age {preview.age}
             </strong>
             {preview.choice?.title ?? preview.job}
