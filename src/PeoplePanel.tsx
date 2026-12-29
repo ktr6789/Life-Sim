@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { socialOptions } from "./people";
+import { siblingInfo, siblingActions } from "./relationships/siblings";
 import { companion, petActions } from "./pets";
 import { inbox } from "./relationships/inbox";
 import {
@@ -80,6 +81,7 @@ export function PeoplePanel({ life, buttons }: Props) {
         : "";
   };
   const child = childInfo(life);
+  const sibling = siblingInfo(life);
   const family = childActions(life);
   const adoption = adoptionActions(life);
   const mail = inbox(life);
@@ -115,6 +117,18 @@ export function PeoplePanel({ life, buttons }: Props) {
               <ArrowRight size={17} />
             </button>
           ))}
+        {sibling && (
+          <section className="contact-update">
+            <strong>
+              {sibling.name} · {sibling.role} · Age {sibling.age}
+            </strong>
+            <p>
+              {sibling.detail} Bond {sibling.bond}/100
+              {life.sibling?.rift ? " · Fallen out" : ""}
+            </p>
+            {buttons(["sibling"], siblingActions(life))}
+          </section>
+        )}
         {animal && (
           <section className="contact-update">
             <strong>

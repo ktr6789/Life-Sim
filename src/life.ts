@@ -1,5 +1,15 @@
 import { schoolYear } from "./childhood";
 import {
+  addSibling,
+  siblingYear,
+  siblingActions,
+  siblingPlan,
+  siblingTime,
+  closeSibling,
+  type Sibling,
+  type SiblingKind,
+} from "./relationships/siblings";
+import {
   schoolResults,
   schoolOffers,
   selectSubject,
@@ -196,6 +206,7 @@ export type Life = {
   course?: Course;
   pastJobs?: PastJob[];
   report?: Report;
+  sibling?: Sibling;
   seed: number;
   name: string;
   age: number;
@@ -241,6 +252,7 @@ export function start(
   name: string,
   age: 0 | 18 = 0,
   family: Household = "both",
+  sibling?: SiblingKind,
 ): Life {
   const s: Life = {
     seed,
@@ -283,7 +295,9 @@ export function start(
       text: `At home it was you and ${who}. ${s.people[home].name} could get you to sleep by humming along to the washing machine.`,
     });
   }
+  if (sibling) addSibling(s, sibling);
   if (age === 0) return s;
+  if (sibling === "younger") siblingYear(s, 3);
   s.log.push(
     {
       age: 6,
@@ -315,7 +329,9 @@ const reviewTarget = (s: Life) => (s.rank + 1) * 20;
 export function jobSearch(s: Life) {
   if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
   const [title, pay] = careers[s.track][s.rank];
-  const referral = s.people.friend.trust >= 45;
+  const referrer =
+    s.people.friend.trust >= 45 ? s.people.friend.name : closeSibling(s);
+  const referral = !!referrer;
   const release = s.incident?.releaseAge;
   const lostAt =
     release && !s.memories.includes("hall:rehired") ? release : closureAge;
@@ -324,10 +340,10 @@ export function jobSearch(s: Life) {
     ? "Another opening is guaranteed next year."
     : ready
       ? referral
-        ? `${s.people.friend.name} can recommend you for the opening.`
+        ? `${referrer} can recommend you for the opening.`
         : "You meet the hiring requirements."
       : "You need 40 skill or a friend with 45 trust this year. Next year the opening is guaranteed.";
-  return { ready, referral, guidance, title, pay: localPay(s, pay) };
+  return { ready, referral, referrer, guidance, title, pay: localPay(s, pay) };
 }
 
 export function nextRole(s: Life) {
@@ -590,6 +606,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (s.age < 18) {
     schoolResults(s);
     s.age++;
+    siblingYear(s);
     s.used = [];
     if (s.age === 18) {
       s.job = "School leaver";
@@ -606,6 +623,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.cash += 12 * net;
   s.age++;
   tradeYear(s);
+  siblingYear(s);
   filmYear(s);
   advanceLoan(s);
   const invested = investYear(s, 12 * net);
@@ -791,7 +809,13 @@ export function canSkipYears(s: Life) {
 
 export function act(prev: Life, id: string): Life {
   if (id === "skipSchool" && prev.age === 0) {
-    const next = start(prev.seed, prev.name, 18, household(prev));
+    const next = start(
+      prev.seed,
+      prev.name,
+      18,
+      household(prev),
+      prev.sibling?.kind,
+    );
     return {
       ...next,
       ...(prev.sandbox
@@ -839,6 +863,7 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("sib:")) return siblingTime(s, id) ? s : prev;
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
@@ -1180,6 +1205,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "sibling") {
+      s.choice = siblingPlan(s);
+      return s;
+    }
     if (id === "subjects") {
       s.choice = subjectPlan(s);
       return s;
@@ -1334,7 +1363,7 @@ export function act(prev: Life, id: string): Life {
           break;
         }
         if (search.referral)
-          note(s, `${s.people.friend.name} put in a good word for you.`);
+          note(s, `${search.referrer} put in a good word for you.`);
         appoint(s);
         break;
       }
@@ -1399,6 +1428,7 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  Object.assign(options, siblingActions(s));
   if (s.age >= 12 && s.age < 18 && !s.used.includes("subjects"))
     options.subjects = "Choose subjects · free";
   const course = studyOption(s);

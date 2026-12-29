@@ -707,6 +707,7 @@ function App() {
                 const form = new FormData(e.currentTarget);
                 const name = String(form.get("name")).trim();
                 const family = form.get("household");
+                const sibling = form.get("sibling");
                 if (name)
                   play(
                     "new",
@@ -719,6 +720,11 @@ function App() {
                         family === "random"
                         ? family
                         : "both",
+                      sibling === "older" ||
+                        sibling === "younger" ||
+                        sibling === "twin"
+                        ? sibling
+                        : undefined,
                     ),
                     form.has("keepStory"),
                   );
@@ -745,6 +751,15 @@ function App() {
               <label>
                 Your name
                 <input name="name" maxLength={30} required pattern=".*\S.*" />
+              </label>
+              <label>
+                Siblings
+                <select name="sibling" defaultValue="only">
+                  <option value="only">Only child</option>
+                  <option value="older">Older sibling</option>
+                  <option value="twin">Twin</option>
+                  <option value="younger">Younger sibling</option>
+                </select>
               </label>
               <label>
                 Who raises you?

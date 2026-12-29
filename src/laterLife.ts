@@ -2,6 +2,7 @@ import type { Choice, Life } from "./life";
 import { childInfo } from "./relationships/parenting";
 import { money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
+import { closeSibling, siblingInfo } from "./relationships/siblings";
 
 const supportAge = 76;
 const fee = 400;
@@ -32,6 +33,8 @@ export function supportPlan(s: Life) {
 function helper(s: Life) {
   const child = childInfo(s);
   if (child && child.age >= 18) return child.name;
+  const sibling = closeSibling(s);
+  if (sibling) return sibling;
   if (s.people.friend.closeness >= 60) return s.people.friend.name;
   return null;
 }
@@ -44,6 +47,8 @@ function beneficiaries(s: Life) {
     "will:partner": s.people.peer.name,
   };
   if (child && child.age >= 0) names["will:child"] = child.name;
+  const sibling = siblingInfo(s);
+  if (sibling) names["will:sibling"] = sibling.name;
   return names;
 }
 

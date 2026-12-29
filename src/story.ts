@@ -15,6 +15,7 @@ import { investmentStory } from "./invest";
 import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
 import { filmStory } from "./film";
+import { siblingStory } from "./relationships/siblings";
 import { caseStory } from "./justice";
 
 // Both the screen and download use these public details, never the raw journal.
@@ -119,6 +120,8 @@ export function storyDetails(life: Life) {
         memories: sharedMemories(life, id),
       };
     });
+  const sibling = siblingStory(life);
+  if (sibling) people.push(sibling);
   const child = childInfo(life);
   if (child && child.age >= 0) {
     const memories = [];
