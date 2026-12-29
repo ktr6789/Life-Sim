@@ -45,6 +45,7 @@ function earnsOffer(f: Football) {
   return f.seasonGoals >= 2 || (place > 0 && place <= (f.national ? 3 : 2));
 }
 function nationalClub(s: Life) {
+  if (city(s) === "Wellington") return "Wellington Gales";
   return city(s) === "Sydney" ? "Sydney Kestrels" : "Newcastle Comets";
 }
 function league(f: Football) {
@@ -141,6 +142,7 @@ export function footballStory(s: Life) {
     : null;
 }
 function club(s: Life) {
+  if (city(s) === "Wellington") return "Wellington Rovers";
   return city(s) === "Sydney" ? "Sydney Lanterns" : "Newcastle Breakers";
 }
 export function footballPlan(s: Life): Choice {

@@ -46,6 +46,8 @@ export function continueChild(parent: Life, create: typeof start): Life {
   s.choice = null;
   s.memories = child.solo ? ["home:mum"] : [];
   if (city(parent) === "Newcastle") s.memories.push("city:newcastle");
+  if (city(parent) === "Wellington")
+    s.memories.push("city:arrival:" + s.age, "city:visit");
   s.home = "Studio";
   s.track = child.field;
   s.rank = Math.min(2, Math.floor((child.age - 18) / 10));

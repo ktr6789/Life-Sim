@@ -43,3 +43,31 @@ test("move a career to Newcastle and come back after the fair offline", async ({
   await click("Assets", "Compare cities", /Move to Sydney/);
   await expect(page.getByRole("main")).toContainText("returned to Sydney");
 });
+
+test("scout Wellington and resume an overseas move offline", async ({
+  page,
+  context,
+}) => {
+  const { click, button } = await at24(page, context);
+  await click("Assets", "Compare cities", /Explore Wellington/);
+  await button(/Visit Wellington/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("viewing studios");
+  await click("Assets", "Compare cities", /Explore Wellington/);
+  await expect(button(/Move to Wellington/)).toBeVisible();
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Decide").press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("$900 left");
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button(/Move to Wellington/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("moved to Wellington");
+  await page.reload();
+  await expect(button(/Arun Das 24 · Wellington/)).toBeVisible();
+  await click("Assets");
+  await expect(dialog).toContainText("Studio · $2,600");
+  await click("Compare cities");
+  await expect(dialog).toContainText("Years in Wellington · 0");
+});

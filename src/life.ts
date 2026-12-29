@@ -510,7 +510,7 @@ export function rentOutstanding(s: Life) {
 }
 
 export function housingOutlook(s: Life) {
-  if (city(s) === "Newcastle") return null;
+  if (city(s) !== "Sydney") return null;
   if (s.mortgage !== undefined) return null;
   if (s.age >= s.end || currentHousing(s) === "share") return null;
   const { name, trust } = s.people.friend;
@@ -692,7 +692,11 @@ function advance(s: Life, housingConfirmed = false) {
       "You and " +
         s.people.friend.name +
         " watched the sun rise over " +
-        (city(s) === "Sydney" ? "Coogee" : "Nobbys Beach") +
+        (city(s) === "Sydney"
+          ? "Coogee"
+          : city(s) === "Wellington"
+            ? "the harbour"
+            : "Nobbys Beach") +
         " after missing the last bus home.",
       s.memories.includes("fairGame")
         ? "You found your old school game on a hard drive. It still runs."
@@ -704,7 +708,9 @@ function advance(s: Life, housingConfirmed = false) {
       "You finally beat " + s.people.friend.name + " at chess.",
       city(s) === "Sydney"
         ? "You spent your birthday swimming at Bronte."
-        : "You spent your birthday swimming at Newcastle Ocean Baths.",
+        : city(s) === "Wellington"
+          ? "You spent your birthday flying a kite above the harbour."
+          : "You spent your birthday swimming at Newcastle Ocean Baths.",
       "You helped a neighbour move into the flat next door.",
       "You caught up with an old schoolmate on the ferry.",
     ];

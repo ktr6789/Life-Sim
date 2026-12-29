@@ -27,9 +27,15 @@ export const livingCosts = {
   together: 1650,
 };
 export function city(s: Life) {
+  if (s.memories.some((k) => k.startsWith("city:arrival:")))
+    return "Wellington";
   return s.memories.includes("city:newcastle") ? "Newcastle" : "Sydney";
 }
 export function rentIn(place: string, home: keyof typeof livingCosts) {
+  if (place === "Wellington") {
+    if (home === "studio") return 2600;
+    if (home === "together") return 1450;
+  }
   if (place === "Newcastle") {
     if (home === "studio") return 2250;
     if (home === "together") return 1250;

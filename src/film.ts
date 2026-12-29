@@ -58,9 +58,11 @@ export function validStudio(s: Life) {
 function subjects(s: Life) {
   const list: Partial<Record<Subject, string>> = {
     city:
-      city(s) === "Sydney"
-        ? "Last Ferry · Sydney after dark"
-        : "Salt on the Windows · Newcastle at dawn",
+      city(s) === "Wellington"
+        ? "Steps to the Sea · Wellington in the wind"
+        : city(s) === "Sydney"
+          ? "Last Ferry · Sydney after dark"
+          : "Salt on the Windows · Newcastle at dawn",
   };
   if (s.football?.seasons)
     list.club = "Six Saturdays · Inside " + s.football.club;

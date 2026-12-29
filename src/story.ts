@@ -61,6 +61,11 @@ export function storyDetails(life: Life) {
     work.push("You moved from Sydney to Newcastle.");
   else if (life.memories.includes("city:returned"))
     work.push("You came back to Sydney after living in Newcastle.");
+  if (city(life) === "Wellington") work.push("You made a home in Wellington.");
+  else if (life.memories.includes("city:backFromNZ"))
+    work.push("You returned to Australia after living in Wellington.");
+  if (life.memories.includes("city:citizen"))
+    work.push("You held both Australian and New Zealand citizenship.");
   const investments = investmentStory(life);
   if (investments) work.push(investments);
   if (life.mortgage !== undefined)

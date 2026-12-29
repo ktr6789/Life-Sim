@@ -71,3 +71,52 @@ it("does not abandon a mortgage or reuse an expired moving quote", () => {
   const comparison = act(act(moved, "age"), "move");
   expect(comparison.choice?.options.stay).toBeUndefined();
 });
+function abroad(s: Life, ...ids: string[]) {
+  return ["relocate", "city:overseas", ...ids].reduce(act, s);
+}
+it("visits Wellington, moves with local pay and earns civic rights after three years", () => {
+  const s = mover();
+  expect(abroad(s).choice?.options["city:settle"]).toBeUndefined();
+  const trip = abroad(s, "city:visit");
+  expect(trip.cash).toBe(15200);
+  expect(trip.pay).toBe(3400);
+  const quote = abroad(trip);
+  expect(quote.choice?.text).toContain("$2,600");
+  const resident = act(JSON.parse(JSON.stringify(quote)), "city:settle");
+  expect(resident.cash).toBe(9200);
+  expect(resident.pay).toBe(3500);
+  expect(cost(resident)).toBe(2600);
+  expect(nextRole(resident)?.pay).toBe(4200);
+  expect(
+    act(resident, "publicLife").choice?.options["civic:run"],
+  ).toBeUndefined();
+  expect(act(resident, "football").choice?.text).toContain("Wellington");
+  expect(
+    act(resident, "relocate").choice?.options["city:citizen"],
+  ).toBeUndefined();
+  let year = resident;
+  for (let i = 0; i < 3; i++) year = act(year, "age");
+  const citizen = act(act(year, "relocate"), "city:citizen");
+  expect(citizen.memories).toContain("city:citizen");
+  expect(act(citizen, "publicLife").choice?.options["civic:run"]).toBeTruthy();
+  const returned = move(citizen);
+  expect(returned.cash).toBe(citizen.cash - 6000);
+  expect(returned.pay).toBe(s.pay);
+  expect(storySnapshot(returned).text).toContain("Wellington");
+  expect(storySnapshot(returned).text).not.toContain("Newcastle");
+  expect(storySnapshot(returned).text).toContain("citizenship");
+});
+it("requires a fresh affordable migration quote and resets residency when leaving", () => {
+  const s = mover();
+  const quote = abroad(abroad(s, "city:visit"));
+  const arrived = act(quote, "city:settle");
+  quote.cash = 50;
+  expect(act(quote, "city:settle")).toBe(quote);
+  expect(act(arrived, "relocate").choice?.options["city:go"]).toBeUndefined();
+  const home = move(act(arrived, "age"));
+  const again = abroad(act(home, "age"), "city:settle");
+  expect(cost(again)).toBe(2600);
+  expect(
+    act(act(again, "age"), "relocate").choice?.options["city:citizen"],
+  ).toBeUndefined();
+});

@@ -69,6 +69,7 @@
     ["@activities", "covers", "src/relationships/groupDinner.ts#finishDinner"],
     ["@peer", "covers", "src/relationships/groupDinner.ts#dinnerStory"],
     ["@housing", "covers", "src/relocation.ts#relocation"],
+    ["@housing", "covers", "src/relocation.ts#changeCity"],
     ["@housing", "covers", "src/relationships/shared.ts#rentIn"],
     ["@careers", "covers", "src/relocation.ts#localPay"],
     ["@housing", "covers", "src/property.ts#propertyPlan"],

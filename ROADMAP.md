@@ -45,7 +45,7 @@ Friends and adult children can ask for help a year in advance. The inbox tracks 
 
 From 24, players can buy a fixed-price flat, pay down a mortgage, sell or return to renting. Inspections, auctions and regional property prices remain planned. Assets also tracks net worth, monthly market prices, a broad fund and employer shares that can drop when the workplace closes.
 
-Relocation between Sydney and Newcastle now changes pay, rent, family life and business demand. Overseas migration is still planned. A licence unlocks a car or van with financing, servicing, resale and paid delivery routes.
+Relocation between Sydney and Newcastle now changes pay, rent, family life and business demand. Players can visit Wellington, move overseas, qualify for dual citizenship and return to Sydney. A licence unlocks a car or van with financing, servicing, resale and paid delivery routes.
 
 ## Proposed business sequence within and beyond M3
 

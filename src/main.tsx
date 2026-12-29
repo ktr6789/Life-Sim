@@ -354,6 +354,7 @@ function App() {
             id === "move" ||
             id === "property" ||
             id === "relocate" ||
+            id.startsWith("city:") ||
             id === "football" ||
             id === "publicLife" ||
             id === "film" ||

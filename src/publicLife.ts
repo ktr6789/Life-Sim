@@ -21,7 +21,7 @@ export function validCivic(s: Life) {
       Number.isInteger(c.age) &&
       c.age >= 18 &&
       c.age <= s.age &&
-      ["Newcastle", "Sydney"].includes(c.place) &&
+      ["Newcastle", "Sydney", "Wellington"].includes(c.place) &&
       Number.isInteger(c.share) &&
       c.share >= 0 &&
       c.share <= 100 &&
@@ -134,7 +134,13 @@ export function civicPlan(s: Life, stage?: Choice["campaign"]): Choice {
   const recognition = profile(s);
   const c = s.civic;
   const wait = c ? c.age + 4 - s.age : 0;
-  if (wait <= 0 && (s.energy >= 40 || (s.energy >= 20 && s.cash >= 500)))
+  const citizen =
+    city(s) !== "Wellington" || s.memories.includes("city:citizen");
+  if (
+    citizen &&
+    wait <= 0 &&
+    (s.energy >= 40 || (s.energy >= 20 && s.cash >= 500))
+  )
     options["civic:run"] = "Run for council";
   const deal =
     recognition > 0 &&
@@ -150,9 +156,11 @@ export function civicPlan(s: Life, stage?: Choice["campaign"]): Choice {
       "Local recognition " +
       recognition +
       "/10. " +
-      (wait > 0
-        ? "Next campaign at " + (c!.age + 4) + ". "
-        : "An independent campaign takes 40 energy or $500 and 20 energy. ") +
+      (!citizen
+        ? "Take dual citizenship in Compare cities to run for council. "
+        : wait > 0
+          ? "Next campaign at " + (c!.age + 4) + ". "
+          : "An independent campaign takes 40 energy or $500 and 20 energy. ") +
       (inOffice(s) && c?.project
         ? "Your council funded " + projects[c.project] + ". "
         : "") +
