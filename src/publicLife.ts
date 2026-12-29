@@ -54,6 +54,7 @@ function profile(s: Life) {
         )
       : 0) +
     (s.football?.seasons ?? 0) +
+    (s.football?.nationalSeasons ?? 0) * 2 +
     s.memories.filter((m) => m.startsWith("aim:") && m.endsWith(":public"))
       .length *
       3 +

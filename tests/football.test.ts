@@ -76,3 +76,46 @@ it("offers a school season at 16 without choosing a job", () => {
   expect(season.pay).toBe(0);
   expect(season.football?.seasons).toBe(1);
 });
+it("offers a national transfer for two goals, tracks the table and replays the whole contract", () => {
+  const first = play(play(sign(1), "train"), "finish");
+  const table = first.football!.table!;
+  expect(table).toHaveLength(4);
+  expect(table.reduce((sum, row) => sum + row.difference, 0)).toBe(0);
+  expect(table[0].points).toBe(first.football!.points);
+  const next = act(play(first, "back"), "age");
+  const offer = act(next, "football");
+  expect(offer.choice?.options["kick:transfer"]).toContain("Sydney");
+  const pro = play(offer, "transfer");
+  expect(pro.football?.national).toBe(true);
+  expect(pro.choice?.text).toContain("North Quay");
+  let manual = pro;
+  for (let i = 0; i < 6; i++) manual = play(manual, "next");
+  const quick = play(pro, "finish");
+  expect(quick).toEqual(manual);
+  expect(quick.cash - next.cash).toBe(quick.football!.played * 900);
+  expect(quick.choice?.text).toContain("National League");
+  expect(storySnapshot(quick).text).toContain("National League");
+  expect(quick.football?.seasons).toBe(2);
+  const gap = structuredClone(next);
+  gap.age++;
+  expect(act(gap, "football").choice?.options["kick:transfer"]).toBeUndefined();
+});
+it("keeps old saves playable and drops a bottom side without scoring form", () => {
+  const first = play(play(sign(1), "train"), "finish");
+  const next = act(play(first, "back"), "age");
+  const f = next.football!;
+  delete f.table;
+  expect(act(next, "football").choice?.options["kick:transfer"]).toBeTruthy();
+  f.national = true;
+  f.seasonGoals = 0;
+  f.points = 0;
+  f.table = [0, 6, 9, 10].map((points) => ({
+    points,
+    difference: 0,
+    goals: 0,
+  }));
+  expect(
+    act(next, "football").choice?.options["kick:transfer"],
+  ).toBeUndefined();
+  expect(act(next, "football").choice?.options["kick:fee"]).toBeTruthy();
+});

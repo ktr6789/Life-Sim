@@ -68,7 +68,7 @@ The community fundraiser offers an honest route, a confirmed theft and delayed d
 ## Proposed sports sequence within and beyond M4
 
 1. Playable in Activities. A local six-match season covers contracts, training, selection, injuries and career totals. Tests compare balanced match choices with a season skip.
-2. Add league movement, transfers, interactive moments, rivalries and international competition. Measure phone performance and save growth before expanding coverage.
+2. Local results unlock a tougher National League with transfers, renewals and a return to local play. Interactive moments, rivalries and international competition remain planned. Measure phone performance and save growth before expanding coverage.
 3. Extend towards [the full sporting design](GAME_DESIGN.md) with more leagues, coaching, ownership, optional 2D presentation and other sports. Verify that switching clubs preserves history. No 3D work is planned.
 
 ## Career expansion after the prototype

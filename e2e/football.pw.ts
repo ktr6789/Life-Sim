@@ -30,6 +30,8 @@ test("resume a football match offline and finish the same contract", async ({
   await expect(dialog).toContainText("Glass Bay");
   await button(/Finish season/).press("Enter");
   await expect(dialog).toHaveAccessibleName("Season complete");
+  await expect(dialog).toContainText("Coast League standings");
+  await expect(dialog).toContainText("National League offer");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -37,4 +39,16 @@ test("resume a football match offline and finish the same contract", async ({
   await button("Activities").click();
   await expect(button("Play local football")).toHaveCount(0);
   await expect(dialog).toContainText("Local football");
+  await button("Close").click();
+  await button("Age +1").click();
+  await expect(button(/Arun Das 19/)).toBeVisible();
+  await button("Activities").click();
+  await button("Play local football").click();
+  await button(/Transfer to Sydney Kestrels/).press("Enter");
+  await expect(dialog).toContainText("North Quay");
+  await page.reload();
+  await button("Decide").press("Enter");
+  await expect(dialog).toContainText("$900 per appearance");
+  await button(/Finish season/).press("Enter");
+  await expect(dialog).toContainText("National League standings");
 });

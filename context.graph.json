@@ -62,6 +62,7 @@
     ["@justice", "covers", "src/life.ts#jobSearch"],
     ["@football", "covers", "src/football.ts#footballPlan"],
     ["@football", "covers", "src/football.ts#fixture"],
+    ["@football", "covers", "src/football.ts#earnsOffer"],
     ["@football", "covers", "src/football.ts#playFootball"],
     ["@activities", "covers", "src/relationships/groupDinner.ts#retirementDinner"],
     ["@activities", "covers", "src/relationships/groupDinner.ts#dinnerPlans"],
