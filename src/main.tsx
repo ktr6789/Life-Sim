@@ -39,6 +39,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { holdings } from "./invest";
+import { healthCost, healthSummary, needsCare } from "./health";
 import { footballStory } from "./football";
 import { city } from "./relationships/shared";
 import { retirementStory } from "./retirementWork";
@@ -352,6 +353,7 @@ function App() {
             id === "publicLife" ||
             id === "film" ||
             id === "incident" ||
+            id === "health" ||
             id.startsWith("case:") ||
             id.startsWith("film:") ||
             id.startsWith("civic:") ||
@@ -765,6 +767,8 @@ function App() {
                 Fitness {s.fitness} · Mood {s.mood} · Skills {s.skill}
               </p>
               <p>Energy {s.energy} / 100</p>
+              {s.age >= 18 && <p>{healthSummary(s)}</p>}
+              {options.health && buttons(["health"])}
             </>
           )}
           {panel === "Assets" && (
@@ -785,6 +789,11 @@ function App() {
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(s.pay)} per month</p>
+                  {healthCost(s) > 0 && (
+                    <p>
+                      Health and routines · {money(healthCost(s))} per month
+                    </p>
+                  )}
                   {pet && (
                     <p>
                       Care for {pet.name} · {money(pet.monthly)} per month
@@ -867,6 +876,7 @@ function App() {
                 {money(s.pay)} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([
                   "apply",
@@ -904,6 +914,7 @@ function App() {
               "publicLife",
               "film",
               "incident",
+              "health",
             ])}
           {panel === "Activities" && s.football && <p>{footballStory(s)}</p>}
           {panel === "Activities" &&

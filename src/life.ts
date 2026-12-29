@@ -55,6 +55,14 @@ import {
 } from "./business";
 import { weekendOffer, finishWeekend } from "./weekendWork";
 import {
+  chooseCare,
+  healthCost,
+  healthPlan,
+  healthYear,
+  needsCare,
+  type Wellness,
+} from "./health";
+import {
   caseAvailable,
   caseDue,
   casePlan,
@@ -165,6 +173,7 @@ export type Life = {
   civic?: Civic;
   studio?: Studio;
   incident?: Incident;
+  wellness?: Wellness;
   seed: number;
   name: string;
   age: number;
@@ -349,6 +358,7 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
       : rentIn(city(s), housing);
 
 const otherExpenses = (s: Life) =>
+  healthCost(s) +
   (childInfo(s)?.monthly ?? 0) +
   (supportPlan(s)?.cost ?? 0) +
   (companion(s)?.monthly ?? 0);
@@ -597,6 +607,7 @@ function advance(s: Life, housingConfirmed = false) {
   partnerYear(s);
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
+  healthYear(s);
   s.used = [];
   if (s.age === s.end) {
     note(s, "You died peacefully in " + city(s) + " at " + s.age + ".");
@@ -753,6 +764,7 @@ function advance(s: Life, housingConfirmed = false) {
 }
 export function canSkipYears(s: Life) {
   return (
+    !needsCare(s) &&
     !caseDue(s) &&
     !pendingBudget(s) &&
     !s.business &&
@@ -816,6 +828,7 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
     if (id.startsWith("film:"))
@@ -1153,6 +1166,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "health") {
+      s.choice = healthPlan(s);
+      return s;
+    }
     if (id === "incident") {
       s.choice = casePlan(s);
       return s;
@@ -1363,6 +1380,7 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (s.age >= 18) options.health = "Health and routines";
   if (caseAvailable(s))
     options.incident = s.incident
       ? "The missing lift fund"

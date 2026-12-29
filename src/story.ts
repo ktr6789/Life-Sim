@@ -29,6 +29,12 @@ export function storyDetails(life: Life) {
   ];
   const weekend = weekendMemory(life);
   const sport = footballStory(life);
+  if (life.wellness?.stage === "recovered")
+    work.push(
+      life.memories.includes("health:help")
+        ? "Someone close helped with errands during your recovery."
+        : "You finished a recovery plan for your wrist.",
+    );
   const record = caseStory(life);
   if (record) work.push(record);
   const films = filmStory(life);

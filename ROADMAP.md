@@ -57,6 +57,10 @@ Relocation between Sydney and Newcastle now changes pay, rent, family life and b
 
 Public life gives adult players one local sponsorship opportunity after gaining recognition. Independent council candidates can lose, try again after four years, or win and allocate a grant. Leaving the city ends a term. Short films offer private screenings, cinema licensing and online releases with followers and delayed income.
 
+## Everyday health
+
+Adult routines, an acquired wrist condition, care costs, family support and workplace adjustments are playable. Broader conditions and long-term disability support remain planned.
+
 ## First M5 system
 
 The community fundraiser offers an honest route, a confirmed theft and delayed discovery. The hearing can lead to dismissal, community work or a short sentence. A review, visits, study and re-employment keep the same life playable.
