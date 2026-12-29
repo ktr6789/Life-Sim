@@ -39,6 +39,11 @@ export function contactUpdate(s: Life, id: Contact) {
 }
 
 const friendStories: Record<string, string> = {
+  "promise:shop:kept": "You helped open the print shop.",
+  "promise:shop:changed":
+    "You arranged delivery for the print shop instead of lifting the presses.",
+  "promise:shop:missed": "You missed the opening of the print shop.",
+  "promise:shop:paid": "Your friend recommended you for paid work next door.",
   "mail:lead": "You rehearsed an interview after your workplace closed.",
   "mail:library": "You opened a lending library by the ferry stop.",
   "dinner:guest": "Your friends hosted a retirement dinner for you.",

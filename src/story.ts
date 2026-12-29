@@ -78,6 +78,12 @@ export function storyDetails(life: Life) {
     if (child.stories) memories.push("You shared stories as they grew up.");
     if (child.projects) memories.push("You built things together.");
     if (child.age >= 18) memories.push("At 18 they chose " + child.path + ".");
+    if (life.memories.includes("promise:kit:kept"))
+      memories.push("You helped pay for their first equipment.");
+    if (life.memories.includes("promise:kit:changed"))
+      memories.push("You found second-hand equipment together.");
+    if (life.memories.includes("promise:kit:missed"))
+      memories.push("They asked for space after a forgotten promise.");
     people.push({
       id: "child",
       title: "Child · " + child.name,

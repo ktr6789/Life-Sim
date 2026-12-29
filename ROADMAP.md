@@ -39,6 +39,8 @@ Adults can adopt cats and dogs, pay for care and share time with friends or fami
 
 Players can keep named checkpoints and explore independent autosaving branches offline. The active life can be backed up separately. Sandbox copies support cash, stat and promotion changes.
 
+Friends and adult children can ask for help a year in advance. The inbox tracks independent deadlines, alternatives and consequences.
+
 ## Proposed business sequence within and beyond M3
 
 1. Run one small service company. Test hiring, pricing, unpaid invoices, payroll and recovery after losing a client.

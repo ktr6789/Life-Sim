@@ -48,6 +48,7 @@ import { childInfo } from "./relationships/parenting";
 import { companion } from "./pets";
 import { beneficiary, supportPlan } from "./laterLife";
 import { promiseReminder } from "./contactHistory";
+import { duePromises } from "./relationships/promises";
 import "./style.css";
 
 function Face() {
@@ -504,6 +505,11 @@ function App() {
           </section>
         )}
         {reminder && <p role="status">{reminder}</p>}
+        {!ended && duePromises(s).length > 0 && (
+          <p role="status">
+            A promise is due. Check People before your next birthday.
+          </p>
+        )}
         {canSkipYears(s) && (
           <div className="skip">
             <button onClick={() => play("skipYears")}>

@@ -128,4 +128,24 @@ test("prepare and adopt independently through an offline reload", async ({
   await expect(button(/Arrange care/)).toHaveCount(0);
   await button("Spend time with Kit").press("Enter");
   await expect(button("Make a model ferry")).toBeVisible();
+  await button("Make a model ferry").click();
+  for (const name of [
+    "Age +1",
+    "Decide",
+    "Keep the weekend free",
+    "Age +1",
+    "People",
+    "Opening a print shop",
+    "Promise to help next year",
+    "Age +1",
+  ])
+    await button(name).click();
+  await expect(page.getByRole("main")).toContainText("A promise is due");
+  await page.reload();
+  await button("People").press("Enter");
+  await button("Due now · Opening day").press("Enter");
+  await button("Move the presses (40 energy)").press("Enter");
+  await expect(page.getByRole("main")).toContainText("inky fingerprints");
+  await button("Age +1").click();
+  await expect(page.getByRole("main")).toContainText("You earned $800");
 });

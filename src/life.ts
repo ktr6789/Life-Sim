@@ -1,4 +1,5 @@
 import { schoolYear } from "./childhood";
+import { duePromises } from "./relationships/promises";
 import type { Sandbox } from "./sandbox";
 import {
   type Pet,
@@ -652,6 +653,7 @@ export function canSkipYears(s: Life) {
     !jobSearch(s) &&
     !s.choice &&
     !s.memories.includes("peer:promise") &&
+    !duePromises(s).length &&
     s.age >= 28 &&
     s.age < 70 &&
     s.age < s.end - 1
