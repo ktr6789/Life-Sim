@@ -10,6 +10,7 @@ import { childInfo } from "./relationships/parenting";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
 import { petStories } from "./pets";
+import { equity } from "./property";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
@@ -22,6 +23,16 @@ export function storyDetails(life: Life) {
         : money(life.cash) + " in savings"),
   ];
   const weekend = weekendMemory(life);
+  if (life.mortgage !== undefined)
+    work.push(
+      "Home equity " +
+        money(equity(life)) +
+        (life.mortgage
+          ? " · Mortgage " + money(life.mortgage)
+          : " · Owned outright"),
+    );
+  if (life.memories.includes("unit:sold"))
+    work.push("You sold your Wattle Street flat and returned to renting.");
   if (life.memories.includes("housing:temporary"))
     work.push(
       "You stayed in temporary accommodation while you got back on your feet.",

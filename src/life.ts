@@ -54,6 +54,12 @@ import {
   tradeYear,
 } from "./business";
 import { weekendOffer, finishWeekend } from "./weekendWork";
+import {
+  advanceLoan,
+  changeProperty,
+  ownershipCost,
+  propertyPlan,
+} from "./property";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
 import { canTravel, planTrip, finishTrip } from "./travel";
@@ -113,6 +119,7 @@ export type Life = {
   sandbox?: Sandbox;
   pets?: Pet[];
   business?: Business;
+  mortgage?: number;
   seed: number;
   name: string;
   age: number;
@@ -286,16 +293,22 @@ export function nextRole(s: Life) {
   };
 }
 
-type Housing = keyof typeof livingCosts;
+type Housing = keyof typeof livingCosts | "owned";
 
 export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
-  s.age < 18 ? 0 : livingCosts[housing];
+  s.age < 18
+    ? 0
+    : housing === "owned"
+      ? ownershipCost(s.mortgage ?? 0)
+      : livingCosts[housing];
 
-export const livingExpenses = (s: Life, housing?: Housing) =>
-  cost(s, housing) +
+const otherExpenses = (s: Life) =>
   (childInfo(s)?.monthly ?? 0) +
   (supportPlan(s)?.cost ?? 0) +
   (companion(s)?.monthly ?? 0);
+
+export const livingExpenses = (s: Life, housing?: Housing) =>
+  cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
   s.pay - livingExpenses(s, housing);
@@ -320,6 +333,7 @@ function canShare(s: Life) {
 function housingOptions(s: Life) {
   const options: Partial<Record<Housing, string>> = {};
   const current = currentHousing(s);
+  if (current === "owned") return options;
   if (
     current !== "together" &&
     establishedCouple(s) &&
@@ -349,6 +363,7 @@ export function housingReview(s: Life): Choice | null {
   const gap = shortfall(s);
   const renewing = currentHousing(s) === "temporary";
   if (!gap && !renewing) return null;
+  if (s.mortgage !== undefined) return propertyPlan(s, otherExpenses(s), gap);
   const options: Record<string, string> = {};
   const homes = housingOptions(s);
   for (const key of Object.keys(homes) as Housing[]) {
@@ -385,6 +400,7 @@ export function rentOutstanding(s: Life) {
 }
 
 export function housingOutlook(s: Life) {
+  if (s.mortgage !== undefined) return null;
   if (s.age >= s.end || currentHousing(s) === "share") return null;
   const { name, trust } = s.people.friend;
   if (rentOutstanding(s))
@@ -509,6 +525,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.cash += 12 * net;
   s.age++;
   tradeYear(s);
+  advanceLoan(s);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
   s.fitness = clamp(s.fitness - 1);
@@ -724,6 +741,8 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("unit:"))
+      return changeProperty(s, id, otherExpenses(s)) ? s : prev;
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
     if (id.startsWith("adopt:")) return finishAdoption(s, id) ? s : prev;
@@ -1051,6 +1070,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "property") {
+      s.choice = propertyPlan(s, otherExpenses(s));
+      return s;
+    }
     if (id === "business") {
       s.choice = businessPlan(s);
       return s;
@@ -1231,6 +1254,8 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (s.age >= 24)
+    options.property = s.mortgage === undefined ? "Buy a flat" : "Manage home";
   if (s.age >= 18)
     options.business = s.business ? "Manage Tideway" : "Start a business";
   if (s.age < 5 || s.energy < 20) return options;

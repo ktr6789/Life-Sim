@@ -36,6 +36,7 @@ import { SandboxPanel } from "./SandboxPanel";
 import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
+import { equity } from "./property";
 import { retirementStory } from "./retirementWork";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
@@ -341,6 +342,7 @@ function App() {
         open(
           (panel === "People" ||
             id === "move" ||
+            id === "property" ||
             id === "shelter" ||
             id === "will" ||
             id === "ambition" ||
@@ -793,6 +795,14 @@ function App() {
                   )}
                   {housing && <p className="contact-update">{housing}</p>}
                   {options.move && buttons(["move"])}
+                  {s.mortgage !== undefined && (
+                    <p>
+                      Home equity · {money(equity(s))}
+                      <br />
+                      Mortgage · {money(s.mortgage)}
+                    </p>
+                  )}
+                  {options.property && buttons(["property"])}
                   {options.support && buttons(["support"])}
                   {beneficiary(s) && (
                     <p>Named in your will · {beneficiary(s)}</p>
