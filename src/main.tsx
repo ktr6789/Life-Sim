@@ -15,6 +15,7 @@ import {
   act,
   actions,
   canSkipYears,
+  netWorth,
   cost,
   housingPreview,
   housingReview,
@@ -37,6 +38,7 @@ import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
+import { holdings } from "./invest";
 import { retirementStory } from "./retirementWork";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
@@ -343,6 +345,8 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "property" ||
+            id === "invest" ||
+            id.startsWith("trade:") ||
             id === "shelter" ||
             id === "will" ||
             id === "ambition" ||
@@ -803,6 +807,20 @@ function App() {
                     </p>
                   )}
                   {options.property && buttons(["property"])}
+                  <p>Net worth · {money(netWorth(s))}</p>
+                  {s.business && (
+                    <p>
+                      Business assets ·{" "}
+                      {money(s.business.cash + s.business.due)}
+                    </p>
+                  )}
+                  {s.portfolio && (
+                    <p>
+                      Portfolio · {money(holdings(s))}
+                      {s.portfolio.auto ? " · Auto-investing" : ""}
+                    </p>
+                  )}
+                  {options.invest && buttons(["invest"])}
                   {options.support && buttons(["support"])}
                   {beneficiary(s) && (
                     <p>Named in your will · {beneficiary(s)}</p>

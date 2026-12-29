@@ -55,6 +55,17 @@ import {
 } from "./business";
 import { weekendOffer, finishWeekend } from "./weekendWork";
 import {
+  branchClosure,
+  closureAge,
+  exchange,
+  holdings,
+  investYear,
+  trade,
+  type Portfolio,
+} from "./invest";
+
+import {
+  equity,
   advanceLoan,
   changeProperty,
   ownershipCost,
@@ -120,6 +131,7 @@ export type Life = {
   pets?: Pet[];
   business?: Business;
   mortgage?: number;
+  portfolio?: Portfolio;
   seed: number;
   name: string;
   age: number;
@@ -260,8 +272,6 @@ export { retirementAge };
 const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20;
 
-const closureAge = 44;
-
 export function jobSearch(s: Life) {
   if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
   const [title, pay] = careers[s.track][s.rank];
@@ -390,6 +400,16 @@ export function housingReview(s: Life): Choice | null {
   };
 }
 export const rentLoan = 1200;
+
+export function netWorth(s: Life) {
+  return (
+    s.cash +
+    equity(s) +
+    holdings(s) +
+    (s.business ? s.business.cash + s.business.due : 0) +
+    (rentOutstanding(s) ? rentLoan : 0)
+  );
+}
 
 export function rentOutstanding(s: Life) {
   return (
@@ -526,6 +546,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.age++;
   tradeYear(s);
   advanceLoan(s);
+  const invested = investYear(s, 12 * net);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
   s.fitness = clamp(s.fitness - 1);
@@ -551,7 +572,7 @@ function advance(s: Life, housingConfirmed = false) {
       "You retired. Your monthly retirement income is " + money(s.pay) + ".",
     );
   } else if (s.age > 28) {
-    recordSavings(s, 12 * net);
+    recordSavings(s, 12 * net - invested);
   } else {
     const lines = [
       "You and " +
@@ -656,7 +677,7 @@ function advance(s: Life, housingConfirmed = false) {
     const story = magazineOutcome(s);
     if (story) note(s, story);
   }
-  if (s.age === closureAge && s.seed % 4 === 1 && !s.choice) {
+  if (branchClosure(s.seed, s.age) && !s.choice) {
     s.choice = {
       title: "The last shift",
       text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year of living expenses costs ${money(12 * livingExpenses(s))}.`,
@@ -741,6 +762,7 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("trade:")) return trade(s, id) ? s : prev;
     if (id.startsWith("unit:"))
       return changeProperty(s, id, otherExpenses(s)) ? s : prev;
     if (id.startsWith("firm:"))
@@ -1070,6 +1092,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "invest") {
+      s.choice = exchange(s);
+      return s;
+    }
     if (id === "property") {
       s.choice = propertyPlan(s, otherExpenses(s));
       return s;
@@ -1254,6 +1280,7 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (s.age >= 18) options.invest = "Investments";
   if (s.age >= 24)
     options.property = s.mortgage === undefined ? "Buy a flat" : "Manage home";
   if (s.age >= 18)

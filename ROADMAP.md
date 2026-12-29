@@ -43,7 +43,7 @@ Friends and adult children can ask for help a year in advance. The inbox tracks 
 
 ## First M3 systems
 
-From 24, players can buy a fixed-price flat, pay down a mortgage, sell or return to renting. Inspections, auctions and regional property prices remain planned.
+From 24, players can buy a fixed-price flat, pay down a mortgage, sell or return to renting. Inspections, auctions and regional property prices remain planned. Assets also tracks net worth, monthly market prices, a broad fund and employer shares that can drop when the workplace closes.
 
 ## Proposed business sequence within and beyond M3
 

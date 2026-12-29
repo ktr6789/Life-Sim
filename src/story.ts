@@ -11,6 +11,7 @@ import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
 import { petStories } from "./pets";
 import { equity } from "./property";
+import { investmentStory } from "./invest";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
@@ -23,6 +24,8 @@ export function storyDetails(life: Life) {
         : money(life.cash) + " in savings"),
   ];
   const weekend = weekendMemory(life);
+  const investments = investmentStory(life);
+  if (investments) work.push(investments);
   if (life.mortgage !== undefined)
     work.push(
       "Home equity " +
