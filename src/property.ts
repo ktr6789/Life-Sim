@@ -1,4 +1,5 @@
 import type { Choice, Life } from "./life";
+import { monthlyPayment } from "./loans";
 import { money, city, rentIn } from "./relationships/shared";
 
 const flat = "Wattle Street flat";
@@ -22,12 +23,8 @@ export function validProperty(s: Life) {
         debt % annualPrincipal === 0;
 }
 
-// Each month pays the same principal. Interest uses that month's opening debt.
-// The mean of twelve opening balances is halfway between months 1 and 12.
 export function ownershipCost(debt: number) {
-  if (!debt) return upkeep;
-  const interest = (debt - 5.5 * principal) * 0.004;
-  return upkeep + principal + interest;
+  return upkeep + monthlyPayment(debt, principal, 0.004);
 }
 export function equity(s: Life) {
   return s.mortgage === undefined ? 0 : value - s.mortgage;

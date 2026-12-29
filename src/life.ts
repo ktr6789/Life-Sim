@@ -1,5 +1,15 @@
 import { schoolYear } from "./childhood";
 import {
+  delivery,
+  deliver,
+  garage,
+  garageAction,
+  vehicleCost,
+  vehicleEquity,
+  vehicleYear,
+  type Vehicle,
+} from "./vehicle";
+import {
   addSibling,
   siblingYear,
   siblingActions,
@@ -207,6 +217,7 @@ export type Life = {
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
+  vehicle?: Vehicle;
   seed: number;
   name: string;
   age: number;
@@ -374,6 +385,7 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
       : rentIn(city(s), housing);
 
 const otherExpenses = (s: Life) =>
+  vehicleCost(s) +
   healthCost(s) +
   (childInfo(s)?.monthly ?? 0) +
   (supportPlan(s)?.cost ?? 0) +
@@ -470,6 +482,7 @@ export function netWorth(s: Life) {
   return (
     s.cash +
     equity(s) +
+    vehicleEquity(s) +
     holdings(s) +
     (s.studio?.due ?? 0) +
     (s.business ? s.business.cash + s.business.due : 0) +
@@ -623,6 +636,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.cash += 12 * net;
   s.age++;
   tradeYear(s);
+  vehicleYear(s);
   siblingYear(s);
   filmYear(s);
   advanceLoan(s);
@@ -863,6 +877,8 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("car:"))
+      return garageAction(s, id, monthlyBalance(s)) ? s : prev;
     if (id.startsWith("sib:")) return siblingTime(s, id) ? s : prev;
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
@@ -1205,6 +1221,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "transport") {
+      s.choice = garage(s, monthlyBalance(s));
+      return s;
+    }
     if (id === "sibling") {
       s.choice = siblingPlan(s);
       return s;
@@ -1403,6 +1423,9 @@ export function act(prev: Life, id: string): Life {
         }
         break;
       }
+      case "deliver":
+        deliver(s);
+        break;
       case "run":
         goRunning(s);
         break;
@@ -1428,6 +1451,9 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (s.age >= 18) options.transport = "Transport";
+  const route = delivery(s);
+  if (route) options.deliver = route;
   Object.assign(options, siblingActions(s));
   if (s.age >= 12 && s.age < 18 && !s.used.includes("subjects"))
     options.subjects = "Choose subjects · free";

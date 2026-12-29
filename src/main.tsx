@@ -39,6 +39,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { holdings } from "./invest";
+import { vehicleCost } from "./vehicle";
 import { summary as schoolSummary } from "./schoolResults";
 import { healthCost, healthSummary, needsCare } from "./health";
 import { footballStory } from "./football";
@@ -355,6 +356,7 @@ function App() {
             id === "film" ||
             id === "incident" ||
             id === "health" ||
+            id === "transport" ||
             id === "retrain" ||
             id === "subjects" ||
             id.startsWith("case:") ||
@@ -849,6 +851,10 @@ function App() {
                   )}
                   {options.property && buttons(["property"])}
                   {options.relocate && buttons(["relocate"])}
+                  {s.vehicle && (
+                    <p>Vehicle · {money(vehicleCost(s))} per month</p>
+                  )}
+                  {options.transport && buttons(["transport"])}
                   <p>Net worth · {money(netWorth(s))}</p>
                   {s.business && (
                     <p>
@@ -905,6 +911,7 @@ function App() {
                   "assignment",
                   "practice",
                   "retrain",
+                  "deliver",
                   "raise",
                   "weekend",
                 ])}

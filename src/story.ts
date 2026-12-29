@@ -30,6 +30,8 @@ export function storyDetails(life: Life) {
   ];
   const weekend = weekendMemory(life);
   const sport = footballStory(life);
+  if (life.memories.includes("car:delivery"))
+    work.push("You took weekend delivery routes in your own vehicle.");
   if (life.memories.includes("school:award"))
     work.push("Your final school results earned a scholarship.");
   if (life.wellness?.stage === "recovered")

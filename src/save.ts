@@ -10,6 +10,7 @@ import { validStudio } from "./film";
 import { validIncident } from "./justice";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
+import { validVehicle } from "./vehicle";
 import { validSibling } from "./relationships/siblings";
 import { careers, validCareer } from "./careers";
 import { start, type Life } from "./life";
@@ -101,6 +102,7 @@ function valid(s: Life | null): s is Life {
     validIncident(s) &&
     validWellness(s) &&
     validReport(s) &&
+    validVehicle(s) &&
     validSibling(s) &&
     validCareer(s) &&
     (s.sandbox === undefined ||
