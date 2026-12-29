@@ -31,6 +31,7 @@ import {
   start,
   type Life,
 } from "./life";
+import { Checkpoints } from "./Checkpoints";
 import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
@@ -318,7 +319,12 @@ function App() {
     if (!slot || busy.current || next === s) return;
     busy.current = true;
     try {
-      const saved = await commit(slot, next, id === "new" && keepStory);
+      const saved = await commit(
+        slot,
+        next,
+        id === "new" && keepStory,
+        id === "new" || id === "restore",
+      );
       restoreFocus.current =
         panel === "Decision" ||
         ["startSchool", "skipSchool", "new", "skipYears", "restore"].includes(
@@ -615,6 +621,12 @@ function App() {
               <p>Saved automatically in this browser.</p>
               <small>Version {import.meta.env.VITE_VERSION}</small>
               {updates.settings}
+              <button
+                className="row"
+                onClick={() => open("Checkpoints and branches")}
+              >
+                Checkpoints and branches <ArrowRight />
+              </button>
               <button className="row" onClick={() => open("Backups")}>
                 Backups <ArrowRight />
               </button>
@@ -625,6 +637,17 @@ function App() {
                 New life <ArrowRight />
               </button>
             </>
+          )}
+          {panel === "Checkpoints and branches" && (
+            <Checkpoints
+              slot={slot}
+              opened={(next) => {
+                restoreFocus.current = true;
+                set(next);
+                notify("");
+                open("");
+              }}
+            />
           )}
           {panel === "Finished lives" && <FinishedLives />}
           {panel === "Backups" && (
@@ -655,7 +678,11 @@ function App() {
               }}
             >
               {ended && <StoryDownload life={s} />}
-              <p>This replaces {s.name}’s life and journal.</p>
+              <p>
+                {slot.branch
+                  ? `Your branch “${slot.branch.label}” will stay in Checkpoints and branches.`
+                  : `This replaces ${s.name}’s life and journal.`}
+              </p>
               {ended && (
                 <>
                   <label>

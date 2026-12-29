@@ -1,6 +1,6 @@
 # Life Sim architecture
 
-**Prototype implemented.** React and Vite render a TypeScript simulation. The UI sends actions to src/life.ts and displays the new state after src/save.ts commits a revision in IndexedDB via Dexie. One slot retains a previous snapshot. A stale tab must reload. Seeded outcomes depend on game state, independent of the clock. The production build caches the app shell with a service worker. Other boundaries below remain proposals.
+**Prototype implemented.** React and Vite render a TypeScript simulation. The UI sends actions to src/life.ts and displays the new state after src/save.ts commits a revision in IndexedDB via Dexie. The active slot retains a previous snapshot. Named checkpoints and autosaving branches live in a separate local table. A stale tab must reload. Seeded outcomes depend on game state, independent of the clock. The production build caches the app shell with a service worker. Other boundaries below remain proposals.
 
 ## Current simulation and storage
 

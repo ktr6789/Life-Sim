@@ -6,6 +6,7 @@ import { storySnapshot, storyVersion } from "./story";
 const db = new Dexie("years-between");
 db.version(1).stores({ slots: "id" });
 db.version(2).stores({ stories: "++id" });
+db.version(3).stores({ paths: "++id" });
 type Snapshot = ReturnType<typeof storySnapshot>;
 const stories = db.table<Snapshot & { id: number }, number, Snapshot>(
   "stories",
@@ -29,7 +30,8 @@ export async function finishedStories() {
 export function deleteStory(id: number) {
   return stories.delete(id);
 }
-type Slot = {
+export type Slot = {
+  branch?: { id: number; label: string };
   id: number;
   version: number;
   revision: number;
@@ -38,6 +40,13 @@ type Slot = {
 };
 const slots = db.table<Slot, number>("slots");
 const version = 3;
+type Path = {
+  version: number;
+  label: string;
+  kind: "checkpoint" | "branch";
+  current: Life;
+};
+const paths = db.table<Path & { id: number }, number, Path>("paths");
 type OldLife = Omit<Life, "people"> & {
   friend: string;
   partner: string;
@@ -174,7 +183,7 @@ export async function readBackup(file: File): Promise<Life> {
   return life;
 }
 
-export async function resume() {
+export async function resume(): Promise<{ slot: Slot; message: string }> {
   return db.transaction("rw", slots, async () => {
     const row = await slots.get(1);
     if (!row) {
@@ -224,11 +233,10 @@ export async function commit(
   slot: Slot,
   current: Life,
   archiveFinished = false,
+  replace = false,
 ) {
-  return db.transaction("rw", slots, stories, async () => {
-    const row = await slots.get(1);
-    if (!row || row.revision !== slot.revision)
-      throw Error("Another tab changed this life. Reload to continue.");
+  return db.transaction("rw", slots, stories, paths, async () => {
+    const row = await active(slot);
     if (archiveFinished && row.current.age >= row.current.end)
       await stories.add(storySnapshot(row.current));
     const next = {
@@ -237,7 +245,119 @@ export async function commit(
       backup: slot.current,
       revision: slot.revision + 1,
     };
+    if (replace) delete next.branch;
+    if (next.branch) await saveBranch(next);
     await slots.put(next);
     return next;
+  });
+}
+
+async function active(slot: Slot) {
+  const row = await slots.get(1);
+  if (!row || row.revision !== slot.revision)
+    throw Error("Another tab changed this life. Reload to continue.");
+  return row;
+}
+
+function labelFor(value: string) {
+  const label = value.trim();
+  if (!label || label.length > 50)
+    throw Error("Use a name between 1 and 50 characters.");
+  return label;
+}
+
+function readablePath(row: Path) {
+  return (
+    row?.version === version &&
+    (row.kind === "branch" || row.kind === "checkpoint") &&
+    typeof row.label === "string" &&
+    !!row.label.trim() &&
+    valid(row.current)
+  );
+}
+
+export async function listPaths() {
+  const rows = await paths.orderBy("id").reverse().toArray();
+  const items = rows
+    .filter(readablePath)
+    .map(({ id, label, kind, current }) => ({
+      id,
+      label,
+      kind,
+      description: `${current.name} · Age ${current.age} · ${current.choice ? "Decision pending" : current.job}`,
+    }));
+  return { items, unreadable: rows.length - items.length };
+}
+
+export async function checkpoint(slot: Slot, label: string) {
+  return db.transaction("rw", slots, paths, async () => {
+    const row = await active(slot);
+    await paths.add({
+      version,
+      kind: "checkpoint",
+      label: labelFor(label),
+      current: row.current,
+    });
+  });
+}
+
+async function saveBranch(row: Slot) {
+  if (!row.branch) return;
+  const path = await paths.get(row.branch.id);
+  if (!path || path.kind !== "branch" || path.version !== version)
+    throw Error("This branch is unavailable. Reload before continuing.");
+  await paths.update(row.branch.id, { current: row.current });
+}
+
+export async function openPath(slot: Slot, id: number, label?: string) {
+  return db.transaction("rw", slots, paths, async () => {
+    const row = await active(slot);
+    const path = await paths.get(id);
+    if (!path || !readablePath(path) || row.branch?.id === id)
+      throw Error("This saved life is unavailable. Reopen the list.");
+    if (row.branch) await saveBranch(row);
+    else
+      await paths.add({
+        version,
+        kind: "branch",
+        label: row.current.name,
+        current: row.current,
+      });
+    // A branch must never enable private content that is off in this session.
+    const current = path.current;
+    if (!row.current.nsfw) {
+      current.nsfw = false;
+      if (current.choice?.options.sex) current.choice = null;
+    }
+    let branch = { id, label: path.label };
+    if (path.kind === "checkpoint") {
+      const name = labelFor(label ?? "");
+      const branchId = await paths.add({
+        version,
+        kind: "branch",
+        label: name,
+        current,
+      });
+      branch = { id: branchId, label: name };
+    }
+    const next: Slot = {
+      ...row,
+      branch,
+      current,
+      backup: current,
+      revision: row.revision + 1,
+    };
+    await slots.put(next);
+    return next;
+  });
+}
+
+export async function removePath(slot: Slot, id: number) {
+  return db.transaction("rw", slots, paths, async () => {
+    const row = await active(slot);
+    const path = await paths.get(id);
+    if (row.branch?.id === id || !path || !readablePath(path))
+      throw Error("This saved life cannot be removed.");
+    await paths.delete(id);
   });
 }
