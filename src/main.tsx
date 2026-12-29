@@ -43,6 +43,7 @@ import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
+import { bankSummary } from "./bank";
 import { holdings } from "./invest";
 import { vehicleCost } from "./vehicle";
 import { personalitySummary, satisfaction } from "./personality";
@@ -398,6 +399,8 @@ function App() {
             id === "peer:plan" ||
             id === "fiveK" ||
             id === "returnWork" ||
+            id === "bank" ||
+            id.startsWith("bank:") ||
             id === "interests" ||
             id.startsWith("self:") ||
             id === "holiday" ||
@@ -981,6 +984,8 @@ function App() {
                   )}
                   {options.transport && buttons(["transport"])}
                   <p>Net worth · {money(netWorth(s))}</p>
+                  {s.bank && <p>{bankSummary(s.bank)}</p>}
+                  {options.bank && buttons(["bank"])}
                   {s.business && (
                     <p>
                       Business assets · {money(businessEquity(s.business))}

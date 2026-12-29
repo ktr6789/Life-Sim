@@ -215,6 +215,7 @@ import {
 } from "./property";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
+import { type Bank, bankYear, banking, bankPlan } from "./bank";
 import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
 import { canTravel, planTrip, finishTrip } from "./travel";
 import {
@@ -290,6 +291,7 @@ export type Life = {
   football?: Football;
   civic?: Civic;
   studio?: Studio;
+  bank?: Bank;
   personality?: Personality;
   channel?: Channel;
   music?: Music;
@@ -538,7 +540,14 @@ function housingOptions(s: Life) {
 
 // Compare a full year's costs before charging them, including care after a split.
 function shortfall(s: Life, housing?: Housing) {
-  return Math.max(0, -(Math.max(0, s.cash) + 12 * monthlyBalance(s, housing)));
+  return Math.max(
+    0,
+    -(
+      Math.max(0, s.cash) +
+      (s.bank?.balance ?? 0) +
+      12 * monthlyBalance(s, housing)
+    ),
+  );
 }
 
 export function housingReview(s: Life): Choice | null {
@@ -578,6 +587,8 @@ export function netWorth(s: Life) {
   return (
     s.cash -
     (s.tuitionDebt ?? 0) +
+    (s.bank?.balance ?? 0) -
+    (s.bank?.debt ?? 0) +
     equity(s) +
     rentalValue(s) +
     vehicleEquity(s) +
@@ -735,6 +746,7 @@ function advance(s: Life, housingConfirmed = false) {
   const net = monthlyBalance(s);
   s.cash += 12 * net;
   s.age++;
+  const afterBank = bankYear(s, 12 * net);
   workloadYear(s);
   rentYear(s);
   tradeYear(s);
@@ -746,7 +758,7 @@ function advance(s: Life, housingConfirmed = false) {
   socialYear(s);
   advanceLoan(s);
   tuitionYear(s);
-  const invested = investYear(s, 12 * net);
+  const invested = investYear(s, afterBank);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
   s.fitness = clamp(s.fitness - 1);
@@ -781,7 +793,7 @@ function advance(s: Life, housingConfirmed = false) {
       "You retired. Your monthly retirement income is " + money(s.pay) + ".",
     );
   } else if (s.age > 28) {
-    recordSavings(s, 12 * net - invested);
+    recordSavings(s, afterBank - invested);
   } else {
     const lines = [
       "You and " +
@@ -1099,6 +1111,7 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
+    if (id.startsWith("bank:")) return banking(s, id) ? s : prev;
     if (id.startsWith("self:"))
       return reflect(s, id, prev.choice.hobby) ? s : prev;
     if (id.startsWith("away:"))
@@ -1487,6 +1500,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = dinnerPlans(s, money);
       return s;
     }
+    if (id === "bank") {
+      s.choice = bankPlan(s);
+      return s;
+    }
     if (id === "interests") {
       s.choice = interests(s);
       return s;
@@ -1678,6 +1695,7 @@ export function actions(s: Life) {
   if (canSign(s)) options.football = "Play local football";
   if (s.age >= 24) options.relocate = "Compare cities";
   if (s.age >= 24) options.rentals = "Rental properties";
+  if (s.age >= 18) options.bank = "Banking";
   if (s.age >= 18) options.invest = "Investments";
   if (s.age >= 24)
     options.property = s.mortgage === undefined ? "Buy a flat" : "Manage home";

@@ -7,6 +7,7 @@ import { validPortfolio } from "./invest";
 import { validFootball } from "./football";
 import { validCivic } from "./publicLife";
 import { validStudio } from "./film";
+import { validBank } from "./bank";
 import { validPersonality } from "./personality";
 import { validChannel } from "./social";
 import { validMusic } from "./music";
@@ -107,6 +108,7 @@ function valid(s: Life | null): s is Life {
     validFootball(s) &&
     validCivic(s) &&
     validStudio(s) &&
+    validBank(s) &&
     validPersonality(s) &&
     validChannel(s) &&
     validMusic(s) &&
