@@ -4,17 +4,13 @@
 
 ## Resume
 
-Read [AGENTS.md](AGENTS.md) once. Check `git status -sb` and preserve user edits. Prefer local Git commands and request elevated approval for blocked writes to `.git`. Use the GitHub connector only as a fallback if local Git remains unavailable. If HEAD is behind, follow the [comparison procedure](README.md#read-only-git). Check [GitHub main](https://github.com/ktr6789/Life-Sim) before publishing.
-
-D130 authorises development. D133 prioritises relationships. D134 sets the [efficient workflow](AGENTS.md#efficient-development-d134). Consult the relevant Context Graph topic first. The relationship router now delegates to five modules under `src/relationships/`. [Architecture](ARCHITECTURE.md#current-simulation-and-storage) maps topics to files. Use `@efficient-development` for tooling and `@github-pages` for deployment.
+Follow [AGENTS.md](AGENTS.md) for the D134 and D136 workflow. D130 authorises development. D135 prioritises breadth after the initial relationship pass. See [current systems](ARCHITECTURE.md#current-simulation-and-storage).
 
 ## Current state and next task
 
-One Sydney life, four contacts, seeded birthday decisions, quiet-year skips, offline play and v3 saves with v1/v2 upgrades. See [playtest routes](README.md#playtest-routes) for reproductions. Keep gameplay free, text-led, second-person and lightweight. The main attraction is each life. Keep stats off the main screen. During planning, “rd” accepts recommendations except where the owner disagrees.
+One Sydney life, four contacts, seeded birthday decisions, quiet-year skips, offline play and v3 saves with v1/v2 upgrades. See [playtest routes](docs/playtests.md) for reproductions. Keep gameplay free, text-led, second-person and lightweight. The main attraction is each life. Keep stats off the main screen. During planning, “rd” accepts recommendations except where the owner disagrees.
 
-People highlights the recipe tin and first school friend outing tied to the housing decision. See @people-panel, the offline lifetime test and the pending v1 spare key test. Next verify installed phone updates and backup recovery.
-
-Run `npm run check` once per code checkpoint. Verify [Actions](https://github.com/ktr6789/Life-Sim/actions/workflows/game.yml) for the pushed SHA. [Play online](https://ktr6789.github.io/Life-Sim/) or use [local preview instructions](README.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
+Next prioritise missing [M1 systems](ROADMAP.md) and links between them. [Play online](https://ktr6789.github.io/Life-Sim/) or [preview locally](docs/development.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
 
 ## Art and publishing
 

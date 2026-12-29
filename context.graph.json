@@ -1,5 +1,7 @@
 {
   "topics": {
+    "breadth-first": "D135. Prioritise playable coverage across the current milestone and links between systems before adding more variations to existing interactions. This gives players more meaningful choices across a life.",
+    "batch-workflow": "D136. Default to solo work, selective skill reads and one review per related batch to reduce repeated context and deployment overhead.",
     "github-pages": "Run checks on pull requests and main, then publish the tested main build to GitHub Pages so the game works on phones without a local server.",
     "relationship-priority": "Start relationship development with family and childhood interactions, because other gameplay depends on people the player knows.",
     "parents": "Parent advice, permissions, the market follow-up, reunion, paper boat rematch and loss.",
@@ -18,6 +20,9 @@
     "relationship-modules": "D134. Separate rules for parents, the school friend, the adult peer and romance behind a small router so each change needs less context and the simulation remains testable."
   },
   "links": [
+    ["@breadth-first", "governs", "src/life.ts#actions"],
+    ["@breadth-first", "governs", "@relationship-priority"],
+    ["@batch-workflow", "governs", "@efficient-development"],
     ["@people-panel", "covers", "src/PeoplePanel.tsx#storyHint"],
     ["@activities", "covers", "src/relationships/groupDinner.ts#retirementDinner"],
     ["@activities", "covers", "src/relationships/groupDinner.ts#dinnerPlans"],

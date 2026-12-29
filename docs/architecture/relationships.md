@@ -1,0 +1,31 @@
+# Parents, friends and partners
+
+| Context Graph topic | Entry points | Responsibility |
+| --- | --- | --- |
+| @relationship-modules | [people.ts](../../src/people.ts), [shared.ts](../../src/relationships/shared.ts) | Route actions, filter used options, initialise contacts and cap stats |
+| @parents | [parents.ts](../../src/relationships/parents.ts) | Permissions, school and career advice, reunion promises, a paper boat rematch at 45 and bereavement. One recipe tin belongs to the family. The selected parent gains a memory and a surviving parent can share a follow-up lunch. |
+| @friendship | [friendship.ts](../../src/relationships/friendship.ts) | School friend, visits, writing and favours. The rental search unlocks a book outing using the regular visit limit. Only the hosting path sets helped. The age-43 book launch uses the library reply and subsequent advice history. The most recent writing memory selects a follow-up conversation, so an apology after the launch still matters. |
+| @peer | [peer.ts](../../src/relationships/peer.ts) | Housewarming acquaintance, activities and invitations |
+| @romance | [romance.ts](../../src/relationships/romance.ts), [dates.ts](../../src/dates.ts) | Dating interest, dates, check-ins and breakups |
+
+`src/people.ts` routes per-contact actions. `act` validates choices and applies energy and yearly limits. Commands, contact IDs and save payloads retain their original keys. Check `advance` for event priority before adding a birthday request.
+
+## Parents and school friends
+
+The night market uses one pending `market:<parent>:<outcome>` entry in v3 memories because the household allows one outing request per year. On the next birthday, `advance` gives school and career decisions priority. If one is pending, `act` offers the parent conversation after that decision, including at 18. Otherwise the birthday offers it immediately. `marketCheckIn` consumes the entry when it creates the choice. The choice itself then survives reloads. The route, cooking and meeting spot replies each store their action ID once. Adult lunches use a separate :lunch suffix to mark each story as told without removing the shared memory. After a loss, one marker per parent (for example mum:remember:boats) tracks the last story recalled.
+
+- During school, `visit` spends energy once and opens an activity choice. The first catch-up before age 12 stores one `playground:<activity>` memory. At 13, `schoolYear` uses it to offer lunch when trust is at least 45. Lunch resolves like other school decisions before an outstanding market check-in.
+
+- currentHousing in relationships/shared.ts identifies flatmates for People, housing offers and bills. A single optional chores conversation stores its reply in memories. kitchenMemory reads that history only while sharing a flat, giving an apology priority over the original disagreement. Adult visits resolve immediately. The `outings` list in `src/relationships/friendship.ts` defines extra options from the fair, spare key and rental loan settlement. `socialOptions` checks the existing `used` list for any outing or quick visit to enforce a single annual visit across both the panel and simulation. Quick visits give 12 trust and 8 closeness. Outings give 6 trust, 12 closeness and 5 points in the relevant stat. These values are provisional.
+
+The interview favour links People and Work. A trusted adult school friend can receive interview help once. A later failed promotion review before age 64 can queue `review:pending`. A promotion clears it. On a free birthday before retirement, `reviewOffer` checks trust again. Accepting costs 20 energy and adds 10 skill. Either answer closes the offer. The normal promotion rule still decides the next review.
+
+## Adult friendship and romance
+
+The housewarming peer has one annual activity separate from conversation, dating and school friend visits. In v3, the first `peer:trivia` or `peer:coast` memory selects a return invitation. `closeToPeer` supplies the same threshold for friendship and invitations. On adult birthdays, `activityInvitation` runs after fixed events, family and writing requests. Either reply records `peer:invited` to prevent repeats. Joining records the activity in `used` because choice replies bypass the usual action cost. Only joining adds a win or calf sighting. This unlocks a group activity from age 24 for close friends who are not dating each other. The group activity uses the regular outing for that year. Chat and the next matching outing each have a separate follow-up. Both first outings are recorded in order and repeatOuting keeps one story position per activity.
+
+The adult peer uses a provisional seeded dating preference. In `src/relationships/romance.ts`, `datingInterest` is only applied to a new relationship. The existing v3 `dating` flag stays authoritative for couples. The memories `peer:wait`, `peer:friendsOnly` and `peer:end` distinguish waiting for the peer to initiate, a firm refusal and an ex. A later dinner invitation precedes the platonic invitation without consuming it. Breakup confirmation uses the saved choice and bypasses energy and yearly action costs.
+
+`partnerYear` checks the outgoing year's activities before `used` is cleared. Talking, a peer outing or a date resets distance. Three quiet years make a check-in due. Fixed events, family and writing requests have priority. A standing breakfast prevents passive drift. A one-year promise disables skipping until the birthday settles it. Both kinds of breakup use `endRelationship`. No new save fields are required.
+
+`src/dates.ts` owns planned date content, affordability, preferences and one return invitation. Opening or cancelling the planner costs nothing. Confirming spends the existing `date` action. The first plan ID and `date:answered` live in v3 memories. On a free birthday the return invitation follows family and writing stories and precedes peer activities. An ex never issues a date invitation. A new couple records peer:since:AGE in memories. Anniversary dinners use the annual date and record anniversary:YEARS without consuming the first planned outing invitation. Both memories survive a breakup. The quiet-year loop checks anniversary after each birthday. The journal offers the planner only while peer:plan is available. Skipping again always advances at least one year.

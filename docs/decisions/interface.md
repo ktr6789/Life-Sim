@@ -1,0 +1,31 @@
+# Replay, interface, saves and modes
+
+## Round 12 accepted on 26 December 2026
+
+| ID | Decision | Design consequence |
+| --- | --- | --- |
+| D117 | Keep permanent achievements across lives with rarity tiers, unusual feats and cosmetic rewards only. Hidden achievements have no hints, even optionally. | Keep gameplay free and available from the start. No permanent player levels or stat bonuses. |
+| D118 | Offer permanent challenges, custom rules, versioned share codes and optional daily or weekly selections. | Past challenges remain playable offline. Avoid expiry, streaks and penalties for breaks. |
+| D119 | Archive lives, personal records and cumulative statistics locally, with optional exports and mode filters. | Default to compact summaries. Use category results, narrative assessments and personalised titles without a universal life score. |
+| D120 | Default to independent fresh worlds. Preserve optional descendant play and consider unrelated lives in an existing world later if feasible. | Complete the individual retrospective first. No inherited progression is required. |
+
+## Round 13 recorded on 26 December 2026
+
+| ID | Decision | Design consequence |
+| --- | --- | --- |
+| D121 | Reject all three generated concepts. Aim for a playful, simple, original text-led game with a small cartoon face and minimal artwork. | No generated portraits, illustrated location headers, large event pictures or permanent stat grid. Keep only the left concept's bottom navigation as a possible reference. |
+| D122 | Use second person for the main timeline and decisions. Give the chronological story most of the screen. | The timeline is the main year-by-year text the player reads. Use tappable names and keep details accessible. |
+| D123 | Support light and dark appearances and basic accessibility. Deprioritise animation and extensive customisation. | Keep feedback quick and sound effects optional. Plan for no soundtrack. Any later music needs separate review and a suitable licence. |
+
+## Round 13 layout to try, pending visual review
+
+For Q704–709, try a small modular cartoon face opening profile stats, sparse text highlights, continuous scrolling and a central Age button with time options. Keep help contextual. These are provisional until the owner sees the interface. Second-person narration is settled.
+
+## Round 14 accepted on 26 December 2026
+
+| ID | Decision | Design consequence |
+| --- | --- | --- |
+| D124 | Support multiple local lives as storage permits, automatic saves after meaningful actions, rotating recovery copies and versioned exports of lives or whole profiles. | No promised unlimited capacity. Preserve the last valid save, surface failures and offer manual transfers without an account. Cloud sync is optional later. |
+| D125 | Support available yearly checkpoints, selected decision points, named manual checkpoints and independent branches under D94. | Bound automatic history by measured storage use. Permanent consequences allows crash recovery but disables voluntary rollback and branching. |
+| D126 | Offer Relaxed, Standard (default), Realistic, Challenging and Custom. Keep permanent consequences independent. | Record changes and respect fixed challenges. Reserve selected achievements for specified difficulty conditions. Separate sandbox records and retain the no-hints rule for secrets. |
+| D127 | Support optional sensitive-content filters and progressively expand free sandbox editing. | Offer a separate sandbox copy of an existing life. Defer community data packs until the core game is stable. |

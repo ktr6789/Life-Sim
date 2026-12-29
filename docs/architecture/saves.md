@@ -1,0 +1,10 @@
+# Saves, backups and offline support
+
+| Context Graph topic | Entry points | Responsibility |
+| --- | --- | --- |
+| @github-pages | [Worker](../../scripts/worker.js), [useUpdates](../../src/main.tsx) | Phone updates, offline installation and reloading older tabs. |
+| @backups | [Backups.tsx](../../src/Backups.tsx), [save.ts](../../src/save.ts) | Download only the current v3 life. Check the SHA-256 checksum and validate the snapshot before preview. Explicit confirmation uses the same revision-checked commit as gameplay. |
+
+- The IndexedDB schema stays at 1. Slot payload v3 adds `people`. `src/save.ts` upgrades both v1 and v2 snapshots, keeping names, friend trust, peer closeness and pending choices. It seeds missing family history and adds the original fair memory only for v1. A damaged current snapshot uses a valid backup with private content off. Unsupported versions or two invalid snapshots leave storage untouched. See `e2e/fixtures/` and `e2e/upgrade.pw.ts`.
+
+- Vite generates relative asset paths for the root and the Pages project subdirectory. The worker resolves its shell against the registration scope and bypasses the HTTP cache during installation so the HTML and scripts belong to the same release. When one tab activates a replacement worker, other controlled tabs offer a manual reload. A first install leaves the current page alone. The separately generated standalone file embeds assets and notices and skips worker registration.

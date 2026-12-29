@@ -1,0 +1,14 @@
+# Simulation, activities and birthdays
+
+| Context Graph topic | Entry points | Responsibility |
+| --- | --- | --- |
+| @activities | [ActivityProgress.tsx](../../src/ActivityProgress.tsx), [travel.ts](../../src/travel.ts), [groupDinner.ts](../../src/relationships/groupDinner.ts) | Dinner checks affordability on opening and confirmation. Its yearly marker leaves visits, dates and partner time unchanged. The second meal records the tradition independently of later choices. At retirement that tradition unlocks one hosted meal. The guest memory closes the invitation and supplies the recap. Travel rechecks the fare and energy when a choice is confirmed. The route memory supplies the postcard for Activities, People and Life story. The panel reads training progress and game payouts from the simulation. The panel remains informative when actions have been spent. |
+| @running | [running.ts](../../src/running.ts) | Tracks training and one community 5K in existing memories. The confirmed event consumes the annual run. The finish time is stored so later fitness changes cannot alter the retrospective. |
+
+## Commands and birthdays
+
+- `src/life.ts` exposes `start`, `act` and `actions`. A new life starts at birth. Only the age-18 shortcut uses the fixed recap. `advance` handles one birthday, including when a skip repeats it. A skip commits once and stops for a decision or retirement. Adults settle 12 months at the previous rate before birthdays. The prototype uses whole Australian dollars and yearly steps.
+
+- `src/childhood.ts` supplies milestones and choices through 17, sets the school stage and credits bakery wages on birthdays 16 and 17. `act` applies decisions and records selected IDs in `memories`. Later offers check those IDs, never the wording in the journal. Both ways of progressing an adult game project use `workOnGame`. Its first recorded release adds `friend:release`. The last birthday check, `playerFeedback`, waits until no earlier decision is pending and stops once any reply has been recorded.
+
+- Quiet savings entries carry `fromAge`, ending `age` and cumulative `saved`. Only adjacent summaries merge. An intervening story or action starts a new range. Cash changes in the yearly settlement, never when rendering the range.

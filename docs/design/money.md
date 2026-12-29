@@ -1,0 +1,11 @@
+# Money and household finances
+
+Show spendable cash, monthly surplus or shortfall and net worth at a glance. Expand to see assets, liabilities, transactions and trends. Purchases change cash immediately. Process recurring income, bills and repayments monthly even during long skips. Retain recent detail and annual summaries. Use local currencies with optional display conversion and inflation-adjusted comparisons. Shared economic cycles affect wages, prices, borrowing and investment opportunities.
+
+Fictional banks compete on rates, fees and services. Start with defaults. Let players name accounts, set targets, automate saving, investing, repayments and donations, and hire advisers. Keep business money distinct. Couples may pool funds, split costs equally or proportionally, or negotiate other arrangements. Partners manage their own money. Agree on major shared purchases. Family support can take the form of gifts, recurring help, private loans or equity.
+
+Lifestyle presets run from survival to extravagant. Allow category overrides, subscription management and optional lifestyle changes as income grows. Costs reflect dependants, maintenance, insurance, regional prices and unexpected events. Comfort, time saved and social opportunities matter differently to each person. Automate simplified regional taxes and retirement contributions. Show eligible benefits and allow applications.
+
+Use one framework for credit cards, mortgages, personal, student, vehicle, business and private loans, instalments, overdrafts and arrears. Evaluate credit history and affordability separately. Default to automatic minimum payments when affordable. Support early repayment, refinancing, consolidation and hardship requests. Pause before major consequences. Offer relevant choices such as negotiating rent, selling possessions, temporary housing or seeking help. Keep recovery possible after homelessness or bankruptcy.
+
+Estimate wealth rankings from prominent fortunes and wider distributions. Extreme wealth opens ownership, research, philanthropy and family office decisions alongside privacy and relationship pressures. Let players give everything away. In the recap distinguish earnings, business distributions, royalties, gifts, investment and property gains, losses, taxes, spending and donations.
