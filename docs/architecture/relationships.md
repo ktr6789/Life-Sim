@@ -8,7 +8,7 @@
 | @peer | [peer.ts](../../src/relationships/peer.ts) | Housewarming acquaintance, activities and invitations |
 | @romance | [romance.ts](../../src/relationships/romance.ts), [dates.ts](../../src/dates.ts) | Dating interest, dates, check-ins and breakups. endRelationship returns the shared studio to solo rent for either initiator. |
 | @romance | [commitment.ts](../../src/relationships/commitment.ts) | establishedCouple gates moving together, family planning and engagement. A missing start date permits plans from 20 without adding an anniversary. commitmentChoice opens two distinct decisions. |
-| @romance | [parenting.ts](../../src/relationships/parenting.ts) | childInfo derives one child from the arrival age, shared activities and care schedule in v3 memories. livingExpenses includes care until adulthood. Milestones stop skips without displacing a birthday choice. |
+| @romance | [parenting.ts](../../src/relationships/parenting.ts) | childInfo derives one child from v3 memories. For adoption the age offset keeps existing childhood milestones aligned. Sole parent status is independent of current dating. A pending application blocks a second family plan. livingExpenses includes care until adulthood. Milestones stop skips without displacing a birthday choice. |
 
 `src/people.ts` routes per-contact actions. `act` validates choices and applies energy and yearly limits. Commands, contact IDs and save payloads retain their original keys. Check `advance` for event priority before adding a birthday request.
 

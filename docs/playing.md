@@ -8,7 +8,9 @@ From 23, a close partner can share a studio with you for $1,650 a month if you h
 
 After a year together, before age 50, open **People → Partner → Talk about starting a family**. Resolve any outstanding promise to reconnect first. You can postpone for free or welcome one child next year. This works with adult content off. Find your child under **People**. Spend 20 energy once a year on stories or hands-on projects. Their interests influence what they choose at 18. You can keep spending time together as adults.
 
-Your share of child expenses is $350 per month until age 18. If you separate, you share care equally by default. In **People**, arrange weekdays with you for $550 a month or go back to equal care. You can change the schedule once a year. **Assets** and housing comparisons include these costs.
+From ages 23 to 59, if you have no child or pending arrival, open **People → Explore adoption**. Preparation takes 20 energy and one year. Return to People to review the match, wait or withdraw. Adopting a six-year-old or teenager takes 20 energy. Apply alone for $550 a month in care expenses or confirm with an established partner for $350 a month. A later relationship never adds a co-parent automatically.
+
+When raising a child together, your share of child expenses is $350 per month until age 18. If you separate, you share care equally by default. In **People**, arrange weekdays with you for $550 a month or go back to equal care. You can change the schedule once a year. **Assets** and housing comparisons include these costs.
 
 In some lives your workplace closes at 44. Transfer at the same pay or take six months’ pay and leave. Open **Work → Apply for work** to return at the same rank. In the first year you need 40 skill or 45 trust with your school friend. You can train before applying. Applications cost 20 energy and you get one attempt per year. From the following year you are guaranteed a place. Check Assets before spending a year without pay.
 

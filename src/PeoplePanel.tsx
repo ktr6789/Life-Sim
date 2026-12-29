@@ -3,7 +3,11 @@ import { ArrowRight } from "lucide-react";
 import { socialOptions } from "./people";
 import { companion, petActions } from "./pets";
 import { inbox } from "./relationships/inbox";
-import { childActions, childInfo } from "./relationships/parenting";
+import {
+  childActions,
+  childInfo,
+  adoptionActions,
+} from "./relationships/parenting";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
 import { partnerRole } from "./relationships/commitment";
@@ -77,6 +81,7 @@ export function PeoplePanel({ life, buttons }: Props) {
   };
   const child = childInfo(life);
   const family = childActions(life);
+  const adoption = adoptionActions(life);
   const mail = inbox(life);
   const animal = companion(life);
   if (!selected)
@@ -122,6 +127,7 @@ export function PeoplePanel({ life, buttons }: Props) {
             {buttons(["petTime", "rehome"], petActions(life))}
           </section>
         )}
+        {adoption.adopt && buttons(["adopt"], adoption)}
         {child && (
           <section className="contact-update">
             <strong>
@@ -132,11 +138,13 @@ export function PeoplePanel({ life, buttons }: Props) {
             </strong>
             {child.monthly > 0 && (
               <p>
-                {life.dating
-                  ? "Raising together"
-                  : child.primary
-                    ? "Weekdays with you"
-                    : "Equal care"}{" "}
+                {child.solo
+                  ? "Sole parent"
+                  : life.dating
+                    ? "Raising together"
+                    : child.primary
+                      ? "Weekdays with you"
+                      : "Equal care"}{" "}
                 · ${child.monthly} a month
               </p>
             )}

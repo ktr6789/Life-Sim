@@ -81,7 +81,10 @@ export function storyDetails(life: Life) {
     people.push({
       id: "child",
       title: "Child · " + child.name,
-      detail: `You welcomed ${child.name} at ${child.born} with ${life.people.peer.name}.`,
+      detail:
+        child.adoptedAt !== null
+          ? `You adopted ${child.name} at age ${child.adoptedAt}${child.solo ? "" : " with " + life.people.peer.name}.`
+          : `You welcomed ${child.name} at ${child.born} with ${life.people.peer.name}.`,
       memories,
     });
   }

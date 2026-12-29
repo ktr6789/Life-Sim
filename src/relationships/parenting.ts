@@ -5,6 +5,9 @@ import { clamp } from "./shared";
 const shared = 350;
 const schooldays = 550;
 const arrival = "child:arrival:";
+const application = "adopt:since:";
+const childName = (s: Life) => ["Kit", "Noor", "Ari"][s.seed % 3];
+const adoptionAge = (s: Life) => (s.seed % 2 === 0 ? 6 : 13);
 const later = { "child:later": "Decide later" };
 
 export function childInfo(s: Life) {
@@ -13,9 +16,12 @@ export function childInfo(s: Life) {
   const born = Number(key.slice(arrival.length));
   if (!Number.isInteger(born) || born < 1 || born > s.age + 1) return null;
   const age = s.age - born;
-  const name = ["Kit", "Noor", "Ari"][s.seed % 3];
+  const name = childName(s);
+  const solo = s.memories.includes("adopt:solo");
+  const adopted = solo || s.memories.includes("adopt:joint");
   const primary = s.memories.includes("child:schooldays");
-  const monthly = age < 0 || age >= 18 ? 0 : primary ? schooldays : shared;
+  const monthly =
+    age < 0 || age >= 18 ? 0 : primary || solo ? schooldays : shared;
   const stories = s.memories.filter((id) =>
     id.startsWith("child:stories:"),
   ).length;
@@ -28,12 +34,113 @@ export function childInfo(s: Life) {
       : projects > stories
         ? "a boatbuilding apprenticeship"
         : "a place studying marine biology";
-  return { name, age, born, monthly, primary, stories, projects, path };
+  return {
+    name,
+    age,
+    born,
+    monthly,
+    primary,
+    stories,
+    projects,
+    path,
+    solo,
+    adoptedAt: adopted ? born + adoptionAge(s) : null,
+  };
+}
+
+function appliedAt(s: Life) {
+  const key = s.memories.find((key) => key.startsWith(application));
+  return key ? Number(key.slice(application.length)) : null;
+}
+
+export function adoptionActions(s: Life): Record<string, string> {
+  if (
+    s.age < 23 ||
+    s.age >= s.end ||
+    s.used.includes("adopt") ||
+    s.choice ||
+    childInfo(s)
+  )
+    return {};
+  const applied = appliedAt(s);
+  if (applied !== null)
+    return {
+      adopt: s.age > applied ? "Review adoption match" : "Review application",
+    };
+  return s.age < 60 && s.energy >= 20 ? { adopt: "Explore adoption" } : {};
+}
+
+export function adoptionPlans(s: Life): Choice {
+  const applied = appliedAt(s);
+  const options: Record<string, string> = {};
+  if (applied === null)
+    return {
+      title: "Preparing to adopt",
+      text: `Take a year to attend workshops and prepare your home for a school-age child or teenager. You can apply on your own. Your monthly share would be $${schooldays} on your own or $${shared} together. You can withdraw before confirming.`,
+      options: {
+        "adopt:prepare": "Begin preparation (20 energy)",
+        "adopt:later": "Decide later",
+      },
+    };
+  const ready = s.age > applied;
+  const joint = establishedCouple(s) && !s.memories.includes("peer:promise");
+  if (ready && s.energy >= 20) {
+    options["adopt:solo"] = `Adopt on your own · $${schooldays}/mo`;
+    if (joint)
+      options["adopt:joint"] =
+        `Adopt with ${s.people.peer.name} · $${shared}/mo`;
+  }
+  return {
+    title: ready ? "A call from the agency" : "Preparing your home",
+    text: ready
+      ? `You've completed preparation. Your caseworker can introduce you to a ${adoptionAge(s)}-year-old. If you go ahead, you'll spend 20 energy on visits and settling in. Expenses start when they join your family and end at 18.` +
+        (joint ? ` ${s.people.peer.name} is ready to join you.` : "") +
+        (s.energy < 20 ? " Rest before going ahead." : "")
+      : "Your workshops are underway. Check People after your next birthday.",
+    options: {
+      ...options,
+      "adopt:later": "Keep application open",
+      "adopt:withdraw": "Withdraw application",
+    },
+  };
+}
+
+export function finishAdoption(s: Life, id: string) {
+  if (id === "adopt:later") return true;
+  if (!adoptionActions(s).adopt || !Object.hasOwn(adoptionPlans(s).options, id))
+    return false;
+  const note = (text: string) => s.log.push({ age: s.age, text });
+  if (id === "adopt:prepare") {
+    s.energy -= 20;
+    s.memories.push(application + s.age);
+    note(
+      "You began preparing to adopt. Check People after your next birthday.",
+    );
+    return true;
+  }
+  s.memories = s.memories.filter((key) => !key.startsWith(application));
+  if (id === "adopt:withdraw") {
+    s.used.push("adopt");
+    note("You withdrew your application and put the workshop notes away.");
+    return true;
+  }
+  s.energy -= 20;
+  const age = adoptionAge(s);
+  s.memories.push(arrival + (s.age - age), id);
+  const name = childName(s);
+  note(
+    `After months of visits, you adopted ${name}${id === "adopt:joint" ? " with " + s.people.peer.name : ""}. ` +
+      (age === 6
+        ? `On the first night, ${name} stuck glow-in-the-dark stars above the bed.`
+        : `${name} put a hand-drawn sign on the bedroom door. “Knock twice. Wait for an answer.”`),
+  );
+  return true;
 }
 
 export function canPlanFamily(s: Life) {
   return (
     establishedCouple(s) &&
+    appliedAt(s) === null &&
     s.age < 50 &&
     !s.memories.includes("peer:promise") &&
     !childInfo(s)
@@ -44,7 +151,7 @@ export function childActions(s: Life) {
   const options: Record<string, string> = {};
   const child = childInfo(s);
   if (!child || child.age < 0 || s.choice || s.age >= s.end) return options;
-  if (!s.dating && child.age < 18 && !s.used.includes("care"))
+  if (!child.solo && !s.dating && child.age < 18 && !s.used.includes("care"))
     options.care = "Arrange care with " + s.people.peer.name;
   if (s.energy >= 20 && !s.used.includes("child"))
     options.child = "Spend time with " + child.name;
@@ -140,6 +247,8 @@ export function finishFamily(s: Life, id: string) {
 }
 
 export function childMilestone(s: Life) {
+  if (appliedAt(s) === s.age - 1)
+    return "Your adoption preparation is complete. Open People to review the match when you're ready.";
   const child = childInfo(s);
   if (!child) return;
   const { age, name, path } = child;
