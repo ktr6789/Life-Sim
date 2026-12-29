@@ -16,6 +16,14 @@ export function storyDetails(life: Life) {
   const weekend = weekendMemory(life);
   if (weekend) work.push(weekend);
   work.push(...assignmentStories(life));
+  if (life.memories.includes("work:transfer"))
+    work.push("You transferred to another branch when your workplace closed.");
+  if (life.memories.includes("work:redundant"))
+    work.push(
+      life.memories.includes("work:rehired")
+        ? "After redundancy, you found another job at your former rank."
+        : "You left paid employment when your workplace closed.",
+    );
   if (life.memories.includes("mentor"))
     work.push(
       "You coached the next school fair organisers. They chose you as a referee for their first jobs.",

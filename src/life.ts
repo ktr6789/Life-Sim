@@ -174,7 +174,25 @@ export { retirementAge };
 const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20;
 
+const closureAge = 44;
+
+export function jobSearch(s: Life) {
+  if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
+  const [title, pay] = careers[s.track][s.rank];
+  const referral = s.people.friend.trust >= 45;
+  const ready = s.age > closureAge || s.skill >= 40 || referral;
+  const guidance = s.used.includes("apply")
+    ? "Another opening is guaranteed next year."
+    : ready
+      ? referral
+        ? `${s.people.friend.name} can recommend you for the opening.`
+        : "You meet the hiring requirements."
+      : "You need 40 skill or a friend with 45 trust this year. Next year the opening is guaranteed.";
+  return { ready, referral, guidance, title, pay };
+}
+
 export function nextRole(s: Life) {
+  if (jobSearch(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge) return null;
   const [title, pay] = next;
@@ -281,7 +299,10 @@ function recordSavings(s: Life, amount: number) {
     age: s.age,
     fromAge: previous?.fromAge ?? s.age,
     saved,
-    text: "You saved " + money(saved) + " after living costs.",
+    text:
+      saved < 0
+        ? `Living costs exceeded your income by ${money(-saved)}.`
+        : "You saved " + money(saved) + " after living costs.",
   });
 }
 export const projectSteps = 3;
@@ -467,6 +488,16 @@ function advance(s: Life) {
     const story = magazineOutcome(s);
     if (story) note(s, story);
   }
+  if (s.age === closureAge && s.seed % 4 === 1 && !s.choice) {
+    s.choice = {
+      title: "The last shift",
+      text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year at your current home costs ${money(12 * cost(s))}.`,
+      options: {
+        transfer: "Transfer · keep " + money(s.pay) + " a month",
+        redundancy: "Take " + money(6 * s.pay) + " and leave",
+      },
+    };
+  }
   if (!s.choice)
     s.choice =
       familyRequest(s) ??
@@ -480,6 +511,7 @@ function advance(s: Life) {
 }
 export function canSkipYears(s: Life) {
   return (
+    !jobSearch(s) &&
     !s.choice &&
     !s.memories.includes("peer:promise") &&
     s.age >= 28 &&
@@ -524,6 +556,27 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id === "transfer") {
+      note(
+        s,
+        "You packed your mug on Friday. On Monday you found a shelf for it at the new branch.",
+      );
+      s.memories.push("work:transfer");
+      return s;
+    }
+    if (id === "redundancy") {
+      const payout = 6 * s.pay;
+      s.cash += payout;
+      s.pay = 0;
+      s.job = "Unemployed";
+      s.memories = s.memories.filter((key) => key !== "review:pending");
+      s.memories.push("work:redundant");
+      note(
+        s,
+        `Your workplace closed. You took ${money(payout)} in redundancy pay. Apply through Work when you're ready.`,
+      );
+      return s;
+    }
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
@@ -853,6 +906,21 @@ export function act(prev: Life, id: string): Life {
             options: { sex: "Have sex", wait: "Just spend time together" },
           };
         break;
+      case "apply": {
+        const search = jobSearch(s)!;
+        if (!search.ready) {
+          note(
+            s,
+            "The job went to someone with more experience. The next intake opens next year.",
+          );
+          break;
+        }
+        if (search.referral)
+          note(s, `${s.people.friend.name} put in a good word for you.`);
+        s.memories.push("work:rehired");
+        appoint(s);
+        break;
+      }
       case "practice":
         s.skill = trainedSkill(s.skill, id);
         note(s, "You took a short course. Your work skills improved.");
@@ -913,7 +981,8 @@ export function actions(s: Life) {
   if (s.age >= 18 && s.age < retirementAge) {
     const offer = weekendOffer(s);
     if (offer) options.weekend = offer.title;
-    if (assignmentOffer(s, retirementAge))
+    if (jobSearch(s)) options.apply = "Apply for work";
+    else if (assignmentOffer(s, retirementAge))
       options.assignment = "Lead an assignment";
     if (s.skill < 100) options.practice = "Take a course";
     const role = nextRole(s);

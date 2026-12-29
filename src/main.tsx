@@ -23,6 +23,7 @@ import {
   display,
   money,
   nextRole,
+  jobSearch,
   retirementAge,
   careerPath,
   start,
@@ -209,6 +210,20 @@ function WorkOutlook({ life }: { life: Life }) {
       </>
     );
   }
+  const search = jobSearch(life);
+  if (search)
+    return (
+      <section className="contact-update">
+        <strong>
+          {search.title} · {money(search.pay)} a month
+        </strong>
+        <p>{search.guidance}</p>
+        <p>
+          Applying takes 20 energy. A year without work costs{" "}
+          {money(12 * cost(life))} at home.
+        </p>
+      </section>
+    );
   const role = nextRole(life);
   if (!role) return <p>You reached the top role in this career.</p>;
   const reviewed = life.used.includes("raise");
@@ -646,7 +661,7 @@ function App() {
                     {s.home} · {money(cost(s))} monthly costs
                   </p>
                   <p>Income · {money(s.pay)} per month</p>
-                  {s.pay > 0 && (
+                  {(s.pay > 0 || jobSearch(s)) && (
                     <p className="contact-update">
                       {balanceLabel(monthlyBalance(s))}
                       <br />
@@ -685,7 +700,13 @@ function App() {
               </p>
               <WorkOutlook life={s} />
               {s.age < retirementAge &&
-                buttons(["assignment", "practice", "raise", "weekend"])}
+                buttons([
+                  "apply",
+                  "assignment",
+                  "practice",
+                  "raise",
+                  "weekend",
+                ])}
               {options.returnWork && buttons(["returnWork"])}
             </>
           )}
