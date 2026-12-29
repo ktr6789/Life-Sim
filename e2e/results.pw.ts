@@ -22,7 +22,12 @@ test("save a focus offline and earn an early engineering qualification", async (
   await click("Start school at 5", "Decide", "Draw a treasure map together");
   await years(5, 9);
   await click("Decide", /Share the job/);
-  await years(9, 12);
+  await years(9, 10);
+  await click("School", "Study after class");
+  await expect(page.getByRole("main")).toContainText("tricky bits");
+  await click("School", "Compare high schools", /Tern Point/);
+  await expect(page.getByRole("main")).toContainText("accepted a place");
+  await years(10, 12);
   await click(
     "Decide",
     "Make games in coding club",
@@ -39,7 +44,21 @@ test("save a focus offline and earn an early engineering qualification", async (
     true,
   );
   await button("Focus on Computing").press("Enter");
-  await years(12, 15);
+  await expect(page.getByRole("main")).toContainText("as your main subject");
+  await click("School", "Class project");
+  await expect(button(/Share the project with Inez/)).toBeVisible();
+  await page.reload();
+  await button("Decide").press("Enter");
+  await expect(button("Close")).toBeFocused();
+  await button(/Share the project with Inez/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("talking bus map");
+  await years(12, 13);
+  await click("People", "Class project", /Rehearse with/);
+  await expect(page.getByRole("main")).toContainText("pirate");
+  await years(13, 14);
+  await click("School", "Class project", "Enter the showcase");
+  await expect(page.getByRole("main")).toContainText("first place");
+  await years(14, 15);
   await click("Decide", /Work at the bakery/);
   await years(15, 17);
   await click("Decide", "Show your game");

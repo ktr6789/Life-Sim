@@ -51,6 +51,14 @@ it("keeps a former spouse's memories, childcare and will separate after a new ma
   );
   expect(storySnapshot(next).text).toContain("You divorced");
   expect(storySnapshot(next).text).toContain("10 years together");
+  expect(storySnapshot(next).text).toContain("at 66 with " + original);
+  const adopted = structuredClone(next);
+  adopted.memories = adopted.memories.filter(
+    (key) => !key.startsWith("child:arrival:"),
+  );
+  adopted.memories.push("child:arrival:31");
+  adopted.memories.push("adopt:joint");
+  expect(storySnapshot(adopted).text).toContain("at age 44 with " + original);
   expect(beneficiary(run(next, "will", "will:partner"))).toBe("Ren");
   next.end = 90;
   next.age = next.end;

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { businessEquity } from "./business";
 import { repayment } from "./university";
+import { campus } from "./secondary";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -370,6 +371,8 @@ function App() {
             id === "repayTuition" ||
             id.startsWith("uni:") ||
             id === "subjects" ||
+            id === "schools" ||
+            id === "classmates" ||
             id.startsWith("case:") ||
             id.startsWith("film:") ||
             id.startsWith("civic:") ||
@@ -405,6 +408,7 @@ function App() {
     }
   }
   const options = actions(s);
+  const highSchool = campus(s);
   const mailCount = Object.keys(options).filter((id) =>
     id.startsWith("mail:"),
   ).length;
@@ -964,7 +968,12 @@ function App() {
                 </p>
                 <p>Skills {s.skill}/100</p>
                 {s.age >= 12 && <p>{schoolSummary(s)}</p>}
-                {buttons(["study", "subjects"])}
+                {highSchool && (
+                  <p>
+                    {highSchool.name} · {highSchool.focus}
+                  </p>
+                )}
+                {buttons(["schools", "classmates", "study", "subjects"])}
               </>
             ))}
           {panel === "Work" && (

@@ -8,6 +8,7 @@ import { weekendMemory } from "./weekendWork";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
 import { degreeStory } from "./university";
+import { classStory } from "./secondary";
 import { childInfo } from "./relationships/parenting";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
@@ -172,6 +173,8 @@ export function storyDetails(life: Life) {
       ),
     });
   }
+  const classmate = classStory(life);
+  if (classmate) people.push(classmate);
   const sibling = siblingStory(life);
   if (sibling) people.push(sibling);
   const child = childInfo(life);
@@ -191,8 +194,8 @@ export function storyDetails(life: Life) {
       title: "Child · " + child.name,
       detail:
         child.adoptedAt !== null
-          ? `You adopted ${child.name} at age ${child.adoptedAt}${child.solo ? "" : " with " + life.people.peer.name}.`
-          : `You welcomed ${child.name} at ${child.born} with ${life.people.peer.name}.`,
+          ? `You adopted ${child.name} at age ${child.adoptedAt}${child.solo ? "" : " with " + coParent(life).name}.`
+          : `You welcomed ${child.name} at ${child.born} with ${coParent(life).name}.`,
       memories,
     });
   }

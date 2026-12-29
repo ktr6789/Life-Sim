@@ -1,5 +1,6 @@
 import type { Life, Choice } from "./life";
 import { clamp, money } from "./relationships/shared";
+import { campus } from "./secondary";
 const subjects = {
   tech: "Computing",
   trade: "Design and technology",
@@ -76,8 +77,11 @@ export function schoolResults(s: Life) {
   const r = marks(s);
   s.report = r;
   const revision = s.used.includes("study") ? 2 : 0;
+  const bonus = campus(s)?.subject;
   for (const key of keys)
-    r[key] = clamp(r[key] + revision + (key === r.focus ? 4 : 0));
+    r[key] = clamp(
+      r[key] + revision + (key === r.focus ? 4 : 0) + (key === bonus ? 2 : 0),
+    );
   if (s.age === 17) {
     if (s.memories.includes("coding")) r.tech = clamp(r.tech + 5);
     if (s.memories.includes("shifts")) r.food = clamp(r.food + 5);

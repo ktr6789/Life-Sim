@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { socialOptions } from "./people";
+import { classAction, classStory } from "./secondary";
 import { connectionActions, coParent } from "./relationships/connections";
 import { siblingInfo, siblingActions } from "./relationships/siblings";
 import { companion, petActions } from "./pets";
@@ -87,6 +88,8 @@ export function PeoplePanel({ life, buttons }: Props) {
   const family = childActions(life);
   const adoption = adoptionActions(life);
   const mail = inbox(life);
+  const schoolmate = classStory(life);
+  const project = classAction(life);
   const introductions = connectionActions(life);
   const animal = companion(life);
   if (!selected)
@@ -122,6 +125,16 @@ export function PeoplePanel({ life, buttons }: Props) {
           ))}
         {Object.keys(introductions).length > 0 &&
           buttons(Object.keys(introductions), introductions)}
+        {schoolmate && (
+          <section className="contact-update">
+            <strong>{schoolmate.title}</strong>
+            <p>{schoolmate.detail}</p>
+            {schoolmate.memories.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            {project && buttons(["classmates"], { classmates: project })}
+          </section>
+        )}
         {sibling && (
           <section className="contact-update">
             <strong>

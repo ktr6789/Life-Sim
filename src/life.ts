@@ -1,5 +1,14 @@
 import { schoolYear } from "./childhood";
 import {
+  classAction,
+  classPlan,
+  classReference,
+  comparingSchools,
+  schoolPlan,
+  schoolProject,
+  enrolSchool,
+} from "./secondary";
+import {
   type Workload,
   canSchedule,
   income,
@@ -383,7 +392,7 @@ export function jobSearch(s: Life) {
       ? "The workshop supervisor"
       : s.people.friend.trust >= 45
         ? s.people.friend.name
-        : closeSibling(s);
+        : (closeSibling(s) ?? classReference(s));
   const referral = !!referrer;
   const release = s.incident?.releaseAge;
   const lostAt =
@@ -944,6 +953,8 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
     if (id.startsWith("hours:")) return setHours(s, id) ? s : prev;
+    if (id.startsWith("campus:")) return enrolSchool(s, id) ? s : prev;
+    if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
       return attend(s, id, prev.choice.degreeTrack, appoint) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
@@ -1286,6 +1297,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "schools" || id === "classmates") {
+      s.choice = id === "schools" ? schoolPlan(s) : classPlan(s);
+      return s;
+    }
     if (id === "introductions") {
       s.choice = browse(s);
       return s;
@@ -1528,6 +1543,9 @@ export function actions(s: Life) {
   if (s.choice || s.age >= s.end) return options;
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, childActions(s));
+  if (comparingSchools(s)) options.schools = "Compare high schools";
+  const project = classAction(s);
+  if (project) options.classmates = project;
   Object.assign(options, connectionActions(s));
   Object.assign(options, adoptionActions(s));
   Object.assign(options, inbox(s));
