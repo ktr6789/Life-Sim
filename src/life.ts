@@ -54,6 +54,14 @@ import {
   tradeYear,
 } from "./business";
 import { weekendOffer, finishWeekend } from "./weekendWork";
+import {
+  civicAction,
+  civicPlan,
+  councilYear,
+  pendingBudget,
+  type Civic,
+  type Policy,
+} from "./publicLife";
 import { canSign, footballPlan, playFootball, type Football } from "./football";
 import { relocation, changeCity, localPay } from "./relocation";
 import {
@@ -125,6 +133,7 @@ import {
 } from "./relationships/friendship";
 
 export type Choice = {
+  campaign?: "run" | Policy;
   message?: string;
   title: string;
   text: string;
@@ -137,6 +146,7 @@ export type Life = {
   mortgage?: number;
   portfolio?: Portfolio;
   football?: Football;
+  civic?: Civic;
   seed: number;
   name: string;
   age: number;
@@ -559,6 +569,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
   s.fitness = clamp(s.fitness - 1);
+  councilYear(s);
   s.used = [];
   if (s.age === s.end) {
     note(s, "You died peacefully in " + city(s) + " at " + s.age + ".");
@@ -714,6 +725,7 @@ function advance(s: Life, housingConfirmed = false) {
 }
 export function canSkipYears(s: Life) {
   return (
+    !pendingBudget(s) &&
     !s.business &&
     !jobSearch(s) &&
     !s.choice &&
@@ -775,6 +787,8 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("civic:"))
+      return civicAction(s, id, prev.choice.campaign) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
     if (id.startsWith("city:"))
       return changeCity(s, id, otherExpenses(s)) ? s : prev;
@@ -1108,6 +1122,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "publicLife") {
+      s.choice = civicPlan(s);
+      return s;
+    }
     if (id === "football") {
       s.choice = footballPlan(s);
       return s;
@@ -1304,6 +1322,10 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (s.age >= 18)
+    options.publicLife = pendingBudget(s)
+      ? "Public life · Council grant"
+      : "Public life";
   if (canSign(s)) options.football = "Play local football";
   if (s.age >= 24) options.relocate = "Compare cities";
   if (s.age >= 18) options.invest = "Investments";

@@ -53,6 +53,10 @@ Relocation between Sydney and Newcastle now changes pay, rent, family life and b
 2. Add products, competitors, co-founders, financing and delegation. Verify that dilution and losing a management role preserve the correct ownership.
 3. Extend to franchises, acquisitions, international groups and listings. Check phone performance as staff and subsidiaries grow. Keep the flagship ambition separate from M1.
 
+## First M4 systems
+
+Public life gives adult players one local sponsorship opportunity after gaining recognition. Independent council candidates can lose, try again after four years, or win and allocate a grant. Leaving the city ends a term.
+
 ## Proposed sports sequence within and beyond M4
 
 1. Playable in Activities. A local six-match season covers contracts, training, selection, injuries and career totals. Tests compare balanced match choices with a season skip.

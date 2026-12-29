@@ -349,6 +349,8 @@ function App() {
             id === "property" ||
             id === "relocate" ||
             id === "football" ||
+            id === "publicLife" ||
+            id.startsWith("civic:") ||
             id.startsWith("kick:") ||
             id === "invest" ||
             id.startsWith("trade:") ||
@@ -895,6 +897,7 @@ function App() {
               "game",
               "shelter",
               "football",
+              "publicLife",
             ])}
           {panel === "Activities" && s.football && <p>{footballStory(s)}</p>}
           {panel === "Activities" &&

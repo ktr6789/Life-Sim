@@ -8,6 +8,7 @@ import {
 } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
 import { childInfo } from "./relationships/parenting";
+import { inOffice } from "./publicLife";
 
 const movingCost = 3000;
 function adjustment(s: Life, place: string) {
@@ -72,6 +73,7 @@ export function relocation(s: Life, otherCosts: number): Choice {
         ? "Your child will need time to settle in (−5 mood). "
         : "") +
       (s.business ? "Tideway will need new local clients. " : "") +
+      (inOffice(s) ? "Moving ends your council term. " : "") +
       reason,
     options,
   };
@@ -81,6 +83,7 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
     return false;
   if (id === "city:back") return true;
   const { place, home, pay } = offer(s);
+  if (inOffice(s) && s.civic) s.civic.resigned = true;
   s.cash -= movingCost;
   s.energy -= 20;
   s.used.push("move");
