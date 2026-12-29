@@ -1,6 +1,6 @@
 # Life Sim roadmap
 
-**Current phase - M0, playable prototype.** One Sydney life is playable from birth. Optional moves after age 23 reuse the family, studio and shared flat options. Offline backup downloads and confirmed restores work for individual lives. Finished life summaries covering work, home and relationships can be saved in a searchable local archive. Most M1 systems and the first optional M2 ambitions are playable. Physical phone review remains open.
+**Current phase - M0, playable prototype.** One Sydney life is playable from birth. Optional moves after age 23 reuse the family, studio and shared flat options. Offline backup downloads and confirmed restores work for individual lives. Finished life summaries covering work, home and relationships can be saved in a searchable local archive. Most M1 systems, optional M2 ambitions and pets are playable. Physical phone review remains open.
 
 | Stage | Scope | How to tell it is ready |
 | --- | --- | --- |
@@ -32,6 +32,8 @@ People includes a small inbox for unsolicited offers and favours. Couples can sh
 ## Early M2 systems
 
 Activities offers a games festival, a running club and a community workshop. Players can change or drop ambitions, use previous accomplishments and choose a small or public event. The life story includes outcomes and unfinished plans.
+
+Adults can adopt cats and dogs, pay for care and share time with friends or family. Quiet skips stop for a pet loss. Rehoming keeps past companions in the story.
 
 ## Proposed business sequence within and beyond M3
 

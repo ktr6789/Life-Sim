@@ -1,4 +1,5 @@
 import Dexie from "dexie";
+import { validPets } from "./pets";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
 import { storySnapshot, storyVersion } from "./story";
@@ -69,6 +70,7 @@ function valid(s: Life | null): s is Life {
       ([k, v]) => typeof s[k as keyof Life] === typeof v,
     ) &&
     Array.isArray(s.used) &&
+    validPets(s) &&
     contacts.every((id) => {
       const person = s.people?.[id];
       return (

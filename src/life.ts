@@ -1,5 +1,14 @@
 import { schoolYear } from "./childhood";
 import {
+  type Pet,
+  companion,
+  petActions,
+  petChoice,
+  finishPet,
+  petBirthday,
+  petLoss,
+} from "./pets";
+import {
   ambitionChoice,
   ambitionOptions,
   ambitionYear,
@@ -89,6 +98,7 @@ export type Choice = {
   options: Record<string, string>;
 };
 export type Life = {
+  pets?: Pet[];
   seed: number;
   name: string;
   age: number;
@@ -268,7 +278,10 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
   s.age < 18 ? 0 : livingCosts[housing];
 
 export const livingExpenses = (s: Life, housing?: Housing) =>
-  cost(s, housing) + (childInfo(s)?.monthly ?? 0) + (supportPlan(s)?.cost ?? 0);
+  cost(s, housing) +
+  (childInfo(s)?.monthly ?? 0) +
+  (supportPlan(s)?.cost ?? 0) +
+  (companion(s)?.monthly ?? 0);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
   s.pay - livingExpenses(s, housing);
@@ -526,6 +539,7 @@ function advance(s: Life, housingConfirmed = false) {
   familyBirthday(s);
   inboxFollowUp(s);
   ambitionYear(s);
+  petBirthday(s);
   const milestone = childMilestone(s);
   if (milestone) note(s, milestone);
   if (s.age === 19)
@@ -670,7 +684,8 @@ export function act(prev: Life, id: string): Life {
       s.age !== retirementAge &&
       canSkipYears(s) &&
       !anniversary(s) &&
-      !childMilestone(s)
+      !childMilestone(s) &&
+      !petLoss(s)
     );
     return s;
   }
@@ -680,6 +695,7 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("pet:")) return finishPet(s, id) ? s : prev;
     if (id.startsWith("aim:")) return finishAmbition(s, id) ? s : prev;
     if (
       id.startsWith("support:") ||
@@ -1003,6 +1019,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "petTime" || id === "shelter" || id === "rehome") {
+      s.choice = petChoice(s, id);
+      return s;
+    }
     if (id === "ambition" || id === "launch") {
       s.choice = ambitionChoice(s, id);
       return s;
@@ -1165,6 +1185,7 @@ export function actions(s: Life) {
   Object.assign(options, inbox(s));
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
+  Object.assign(options, petActions(s));
   if (s.age < 5 || s.energy < 20) return options;
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";

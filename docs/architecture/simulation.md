@@ -5,6 +5,10 @@
 | @activities | [ActivityProgress.tsx](../../src/ActivityProgress.tsx), [travel.ts](../../src/travel.ts), [groupDinner.ts](../../src/relationships/groupDinner.ts) | Dinner checks affordability on opening and confirmation. Its yearly marker leaves visits, dates and partner time unchanged. The second meal records the tradition independently of later choices. At retirement that tradition unlocks one hosted meal. The guest memory closes the invitation and supplies the recap. Travel rechecks the fare and energy when a choice is confirmed. The route memory supplies the postcard for Activities, People and Life story. The panel reads training progress and game payouts from the simulation. The panel remains informative when actions have been spent. |
 | @running | [running.ts](../../src/running.ts) | Tracks training and one community 5K in existing memories. The confirmed event consumes the annual run. The finish time is stored so later fitness changes cannot alter the retrospective. |
 
+## Pets
+
+[pets.ts](../../src/pets.ts) validates an optional pets array on v3 saves. The adoption age identifies a companion. Records cannot overlap. The final record supplies current care expenses until rehoming or loss. The story uses all records. Older lives without pets need no migration.
+
 ## Personal ambitions
 
 [ambitions.ts](../../src/ambitions.ts) checks existing game, dinner, race, assignment and retirement memories for eligibility. Only the chosen goal, completed event and public follow-up need their own v3 memories. ActivityProgress reads the same requirements that gate launch.

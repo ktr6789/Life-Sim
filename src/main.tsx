@@ -43,6 +43,7 @@ import { ActivityProgress } from "./ActivityProgress";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
 import { childInfo } from "./relationships/parenting";
+import { companion } from "./pets";
 import { beneficiary, supportPlan } from "./laterLife";
 import { promiseReminder } from "./contactHistory";
 import "./style.css";
@@ -329,6 +330,7 @@ function App() {
         open(
           (panel === "People" ||
             id === "move" ||
+            id === "shelter" ||
             id === "will" ||
             id === "ambition" ||
             id === "launch" ||
@@ -358,6 +360,7 @@ function App() {
     id.startsWith("mail:"),
   ).length;
   const careCost = childInfo(s)?.monthly ?? 0;
+  const pet = companion(s);
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
@@ -713,6 +716,11 @@ function App() {
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(s.pay)} per month</p>
+                  {pet && (
+                    <p>
+                      Care for {pet.name} · {money(pet.monthly)} per month
+                    </p>
+                  )}
                   {support && !ended && (
                     <p>
                       Home support · {money(support.cost)} per month ·{" "}
@@ -787,7 +795,7 @@ function App() {
           )}
           {!early &&
             panel === "Activities" &&
-            buttons(["trip", "groupDinner", "fiveK", "run", "game"])}
+            buttons(["trip", "groupDinner", "fiveK", "run", "game", "shelter"])}
           {panel === "Activities" &&
             options.ambition &&
             buttons(["launch", "ambition"])}

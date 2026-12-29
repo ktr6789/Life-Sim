@@ -9,6 +9,7 @@ import { retirementStory } from "./retirementWork";
 import { childInfo } from "./relationships/parenting";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
+import { petStories } from "./pets";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
@@ -90,6 +91,7 @@ export function storyDetails(life: Life) {
     school: magazineOutcome(life),
     race: raceMemory(life),
     ambitions: ambitionStories(life),
+    pets: petStories(life),
     work,
     people,
   };
@@ -105,6 +107,7 @@ export function storySnapshot(life: Life) {
     "",
     "Work and home",
     ...story.work,
+    ...(story.pets.length ? ["", "Pets", ...story.pets] : []),
     ...(story.ambitions.length
       ? ["", "Personal ambitions", ...story.ambitions]
       : []),
