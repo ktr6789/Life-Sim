@@ -364,6 +364,8 @@ function App() {
             id === "football" ||
             id === "publicLife" ||
             id === "film" ||
+            id === "social" ||
+            id.startsWith("feed:") ||
             id === "music" ||
             id.startsWith("song:") ||
             id === "incident" ||
@@ -1037,6 +1039,7 @@ function App() {
               "publicLife",
               "film",
               "music",
+              "social",
               "incident",
               "rebuild",
               "health",

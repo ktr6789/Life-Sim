@@ -53,6 +53,7 @@ function profile(s: Life) {
             Math.floor(s.studio.followers / 500),
         )
       : 0) +
+    Math.floor((s.channel?.followers ?? 0) / 300) +
     (s.football?.seasons ?? 0) +
     (s.music?.catalogue.length ? 1 + Math.floor(s.music.fans / 500) : 0) +
     (s.football?.nationalSeasons ?? 0) * 2 +

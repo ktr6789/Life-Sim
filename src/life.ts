@@ -1,3 +1,10 @@
+import {
+  type Composer,
+  type Channel,
+  socialAction,
+  socialPlan,
+  socialYear,
+} from "./social";
 import { schoolYear } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
@@ -244,6 +251,7 @@ import {
 } from "./relationships/friendship";
 
 export type Choice = {
+  composer?: Composer;
   musicPage?: number;
   rentalId?: number;
   rentalPage?: number;
@@ -265,6 +273,7 @@ export type Life = {
   football?: Football;
   civic?: Civic;
   studio?: Studio;
+  channel?: Channel;
   music?: Music;
   incident?: Incident;
   degree?: Degree;
@@ -712,6 +721,7 @@ function advance(s: Life, housingConfirmed = false) {
   siblingYear(s);
   filmYear(s);
   musicYear(s);
+  socialYear(s);
   advanceLoan(s);
   tuitionYear(s);
   const invested = investYear(s, 12 * net);
@@ -984,6 +994,8 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("film:"))
       return filmAction(s, id, prev.choice.subject) ? s : prev;
+    if (id.startsWith("feed:"))
+      return socialAction(s, id, prev.choice.composer) ? s : prev;
     if (id.startsWith("song:"))
       return perform(s, id, prev.choice.musicPage) ? s : prev;
     if (id.startsWith("civic:"))
@@ -1369,6 +1381,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = casePlan(s);
       return s;
     }
+    if (id === "social") {
+      s.choice = socialPlan(s);
+      return s;
+    }
     if (id === "music") {
       s.choice = musicPlan(s);
       return s;
@@ -1604,6 +1620,7 @@ export function actions(s: Life) {
       : "Community fundraiser";
   if (s.age >= 18)
     options.film = s.studio?.cut ? "Release your short" : "Short films";
+  if (s.age >= 13) options.social = "Social media";
   if (s.age >= 18) options.music = "Music career";
   if (s.age >= 18)
     options.publicLife = pendingBudget(s)
