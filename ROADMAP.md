@@ -19,7 +19,9 @@
 
 **First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. Childhood includes family permission, pocket money, advice, secrets and apologies. At 38 a parent asks for help recording family stories. A promise brings a deadline at 40 and can change trust and later memories. Partners can start a family and share care after separation. Child expenses affect housing choices. The game is available on GitHub Pages.
 
-**Remaining work includes** autonomous contact, relationship and housing alternatives and more varied stories. The list below describes the whole target.
+People includes a small inbox for unsolicited offers and favours.
+
+**Remaining work includes** relationship and housing alternatives and more varied stories. The list below describes the whole target.
 
 - One city, random and custom starts, two school stages, one degree and one apprenticeship.
 - Three job ladders of three ranks each in hospitality, trades and technology. Verify that promotion changes both pay and at least one responsibility. Include job loss, reapplication and retirement.

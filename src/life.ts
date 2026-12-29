@@ -1,5 +1,11 @@
 import { schoolYear } from "./childhood";
 import {
+  inbox,
+  inboxFollowUp,
+  readMessage,
+  reply,
+} from "./relationships/inbox";
+import {
   childActions,
   childInfo,
   childMilestone,
@@ -56,6 +62,7 @@ import {
 } from "./relationships/friendship";
 
 export type Choice = {
+  message?: string;
   title: string;
   text: string;
   options: Record<string, string>;
@@ -489,6 +496,7 @@ function advance(s: Life, housingConfirmed = false) {
   }
   if (s.age > retirementAge) mentorReply(s);
   familyBirthday(s);
+  inboxFollowUp(s);
   const milestone = childMilestone(s);
   if (milestone) note(s, milestone);
   if (s.age === 19)
@@ -642,6 +650,8 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (prev.choice.message && id.startsWith("reply:"))
+      return reply(s, prev.choice.message, id) ? s : prev;
     if (prev.choice.options.reviewBudget) {
       if (id === "reviewBudget") return s;
       if (!Object.hasOwn(housingReview(s)?.options ?? {}, id)) return prev;
@@ -950,6 +960,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id.startsWith("mail:")) {
+      s.choice = readMessage(s, id);
+      return s;
+    }
     if (id === "family" || id === "child" || id === "care") {
       s.choice = familyPlans(s, id);
       return s;
@@ -1093,6 +1107,7 @@ export function actions(s: Life) {
   if (s.choice || s.age >= s.end) return options;
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, childActions(s));
+  Object.assign(options, inbox(s));
   if (s.age < 5 || s.energy < 20) return options;
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { socialOptions } from "./people";
+import { inbox } from "./relationships/inbox";
 import { childActions, childInfo } from "./relationships/parenting";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
@@ -70,9 +71,16 @@ export function PeoplePanel({ life, buttons }: Props) {
   };
   const child = childInfo(life);
   const family = childActions(life);
+  const mail = inbox(life);
   if (!selected)
     return (
       <>
+        {Object.keys(mail).length > 0 && (
+          <section className="contact-update">
+            <strong>Inbox</strong>
+            {buttons(Object.keys(mail), mail)}
+          </section>
+        )}
         {contacts
           .filter((id) => known(life, id))
           .map((id) => (

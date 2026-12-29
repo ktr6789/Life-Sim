@@ -349,6 +349,9 @@ function App() {
     }
   }
   const options = actions(s);
+  const mailCount = Object.keys(options).filter((id) =>
+    id.startsWith("mail:"),
+  ).length;
   const careCost = childInfo(s)?.monthly ?? 0;
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
@@ -518,8 +521,19 @@ function App() {
             {child ? "School" : "Work"}
           </button>
         )}
-        <button onClick={() => open("People")}>
+        <button
+          onClick={() => open("People")}
+          className="people-button"
+          aria-description={
+            mailCount ? `${mailCount} pending in Inbox` : undefined
+          }
+        >
           <UsersRound />
+          {mailCount > 0 && (
+            <span className="mail-count" aria-hidden="true">
+              {mailCount}
+            </span>
+          )}
           People
         </button>
         <button

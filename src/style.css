@@ -179,6 +179,25 @@ p {
   color: var(--ink);
   padding-inline: 0;
 }
+.people-button {
+  position: relative;
+}
+.mail-count {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 6px);
+  background: var(--ink);
+  color: white;
+  border-radius: 50%;
+  min-width: 1.4em;
+  line-height: 1.4;
+  font-size: 12px;
+}
+@media (max-height: 490px) {
+  .mail-count {
+    position: static;
+  }
+}
 .early button:first-of-type,
 .decision button,
 .age {

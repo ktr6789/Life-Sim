@@ -39,6 +39,8 @@ export function contactUpdate(s: Life, id: Contact) {
 }
 
 const friendStories: Record<string, string> = {
+  "mail:lead": "You rehearsed an interview after your workplace closed.",
+  "mail:library": "You opened a lending library by the ferry stop.",
   "dinner:guest": "Your friends hosted a retirement dinner for you.",
   "dinner:first": "You brought two friends together for dinner.",
   lendRent: "You lent your friend the rent for a temporary room.",
@@ -93,6 +95,7 @@ const friendStories: Record<string, string> = {
 };
 
 const peerStories: Record<string, string> = {
+  "mail:rest": "You got a quiet afternoon while your co-parent took over.",
   "dinner:quiz":
     "Your dinner tradition was a quiz with a ban on sea creatures.",
   "dinner:photos":
@@ -118,6 +121,8 @@ const peerStories: Record<string, string> = {
 export function sharedMemories(s: Life, id: Contact) {
   if (id === "mum" || id === "dad") {
     const stories = [];
+    if (s.memories.includes(id + ":matched"))
+      stories.push("Your first $200 in savings was matched.");
     if (s.memories.includes(id + ":boats"))
       stories.push("You raced paper boats down the gutter.");
     if (s.memories.includes(id + ":presentation"))

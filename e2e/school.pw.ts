@@ -188,10 +188,31 @@ test("a single parent stays the only parent through an offline quick start", asy
   await button("Skip to 18").click();
   await button("Choose your path").click();
   await button("Train as an electrician").click();
+  await expect(button(/Jo 18 .*Apprentice electrician/)).toBeVisible();
   await page.reload();
   await button("People").click();
   await expect(button(/Dad/)).toBeVisible();
   await expect(button(/Mum/)).toHaveCount(0);
   await button(/Dad/).press("Enter");
   await expect(button("Ask for career advice")).toBeVisible();
+  await button(/All people/).click();
+  await button("Your first pay").press("Enter");
+  await expect(button("Reply later")).toBeVisible();
+  await page.reload();
+  await button("Decide").press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("Dad writes");
+  await button("Reply later").click();
+  await expect(button("People")).toHaveAccessibleDescription(
+    "1 pending in Inbox",
+  );
+  await button("People").click();
+  await button("Your first pay").click();
+  await button("Set aside $200").click();
+  await expect(page.getByRole("main")).toContainText("envelope");
+  await button("Age +1").click();
+  await expect(page.getByRole("main")).toContainText(
+    "Dad matched your savings",
+  );
+  await button("People").click();
+  await expect(button("Your first pay")).toHaveCount(0);
 });
