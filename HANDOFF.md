@@ -10,7 +10,7 @@ Follow [AGENTS.md](AGENTS.md) for the D134 and D136 workflow. D130 authorises de
 
 One Sydney life, four starting contacts and an optional child, seeded birthday decisions, quiet-year skips, offline play and v3 saves with v1/v2 upgrades. See [playtest routes](docs/playtests.md) for reproductions. Keep gameplay free, text-led, second-person and lightweight. The main attraction is each life. Keep stats off the main screen. During planning, “rd” accepts recommendations except where the owner disagrees.
 
-Job loss and reapplication are playable across all three careers. Use seed 41 at 44 to test a closure. One child, co-parenting after separation and child expenses are playable. See e2e/parenting.pw.ts for the offline route. Next prioritise temporary accommodation and housing insecurity among missing [M1 systems](ROADMAP.md) and links between them. [Play online](https://ktr6789.github.io/Life-Sim/) or [preview locally](docs/development.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
+Job loss and reapplication are playable across all three careers. Use seed 41 at 44 to test a closure. One child, co-parenting after separation and child expenses are playable. See e2e/parenting.pw.ts for the offline route. Temporary rooms, arrears and recovery are playable. See e2e/jobLoss.pw.ts. Next prioritise varied starting households among missing [M1 systems](ROADMAP.md) and links between them. [Play online](https://ktr6789.github.io/Life-Sim/) or [preview locally](docs/development.md#development-checks). Physical phone installation, screen readers, storage pressure and balance remain unverified. See [known issues](KNOWN_ISSUES.md).
 
 ## Art and publishing
 

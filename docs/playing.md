@@ -8,6 +8,8 @@ Your share of child expenses is $350 per month until age 18. If you separate, yo
 
 In some lives your workplace closes at 44. Transfer at the same pay or take six months’ pay and leave. Open **Work → Apply for work** to return at the same rank. In the first year you need 40 skill or 45 trust with your school friend. You can train before applying. Applications cost 20 energy and you get one attempt per year. From the following year you are guaranteed a place. Check Assets before spending a year without pay.
 
+If savings and pay cannot cover the next year, **Age +1** and **Skip quiet years** pause before charging you. Return to your budget to look for work, move to an affordable home, take a temporary room at $650 a month or stay and carry the gap as arrears. Confirming housing advances one year without spending energy. Emergency support covers any remaining shortfall in a temporary room, including child expenses. Existing debts remain. Renew for another year if no regular home is affordable.
+
 After earning a promotion, open **Work → Lead an assignment**. Spend 20 energy to earn $600 or teach a colleague for up to 10 skill points. You can decide later for free. Each assignment stays available until you complete it, move up again or retire. Check Life story to see how it went.
 
 Open the character profile for stats. From age 28, **Skip quiet years** advances to a decision, a relationship anniversary or retirement, applying the same income, bills and relationship changes as individual birthdays. After 70, use Age +1. Settings contains the optional adult content switch and **New life**, which replaces the current journal.

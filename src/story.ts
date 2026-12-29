@@ -15,6 +15,10 @@ export function storyDetails(life: Life) {
     life.home + " · " + money(life.cash) + " in savings",
   ];
   const weekend = weekendMemory(life);
+  if (life.memories.includes("housing:temporary"))
+    work.push(
+      "You stayed in temporary accommodation while you got back on your feet.",
+    );
   if (weekend) work.push(weekend);
   work.push(...assignmentStories(life));
   if (life.memories.includes("work:transfer"))

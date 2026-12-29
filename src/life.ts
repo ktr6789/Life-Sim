@@ -214,7 +214,7 @@ export function nextRole(s: Life) {
   };
 }
 
-const livingCosts = { stay: 950, studio: 3000, share: 1900 };
+const livingCosts = { stay: 950, studio: 3000, share: 1900, temporary: 650 };
 type Housing = keyof typeof livingCosts;
 
 export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
@@ -227,7 +227,12 @@ export const monthlyBalance = (s: Life, housing?: Housing) =>
   s.pay - livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
-  if (action !== "stay" && action !== "studio" && action !== "share")
+  if (
+    action !== "stay" &&
+    action !== "studio" &&
+    action !== "share" &&
+    action !== "temporary"
+  )
     return null;
   return monthlyBalance(s, action);
 }
@@ -238,7 +243,7 @@ function canShare(s: Life) {
 }
 
 function housingOptions(s: Life) {
-  const options: Record<string, string> = {};
+  const options: Partial<Record<Housing, string>> = {};
   const current = currentHousing(s);
   if (current !== "share" && canShare(s))
     options.share = `Move in with ${s.people.friend.name} · ${money(livingCosts.share)}/mo`;
@@ -249,6 +254,42 @@ function housingOptions(s: Life) {
   if (s.age === 23 || (current !== "stay" && familyAvailable))
     options.stay = `Move with family · ${money(livingCosts.stay)}/mo`;
   return options;
+}
+
+// Compare a full year's costs before charging them, including care after a split.
+function shortfall(s: Life, housing?: Housing) {
+  return Math.max(0, -(Math.max(0, s.cash) + 12 * monthlyBalance(s, housing)));
+}
+
+export function housingReview(s: Life): Choice | null {
+  if (s.age < 18 || s.age >= s.end) return null;
+  const gap = shortfall(s);
+  const renewing = currentHousing(s) === "temporary";
+  if (!gap && !renewing) return null;
+  const options: Record<string, string> = {};
+  const homes = housingOptions(s);
+  for (const key of Object.keys(homes) as Housing[]) {
+    if (!shortfall(s, key)) options[key] = homes[key]!;
+  }
+  if (!renewing || !Object.keys(options).length) {
+    const help = shortfall(s, "temporary");
+    options.temporary =
+      (renewing ? "Renew" : "Take") +
+      " a temporary room · " +
+      money(livingCosts.temporary) +
+      "/mo" +
+      (help ? " · " + money(help) + " in emergency support" : "");
+  }
+  if (!renewing) options.arrears = "Stay and owe " + money(gap) + " more";
+  options.reviewBudget = "Go back and review my budget";
+  return {
+    title: renewing ? "A room for another year?" : "Before the rent is due",
+    text:
+      (renewing ? "Your temporary stay is ending. " : "") +
+      (gap ? `You’re ${money(gap)} short for the coming year. ` : "") +
+      "Choose housing to advance one year. Moving here costs no energy. Emergency support covers only a temporary room and essential living costs after savings.",
+    options,
+  };
 }
 export const rentLoan = 1200;
 
@@ -354,7 +395,14 @@ function appoint(s: Life) {
       " a month.",
   );
 }
-function advance(s: Life) {
+function advance(s: Life, housingConfirmed = false) {
+  if (!housingConfirmed) {
+    const review = housingReview(s);
+    if (review) {
+      s.choice = review;
+      return;
+    }
+  }
   s.energy = 85;
   if (s.age < 18) {
     s.age++;
@@ -573,6 +621,34 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (prev.choice.options.reviewBudget) {
+      if (id === "reviewBudget") return s;
+      if (!Object.hasOwn(housingReview(s)?.options ?? {}, id)) return prev;
+      if (id === "temporary") {
+        const help = shortfall(s, "temporary");
+        s.home = "Temporary room";
+        if (!s.memories.includes("housing:temporary"))
+          s.memories.push("housing:temporary");
+        s.cash += help;
+        note(
+          s,
+          `You secured a temporary room for a year.` +
+            (help
+              ? ` Emergency support covered ${money(help)} of your living expenses.`
+              : ""),
+        );
+        advance(s, true);
+        return s;
+      }
+      if (id === "arrears") {
+        note(
+          s,
+          `You arranged to pay ${money(shortfall(s))} later. Your balance includes the arrears.`,
+        );
+        advance(s, true);
+        return s;
+      }
+    }
     if (id === "transfer") {
       note(
         s,
@@ -761,6 +837,7 @@ export function act(prev: Life, id: string): Life {
             money(livingExpenses(s)) +
             ".",
         );
+        if (prev.choice.options.reviewBudget) advance(s, true);
         break;
       case "returnFair":
         s.cash += 500;

@@ -17,6 +17,7 @@ import {
   canSkipYears,
   cost,
   housingPreview,
+  housingReview,
   housingOutlook,
   rentLoan,
   monthlyBalance,
@@ -352,6 +353,7 @@ function App() {
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
   const housing = panel === "Assets" && housingOutlook(s);
+  const review = panel === "Assets" && !s.choice && housingReview(s);
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
     return available.length ? (
@@ -656,7 +658,11 @@ function App() {
           )}
           {panel === "Assets" && (
             <>
-              <p>Savings · {money(s.cash)}</p>
+              <p>
+                {s.cash < 0
+                  ? "Amount owed · " + money(-s.cash)
+                  : "Savings · " + money(s.cash)}
+              </p>
               {child ? (
                 <p>Your family covers living costs until you turn 18.</p>
               ) : (
@@ -673,6 +679,11 @@ function App() {
                       {balanceLabel(monthlyBalance(s))}
                       <br />
                       Annual savings · {money(monthlyBalance(s) * 12)}
+                    </p>
+                  )}
+                  {review && (
+                    <p className="contact-update">
+                      Age +1 will pause for housing. {review.text}
                     </p>
                   )}
                   {housing && <p className="contact-update">{housing}</p>}
