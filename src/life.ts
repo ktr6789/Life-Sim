@@ -55,6 +55,14 @@ import {
 } from "./business";
 import { weekendOffer, finishWeekend } from "./weekendWork";
 import {
+  caseAvailable,
+  caseDue,
+  casePlan,
+  loseJob,
+  resolveCase,
+  type Incident,
+} from "./justice";
+import {
   filmPlan,
   filmAction,
   filmYear,
@@ -156,6 +164,7 @@ export type Life = {
   football?: Football;
   civic?: Civic;
   studio?: Studio;
+  incident?: Incident;
   seed: number;
   name: string;
   age: number;
@@ -300,7 +309,10 @@ export function jobSearch(s: Life) {
   if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
   const [title, pay] = careers[s.track][s.rank];
   const referral = s.people.friend.trust >= 45;
-  const ready = s.age > closureAge || s.skill >= 40 || referral;
+  const release = s.incident?.releaseAge;
+  const lostAt =
+    release && !s.memories.includes("hall:rehired") ? release : closureAge;
+  const ready = s.age > lostAt || s.skill >= 40 || referral;
   const guidance = s.used.includes("apply")
     ? "Another opening is guaranteed next year."
     : ready
@@ -544,6 +556,10 @@ function appoint(s: Life) {
   );
 }
 function advance(s: Life, housingConfirmed = false) {
+  if (caseDue(s)) {
+    s.choice = casePlan(s);
+    return;
+  }
   if (payrollRisk(s)) {
     s.choice = businessPlan(s);
     return;
@@ -712,7 +728,7 @@ function advance(s: Life, housingConfirmed = false) {
     const story = magazineOutcome(s);
     if (story) note(s, story);
   }
-  if (branchClosure(s.seed, s.age) && !s.choice) {
+  if (branchClosure(s.seed, s.age) && !s.choice && !jobSearch(s)) {
     s.choice = {
       title: "The last shift",
       text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year of living expenses costs ${money(12 * livingExpenses(s))}.`,
@@ -722,6 +738,7 @@ function advance(s: Life, housingConfirmed = false) {
       },
     };
   }
+  if (!s.choice && caseDue(s)) s.choice = casePlan(s);
   if (!s.choice)
     s.choice =
       laterBirthday(s) ??
@@ -736,6 +753,7 @@ function advance(s: Life, housingConfirmed = false) {
 }
 export function canSkipYears(s: Life) {
   return (
+    !caseDue(s) &&
     !pendingBudget(s) &&
     !s.business &&
     !jobSearch(s) &&
@@ -798,6 +816,8 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("case:"))
+      return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
     if (id.startsWith("film:"))
       return filmAction(s, id, prev.choice.subject) ? s : prev;
     if (id.startsWith("civic:"))
@@ -860,9 +880,7 @@ export function act(prev: Life, id: string): Life {
     if (id === "redundancy") {
       const payout = 6 * s.pay;
       s.cash += payout;
-      s.pay = 0;
-      s.job = "Unemployed";
-      s.memories = s.memories.filter((key) => key !== "review:pending");
+      loseJob(s);
       s.memories.push("work:redundant");
       note(
         s,
@@ -1135,6 +1153,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "incident") {
+      s.choice = casePlan(s);
+      return s;
+    }
     if (id === "film") {
       s.choice = filmPlan(s);
       return s;
@@ -1274,7 +1296,9 @@ export function act(prev: Life, id: string): Life {
         }
         if (search.referral)
           note(s, `${s.people.friend.name} put in a good word for you.`);
-        s.memories.push("work:rehired");
+        if (s.incident?.releaseAge && !s.memories.includes("hall:rehired"))
+          s.memories.push("hall:rehired");
+        else s.memories.push("work:rehired");
         appoint(s);
         break;
       }
@@ -1339,6 +1363,10 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (caseAvailable(s))
+    options.incident = s.incident
+      ? "The missing lift fund"
+      : "Community fundraiser";
   if (s.age >= 18)
     options.film = s.studio?.cut ? "Release your short" : "Short films";
   if (s.age >= 18)

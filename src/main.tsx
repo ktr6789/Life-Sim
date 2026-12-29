@@ -351,6 +351,8 @@ function App() {
             id === "football" ||
             id === "publicLife" ||
             id === "film" ||
+            id === "incident" ||
+            id.startsWith("case:") ||
             id.startsWith("film:") ||
             id.startsWith("civic:") ||
             id.startsWith("kick:") ||
@@ -901,6 +903,7 @@ function App() {
               "football",
               "publicLife",
               "film",
+              "incident",
             ])}
           {panel === "Activities" && s.football && <p>{footballStory(s)}</p>}
           {panel === "Activities" &&

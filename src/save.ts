@@ -7,6 +7,7 @@ import { validPortfolio } from "./invest";
 import { validFootball } from "./football";
 import { validCivic } from "./publicLife";
 import { validStudio } from "./film";
+import { validIncident } from "./justice";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
 import { storySnapshot, storyVersion } from "./story";
@@ -93,6 +94,7 @@ function valid(s: Life | null): s is Life {
     validFootball(s) &&
     validCivic(s) &&
     validStudio(s) &&
+    validIncident(s) &&
     (s.sandbox === undefined ||
       (s.sandbox && outcomes.includes(s.sandbox.promotion))) &&
     contacts.every((id) => {
