@@ -12,6 +12,13 @@ import {
   spendExtras,
   payGraduation,
 } from "./familyBudget";
+import {
+  type Interest,
+  type Personality,
+  reflectYear,
+  reflect,
+  interests,
+} from "./personality";
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
@@ -259,6 +266,7 @@ import {
 } from "./relationships/friendship";
 
 export type Choice = {
+  hobby?: Interest;
   holiday?: Holiday;
   composer?: Composer;
   musicPage?: number;
@@ -282,6 +290,7 @@ export type Life = {
   football?: Football;
   civic?: Civic;
   studio?: Studio;
+  personality?: Personality;
   channel?: Channel;
   music?: Music;
   incident?: Incident;
@@ -704,6 +713,7 @@ function advance(s: Life, housingConfirmed = false) {
       return;
     }
   }
+  reflectYear(s);
   s.energy = supportPlan(s)?.energy ?? 85;
   if (s.age < 18) {
     schoolResults(s);
@@ -1089,6 +1099,8 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
+    if (id.startsWith("self:"))
+      return reflect(s, id, prev.choice.hobby) ? s : prev;
     if (id.startsWith("away:"))
       return bookHoliday(s, id, prev.choice.holiday) ? s : prev;
     if (id.startsWith("trip:")) return finishTrip(s, id) ? s : prev;
@@ -1475,6 +1487,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = dinnerPlans(s, money);
       return s;
     }
+    if (id === "interests") {
+      s.choice = interests(s);
+      return s;
+    }
     if (id === "holiday") {
       s.choice = holidayPlan(s);
       return s;
@@ -1652,6 +1668,7 @@ export function actions(s: Life) {
   if (s.age >= 18)
     options.film = s.studio?.cut ? "Release your short" : "Short films";
   if (s.age >= 6 && s.age < 18) options.extras = "Family extras";
+  if (s.age >= 5) options.interests = "Interests and values";
   if (s.age >= 13) options.social = "Social media";
   if (s.age >= 18) options.music = "Music career";
   if (s.age >= 18)

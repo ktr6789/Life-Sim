@@ -45,6 +45,7 @@ import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { holdings } from "./invest";
 import { vehicleCost } from "./vehicle";
+import { personalitySummary, satisfaction } from "./personality";
 import { allowances, budgetSummary } from "./familyBudget";
 import { summary as schoolSummary } from "./schoolResults";
 import { healthCost, healthSummary, needsCare } from "./health";
@@ -397,6 +398,8 @@ function App() {
             id === "peer:plan" ||
             id === "fiveK" ||
             id === "returnWork" ||
+            id === "interests" ||
+            id.startsWith("self:") ||
             id === "holiday" ||
             id.startsWith("away:") ||
             id === "trip" ||
@@ -877,6 +880,15 @@ function App() {
                 Fitness {s.fitness} · Mood {s.mood} · Skills {s.skill}
               </p>
               <p>Energy {s.energy} / 100</p>
+              {s.age >= 5 && (
+                <>
+                  <p>
+                    {personalitySummary(s)}
+                    {s.personality?.priority ? satisfaction(s) : ""}
+                  </p>
+                  {options.interests && buttons(["interests"])}
+                </>
+              )}
               {s.age >= 18 && s.report && (
                 <p>School results · {schoolSummary(s)}</p>
               )}
@@ -1078,6 +1090,7 @@ function App() {
             buttons([
               "trip",
               "holiday",
+              "interests",
               "groupDinner",
               "fiveK",
               "run",

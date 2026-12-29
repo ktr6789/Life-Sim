@@ -31,6 +31,8 @@ People includes a small inbox for unsolicited offers and favours. Couples can sh
 
 ## Early M2 systems
 
+From five, hobbies and school choices shape interests, preferred company and shared interests with new contacts. Personal priorities count fulfilling years separately from mood.
+
 Activities offers a games festival, a running club and a community workshop. Players can change or drop ambitions, use previous accomplishments and choose a small or public event. The life story includes outcomes and unfinished plans.
 
 Adults can prepare to adopt a school-age child or teenager alone or with a partner. Care, costs and the final story reflect who adopted the child.

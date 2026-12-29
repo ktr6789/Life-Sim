@@ -1,4 +1,5 @@
 import type { Life, Choice } from "../life";
+import { sharedInterest } from "../personality";
 import { city, type People } from "./shared";
 
 const profiles = [
@@ -175,6 +176,7 @@ export function introductions(s: Life, id: string) {
     (p) => id === "meet:" + p.id || id === "meet:message:" + p.id,
   );
   if (!p) return false;
+  const common = sharedInterest(s, p.group);
   if (id === "meet:" + p.id) {
     const options: Record<string, string> = {};
     if (s.energy >= 20)
@@ -187,6 +189,11 @@ export function introductions(s: Life, id: string) {
         "“" +
         p.bio +
         "” " +
+        (common
+          ? "You have a shared interest in " +
+            (p.group === "arts" ? "the arts" : "the outdoors") +
+            ". "
+          : "") +
         (s.energy >= 20
           ? "Sending a message adds a contact. You can decide about dating later."
           : "Come back with 20 energy to reply."),
@@ -197,7 +204,7 @@ export function introductions(s: Life, id: string) {
   if (s.energy < 20) return false;
   select(s, {
     id: p.id,
-    person: { name: p.name, trust: 45, closeness: 30 },
+    person: { name: p.name, trust: 45, closeness: common ? 35 : 30 },
     age: s.age,
     memories: ["match:" + p.id],
     used: [],
