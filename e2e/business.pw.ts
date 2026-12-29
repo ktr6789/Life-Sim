@@ -53,17 +53,17 @@ test("resume an investment offer and delegate Tideway by keyboard", async ({
   await context.setOffline(true);
   const button = (name: string | RegExp) =>
     page.getByRole("button", { name, exact: typeof name === "string" });
-  for (const label of [
-    "Skip to 18",
-    "Choose your path",
-    "Work at the café",
-    "Work",
-    "Start a business",
-    /Start Tideway/,
-    /Hire Mina/,
-    "Seek outside investment",
-  ])
-    await button(label).press("Enter");
+  await button("Skip to 18").press("Enter");
+  await button("Choose your path").press("Enter");
+  await expect(button("Close")).toBeFocused();
+  await button("Work at the café").press("Enter");
+  await expect(button("Age +1")).toBeFocused();
+  await button("Work").press("Enter");
+  await expect(button("Close")).toBeFocused();
+  await button("Start a business").press("Enter");
+  await button(/Start Tideway/).press("Enter");
+  await button(/Hire Mina/).press("Enter");
+  await button("Seek outside investment").press("Enter");
   await expect(button(/Accept investment/)).toBeVisible();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
