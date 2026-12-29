@@ -126,6 +126,9 @@
     ["@business", "covers", "src/business.ts#changeBusiness"],
     ["@careers", "covers", "src/weekendWork.ts#weekendOffer"],
     ["@careers", "covers", "src/main.tsx#WorkOutlook"],
+    ["@careers", "covers", "src/careers.ts#coursePlan"],
+    ["@careers", "covers", "src/careers.ts#study"],
+    ["@careers", "covers", "src/careers.ts#careers"],
     ["@careers", "covers", "src/life.ts#jobSearch"],
     ["@careers", "covers", "src/life.ts#nextRole"],
     ["@careers", "covers", "src/life.ts#reviewTarget"],
@@ -141,7 +144,7 @@
     ["@life-story", "covers", "src/schoolMagazine.ts#magazineRequest"],
     ["@life-story", "covers", "src/schoolMagazine.ts#magazineOutcome"],
     ["@life-story", "covers", "src/LifeStory.tsx#LifeStory"],
-    ["@life-story", "covers", "src/life.ts#careerPath"],
+    ["@life-story", "covers", "src/careers.ts#careerPath"],
     ["@life-story", "covers", "src/LifeStory.tsx#StoryDownload"],
     ["@github-pages", "covers", "src/main.tsx#useUpdates"
     ],

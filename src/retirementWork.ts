@@ -7,6 +7,14 @@ const jobs: Record<
   string,
   { offer: string; paid: string; mentor: string; reply: string }
 > = {
+  education: {
+    offer: "The college wants help with a new adult literacy course.",
+    paid: "You returned to college to write a reading course built around local bus timetables.",
+    mentor:
+      "You mentored a new tutor named Sal through their first night class.",
+    reply:
+      "Sal sent you a class photo. Three former students now teach there too.",
+  },
   trade: {
     offer: "The old crew is fitting lights at the library.",
     paid: "You took a short contract lighting the new library. You stayed until dusk to see the reading lamps come on.",

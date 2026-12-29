@@ -354,6 +354,7 @@ function App() {
             id === "film" ||
             id === "incident" ||
             id === "health" ||
+            id === "retrain" ||
             id.startsWith("case:") ||
             id.startsWith("film:") ||
             id.startsWith("civic:") ||
@@ -882,6 +883,7 @@ function App() {
                   "apply",
                   "assignment",
                   "practice",
+                  "retrain",
                   "raise",
                   "weekend",
                 ])}

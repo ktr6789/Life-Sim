@@ -1,4 +1,14 @@
 import { schoolYear } from "./childhood";
+import {
+  careers,
+  careerPath,
+  studyOption,
+  studyDue,
+  study,
+  coursePlan,
+  type Course,
+  type PastJob,
+} from "./careers";
 import { duePromises } from "./relationships/promises";
 import type { Sandbox } from "./sandbox";
 import {
@@ -174,6 +184,8 @@ export type Life = {
   studio?: Studio;
   incident?: Incident;
   wellness?: Wellness;
+  course?: Course;
+  pastJobs?: PastJob[];
   seed: number;
   name: string;
   age: number;
@@ -285,30 +297,7 @@ export function start(
   );
   return s;
 }
-const careers: Record<string, [string, number][]> = {
-  tech: [
-    ["Engineering student", 1650],
-    ["Junior developer", 4900],
-    ["Software engineer", 6900],
-    ["Senior engineer", 9200],
-  ],
-  trade: [
-    ["Apprentice electrician", 2900],
-    ["Electrician", 5200],
-    ["Site supervisor", 6600],
-    ["Project manager", 8000],
-  ],
-  food: [
-    ["Barista", 3400],
-    ["Shift leader", 4100],
-    ["Café manager", 5200],
-    ["Area manager", 6700],
-  ],
-};
-export function careerPath(s: Life) {
-  return careers[s.track]?.slice(0, s.rank + 1).map(([title]) => title) ?? [];
-}
-
+export { careerPath };
 const qualificationAge = 22;
 export { retirementAge };
 const reviewBonus = 10;
@@ -553,6 +542,11 @@ function workOnGame(s: Life) {
 }
 function appoint(s: Life) {
   const [job, pay] = careers[s.track][s.rank];
+  if (s.job === "Unemployed") {
+    if (s.incident?.releaseAge && !s.memories.includes("hall:rehired"))
+      s.memories.push("hall:rehired");
+    else s.memories.push("work:rehired");
+  }
   s.job = job;
   s.pay = localPay(s, pay);
   note(
@@ -623,6 +617,10 @@ function advance(s: Life, housingConfirmed = false) {
     s.rank = 1;
     appoint(s);
   } else if (s.age === retirementAge) {
+    if (s.course) {
+      delete s.course;
+      note(s, "Your part-time college place ended at retirement.");
+    }
     s.job = "Retired";
     s.pay = 3100;
     note(
@@ -764,6 +762,7 @@ function advance(s: Life, housingConfirmed = false) {
 }
 export function canSkipYears(s: Life) {
   return (
+    !studyDue(s) &&
     !needsCare(s) &&
     !caseDue(s) &&
     !pendingBudget(s) &&
@@ -828,6 +827,7 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
@@ -1166,6 +1166,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "retrain") {
+      s.choice = coursePlan(s);
+      return s;
+    }
     if (id === "health") {
       s.choice = healthPlan(s);
       return s;
@@ -1313,9 +1317,6 @@ export function act(prev: Life, id: string): Life {
         }
         if (search.referral)
           note(s, `${s.people.friend.name} put in a good word for you.`);
-        if (s.incident?.releaseAge && !s.memories.includes("hall:rehired"))
-          s.memories.push("hall:rehired");
-        else s.memories.push("work:rehired");
         appoint(s);
         break;
       }
@@ -1380,6 +1381,8 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  const course = studyOption(s);
+  if (course) options.retrain = course;
   if (s.age >= 18) options.health = "Health and routines";
   if (caseAvailable(s))
     options.incident = s.incident

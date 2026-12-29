@@ -9,6 +9,43 @@ type Assignment = {
 };
 
 const assignments: Record<string, Assignment> = {
+  "education:1": {
+    title: "The evening class",
+    brief:
+      "A bus route has changed. Half your evening students now arrive after the first exercise.",
+    cover: [
+      "Run a second session",
+      "You repeated the opening exercise after the last bus arrived. Everyone finished the course.",
+    ],
+    teach: [
+      "Train peer tutors",
+      "Your peer tutors put a catch-up table by the door. Students started arriving with questions for each other.",
+    ],
+  },
+  "education:2": {
+    title: "A classroom without walls",
+    brief: "The campus roof is leaking and exams start on Monday.",
+    cover: [
+      "Book the town hall",
+      "You turned a town hall into an exam room before breakfast.",
+    ],
+    teach: [
+      "Coach the staff",
+      "You helped the team build take-home assessments. One learner submitted a working model of the roof.",
+    ],
+  },
+  "education:3": {
+    title: "Graduation night",
+    brief: "The student speakers have lost their rehearsal room.",
+    cover: [
+      "Host a rehearsal",
+      "You opened your office for rehearsals and served tea from a trophy.",
+    ],
+    teach: [
+      "Coach the speakers",
+      "You taught nervous speakers to find a friendly face in the crowd. On the night they all looked at you.",
+    ],
+  },
   "food:1": {
     title: "A bus at opening time",
     brief:

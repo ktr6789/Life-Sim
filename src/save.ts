@@ -9,6 +9,7 @@ import { validCivic } from "./publicLife";
 import { validStudio } from "./film";
 import { validIncident } from "./justice";
 import { validWellness } from "./health";
+import { careers, validCareer } from "./careers";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
 import { storySnapshot, storyVersion } from "./story";
@@ -97,6 +98,7 @@ function valid(s: Life | null): s is Life {
     validStudio(s) &&
     validIncident(s) &&
     validWellness(s) &&
+    validCareer(s) &&
     (s.sandbox === undefined ||
       (s.sandbox && outcomes.includes(s.sandbox.promotion))) &&
     contacts.every((id) => {
@@ -136,7 +138,7 @@ function valid(s: Life | null): s is Life {
     (s.age < 18
       ? s.track === "" && !s.dating && s.pay === 0
       : (s.age === 18 && s.track === "" && !!s.choice?.options?.tech) ||
-        ["tech", "trade", "food"].includes(s.track)) &&
+        Object.hasOwn(careers, s.track)) &&
     (s.choice === null ||
       (typeof s.choice.title === "string" &&
         typeof s.choice.text === "string" &&

@@ -9,8 +9,10 @@ const employers: Record<string, string> = {
   food: "Sunroom Cafés",
   tech: "Cloudline Software",
   trade: "Beacon Electrical",
+  education: "Inkstone College",
 };
 export type Portfolio = {
+  issuer?: string;
   fund: number;
   firm: number;
   auto: boolean;
@@ -32,6 +34,7 @@ export function validPortfolio(s: Life) {
     (!!p &&
       s.age >= 18 &&
       typeof p.auto === "boolean" &&
+      (p.issuer === undefined || Object.hasOwn(employers, p.issuer)) &&
       [p.fund, p.firm, p.paid, p.received].every(
         (n) => Number.isSafeInteger(n) && n >= 0,
       ))
@@ -80,7 +83,7 @@ export function exchange(s: Life): Choice {
   const price = quotes(s);
   const p = s.portfolio ?? empty;
   const options: Record<string, string> = {};
-  const employer = employers[s.track];
+  const employer = employers[p.issuer ?? s.track];
   for (const key of ["fund", "firm"] as const) {
     const name = key === "fund" ? "Harbour Fund" : employer;
     const units = lot[key];
@@ -103,7 +106,10 @@ export function exchange(s: Life): Choice {
       money(s.cash) +
       ". Harbour Fund holds many firms. " +
       employer +
-      " is linked to your career and can fall sharply if branches close. Prices change monthly. " +
+      (p.issuer && p.issuer !== s.track
+        ? " is your former employer. Sell this holding to trade your new employer. "
+        : " can fall sharply if branches close. ") +
+      "Prices change monthly. " +
       "Fund · " +
       p.fund +
       " at " +
@@ -140,12 +146,13 @@ export function trade(s: Life, id: string) {
         (amount > 0 ? "You bought " : "You sold ") +
         Math.abs(count) +
         " units of " +
-        (key === "fund" ? "Harbour Fund" : employers[s.track]) +
+        (key === "fund" ? "Harbour Fund" : employers[p.issuer ?? s.track]) +
         " for " +
         money(Math.abs(amount)) +
         ".",
     });
   }
+  if (!p.firm) delete p.issuer;
   s.choice = exchange(s);
   return true;
 }
@@ -157,7 +164,7 @@ export function investYear(s: Life, surplus: number) {
     s.log.push({
       age: s.age,
       text:
-        employers[s.track] +
+        employers[p.issuer ?? s.track] +
         " announced branch closures. Your shares halved on the news to " +
         money(price.firm) +
         " each.",
