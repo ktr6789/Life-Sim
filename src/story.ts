@@ -55,6 +55,16 @@ export function storyDetails(life: Life) {
     );
   const record = caseStory(life);
   work.push(...degreeStory(life));
+  if (life.rentals)
+    work.push(
+      "You bought " +
+        (life.rentals.next - 1) +
+        " rental " +
+        (life.rentals.next === 2 ? "studio" : "studios") +
+        " and collected " +
+        money(life.rentals.earned) +
+        " in rent after monthly costs.",
+    );
   if (life.memories.includes("work:burnout"))
     work.push(
       life.memories.includes("work:recovered")

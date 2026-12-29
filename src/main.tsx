@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { businessEquity } from "./business";
+import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
 import { income, workSummary } from "./workload";
@@ -357,6 +358,8 @@ function App() {
             id === "move" ||
             id === "property" ||
             id === "relocate" ||
+            id === "rentals" ||
+            id.startsWith("rent:") ||
             id.startsWith("city:") ||
             id === "football" ||
             id === "publicLife" ||
@@ -876,6 +879,11 @@ function App() {
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(income(s))} per month</p>
+                  {!!s.rentals?.units.length && (
+                    <p>
+                      Net rental income · {money(rentalIncome(s))} per month
+                    </p>
+                  )}
                   {!!s.tuitionDebt && (
                     <>
                       <p>
@@ -923,6 +931,7 @@ function App() {
                     </p>
                   )}
                   {options.property && buttons(["property"])}
+                  {options.rentals && buttons(["rentals"])}
                   {options.relocate && buttons(["relocate"])}
                   {s.vehicle && (
                     <p>Vehicle · {money(vehicleCost(s))} per month</p>

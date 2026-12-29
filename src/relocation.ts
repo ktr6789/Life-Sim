@@ -10,6 +10,7 @@ import { retirementAge } from "./retirementWork";
 import { childInfo } from "./relationships/parenting";
 import { inOffice } from "./publicLife";
 import { income } from "./workload";
+import { rentalIncome } from "./rentals";
 
 const visitCost = 800;
 function residence(s: Life) {
@@ -92,14 +93,14 @@ export function relocation(
     options[overseas ? "city:settle" : "city:go"] =
       "Move to " + place + " · " + money(movingCost) + " · 20 energy";
   options["city:back"] = "Stay in " + city(s);
-  const balance = income(s, pay) - rent - otherCosts;
+  const balance = income(s, pay) + rentalIncome(s) - rent - otherCosts;
   const child = childInfo(s);
   return {
     title: "A move to " + place,
     text:
       status +
       "Monthly income " +
-      money(income(s, pay)) +
+      money(income(s, pay) + rentalIncome(s)) +
       ". " +
       (home === "together"
         ? "Share a studio with " + s.people.peer.name

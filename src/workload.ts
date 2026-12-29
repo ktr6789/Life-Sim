@@ -1,6 +1,7 @@
 import type { Life, Choice } from "./life";
 import { clamp, money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
+import { rentalIncome } from "./rentals";
 
 const weeks = [30, 40, 50] as const;
 type Hours = (typeof weeks)[number];
@@ -48,7 +49,7 @@ export function schedulePlan(s: Life, costs: number): Choice {
   for (const h of weeks) {
     if (h === current) continue;
     const pay = income(s, s.pay, h);
-    const net = pay - costs;
+    const net = pay + rentalIncome(s) - costs;
     options["hours:" + h] =
       h +
       " hours · " +

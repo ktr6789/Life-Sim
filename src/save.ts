@@ -13,6 +13,7 @@ import { validReport } from "./schoolResults";
 import { validLineage } from "./legacy";
 import { validUniversity } from "./university";
 import { validWorkload } from "./workload";
+import { validRentals } from "./rentals";
 import { validConnections } from "./relationships/connections";
 import { validVehicle } from "./vehicle";
 import { validSibling } from "./relationships/siblings";
@@ -109,6 +110,7 @@ function valid(s: Life | null): s is Life {
     validLineage(s) &&
     validUniversity(s) &&
     validWorkload(s) &&
+    validRentals(s) &&
     validConnections(s) &&
     validVehicle(s) &&
     validSibling(s) &&

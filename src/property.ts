@@ -1,6 +1,7 @@
 import type { Choice, Life } from "./life";
 import { monthlyPayment } from "./loans";
 import { income } from "./workload";
+import { rentalIncome } from "./rentals";
 import { money, city, rentIn } from "./relationships/shared";
 
 const flat = "Wattle Street flat";
@@ -52,7 +53,7 @@ export function propertyPlan(s: Life, otherCosts: number, gap = 0): Choice {
         ? "Moving takes 20 energy."
         : s.cash < deposit
           ? "Save " + money(deposit - s.cash) + " more for the deposit."
-          : income(s) < need
+          : income(s) + rentalIncome(s) < need
             ? "You need " + money(need) + " monthly income to cover your costs."
             : "";
     if (!reason) options["unit:buy"] = "Buy and move in · $60,000 · 20 energy";

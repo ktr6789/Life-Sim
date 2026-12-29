@@ -2,6 +2,7 @@
 
 | Context Graph topic | Entry points | Responsibility |
 | --- | --- | --- |
+| @housing | [rentals.ts](../../src/rentals.ts) | Independent studios retain their purchase city and stable IDs. rentalIncome includes occupied upkeep and management fees. The monthly balance settles it once before rentYear updates wear, leases and lifetime income. Vacancies pause skips. |
 | @housing | [relocation.ts](../../src/relocation.ts), [shared.ts](../../src/relationships/shared.ts) | city checks the Wellington arrival age, then the Newcastle memory and defaults to Sydney. Leaving Wellington clears the arrival age but keeps scouting and citizenship. rentIn covers housing, separation and property sales. localPay supplies promotions and rehire. A relocation uses the annual move, retains rank and adjusts working pay only. |
 | @transport | [vehicle.ts](../../src/vehicle.ts), [loans.ts](../../src/loans.ts) | Homes and vehicles share monthlyPayment. Optional vehicle state records remaining principal, age and time since service. Expenses include repayments and running costs. Net worth uses depreciated value less remaining debt. |
 | @investing | [invest.ts](../../src/invest.ts), [life.ts](../../src/life.ts) | The optional v3 portfolio holds units, automatic purchase preference and cumulative purchases and sales. Quotes replay monthly from the life seed. branchClosure drives both the workplace decision and share shock. investYear buys whole units from positive surplus. netWorth includes housing equity, investments, business assets and outstanding rent loans. |

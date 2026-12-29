@@ -1,5 +1,14 @@
 import { schoolYear } from "./childhood";
 import {
+  type Rentals,
+  rentPlan,
+  rentYear,
+  rentalIncome,
+  rentalValue,
+  manageRental,
+  vacancy,
+} from "./rentals";
+import {
   classAction,
   classPlan,
   classReference,
@@ -234,6 +243,8 @@ import {
 } from "./relationships/friendship";
 
 export type Choice = {
+  rentalId?: number;
+  rentalPage?: number;
   degreeTrack?: Degree["track"];
   subject?: Subject;
   campaign?: "run" | Policy;
@@ -247,6 +258,7 @@ export type Life = {
   pets?: Pet[];
   business?: Business;
   mortgage?: number;
+  rentals?: Rentals;
   portfolio?: Portfolio;
   football?: Football;
   civic?: Civic;
@@ -447,7 +459,7 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
   cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  income(s) - livingExpenses(s, housing);
+  income(s) + rentalIncome(s) - livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
   if (
@@ -535,6 +547,7 @@ export function netWorth(s: Life) {
     s.cash -
     (s.tuitionDebt ?? 0) +
     equity(s) +
+    rentalValue(s) +
     vehicleEquity(s) +
     holdings(s) +
     (s.studio?.due ?? 0) +
@@ -689,6 +702,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.cash += 12 * net;
   s.age++;
   workloadYear(s);
+  rentYear(s);
   tradeYear(s);
   mediationReply(s);
   vehicleYear(s);
@@ -872,6 +886,7 @@ function advance(s: Life, housingConfirmed = false) {
 export function canSkipYears(s: Life) {
   return (
     !studyDue(s) &&
+    !vacancy(s) &&
     !degreeDue(s) &&
     s.workload?.hours !== 50 &&
     !needsCare(s) &&
@@ -953,6 +968,8 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
     if (id.startsWith("hours:")) return setHours(s, id) ? s : prev;
+    if (id.startsWith("rent:"))
+      return manageRental(s, id, prev.choice) ? s : prev;
     if (id.startsWith("campus:")) return enrolSchool(s, id) ? s : prev;
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
@@ -1318,6 +1335,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = subjectPlan(s);
       return s;
     }
+    if (id === "rentals") {
+      s.choice = rentPlan(s);
+      return s;
+    }
     if (id === "hours") {
       s.choice = schedulePlan(s, livingExpenses(s));
       return s;
@@ -1579,6 +1600,7 @@ export function actions(s: Life) {
       : "Public life";
   if (canSign(s)) options.football = "Play local football";
   if (s.age >= 24) options.relocate = "Compare cities";
+  if (s.age >= 24) options.rentals = "Rental properties";
   if (s.age >= 18) options.invest = "Investments";
   if (s.age >= 24)
     options.property = s.mortgage === undefined ? "Buy a flat" : "Manage home";
