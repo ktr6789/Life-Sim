@@ -1,6 +1,6 @@
 import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
-import { contacts, known } from "./relationships/shared";
+import { contacts, known, city } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
@@ -24,6 +24,10 @@ export function storyDetails(life: Life) {
         : money(life.cash) + " in savings"),
   ];
   const weekend = weekendMemory(life);
+  if (city(life) === "Newcastle")
+    work.push("You moved from Sydney to Newcastle.");
+  else if (life.memories.includes("city:returned"))
+    work.push("You came back to Sydney after living in Newcastle.");
   const investments = investmentStory(life);
   if (investments) work.push(investments);
   if (life.mortgage !== undefined)
@@ -121,7 +125,11 @@ export function storyDetails(life: Life) {
   return {
     name: life.name,
     lifespan:
-      (life.sandbox ? "Sandbox · " : "") + "Sydney · " + life.age + " years",
+      (life.sandbox ? "Sandbox · " : "") +
+      city(life) +
+      " · " +
+      life.age +
+      " years",
     school: magazineOutcome(life),
     race: raceMemory(life),
     ambitions: ambitionStories(life),

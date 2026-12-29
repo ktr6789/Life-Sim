@@ -54,6 +54,7 @@ import {
   tradeYear,
 } from "./business";
 import { weekendOffer, finishWeekend } from "./weekendWork";
+import { relocation, changeCity, localPay } from "./relocation";
 import {
   branchClosure,
   closureAge,
@@ -88,6 +89,8 @@ import { socialOptions, interact } from "./people";
 import {
   contacts,
   currentHousing,
+  city,
+  rentIn,
   livingCosts,
   money,
   household,
@@ -284,7 +287,7 @@ export function jobSearch(s: Life) {
         ? `${s.people.friend.name} can recommend you for the opening.`
         : "You meet the hiring requirements."
       : "You need 40 skill or a friend with 45 trust this year. Next year the opening is guaranteed.";
-  return { ready, referral, guidance, title, pay };
+  return { ready, referral, guidance, title, pay: localPay(s, pay) };
 }
 
 export function nextRole(s: Life) {
@@ -295,7 +298,7 @@ export function nextRole(s: Life) {
   const target = reviewTarget(s);
   return {
     title,
-    pay,
+    pay: localPay(s, pay),
     qualifyAt:
       s.track !== "food" && s.age < qualificationAge ? qualificationAge : null,
     target,
@@ -310,7 +313,7 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
     ? 0
     : housing === "owned"
       ? ownershipCost(s.mortgage ?? 0)
-      : livingCosts[housing];
+      : rentIn(city(s), housing);
 
 const otherExpenses = (s: Life) =>
   (childInfo(s)?.monthly ?? 0) +
@@ -350,15 +353,18 @@ function housingOptions(s: Life) {
     closeToPeer(s) &&
     !s.memories.includes("peer:promise")
   )
-    options.together = `Share a studio with ${s.people.peer.name} · ${money(livingCosts.together)}/mo`;
-  if (current !== "share" && canShare(s))
+    options.together = `Share a studio with ${s.people.peer.name} · ${money(cost(s, "together"))}/mo`;
+  if (city(s) === "Sydney" && current !== "share" && canShare(s))
     options.share = `Move in with ${s.people.friend.name} · ${money(livingCosts.share)}/mo`;
   if (current !== "studio")
-    options.studio = `Rent a studio · ${money(livingCosts.studio)}/mo`;
+    options.studio = `Rent a studio · ${money(cost(s, "studio"))}/mo`;
   const familyAvailable = familyParents(s).some(
     (id) => s.age < s.people[id].lostAt,
   );
-  if (s.age === 23 || (current !== "stay" && familyAvailable))
+  if (
+    city(s) === "Sydney" &&
+    (s.age === 23 || (current !== "stay" && familyAvailable))
+  )
     options.stay = `Move with family · ${money(livingCosts.stay)}/mo`;
   return options;
 }
@@ -420,6 +426,7 @@ export function rentOutstanding(s: Life) {
 }
 
 export function housingOutlook(s: Life) {
+  if (city(s) === "Newcastle") return null;
   if (s.mortgage !== undefined) return null;
   if (s.age >= s.end || currentHousing(s) === "share") return null;
   const { name, trust } = s.people.friend;
@@ -503,14 +510,14 @@ function workOnGame(s: Life) {
 function appoint(s: Life) {
   const [job, pay] = careers[s.track][s.rank];
   s.job = job;
-  s.pay = pay;
+  s.pay = localPay(s, pay);
   note(
     s,
     (job === "Engineering student"
       ? "You enrolled in engineering and picked up weekend work."
       : "Your new role is " + job + ".") +
       " You take home " +
-      money(pay) +
+      money(s.pay) +
       " a month.",
   );
 }
@@ -552,7 +559,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.fitness = clamp(s.fitness - 1);
   s.used = [];
   if (s.age === s.end) {
-    note(s, "You died peacefully in Sydney at " + s.age + ".");
+    note(s, "You died peacefully in " + city(s) + " at " + s.age + ".");
     return;
   }
   if (s.age === qualificationAge && s.track !== "food") {
@@ -577,7 +584,9 @@ function advance(s: Life, housingConfirmed = false) {
     const lines = [
       "You and " +
         s.people.friend.name +
-        " watched the sun rise over Coogee after missing the last bus home.",
+        " watched the sun rise over " +
+        (city(s) === "Sydney" ? "Coogee" : "Nobbys Beach") +
+        " after missing the last bus home.",
       s.memories.includes("fairGame")
         ? "You found your old school game on a hard drive. It still runs."
         : "You found your old school shirt. You can still read every signature.",
@@ -586,7 +595,9 @@ function advance(s: Life, housingConfirmed = false) {
       "Your family spent a rainy weekend sorting through old photos.",
       "You got a handwritten birthday card from " + s.people.friend.name + ".",
       "You finally beat " + s.people.friend.name + " at chess.",
-      "You spent your birthday swimming at Bronte.",
+      city(s) === "Sydney"
+        ? "You spent your birthday swimming at Bronte."
+        : "You spent your birthday swimming at Newcastle Ocean Baths.",
       "You helped a neighbour move into the flat next door.",
       "You caught up with an old schoolmate on the ferry.",
     ];
@@ -762,6 +773,8 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("city:"))
+      return changeCity(s, id, otherExpenses(s)) ? s : prev;
     if (id.startsWith("trade:")) return trade(s, id) ? s : prev;
     if (id.startsWith("unit:"))
       return changeProperty(s, id, otherExpenses(s)) ? s : prev;
@@ -1092,6 +1105,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "relocate") {
+      s.choice = relocation(s, otherExpenses(s));
+      return s;
+    }
     if (id === "invest") {
       s.choice = exchange(s);
       return s;
@@ -1280,6 +1297,7 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (s.age >= 24) options.relocate = "Compare cities";
   if (s.age >= 18) options.invest = "Investments";
   if (s.age >= 24)
     options.property = s.mortgage === undefined ? "Buy a flat" : "Manage home";

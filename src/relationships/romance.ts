@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { clamp, currentHousing, livingCosts, money } from "./shared";
+import { clamp, currentHousing, city, rentIn, money } from "./shared";
 import { closeToPeer, peerActivities } from "./peer";
 export const eligible = (s: Life) => s.nsfw && s.age >= 19 && s.dating;
 function datingInterest(s: Life) {
@@ -24,7 +24,7 @@ const distance = ["peer:apart1", "peer:apart2", "peer:apart3"];
 function endRelationship(s: Life, text: string) {
   if (currentHousing(s) === "together") {
     s.home = "Studio";
-    text += ` You kept the studio. Living alone costs ${money(livingCosts.studio)} a month before child expenses.`;
+    text += ` You kept the studio. Living alone costs ${money(rentIn(city(s), "studio"))} a month before child expenses.`;
   }
   if (married(s)) {
     s.memories.push("peer:divorce");
@@ -149,7 +149,7 @@ export function interactRomance(s: Life, command: string): boolean {
       text:
         `You can still spend time with ${s.people.peer.name} as friends, but you won't be able to date again in this life.` +
         (currentHousing(s) === "together"
-          ? ` You’ll keep the studio at ${money(livingCosts.studio)} a month before child expenses.`
+          ? ` You’ll keep the studio at ${money(rentIn(city(s), "studio"))} a month before child expenses.`
           : ""),
       options: {
         [command === "peer:discussSplit" ? "peer:resume" : "peer:cancel"]:

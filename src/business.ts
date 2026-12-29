@@ -111,7 +111,7 @@ export function businessPlan(s: Life, closingDown = false): Choice {
       money(b.cash + b.due) +
       ". " +
       (b.lost
-        ? "Harbour Flats left. Find three replacement sites through referrals or a 40-energy pitch. "
+        ? "You lost a client. Find three replacement sites through referrals or a 40-energy pitch. "
         : "") +
       (!wages && jobs ? "Solo work costs 20 energy. " : "") +
       "Next year, " +

@@ -45,6 +45,8 @@ Friends and adult children can ask for help a year in advance. The inbox tracks 
 
 From 24, players can buy a fixed-price flat, pay down a mortgage, sell or return to renting. Inspections, auctions and regional property prices remain planned. Assets also tracks net worth, monthly market prices, a broad fund and employer shares that can drop when the workplace closes.
 
+Relocation between Sydney and Newcastle now changes pay, rent, family life and business demand. Overseas migration is still planned.
+
 ## Proposed business sequence within and beyond M3
 
 1. Playable in Work. Tideway Cleaning covers hiring, pricing, unpaid invoices, payroll, closure and recovery after losing a client.

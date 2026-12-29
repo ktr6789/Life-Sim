@@ -39,6 +39,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { holdings } from "./invest";
+import { city } from "./relationships/shared";
 import { retirementStory } from "./retirementWork";
 import { PeoplePanel } from "./PeoplePanel";
 import { LifeStory, StoryDownload } from "./LifeStory";
@@ -345,6 +346,7 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "property" ||
+            id === "relocate" ||
             id === "invest" ||
             id.startsWith("trade:") ||
             id === "shelter" ||
@@ -468,7 +470,7 @@ function App() {
               {s.name}
             </strong>
             <small>
-              {s.age} · Sydney · {ended ? "Deceased" : s.job}
+              {s.age} · {city(s)} · {ended ? "Deceased" : s.job}
             </small>
           </span>
         </button>
@@ -807,6 +809,7 @@ function App() {
                     </p>
                   )}
                   {options.property && buttons(["property"])}
+                  {options.relocate && buttons(["relocate"])}
                   <p>Net worth · {money(netWorth(s))}</p>
                   {s.business && (
                     <p>

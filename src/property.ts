@@ -1,5 +1,5 @@
 import type { Choice, Life } from "./life";
-import { money } from "./relationships/shared";
+import { money, city, rentIn } from "./relationships/shared";
 
 const flat = "Wattle Street flat";
 const value = 300000;
@@ -88,7 +88,9 @@ export function propertyPlan(s: Life, otherCosts: number, gap = 0): Choice {
         : "Owned outright. ") +
       "Selling pays off the loan and costs " +
       money(fees) +
-      ". You move into a $3,000/month studio.";
+      ". You move into a " +
+      money(rentIn(city(s), "studio")) +
+      "/month studio.";
     if (debt && s.cash >= debt)
       options["unit:repay"] = "Pay off mortgage · " + money(debt);
     if (debt > annualPrincipal && s.cash >= annualPrincipal)

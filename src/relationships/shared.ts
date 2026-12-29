@@ -22,6 +22,16 @@ export const livingCosts = {
   temporary: 650,
   together: 1650,
 };
+export function city(s: Life) {
+  return s.memories.includes("city:newcastle") ? "Newcastle" : "Sydney";
+}
+export function rentIn(place: string, home: keyof typeof livingCosts) {
+  if (place === "Newcastle") {
+    if (home === "studio") return 2250;
+    if (home === "together") return 1250;
+  }
+  return livingCosts[home];
+}
 export function currentHousing(s: Life) {
   if (s.mortgage !== undefined) return "owned";
   if (s.home === "Studio with " + s.people.peer.name) return "together";

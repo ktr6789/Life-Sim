@@ -1,8 +1,5 @@
-import { test, expect } from "@playwright/test";
-test("buy a home from earned savings and resume the mortgage offline", async ({
-  page,
-  context,
-}) => {
+import { test, expect, type Page, type BrowserContext } from "@playwright/test";
+async function at24(page: Page, context: BrowserContext) {
   await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -27,6 +24,13 @@ test("buy a home from earned savings and resume the mortgage offline", async ({
   await years(23, 24);
   await page.setViewportSize({ width: 320, height: 640 });
   await page.addStyleTag({ content: "html{font-size:200%}" });
+  return { click, button };
+}
+test("buy a home from earned savings and resume the mortgage offline", async ({
+  page,
+  context,
+}) => {
+  const { click, button } = await at24(page, context);
   await click("Assets", "Buy a flat");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("$2,938");
@@ -42,4 +46,26 @@ test("buy a home from earned savings and resume the mortgage offline", async ({
   await expect(page.getByRole("main")).toContainText("extra $12,000");
   await click("Assets");
   await expect(dialog).toContainText("Home equity · $72,000");
+});
+
+test("move a career to Newcastle and come back after the fair offline", async ({
+  page,
+  context,
+}) => {
+  const { click, button } = await at24(page, context);
+  await click("Assets", "Compare cities");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("$950 left");
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button(/Move to Newcastle/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("moved to Newcastle");
+  await page.reload();
+  await click("Assets");
+  await expect(dialog).toContainText("Studio · $2,250");
+  await click("Close", "Age +1", "Decide");
+  await button("Keep the weekend free").click();
+  await click("Assets", "Compare cities", /Move to Sydney/);
+  await expect(page.getByRole("main")).toContainText("returned to Sydney");
 });
