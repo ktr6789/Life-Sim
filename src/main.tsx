@@ -45,6 +45,7 @@ import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { holdings } from "./invest";
 import { vehicleCost } from "./vehicle";
+import { allowances, budgetSummary } from "./familyBudget";
 import { summary as schoolSummary } from "./schoolResults";
 import { healthCost, healthSummary, needsCare } from "./health";
 import { footballStory } from "./football";
@@ -364,6 +365,7 @@ function App() {
             id === "football" ||
             id === "publicLife" ||
             id === "film" ||
+            id === "extras" ||
             id === "social" ||
             id.startsWith("feed:") ||
             id === "music" ||
@@ -734,6 +736,7 @@ function App() {
                 const name = String(form.get("name")).trim();
                 const family = form.get("household");
                 const sibling = form.get("sibling");
+                const budget = form.get("budget");
                 if (name)
                   play(
                     "new",
@@ -751,6 +754,9 @@ function App() {
                         sibling === "twin"
                         ? sibling
                         : undefined,
+                      budget === "tight" || budget === "roomy"
+                        ? budget
+                        : "steady",
                     ),
                     form.has("keepStory"),
                   );
@@ -785,6 +791,16 @@ function App() {
                   <option value="older">Older sibling</option>
                   <option value="twin">Twin</option>
                   <option value="younger">Younger sibling</option>
+                </select>
+              </label>
+              <label>
+                Family extras per year from age 6
+                <select name="budget" defaultValue="steady">
+                  {Object.entries(allowances).map(([key, amount]) => (
+                    <option key={key} value={key}>
+                      {money(amount)}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label>
@@ -874,7 +890,15 @@ function App() {
                   : "Savings · " + money(s.cash)}
               </p>
               {child ? (
-                <p>Your family covers living costs until you turn 18.</p>
+                <>
+                  <p>Your family covers living costs until you turn 18.</p>
+                  {s.age >= 6 && (
+                    <>
+                      <p>{budgetSummary(s)}</p>
+                      {options.extras && buttons(["extras"])}
+                    </>
+                  )}
+                </>
               ) : (
                 <>
                   <p>
@@ -987,7 +1011,13 @@ function App() {
                     {highSchool.name} · {highSchool.focus}
                   </p>
                 )}
-                {buttons(["schools", "classmates", "study", "subjects"])}
+                {buttons([
+                  "schools",
+                  "classmates",
+                  "study",
+                  "subjects",
+                  "extras",
+                ])}
               </>
             ))}
           {panel === "Work" && (

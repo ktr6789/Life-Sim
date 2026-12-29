@@ -1,3 +1,4 @@
+import { availableExtras } from "../familyBudget";
 import type { Life } from "../life";
 import { clamp, familyParents, parentLabel } from "./shared";
 
@@ -132,7 +133,7 @@ export function parentOptions(s: Life, id: "mum" | "dad") {
       s.age < 18 ? "Ask for help with school" : "Ask for career advice";
   const asked = (action: string) =>
     s.used.includes("mum:" + action) || s.used.includes("dad:" + action);
-  if (s.age >= 6 && s.age < 18 && !asked("money"))
+  if (s.age >= 6 && s.age < 18 && availableExtras(s) >= 20 && !asked("money"))
     options[id + ":money"] = "Ask for $20 pocket money";
   if (s.age >= 8 && s.age < 18 && !asked("outing"))
     options[id + ":outing"] = "Ask to go to the night market";
@@ -223,6 +224,7 @@ export function interactParent(s: Life, command: string): boolean {
       if (person.trust < 50)
         note(`${who} wants to rebuild trust before handing you money again.`);
       else {
+        s.used.push("budget:pocket");
         s.cash += 20;
         note(`${who} gave you $20 to spend however you like.`);
       }

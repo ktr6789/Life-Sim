@@ -5,6 +5,13 @@ import {
   socialPlan,
   socialYear,
 } from "./social";
+import {
+  type Budget,
+  familyBudget,
+  extrasPlan,
+  spendExtras,
+  payGraduation,
+} from "./familyBudget";
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
@@ -333,6 +340,7 @@ export function start(
   age: 0 | 18 = 0,
   family: Household = "both",
   sibling?: SiblingKind,
+  budget: Budget = "steady",
 ): Life {
   const s: Life = {
     seed,
@@ -375,6 +383,7 @@ export function start(
       text: `At home it was you and ${who}. ${s.people[home].name} could get you to sleep by humming along to the washing machine.`,
     });
   }
+  if (budget !== "steady") s.memories.push("budget:" + budget);
   if (sibling) addSibling(s, sibling);
   if (age === 0) return s;
   if (sibling === "younger") siblingYear(s, 3);
@@ -700,6 +709,7 @@ function advance(s: Life, housingConfirmed = false) {
     siblingYear(s);
     s.used = [];
     if (s.age === 18) {
+      payGraduation(s);
       s.job = "School leaver";
       s.choice = schoolOffers(s, school);
       note(s, "You finished school with " + money(s.cash) + " in savings.");
@@ -927,6 +937,7 @@ export function act(prev: Life, id: string): Life {
       18,
       household(prev),
       prev.sibling?.kind,
+      familyBudget(prev),
     );
     return {
       ...next,
@@ -995,6 +1006,7 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("film:"))
       return filmAction(s, id, prev.choice.subject) ? s : prev;
+    if (id.startsWith("budget:")) return spendExtras(s, id) ? s : prev;
     if (id.startsWith("feed:"))
       return socialAction(s, id, prev.choice.composer) ? s : prev;
     if (id.startsWith("song:"))
@@ -1387,6 +1399,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = casePlan(s);
       return s;
     }
+    if (id === "extras") {
+      s.choice = extrasPlan(s);
+      return s;
+    }
     if (id === "social") {
       s.choice = socialPlan(s);
       return s;
@@ -1627,6 +1643,7 @@ export function actions(s: Life) {
       : "Community fundraiser";
   if (s.age >= 18)
     options.film = s.studio?.cut ? "Release your short" : "Short films";
+  if (s.age >= 6 && s.age < 18) options.extras = "Family extras";
   if (s.age >= 13) options.social = "Social media";
   if (s.age >= 18) options.music = "Music career";
   if (s.age >= 18)

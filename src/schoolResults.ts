@@ -76,7 +76,9 @@ export function schoolResults(s: Life) {
   if (s.age < 12 || s.age >= 18) return;
   const r = marks(s);
   s.report = r;
-  const revision = s.used.includes("study") ? 2 : 0;
+  const revision =
+    (s.used.includes("study") ? 2 : 0) +
+    (s.used.includes("budget:class") ? 2 : 0);
   const bonus = campus(s)?.subject;
   for (const key of keys)
     r[key] = clamp(
