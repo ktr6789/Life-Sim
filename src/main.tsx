@@ -39,6 +39,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { holdings } from "./invest";
+import { summary as schoolSummary } from "./schoolResults";
 import { healthCost, healthSummary, needsCare } from "./health";
 import { footballStory } from "./football";
 import { city } from "./relationships/shared";
@@ -355,6 +356,7 @@ function App() {
             id === "incident" ||
             id === "health" ||
             id === "retrain" ||
+            id === "subjects" ||
             id.startsWith("case:") ||
             id.startsWith("film:") ||
             id.startsWith("civic:") ||
@@ -768,6 +770,9 @@ function App() {
                 Fitness {s.fitness} · Mood {s.mood} · Skills {s.skill}
               </p>
               <p>Energy {s.energy} / 100</p>
+              {s.age >= 18 && s.report && (
+                <p>School results · {schoolSummary(s)}</p>
+              )}
               {s.age >= 18 && <p>{healthSummary(s)}</p>}
               {options.health && buttons(["health"])}
             </>
@@ -867,7 +872,8 @@ function App() {
                     : "You finish school at 18."}
                 </p>
                 <p>Skills {s.skill}/100</p>
-                {buttons(["study"])}
+                {s.age >= 12 && <p>{schoolSummary(s)}</p>}
+                {buttons(["study", "subjects"])}
               </>
             ))}
           {panel === "Work" && (

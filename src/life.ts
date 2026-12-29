@@ -1,5 +1,14 @@
 import { schoolYear } from "./childhood";
 import {
+  schoolResults,
+  schoolOffers,
+  selectSubject,
+  subjectPlan,
+  award,
+  qualificationAge,
+  type Report,
+} from "./schoolResults";
+import {
   careers,
   careerPath,
   studyOption,
@@ -186,6 +195,7 @@ export type Life = {
   wellness?: Wellness;
   course?: Course;
   pastJobs?: PastJob[];
+  report?: Report;
   seed: number;
   name: string;
   age: number;
@@ -298,7 +308,6 @@ export function start(
   return s;
 }
 export { careerPath };
-const qualificationAge = 22;
 export { retirementAge };
 const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20;
@@ -331,7 +340,9 @@ export function nextRole(s: Life) {
     title,
     pay: localPay(s, pay),
     qualifyAt:
-      s.track !== "food" && s.age < qualificationAge ? qualificationAge : null,
+      s.track !== "food" && s.age < qualificationAge(s)
+        ? qualificationAge(s)
+        : null,
     target,
     gap: Math.max(0, target - reviewBonus - s.skill),
   };
@@ -577,11 +588,12 @@ function advance(s: Life, housingConfirmed = false) {
   }
   s.energy = supportPlan(s)?.energy ?? 85;
   if (s.age < 18) {
+    schoolResults(s);
     s.age++;
     s.used = [];
     if (s.age === 18) {
       s.job = "School leaver";
-      s.choice = school;
+      s.choice = schoolOffers(s, school);
       note(s, "You finished school with " + money(s.cash) + " in savings.");
       return;
     }
@@ -607,7 +619,7 @@ function advance(s: Life, housingConfirmed = false) {
     note(s, "You died peacefully in " + city(s) + " at " + s.age + ".");
     return;
   }
-  if (s.age === qualificationAge && s.track !== "food") {
+  if (s.age === qualificationAge(s) && s.track !== "food") {
     note(
       s,
       s.track === "tech"
@@ -827,6 +839,7 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
@@ -1004,6 +1017,7 @@ export function act(prev: Life, id: string): Life {
       case "tech":
       case "food":
       case "trade":
+        award(s, id);
         s.track = id;
         appoint(s);
         break;
@@ -1166,6 +1180,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "subjects") {
+      s.choice = subjectPlan(s);
+      return s;
+    }
     if (id === "retrain") {
       s.choice = coursePlan(s);
       return s;
@@ -1381,6 +1399,8 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (s.age >= 12 && s.age < 18 && !s.used.includes("subjects"))
+    options.subjects = "Choose subjects · free";
   const course = studyOption(s);
   if (course) options.retrain = course;
   if (s.age >= 18) options.health = "Health and routines";

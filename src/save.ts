@@ -9,6 +9,7 @@ import { validCivic } from "./publicLife";
 import { validStudio } from "./film";
 import { validIncident } from "./justice";
 import { validWellness } from "./health";
+import { validReport } from "./schoolResults";
 import { careers, validCareer } from "./careers";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
@@ -98,6 +99,7 @@ function valid(s: Life | null): s is Life {
     validStudio(s) &&
     validIncident(s) &&
     validWellness(s) &&
+    validReport(s) &&
     validCareer(s) &&
     (s.sandbox === undefined ||
       (s.sandbox && outcomes.includes(s.sandbox.promotion))) &&
