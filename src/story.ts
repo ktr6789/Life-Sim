@@ -7,12 +7,17 @@ import { weekendMemory } from "./weekendWork";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
 import { childInfo } from "./relationships/parenting";
+import { supportPlan, estateStory, letterStory } from "./laterLife";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
   const work = [
     careerPath(life).join(" → "),
-    life.home + " · " + money(life.cash) + " in savings",
+    life.home +
+      " · " +
+      (life.cash < 0
+        ? money(-life.cash) + " owed"
+        : money(life.cash) + " in savings"),
   ];
   const weekend = weekendMemory(life);
   if (life.memories.includes("housing:temporary"))
@@ -36,6 +41,12 @@ export function storyDetails(life: Life) {
 
   const retirement = retirementStory(life);
   if (retirement) work.push(retirement);
+  const support = supportPlan(life);
+  if (support) work.push(support.story);
+  const letter = letterStory(life);
+  if (letter) work.push(letter);
+  const estate = estateStory(life);
+  if (estate) work.push(estate);
 
   const people: {
     id: string;

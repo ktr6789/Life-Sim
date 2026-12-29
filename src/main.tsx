@@ -43,6 +43,7 @@ import { ActivityProgress } from "./ActivityProgress";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
 import { childInfo } from "./relationships/parenting";
+import { beneficiary, supportPlan } from "./laterLife";
 import { promiseReminder } from "./contactHistory";
 import "./style.css";
 
@@ -328,6 +329,8 @@ function App() {
         open(
           (panel === "People" ||
             id === "move" ||
+            id === "will" ||
+            id === "support" ||
             id === "peer:plan" ||
             id === "fiveK" ||
             id === "returnWork" ||
@@ -353,6 +356,7 @@ function App() {
     id.startsWith("mail:"),
   ).length;
   const careCost = childInfo(s)?.monthly ?? 0;
+  const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
   const housing = panel === "Assets" && housingOutlook(s);
@@ -707,6 +711,12 @@ function App() {
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(s.pay)} per month</p>
+                  {support && !ended && (
+                    <p>
+                      Home support · {money(support.cost)} per month ·{" "}
+                      {support.energy} energy next birthday
+                    </p>
+                  )}
                   {(s.pay > 0 || jobSearch(s)) && (
                     <p className="contact-update">
                       {balanceLabel(monthlyBalance(s))}
@@ -721,6 +731,11 @@ function App() {
                   )}
                   {housing && <p className="contact-update">{housing}</p>}
                   {options.move && buttons(["move"])}
+                  {options.support && buttons(["support"])}
+                  {beneficiary(s) && (
+                    <p>Named in your will · {beneficiary(s)}</p>
+                  )}
+                  {options.will && buttons(["will"])}
                 </>
               )}
             </>

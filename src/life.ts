@@ -1,5 +1,12 @@
 import { schoolYear } from "./childhood";
 import {
+  supportPlan,
+  laterOptions,
+  laterChoice,
+  laterBirthday,
+  finishLater,
+} from "./laterLife";
+import {
   commitmentChoice,
   establishedCouple,
   finishCommitment,
@@ -255,7 +262,7 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
   s.age < 18 ? 0 : livingCosts[housing];
 
 export const livingExpenses = (s: Life, housing?: Housing) =>
-  cost(s, housing) + (childInfo(s)?.monthly ?? 0);
+  cost(s, housing) + (childInfo(s)?.monthly ?? 0) + (supportPlan(s)?.cost ?? 0);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
   s.pay - livingExpenses(s, housing);
@@ -446,7 +453,7 @@ function advance(s: Life, housingConfirmed = false) {
       return;
     }
   }
-  s.energy = 85;
+  s.energy = supportPlan(s)?.energy ?? 85;
   if (s.age < 18) {
     s.age++;
     s.used = [];
@@ -604,6 +611,7 @@ function advance(s: Life, housingConfirmed = false) {
   }
   if (!s.choice)
     s.choice =
+      laterBirthday(s) ??
       familyRequest(s) ??
       writingRequest(s) ??
       partnerCheckIn(s) ??
@@ -665,6 +673,12 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (
+      id.startsWith("support:") ||
+      id.startsWith("will:") ||
+      id.startsWith("farewell:")
+    )
+      return finishLater(s, id) ? s : prev;
     if (prev.choice.message && id.startsWith("reply:"))
       return reply(s, prev.choice.message, id) ? s : prev;
     if (prev.choice.options.reviewBudget) {
@@ -981,6 +995,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "will" || id === "support") {
+      s.choice = laterChoice(s, id);
+      return s;
+    }
     if (id === "propose" || id === "wedding") {
       s.choice = commitmentChoice(s, id);
       return s;
@@ -1133,6 +1151,7 @@ export function actions(s: Life) {
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, childActions(s));
   Object.assign(options, inbox(s));
+  Object.assign(options, laterOptions(s));
   if (s.age < 5 || s.energy < 20) return options;
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";

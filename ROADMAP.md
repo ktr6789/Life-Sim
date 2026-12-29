@@ -15,7 +15,7 @@
 
 ## Proposed M1 scope
 
-**Already playable.** Primary and high school include five decisions. The fair can lead to paid work at 25, mentoring at 48 and a callback at 70. A new life can use a chosen name and a random seed. Across three careers, earned promotions increase pay and unlock seven role-specific assignments. Later years support optional skips and grouped savings. Workplace closures can lead to a transfer, redundancy and reapplication. A rent shortfall pauses time for temporary housing, a move or arrears. All lives start in Sydney with one or two parents.
+**Already playable.** Primary and high school include five decisions. The fair can lead to paid work at 25, mentoring at 48 and a callback at 70. A new life can use a chosen name and a random seed. Across three careers, earned promotions increase pay and unlock seven role-specific assignments. Later years support optional skips, grouped savings, home support, wills and letters. Workplace closures can lead to a transfer, redundancy and reapplication. A rent shortfall pauses time for temporary housing, a move or arrears. All lives start in Sydney with one or two parents.
 
 **First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. Childhood includes family permission, pocket money, advice, secrets and apologies. At 38 a parent asks for help recording family stories. A promise brings a deadline at 40 and can change trust and later memories. Partners can start a family and share care after separation. Child expenses affect housing choices. The game is available on GitHub Pages.
 

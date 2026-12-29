@@ -40,6 +40,10 @@ Under **People → Partner → Plan a date**, celebrate one year together or a m
 
 Tap the book beside **Years Between** to search the journal. Enter an age to find its year or the period covering it, or enter a phrase to find the first matching line in each period. Results show the newest years first. Choose **Latest entry** to return to the present. Hidden text stays out of search.
 
+From 65, choose **Assets → Write a will** to leave remaining savings to your school friend, old school, partner or child. A named person stays in the will even if you separate. Review it any time in Assets. If you reach 80 without a will, you can write one or leave it undecided.
+
+At 76 choose how to manage errands. Doing them alone leaves 65 energy at each birthday. Sharing them with an adult child or a close school friend leaves 85. Paid help costs $400 a month and leaves 100. Review the arrangement once each year in Assets. At 85 you can write a letter to pass on.
+
 After your life ends, **Life story** replaces Work. Revisit your career, home and memories with each person before replacing the save. Select **Download life story** here or on the New life confirmation screen to keep a plain text copy. It includes names and savings, excludes private journal entries and cannot restore a save. When starting over after death, leave **Keep this life story on this device** checked to archive that same text. Find it under **Settings → Finished lives**. Search by name, career or memory, download a story again or delete it with confirmation. Stories stay in this browser and are separate from playable backups. Clearing site data removes them. If a story cannot be read, the archive shows a warning and keeps that record on the device. Other stories remain available. Replacing an unfinished life or restoring a backup does not archive a story.
 
 A number on **People** shows how many messages await a reply. Open **Inbox** there to see offers linked to your first pay, unemployment, raising a young child or retirement. Reply later to leave one available while its circumstances last. Decline to close it. Messages never force you to stop a quiet-year skip.

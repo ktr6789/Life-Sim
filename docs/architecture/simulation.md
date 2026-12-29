@@ -5,6 +5,10 @@
 | @activities | [ActivityProgress.tsx](../../src/ActivityProgress.tsx), [travel.ts](../../src/travel.ts), [groupDinner.ts](../../src/relationships/groupDinner.ts) | Dinner checks affordability on opening and confirmation. Its yearly marker leaves visits, dates and partner time unchanged. The second meal records the tradition independently of later choices. At retirement that tradition unlocks one hosted meal. The guest memory closes the invitation and supplies the recap. Travel rechecks the fare and energy when a choice is confirmed. The route memory supplies the postcard for Activities, People and Life story. The panel reads training progress and game payouts from the simulation. The panel remains informative when actions have been spent. |
 | @running | [running.ts](../../src/running.ts) | Tracks training and one community 5K in existing memories. The confirmed event consumes the annual run. The finish time is stored so later fitness changes cannot alter the retrospective. |
 
+## Later life
+
+[laterLife.ts](../../src/laterLife.ts) keeps the current support plan and will in v3 memories. The plan affects livingExpenses and the next birthday’s energy. estateStory uses the final balance without changing it and feeds both story formats.
+
 ## Commands and birthdays
 
 - `src/life.ts` exposes `start`, `act` and `actions`. A new life starts at birth. Only the age-18 shortcut uses the fixed recap. `advance` handles one birthday, including when a skip repeats it. A skip commits once and stops for a decision or retirement. Adults settle 12 months at the previous rate before birthdays. The prototype uses whole Australian dollars and yearly steps.
