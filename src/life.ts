@@ -1,5 +1,11 @@
 import { schoolYear } from "./childhood";
 import {
+  ambitionChoice,
+  ambitionOptions,
+  ambitionYear,
+  finishAmbition,
+} from "./ambitions";
+import {
   supportPlan,
   laterOptions,
   laterChoice,
@@ -519,6 +525,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (s.age > retirementAge) mentorReply(s);
   familyBirthday(s);
   inboxFollowUp(s);
+  ambitionYear(s);
   const milestone = childMilestone(s);
   if (milestone) note(s, milestone);
   if (s.age === 19)
@@ -673,6 +680,7 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("aim:")) return finishAmbition(s, id) ? s : prev;
     if (
       id.startsWith("support:") ||
       id.startsWith("will:") ||
@@ -995,6 +1003,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "ambition" || id === "launch") {
+      s.choice = ambitionChoice(s, id);
+      return s;
+    }
     if (id === "will" || id === "support") {
       s.choice = laterChoice(s, id);
       return s;
@@ -1152,6 +1164,7 @@ export function actions(s: Life) {
   Object.assign(options, childActions(s));
   Object.assign(options, inbox(s));
   Object.assign(options, laterOptions(s));
+  Object.assign(options, ambitionOptions(s));
   if (s.age < 5 || s.energy < 20) return options;
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";

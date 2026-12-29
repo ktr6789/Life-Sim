@@ -34,6 +34,14 @@ export function LifeStory({ life }: { life: Life }) {
       {story.work.map((line) => (
         <p key={line}>{line}</p>
       ))}
+      {story.ambitions.length > 0 && (
+        <>
+          <h4>Personal ambitions</h4>
+          {story.ambitions.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </>
+      )}
       {story.race && (
         <>
           <h4>By the bay</h4>

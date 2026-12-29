@@ -330,6 +330,8 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "will" ||
+            id === "ambition" ||
+            id === "launch" ||
             id === "support" ||
             id === "peer:plan" ||
             id === "fiveK" ||
@@ -786,6 +788,9 @@ function App() {
           {!early &&
             panel === "Activities" &&
             buttons(["trip", "groupDinner", "fiveK", "run", "game"])}
+          {panel === "Activities" &&
+            options.ambition &&
+            buttons(["launch", "ambition"])}
           {["School", "Work", "People", "Activities"].includes(panel) &&
             !(
               panel === "Work" &&

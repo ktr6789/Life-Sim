@@ -1,6 +1,7 @@
 import { gamePayout, money, projectSteps, type Life } from "./life";
 import { raceMemory, trainingYears } from "./running";
 import { tripMemory } from "./travel";
+import { activeAmbition } from "./ambitions";
 
 function runningHint(life: Life) {
   const result = raceMemory(life);
@@ -33,8 +34,20 @@ function projectHint(life: Life) {
 
 export function ActivityProgress({ life }: { life: Life }) {
   const postcard = tripMemory(life);
+  const goal = activeAmbition(life);
   return (
     <div className="activity-progress">
+      {goal && (
+        <section>
+          <strong>Ambition · {goal.title}</strong>
+          <small>
+            {goal.next(life) ??
+              (life.energy < 20
+                ? "Ready when you have 20 energy."
+                : "Ready to organise. Choose who to invite below.")}
+          </small>
+        </section>
+      )}
       {postcard && (
         <section>
           <strong>Trip with {life.people.friend.name}</strong>

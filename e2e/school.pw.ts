@@ -130,6 +130,10 @@ test("Activities keeps training and game progress visible after spending energy"
   await expect(panel).toContainText("Run in two different years", {
     timeout: 3000,
   });
+  await button("Choose an ambition").click();
+  await button("Start a running club").click();
+  await button("Activities").click();
+  await expect(panel).toContainText("Volunteering counts too");
   await button("Go running").click();
   await button("Activities").click();
   await expect(panel).toContainText("One more year of running");
@@ -160,6 +164,19 @@ test("Activities keeps training and game progress visible after spending energy"
   await expect(page.getByRole("main")).toContainText("Your cut was $1,280");
   await button("Activities").click();
   await expect(panel).toContainText("Game released");
+  await button("Join the community 5K").click();
+  await button("Volunteer at the finish line").click();
+  await button("Activities").click();
+  await button("Start a running club").press("Enter");
+  await expect(
+    button("Mark out a route for all paces (40 energy)"),
+  ).toBeVisible();
+  await page.reload();
+  await button("Decide").press("Enter");
+  await button("Mark out a route for all paces (40 energy)").press("Enter");
+  await expect(page.getByRole("main")).toContainText("short and long routes");
+  await button("Age +1").click();
+  await expect(page.getByRole("main")).toContainText("third route");
 });
 
 test("a single parent stays the only parent through an offline quick start", async ({
