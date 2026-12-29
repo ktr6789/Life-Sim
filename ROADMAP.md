@@ -43,7 +43,7 @@ Friends and adult children can ask for help a year in advance. The inbox tracks 
 
 ## Proposed business sequence within and beyond M3
 
-1. Run one small service company. Test hiring, pricing, unpaid invoices, payroll and recovery after losing a client.
+1. Playable in Work. Tideway Cleaning covers hiring, pricing, unpaid invoices, payroll, closure and recovery after losing a client.
 2. Add products, competitors, co-founders, financing and delegation. Verify that dilution and losing a management role preserve the correct ownership.
 3. Extend to franchises, acquisitions, international groups and listings. Check phone performance as staff and subsidiaries grow. Keep the flagship ambition separate from M1.
 

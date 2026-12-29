@@ -1,6 +1,7 @@
 import Dexie from "dexie";
 import { sandboxCopy, outcomes } from "./sandbox";
 import { validPets } from "./pets";
+import { validBusiness } from "./business";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
 import { storySnapshot, storyVersion } from "./story";
@@ -81,6 +82,7 @@ function valid(s: Life | null): s is Life {
     ) &&
     Array.isArray(s.used) &&
     validPets(s) &&
+    validBusiness(s) &&
     (s.sandbox === undefined ||
       (s.sandbox && outcomes.includes(s.sandbox.promotion))) &&
     contacts.every((id) => {

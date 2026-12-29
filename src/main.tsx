@@ -352,6 +352,8 @@ function App() {
             id === "trip" ||
             id === "groupDinner" ||
             id === "assignment" ||
+            id === "business" ||
+            id.startsWith("firm:") ||
             id === "weekend") &&
             next.choice
             ? "Decision"
@@ -834,6 +836,12 @@ function App() {
                   "weekend",
                 ])}
               {options.returnWork && buttons(["returnWork"])}
+              {options.business && (
+                <>
+                  <p>Weekend business · Free to review</p>
+                  {buttons(["business"])}
+                </>
+              )}
             </>
           )}
           {early && panel === "Activities" && (

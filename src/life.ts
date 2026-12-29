@@ -46,6 +46,13 @@ import {
   finishFamily,
 } from "./relationships/parenting";
 import { canRace, raceDay, finishRace, goRunning } from "./running";
+import {
+  type Business,
+  businessPlan,
+  changeBusiness,
+  payrollRisk,
+  tradeYear,
+} from "./business";
 import { weekendOffer, finishWeekend } from "./weekendWork";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
@@ -105,6 +112,7 @@ export type Choice = {
 export type Life = {
   sandbox?: Sandbox;
   pets?: Pet[];
+  business?: Business;
   seed: number;
   name: string;
   age: number;
@@ -471,6 +479,10 @@ function appoint(s: Life) {
   );
 }
 function advance(s: Life, housingConfirmed = false) {
+  if (payrollRisk(s)) {
+    s.choice = businessPlan(s);
+    return;
+  }
   if (!housingConfirmed) {
     const review = housingReview(s);
     if (review) {
@@ -496,6 +508,7 @@ function advance(s: Life, housingConfirmed = false) {
   const net = monthlyBalance(s);
   s.cash += 12 * net;
   s.age++;
+  tradeYear(s);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
   s.fitness = clamp(s.fitness - 1);
@@ -650,6 +663,7 @@ function advance(s: Life, housingConfirmed = false) {
 }
 export function canSkipYears(s: Life) {
   return (
+    !s.business &&
     !jobSearch(s) &&
     !s.choice &&
     !s.memories.includes("peer:promise") &&
@@ -710,6 +724,8 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("firm:"))
+      return changeBusiness(s, id, prev.choice) ? s : prev;
     if (id.startsWith("adopt:")) return finishAdoption(s, id) ? s : prev;
     if (id.startsWith("pet:")) return finishPet(s, id) ? s : prev;
     if (id.startsWith("aim:")) return finishAmbition(s, id) ? s : prev;
@@ -1035,6 +1051,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "business") {
+      s.choice = businessPlan(s);
+      return s;
+    }
     if (id === "adopt") {
       s.choice = adoptionPlans(s);
       return s;
@@ -1211,6 +1231,8 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (s.age >= 18)
+    options.business = s.business ? "Manage Tideway" : "Start a business";
   if (s.age < 5 || s.energy < 20) return options;
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";

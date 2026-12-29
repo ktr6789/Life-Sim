@@ -28,6 +28,16 @@ export function storyDetails(life: Life) {
     );
   if (weekend) work.push(weekend);
   work.push(...assignmentStories(life));
+  if (life.business)
+    work.push(
+      "You ran Tideway, a weekend cleaning business, for " +
+        life.business.years +
+        " full years" +
+        (life.business.staffed ? " with Mina on the final roster" : "") +
+        ".",
+    );
+  if (life.memories.includes("firm:closed"))
+    work.push("You wound up a cleaning business and settled its accounts.");
   if (life.memories.includes("work:transfer"))
     work.push("You transferred to another branch when your workplace closed.");
   if (life.memories.includes("work:redundant"))
