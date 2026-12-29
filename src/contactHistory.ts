@@ -95,6 +95,10 @@ const friendStories: Record<string, string> = {
 };
 
 const peerStories: Record<string, string> = {
+  "peer:home": "You shared a studio.",
+  "vows:engaged": "You got engaged on the walk home.",
+  "vows:hall": "You got married in the community hall.",
+  "vows:quiet": "You exchanged vows beside the water.",
   "mail:rest": "You got a quiet afternoon while your co-parent took over.",
   "dinner:quiz":
     "Your dinner tradition was a quiz with a ban on sea creatures.",
@@ -154,6 +158,12 @@ export function sharedMemories(s: Life, id: Contact) {
   const stories = id === "friend" ? friendStories : peerStories;
   const start = id === "peer" ? datingStart(s) : null;
   const lines = s.memories.flatMap((key) => {
+    if (
+      id === "peer" &&
+      key === "peer:end" &&
+      s.memories.includes("peer:divorce")
+    )
+      return ["You divorced."];
     if (start !== null && key === "peer:since:" + start)
       return [`You started dating at age ${start}.`];
     if (id === "peer" && /^anniversary:\d+$/.test(key)) {

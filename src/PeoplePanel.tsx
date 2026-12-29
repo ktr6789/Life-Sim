@@ -5,6 +5,7 @@ import { inbox } from "./relationships/inbox";
 import { childActions, childInfo } from "./relationships/parenting";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
+import { partnerRole } from "./relationships/commitment";
 import {
   contacts,
   currentHousing,
@@ -49,6 +50,8 @@ export function PeoplePanel({ life, buttons }: Props) {
       return currentHousing(life) === "share"
         ? "School friend · Flatmate"
         : "School friend";
+    const commitment = partnerRole(life);
+    if (commitment) return commitment;
     if (isEx(life))
       return closeToPeer(life) ? "Ex-partner and friend" : "Ex-partner";
     return life.dating
@@ -58,6 +61,8 @@ export function PeoplePanel({ life, buttons }: Props) {
         : "Acquaintance";
   };
   const details = (id: Contact) => {
+    if (id === "peer" && currentHousing(life) === "together")
+      return "Living together";
     if (id === "mum" || id === "dad") {
       const parent = life.people[id];
       if (life.age >= parent.lostAt) return "In memory";

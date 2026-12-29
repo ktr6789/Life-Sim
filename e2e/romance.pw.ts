@@ -193,3 +193,66 @@ test("an anniversary remains a shared memory after separation", async ({
   await expect(page.getByRole("dialog")).toContainText("first anniversary");
   await expect(button("Plan a date")).toHaveCount(0);
 });
+
+test("plan an offline wedding, move together and see the cost of divorce", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  const choose = async (...keys: (string | RegExp)[]) => {
+    for (const key of keys) await button(key).click();
+  };
+  await choose(
+    "Skip to 18",
+    "Choose your path",
+    "Train as an electrician",
+    "Age +1",
+    "People",
+    /Jamie/,
+    "Ask out Jamie",
+    "Age +1",
+    "Decide",
+    "Offer the spare room",
+    "People",
+    /Jamie/,
+    "Talk about your future",
+    "People",
+    /Jamie/,
+    "Talk about marriage",
+    "Propose (20 energy)",
+    "People",
+    /Engaged/,
+    "Plan your wedding",
+  );
+  await expect(button(/Exchange vows/)).toBeVisible();
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:150%}" });
+  await button("Decide").press("Enter");
+  await button(/Exchange vows/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("You married Jamie");
+  await choose(
+    "Age +1",
+    "Age +1",
+    "Age +1",
+    "Decide",
+    /Share a studio with Jamie/,
+    "People",
+    /Spouse/,
+    "Discuss divorce (0 energy)",
+  );
+  await expect(page.getByRole("dialog")).toContainText("$3,000");
+  await button("Confirm divorce").press("Enter");
+  await expect(page.getByRole("main")).toContainText("finalised the divorce");
+  await choose("Assets");
+  await expect(page.getByRole("dialog")).toContainText("Studio · $3,000");
+  await choose("Close", "People", /Former spouse/);
+  await page.getByText("Shared memories", { exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("You divorced.");
+});

@@ -1,5 +1,5 @@
 import type { Choice, Life } from "../life";
-import { datingStart } from "./romance";
+import { establishedCouple } from "./commitment";
 import { clamp } from "./shared";
 
 const shared = 350;
@@ -32,11 +32,8 @@ export function childInfo(s: Life) {
 }
 
 export function canPlanFamily(s: Life) {
-  const since = datingStart(s);
   return (
-    s.dating &&
-    since !== null &&
-    s.age > since &&
+    establishedCouple(s) &&
     s.age < 50 &&
     !s.memories.includes("peer:promise") &&
     !childInfo(s)

@@ -1,5 +1,11 @@
 import { schoolYear } from "./childhood";
 import {
+  commitmentChoice,
+  establishedCouple,
+  finishCommitment,
+} from "./relationships/commitment";
+
+import {
   inbox,
   inboxFollowUp,
   readMessage,
@@ -31,6 +37,8 @@ import { socialOptions, interact } from "./people";
 import {
   contacts,
   currentHousing,
+  livingCosts,
+  money,
   household,
   familyParents,
   type Household,
@@ -44,7 +52,7 @@ import {
   partnerCheckIn,
   dinnerInvitation,
 } from "./relationships/romance";
-import { activityInvitation } from "./relationships/peer";
+import { activityInvitation, closeToPeer } from "./relationships/peer";
 import {
   canPlanDinner,
   dinnerPlans,
@@ -98,7 +106,7 @@ export type Life = {
   }[];
   end: number;
 };
-export const money = (n: number) => "$" + n.toLocaleString("en-AU");
+export { money };
 export const school: Choice = {
   title: "What comes after school?",
   text: "You have a university offer, a paid apprenticeship and a job at the café near home.",
@@ -241,7 +249,6 @@ export function nextRole(s: Life) {
   };
 }
 
-const livingCosts = { stay: 950, studio: 3000, share: 1900, temporary: 650 };
 type Housing = keyof typeof livingCosts;
 
 export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
@@ -257,6 +264,7 @@ export function housingPreview(s: Life, action: string) {
   if (
     action !== "stay" &&
     action !== "studio" &&
+    action !== "together" &&
     action !== "share" &&
     action !== "temporary"
   )
@@ -272,6 +280,13 @@ function canShare(s: Life) {
 function housingOptions(s: Life) {
   const options: Partial<Record<Housing, string>> = {};
   const current = currentHousing(s);
+  if (
+    current !== "together" &&
+    establishedCouple(s) &&
+    closeToPeer(s) &&
+    !s.memories.includes("peer:promise")
+  )
+    options.together = `Share a studio with ${s.people.peer.name} · ${money(livingCosts.together)}/mo`;
   if (current !== "share" && canShare(s))
     options.share = `Move in with ${s.people.friend.name} · ${money(livingCosts.share)}/mo`;
   if (current !== "studio")
@@ -702,6 +717,7 @@ export function act(prev: Life, id: string): Life {
       return s;
     }
     if (id.startsWith("child:")) return finishFamily(s, id) ? s : prev;
+    if (id.startsWith("vows:")) return finishCommitment(s, id) ? s : prev;
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
@@ -850,18 +866,23 @@ export function act(prev: Life, id: string): Life {
       case "cancelMove":
         return s;
       case "share":
+      case "together":
       case "stay":
       case "studio":
         if (prev.choice.options.cancelMove) {
           s.used.push("move");
           s.energy -= 20;
         }
+        if (id === "together" && !s.memories.includes("peer:home"))
+          s.memories.push("peer:home");
         s.home =
           id === "stay"
             ? "Family home"
-            : id === "share"
-              ? "Flat with " + s.people.friend.name
-              : "Studio";
+            : id === "together"
+              ? "Studio with " + s.people.peer.name
+              : id === "share"
+                ? "Flat with " + s.people.friend.name
+                : "Studio";
         note(
           s,
           "You settled into your new place. Monthly living costs are " +
@@ -960,6 +981,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "propose" || id === "wedding") {
+      s.choice = commitmentChoice(s, id);
+      return s;
+    }
     if (id.startsWith("mail:")) {
       s.choice = readMessage(s, id);
       return s;

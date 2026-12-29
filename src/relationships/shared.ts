@@ -15,7 +15,15 @@ export function familyParents(s: Life) {
     (id) => home === "both" || home === id,
   );
 }
+export const livingCosts = {
+  stay: 950,
+  studio: 3000,
+  share: 1900,
+  temporary: 650,
+  together: 1650,
+};
 export function currentHousing(s: Life) {
+  if (s.home === "Studio with " + s.people.peer.name) return "together";
   if (s.home === "Temporary room") return "temporary";
   if (s.home === "Family home") return "stay";
   if (s.home === "Studio") return "studio";
@@ -63,3 +71,4 @@ export function known(s: Life, id: Contact) {
   if (id === "peer") return s.age >= 19;
   return familyParents(s).includes(id);
 }
+export const money = (n: number) => "$" + n.toLocaleString("en-AU");

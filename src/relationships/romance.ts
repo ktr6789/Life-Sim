@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { clamp } from "./shared";
+import { clamp, currentHousing, livingCosts, money } from "./shared";
 import { closeToPeer, peerActivities } from "./peer";
 export const eligible = (s: Life) => s.nsfw && s.age >= 19 && s.dating;
 function datingInterest(s: Life) {
@@ -16,9 +16,20 @@ export function datingStart(s: Life) {
   const age = Number(key.slice("peer:since:".length));
   return Number.isInteger(age) && age >= 19 && age <= s.age ? age : null;
 }
+export function married(s: Life) {
+  return s.memories.includes("vows:quiet") || s.memories.includes("vows:hall");
+}
 const distance = ["peer:apart1", "peer:apart2", "peer:apart3"];
 
 function endRelationship(s: Life, text: string) {
+  if (currentHousing(s) === "together") {
+    s.home = "Studio";
+    text += ` You kept the studio. Living alone costs ${money(livingCosts.studio)} a month before child expenses.`;
+  }
+  if (married(s)) {
+    s.memories.push("peer:divorce");
+    text += " You finalised the divorce.";
+  }
   s.dating = false;
   s.memories = s.memories.filter(
     (key) =>
@@ -35,6 +46,8 @@ export function partnerTime(s: Life) {
   return s.used.some(
     (key) =>
       key === "date" ||
+      key === "wedding" ||
+      key === "propose" ||
       key === "peer:chat" ||
       Object.hasOwn(peerActivities, key),
   );
@@ -98,7 +111,9 @@ export function dinnerInvitation(s: Life): Life["choice"] {
 }
 export function romanceOptions(s: Life) {
   const options: Record<string, string> = {};
-  const breakup = "End relationship (0 energy)";
+  const breakup = married(s)
+    ? "Discuss divorce (0 energy)"
+    : "End relationship (0 energy)";
   if (s.energy >= 20) {
     if (s.dating || (!closedToDating(s) && !s.memories.includes("peer:wait")))
       options.date =
@@ -130,12 +145,16 @@ export function interactRomance(s: Life, command: string): boolean {
   }
   if (command === "peer:breakup" || command === "peer:discussSplit") {
     s.choice = {
-      title: "End the relationship?",
-      text: `You can still spend time with ${s.people.peer.name} as friends, but you won't be able to date again in this life.`,
+      title: married(s) ? "End the marriage?" : "End the relationship?",
+      text:
+        `You can still spend time with ${s.people.peer.name} as friends, but you won't be able to date again in this life.` +
+        (currentHousing(s) === "together"
+          ? ` You’ll keep the studio at ${money(livingCosts.studio)} a month before child expenses.`
+          : ""),
       options: {
         [command === "peer:discussSplit" ? "peer:resume" : "peer:cancel"]:
           "Stay together",
-        "peer:end": "Confirm breakup",
+        "peer:end": married(s) ? "Confirm divorce" : "Confirm breakup",
       },
     };
     return true;
