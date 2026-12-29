@@ -34,4 +34,17 @@ test("resume visiting day offline and find work after release", async ({
   await expect(page.getByRole("main")).toContainText("bus pass");
   await click("Work", "Apply for work");
   await expect(button(/Arun Das 25 .*Barista/)).toBeVisible();
+  await click("Activities", "Rebuilding after court");
+  await expect(button(/Ask a facilitator/)).toBeVisible();
+  await page.reload();
+  await button("Decide").press("Enter");
+  await expect(button("Close")).toBeFocused();
+  await button(/Ask a facilitator/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("phone number");
+  await button("Age +1").click();
+  await expect(page.getByRole("main")).toContainText(
+    "committee would like to meet",
+  );
+  await click("Activities", "Rebuilding after court", "Attend the meeting");
+  await expect(page.getByRole("main")).toContainText("test the new lift");
 });

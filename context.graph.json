@@ -59,6 +59,8 @@
     ["@justice", "covers", "src/justice.ts#casePlan"],
     ["@justice", "covers", "src/justice.ts#resolveCase"],
     ["@justice", "covers", "src/justice.ts#caseDue"],
+    ["@justice", "covers", "src/justice.ts#rebuilding"],
+    ["@justice", "covers", "src/justice.ts#mediationReply"],
     ["@justice", "covers", "src/life.ts#jobSearch"],
     ["@football", "covers", "src/football.ts#footballPlan"],
     ["@football", "covers", "src/football.ts#fixture"],

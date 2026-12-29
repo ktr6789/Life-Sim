@@ -248,3 +248,121 @@ export function caseStory(s: Life) {
       return null;
   }
 }
+
+export function rebuilding(s: Life): Choice | null {
+  const c = s.incident;
+  if (!c || !["released", "order"].includes(c.stage) || s.age >= s.end)
+    return null;
+  const has = (key: string) => s.memories.includes("repair:" + key);
+  const repaired = has("meet") || has("elsewhere");
+  const options: Record<string, string> = {};
+  const years = s.age - (c.releaseAge ?? c.age + 1);
+  const lines = [
+    "The neighbourhood workshop offers paid placements and trains mentors. Each step takes 20 energy.",
+  ];
+  if (!has("placement"))
+    options["repair:placement"] =
+      "Repair donated furniture · earn $900 and a reference";
+  if (!repaired) {
+    if (has("waiting"))
+      lines.push("The facilitator will contact you next birthday.");
+    else {
+      if (has("invited")) {
+        lines.push("The hall committee agreed to meet with a facilitator.");
+        options["repair:meet"] = "Attend the meeting";
+      } else if (has("declined"))
+        lines.push("The hall asked for no further contact.");
+      else
+        options["repair:ask"] =
+          "Ask a facilitator about meeting the hall committee";
+      options["repair:elsewhere"] = "Improve access at another venue";
+    }
+  }
+  if (!has("review")) {
+    lines.push(
+      "The workshop can review your mentor application two years after court or release. A placement or access work is enough. Meeting the committee is optional.",
+    );
+    if (years >= 2 && (repaired || has("placement")))
+      options["repair:review"] = "Apply for mentor training";
+  } else if (!has("mentor"))
+    options["repair:mentor"] = "Mentor a new starter · earn $1,200";
+  if (!Object.keys(options).length && has("mentor")) return null;
+  if (s.energy < 20) {
+    lines.push("Come back with 20 energy.");
+    return {
+      title: "Rebuilding after court",
+      text: lines.join(" "),
+      options: { "repair:back": "Back to life" },
+    };
+  }
+  return {
+    title: "Rebuilding after court",
+    text: lines.join(" "),
+    options: { ...options, "repair:back": "Back to life" },
+  };
+}
+export function rebuild(s: Life, id: string) {
+  if (!Object.hasOwn(rebuilding(s)?.options ?? {}, id)) return false;
+  if (id === "repair:back") return true;
+  let text = "";
+  switch (id) {
+    case "repair:placement":
+      s.cash += 900;
+      text =
+        "You earned $900 making library chairs steady again. The workshop supervisor offered to be a reference for your return to work.";
+      break;
+    case "repair:ask":
+      text =
+        "A facilitator agreed to ask the committee privately whether they wanted to meet. You left your phone number with the facilitator.";
+      id = "repair:waiting";
+      break;
+    case "repair:meet":
+      text =
+        "You met the hall committee and listened to a drummer describe missing a season of shows. You helped test the new lift before the next rehearsal.";
+      s.mood = clamp(s.mood + 5);
+      break;
+    case "repair:elsewhere":
+      text =
+        "You joined an access project at another venue. The team widened the backstage doorway and moved a row of seats.";
+      s.mood = clamp(s.mood + 5);
+      break;
+    case "repair:review":
+      text =
+        "The workshop accepted your application. You spent an afternoon learning how to teach a skill without taking over.";
+      break;
+    case "repair:mentor":
+      s.cash += 1200;
+      text =
+        "You mentored a new starter and earned $1,200. On Friday they brought in the first chair they had fixed alone.";
+      break;
+    default:
+      return false;
+  }
+  s.energy -= 20;
+  s.memories.push(id);
+  s.log.push({ age: s.age, text });
+  return true;
+}
+export function mediationReply(s: Life) {
+  const i = s.memories.indexOf("repair:waiting");
+  if (i < 0 || !s.incident) return;
+  const invite = (s.seed + s.incident.age) % 2 === 0;
+  s.memories[i] = invite ? "repair:invited" : "repair:declined";
+  s.log.push({
+    age: s.age,
+    text: invite
+      ? "The facilitator called. The hall committee would like to meet. You can respond in Activities."
+      : "The committee declined a meeting. The facilitator suggested an access project at another venue instead.",
+  });
+}
+export function recoveryStory(s: Life) {
+  const stories: Record<string, string> = {
+    "repair:placement": "You earned a reference at a furniture workshop.",
+    "repair:meet": "You met the hall committee and helped test the new lift.",
+    "repair:elsewhere": "You improved access at another venue.",
+    "repair:mentor": "You mentored a new starter at the workshop.",
+  };
+  return s.memories.flatMap((k) =>
+    Object.hasOwn(stories, k) ? [stories[k]] : [],
+  );
+}

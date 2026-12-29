@@ -63,7 +63,7 @@ Adult routines, an acquired wrist condition, care costs, family support and work
 
 ## First M5 system
 
-The community fundraiser offers an honest route, a confirmed theft and delayed discovery. The hearing can lead to dismissal, community work or a short sentence. A review, visits, study and re-employment keep the same life playable.
+The community fundraiser offers an honest route, a confirmed theft and delayed discovery. The hearing can lead to dismissal, community work or a short sentence. A review, visits, study and re-employment keep the same life playable. Court orders and release unlock paid placements, voluntary mediation, access projects and later mentoring.
 
 ## Proposed sports sequence within and beyond M4
 

@@ -88,3 +88,56 @@ it("can finish the fundraiser honestly once", () => {
   expect(given.cash).toBe(s.cash);
   expect(actions(given).incident).toBeUndefined();
 });
+function rebuild(s: Life, id: string) {
+  const plan = act(s, "rebuild");
+  expect(plan.choice?.options["repair:" + id]).toBeTruthy();
+  return act(JSON.parse(JSON.stringify(plan)), "repair:" + id);
+}
+it("uses a paid placement as a release-year reference and later mentors new starters", () => {
+  const r = answer(
+    answer(
+      answer(answer(act(incident(life()), "age"), "hearing"), "serve"),
+      "letter",
+    ),
+    "grounds",
+  );
+  expect(jobSearch(r)?.ready).toBe(false);
+  const job = rebuild(r, "placement");
+  expect(job.cash).toBe(r.cash + 900);
+  expect(jobSearch(job)?.referrer).toBe("The workshop supervisor");
+  expect(
+    act(job, "rebuild").choice?.options["repair:placement"],
+  ).toBeUndefined();
+  const hired = act(job, "apply");
+  expect(hired.job).toBe("Barista");
+  expect(
+    act(hired, "rebuild").choice?.options["repair:review"],
+  ).toBeUndefined();
+  const cleared = rebuild(act(act(hired, "age"), "age"), "review");
+  const mentor = rebuild(cleared, "mentor");
+  expect(mentor.cash).toBe(cleared.cash + 1200);
+  expect(storySnapshot(mentor).text).toContain("mentored");
+  expect(
+    act(mentor, "rebuild").choice?.options["repair:mentor"],
+  ).toBeUndefined();
+});
+it.each([42, 43])(
+  "respects a mediated response without overwriting the next birthday for seed %i",
+  (seed) => {
+    const s = life(seed);
+    const order = answer(act(incident(s), "age"), "order");
+    const asked = rebuild(order, "ask");
+    expect(canSkipYears(asked)).toBe(false);
+    const reply = act(JSON.parse(JSON.stringify(asked)), "age");
+    const options = act(reply, "rebuild").choice?.options;
+    expect(options?.["repair:ask"]).toBeUndefined();
+    expect(!!options?.["repair:meet"]).toBe(seed === 42);
+    const repaired = rebuild(reply, seed === 42 ? "meet" : "elsewhere");
+    expect(
+      act(repaired, "rebuild").choice?.options["repair:meet"],
+    ).toBeUndefined();
+    expect(storySnapshot(repaired).text).toContain(
+      seed === 42 ? "met the hall committee" : "another venue",
+    );
+  },
+);

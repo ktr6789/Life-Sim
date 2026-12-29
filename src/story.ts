@@ -17,7 +17,7 @@ import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
 import { filmStory } from "./film";
 import { siblingStory } from "./relationships/siblings";
-import { caseStory } from "./justice";
+import { caseStory, recoveryStory } from "./justice";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
@@ -52,6 +52,7 @@ export function storyDetails(life: Life) {
         : "You finished a recovery plan for your wrist.",
     );
   const record = caseStory(life);
+  work.push(...recoveryStory(life));
   if (record) work.push(record);
   const films = filmStory(life);
   if (films) work.push(films);

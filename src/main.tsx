@@ -359,6 +359,7 @@ function App() {
             id === "publicLife" ||
             id === "film" ||
             id === "incident" ||
+            id === "rebuild" ||
             id === "health" ||
             id === "transport" ||
             id === "retrain" ||
@@ -998,6 +999,7 @@ function App() {
               "publicLife",
               "film",
               "incident",
+              "rebuild",
               "health",
             ])}
           {panel === "Activities" && s.football && <p>{footballStory(s)}</p>}

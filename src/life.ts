@@ -114,6 +114,9 @@ import {
   caseAvailable,
   caseDue,
   casePlan,
+  rebuilding,
+  rebuild,
+  mediationReply,
   loseJob,
   resolveCase,
   type Incident,
@@ -352,7 +355,13 @@ export function jobSearch(s: Life) {
   if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
   const [title, pay] = careers[s.track][s.rank];
   const referrer =
-    s.people.friend.trust >= 45 ? s.people.friend.name : closeSibling(s);
+    s.incident?.releaseAge &&
+    !s.memories.includes("hall:rehired") &&
+    s.memories.includes("repair:placement")
+      ? "The workshop supervisor"
+      : s.people.friend.trust >= 45
+        ? s.people.friend.name
+        : closeSibling(s);
   const referral = !!referrer;
   const release = s.incident?.releaseAge;
   const lostAt =
@@ -647,6 +656,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.cash += 12 * net;
   s.age++;
   tradeYear(s);
+  mediationReply(s);
   vehicleYear(s);
   siblingYear(s);
   filmYear(s);
@@ -829,6 +839,7 @@ export function canSkipYears(s: Life) {
     !studyDue(s) &&
     !needsCare(s) &&
     !caseDue(s) &&
+    !s.memories.includes("repair:waiting") &&
     !pendingBudget(s) &&
     !s.business &&
     !jobSearch(s) &&
@@ -907,6 +918,7 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
+    if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("film:"))
       return filmAction(s, id, prev.choice.subject) ? s : prev;
     if (id.startsWith("civic:"))
@@ -1268,6 +1280,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = healthPlan(s);
       return s;
     }
+    if (id === "rebuild") {
+      s.choice = rebuilding(s);
+      return s;
+    }
     if (id === "incident") {
       s.choice = casePlan(s);
       return s;
@@ -1488,6 +1504,7 @@ export function actions(s: Life) {
   const course = studyOption(s);
   if (course) options.retrain = course;
   if (s.age >= 18) options.health = "Health and routines";
+  if (rebuilding(s)) options.rebuild = "Rebuilding after court";
   if (caseAvailable(s))
     options.incident = s.incident
       ? "The missing lift fund"
