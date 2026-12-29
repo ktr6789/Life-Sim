@@ -39,6 +39,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { holdings } from "./invest";
+import { footballStory } from "./football";
 import { city } from "./relationships/shared";
 import { retirementStory } from "./retirementWork";
 import { PeoplePanel } from "./PeoplePanel";
@@ -347,6 +348,8 @@ function App() {
             id === "move" ||
             id === "property" ||
             id === "relocate" ||
+            id === "football" ||
+            id.startsWith("kick:") ||
             id === "invest" ||
             id.startsWith("trade:") ||
             id === "shelter" ||
@@ -884,7 +887,16 @@ function App() {
           )}
           {!early &&
             panel === "Activities" &&
-            buttons(["trip", "groupDinner", "fiveK", "run", "game", "shelter"])}
+            buttons([
+              "trip",
+              "groupDinner",
+              "fiveK",
+              "run",
+              "game",
+              "shelter",
+              "football",
+            ])}
+          {panel === "Activities" && s.football && <p>{footballStory(s)}</p>}
           {panel === "Activities" &&
             options.ambition &&
             buttons(["launch", "ambition"])}

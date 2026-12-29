@@ -54,6 +54,7 @@ import {
   tradeYear,
 } from "./business";
 import { weekendOffer, finishWeekend } from "./weekendWork";
+import { canSign, footballPlan, playFootball, type Football } from "./football";
 import { relocation, changeCity, localPay } from "./relocation";
 import {
   branchClosure,
@@ -135,6 +136,7 @@ export type Life = {
   business?: Business;
   mortgage?: number;
   portfolio?: Portfolio;
+  football?: Football;
   seed: number;
   name: string;
   age: number;
@@ -773,6 +775,7 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
     if (id.startsWith("city:"))
       return changeCity(s, id, otherExpenses(s)) ? s : prev;
     if (id.startsWith("trade:")) return trade(s, id) ? s : prev;
@@ -1105,6 +1108,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "football") {
+      s.choice = footballPlan(s);
+      return s;
+    }
     if (id === "relocate") {
       s.choice = relocation(s, otherExpenses(s));
       return s;
@@ -1297,6 +1304,7 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (canSign(s)) options.football = "Play local football";
   if (s.age >= 24) options.relocate = "Compare cities";
   if (s.age >= 18) options.invest = "Investments";
   if (s.age >= 24)

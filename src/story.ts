@@ -12,6 +12,7 @@ import { ambitionStories } from "./ambitions";
 import { petStories } from "./pets";
 import { equity } from "./property";
 import { investmentStory } from "./invest";
+import { footballStory } from "./football";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
@@ -24,6 +25,8 @@ export function storyDetails(life: Life) {
         : money(life.cash) + " in savings"),
   ];
   const weekend = weekendMemory(life);
+  const sport = footballStory(life);
+  if (sport) work.push(sport);
   if (city(life) === "Newcastle")
     work.push("You moved from Sydney to Newcastle.");
   else if (life.memories.includes("city:returned"))

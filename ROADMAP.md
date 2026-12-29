@@ -55,7 +55,7 @@ Relocation between Sydney and Newcastle now changes pay, rent, family life and b
 
 ## Proposed sports sequence within and beyond M4
 
-1. Test one football season with contracts, training, selection, results and career totals. Compare season skips with identical match-by-match choices.
+1. Playable in Activities. A local six-match season covers contracts, training, selection, injuries and career totals. Tests compare balanced match choices with a season skip.
 2. Add league movement, transfers, interactive moments, rivalries and international competition. Measure phone performance and save growth before expanding coverage.
 3. Extend towards [the full sporting design](GAME_DESIGN.md) with more leagues, coaching, ownership, optional 2D presentation and other sports. Verify that switching clubs preserves history. No 3D work is planned.
 

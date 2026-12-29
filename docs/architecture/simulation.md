@@ -3,6 +3,7 @@
 | Context Graph topic | Entry points | Responsibility |
 | --- | --- | --- |
 | @activities | [ActivityProgress.tsx](../../src/ActivityProgress.tsx), [travel.ts](../../src/travel.ts), [groupDinner.ts](../../src/relationships/groupDinner.ts) | Dinner checks affordability on opening and confirmation. Its yearly marker leaves visits, dates and partner time unchanged. The second meal records the tradition independently of later choices. At retirement that tradition unlocks one hosted meal. The guest memory closes the invitation and supplies the recap. Travel rechecks the fare and energy when a choice is confirmed. The route memory supplies the postcard for Activities, People and Life story. The panel reads training progress and game payouts from the simulation. The panel remains informative when actions have been spent. |
+| @football | [football.ts](../../src/football.ts) | Optional v3 football data stores the current six fixtures and career totals. One fixture function uses seed, age and match index for selection, goals, scores and injury. Finish season repeats the balanced action. Practice and fees apply once. |
 | @running | [running.ts](../../src/running.ts) | Tracks training and one community 5K in existing memories. The confirmed event consumes the annual run. The finish time is stored so later fitness changes cannot alter the retrospective. |
 
 ## Pets
