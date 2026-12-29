@@ -6,6 +6,7 @@ import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
+import { childInfo } from "./relationships/parenting";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
@@ -32,7 +33,12 @@ export function storyDetails(life: Life) {
   const retirement = retirementStory(life);
   if (retirement) work.push(retirement);
 
-  const people = contacts
+  const people: {
+    id: string;
+    title: string;
+    detail: string;
+    memories: string[];
+  }[] = contacts
     .filter((id) => known(life, id))
     .map((id) => {
       const parent = id === "mum" || id === "dad";
@@ -49,6 +55,19 @@ export function storyDetails(life: Life) {
         memories: sharedMemories(life, id),
       };
     });
+  const child = childInfo(life);
+  if (child && child.age >= 0) {
+    const memories = [];
+    if (child.stories) memories.push("You shared stories as they grew up.");
+    if (child.projects) memories.push("You built things together.");
+    if (child.age >= 18) memories.push("At 18 they chose " + child.path + ".");
+    people.push({
+      id: "child",
+      title: "Child · " + child.name,
+      detail: `You welcomed ${child.name} at ${child.born} with ${life.people.peer.name}.`,
+      memories,
+    });
+  }
   return {
     name: life.name,
     lifespan: "Sydney · " + life.age + " years",

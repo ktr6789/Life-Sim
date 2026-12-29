@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { socialOptions } from "./people";
+import { childActions, childInfo } from "./relationships/parenting";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
 import {
@@ -67,6 +68,8 @@ export function PeoplePanel({ life, buttons }: Props) {
         ? "Very close"
         : "";
   };
+  const child = childInfo(life);
+  const family = childActions(life);
   if (!selected)
     return (
       <>
@@ -92,6 +95,28 @@ export function PeoplePanel({ life, buttons }: Props) {
               <ArrowRight size={17} />
             </button>
           ))}
+        {child && (
+          <section className="contact-update">
+            <strong>
+              {child.name} ·{" "}
+              {child.age < 0
+                ? "Arriving next year"
+                : "Child · Age " + child.age}
+            </strong>
+            {child.monthly > 0 && (
+              <p>
+                {life.dating
+                  ? "Raising together"
+                  : child.primary
+                    ? "Weekdays with you"
+                    : "Equal care"}{" "}
+                · ${child.monthly} a month
+              </p>
+            )}
+            {child.age >= 18 && <p>Chose {child.path} at 18.</p>}
+            {buttons(Object.keys(family), family)}
+          </section>
+        )}
       </>
     );
   const person = life.people[selected];

@@ -1,0 +1,156 @@
+import type { Choice, Life } from "../life";
+import { datingStart } from "./romance";
+import { clamp } from "./shared";
+
+const shared = 350;
+const schooldays = 550;
+const arrival = "child:arrival:";
+const later = { "child:later": "Decide later" };
+
+export function childInfo(s: Life) {
+  const key = s.memories.find((id) => id.startsWith(arrival));
+  if (!key) return null;
+  const born = Number(key.slice(arrival.length));
+  if (!Number.isInteger(born) || born < 1 || born > s.age + 1) return null;
+  const age = s.age - born;
+  const name = ["Kit", "Noor", "Ari"][s.seed % 3];
+  const primary = s.memories.includes("child:schooldays");
+  const monthly = age < 0 || age >= 18 ? 0 : primary ? schooldays : shared;
+  const stories = s.memories.filter((id) =>
+    id.startsWith("child:stories:"),
+  ).length;
+  const projects = s.memories.filter((id) =>
+    id.startsWith("child:build:"),
+  ).length;
+  const path =
+    stories > projects
+      ? "a community radio traineeship"
+      : projects > stories
+        ? "a boatbuilding apprenticeship"
+        : "a place studying marine biology";
+  return { name, age, born, monthly, primary, stories, projects, path };
+}
+
+export function canPlanFamily(s: Life) {
+  const since = datingStart(s);
+  return (
+    s.dating &&
+    since !== null &&
+    s.age > since &&
+    s.age < 50 &&
+    !s.memories.includes("peer:promise") &&
+    !childInfo(s)
+  );
+}
+
+export function childActions(s: Life) {
+  const options: Record<string, string> = {};
+  const child = childInfo(s);
+  if (!child || child.age < 0 || s.choice || s.age >= s.end) return options;
+  if (!s.dating && child.age < 18 && !s.used.includes("care"))
+    options.care = "Arrange care with " + s.people.peer.name;
+  if (s.energy >= 20 && !s.used.includes("child"))
+    options.child = "Spend time with " + child.name;
+  return options;
+}
+
+export function familyPlans(s: Life, id: string): Choice {
+  const peer = s.people.peer.name;
+  if (id === "family")
+    return {
+      title: "Room for one more?",
+      text: `${peer} folds the spare blanket. "I'd like to raise a child with you. How do you feel?" You'll welcome a child next year. Your share will be $${shared} a month until they turn 18, even if you separate and share care.`,
+      options: { "child:welcome": "Start a family together", ...later },
+    };
+  const { name, age, primary } = childInfo(s)!;
+  if (id === "care")
+    return {
+      title: "Two homes",
+      text: `You and ${peer} compare calendars. Where will ${name} spend most nights? Your share of expenses changes with the schedule. You can change it once each year.`,
+      options: primary
+        ? {
+            "child:shared": `Share nights equally · $${shared} a month`,
+            ...later,
+          }
+        : {
+            "child:schooldays": `Keep weekdays with you · $${schooldays} a month`,
+            ...later,
+          },
+    };
+  const [read, build] =
+    age < 5
+      ? ["Read a picture book", "Build a blanket fort"]
+      : age < 13
+        ? ["Record a bedtime serial", "Make a model ferry"]
+        : age < 18
+          ? ["Help edit a podcast", "Fix an old dinghy"]
+          : ["Swap stories over lunch", "Repair a garden bench"];
+  return {
+    title: "Time with " + name,
+    text: `${name} is ${age ? age + " years old" : "a baby"}. You have a free afternoon. Pick one activity for 20 energy.`,
+    options: { "child:stories": read, "child:build": build, ...later },
+  };
+}
+
+export function finishFamily(s: Life, id: string) {
+  if (id === "child:later") return true;
+  const note = (text: string) => s.log.push({ age: s.age, text });
+  if (id === "child:welcome" && canPlanFamily(s)) {
+    s.memories.push(arrival + (s.age + 1));
+    note(
+      `You and ${s.people.peer.name} made plans to welcome a child next year. The first name on both your lists was the same.`,
+    );
+    return true;
+  }
+  const child = childInfo(s);
+  if (!child) return false;
+  const { age, name } = child;
+  const options = childActions(s);
+  if (options.care && (id === "child:shared" || id === "child:schooldays")) {
+    s.used.push("care");
+    s.memories = s.memories.filter((key) => key !== "child:schooldays");
+    if (id === "child:schooldays") s.memories.push(id);
+    note(
+      id === "child:schooldays"
+        ? `${name} will stay with you on weekdays and with ${s.people.peer.name} on weekends.`
+        : `You and ${s.people.peer.name} agreed to share nights with ${name} equally.`,
+    );
+    return true;
+  }
+  if (!options.child || (id !== "child:stories" && id !== "child:build"))
+    return false;
+  s.energy -= 20;
+  s.used.push("child");
+  s.mood = clamp(s.mood + 5);
+  if (age < 18) s.memories.push(id + ":" + age);
+  const stage = age < 5 ? 0 : age < 13 ? 1 : age < 18 ? 2 : 3;
+  note(
+    (id === "child:stories"
+      ? [
+          `You gave the pelican a squeaky voice. ${name} laughed so hard you had to start the page again.`,
+          `${name} invented a detective who only solved crimes after bedtime. You recorded the first episode under a quilt.`,
+          `${name} cut your introduction down to six seconds. "Now they'll stay for the interview."`,
+          `Over lunch ${name} told you about a disastrous first day at work. You traded a story of your own.`,
+        ]
+      : [
+          `Two chairs, a blanket and a torch turned the kitchen into a lighthouse. ${name} was in charge of the beam.`,
+          `The model ferry listed to port until ${name} moved the passengers to the other side.`,
+          `You held the dinghy steady while ${name} patched the hull. It made it across the bay without taking on water.`,
+          `${name} replaced the last slat. You sat on the bench together until the streetlights came on.`,
+        ])[stage],
+  );
+  return true;
+}
+
+export function childMilestone(s: Life) {
+  const child = childInfo(s);
+  if (!child) return;
+  const { age, name, path } = child;
+  const moments: Record<number, string> = {
+    0: `You welcomed ${name}. At three in the morning, you and ${s.people.peer.name} took turns walking the hallway. Find ${name} in People.`,
+    5: `${name} started school. The first drawing on the fridge was a map of the way home.`,
+    13: `${name} turned thirteen and asked for a key. You stayed by the window until you heard it in the lock.`,
+    18: `${name} chose ${path}. "I wanted you to hear it from me first." Your monthly care expenses have ended.`,
+  };
+  return moments[age];
+}

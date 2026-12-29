@@ -20,6 +20,7 @@ import {
   housingOutlook,
   rentLoan,
   monthlyBalance,
+  livingExpenses,
   display,
   money,
   nextRole,
@@ -40,6 +41,7 @@ import { Backups } from "./Backups";
 import { ActivityProgress } from "./ActivityProgress";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
+import { childInfo } from "./relationships/parenting";
 import { promiseReminder } from "./contactHistory";
 import "./style.css";
 
@@ -220,7 +222,7 @@ function WorkOutlook({ life }: { life: Life }) {
         <p>{search.guidance}</p>
         <p>
           Applying takes 20 energy. A year without work costs{" "}
-          {money(12 * cost(life))} at home.
+          {money(12 * livingExpenses(life))} in living expenses.
         </p>
       </section>
     );
@@ -346,6 +348,7 @@ function App() {
     }
   }
   const options = actions(s);
+  const careCost = childInfo(s)?.monthly ?? 0;
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
   const housing = panel === "Assets" && housingOutlook(s);
@@ -474,7 +477,8 @@ function App() {
               Skip quiet years <ArrowRight size={17} />
             </button>
             <small>
-              Stop at your next decision, anniversary or retirement.
+              Stop at your next decision, family milestone, anniversary or
+              retirement.
             </small>
           </div>
         )}
@@ -660,6 +664,9 @@ function App() {
                   <p>
                     {s.home} · {money(cost(s))} monthly costs
                   </p>
+                  {careCost > 0 && (
+                    <p>Child expenses · {money(careCost)} per month</p>
+                  )}
                   <p>Income · {money(s.pay)} per month</p>
                   {(s.pay > 0 || jobSearch(s)) && (
                     <p className="contact-update">

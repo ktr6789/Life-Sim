@@ -1,4 +1,5 @@
 import type { Life } from "./life";
+import { canPlanFamily } from "./relationships/parenting";
 import { known, type Contact } from "./relationships/shared";
 import { friendOptions, interactFriend } from "./relationships/friendship";
 import { parentOptions, interactParent } from "./relationships/parents";
@@ -12,6 +13,7 @@ export function socialOptions(s: Life, id: Contact): Record<string, string> {
     options = {
       ...(s.energy >= 20 ? peerOptions(s) : {}),
       ...romanceOptions(s),
+      ...(canPlanFamily(s) ? { family: "Talk about starting a family" } : {}),
     };
   else if (s.energy < 20) return {};
   else options = id === "friend" ? friendOptions(s) : parentOptions(s, id);

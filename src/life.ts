@@ -1,4 +1,11 @@
 import { schoolYear } from "./childhood";
+import {
+  childActions,
+  childInfo,
+  childMilestone,
+  familyPlans,
+  finishFamily,
+} from "./relationships/parenting";
 import { canRace, raceDay, finishRace, goRunning } from "./running";
 import { weekendOffer, finishWeekend } from "./weekendWork";
 import { assignmentOffer, finishAssignment } from "./assignments";
@@ -213,8 +220,11 @@ type Housing = keyof typeof livingCosts;
 export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
   s.age < 18 ? 0 : livingCosts[housing];
 
+export const livingExpenses = (s: Life, housing?: Housing) =>
+  cost(s, housing) + (childInfo(s)?.monthly ?? 0);
+
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  s.pay - cost(s, housing);
+  s.pay - livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
   if (action !== "stay" && action !== "studio" && action !== "share")
@@ -410,6 +420,8 @@ function advance(s: Life) {
   }
   if (s.age > retirementAge) mentorReply(s);
   familyBirthday(s);
+  const milestone = childMilestone(s);
+  if (milestone) note(s, milestone);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
   if (s.age === 20) {
@@ -491,7 +503,7 @@ function advance(s: Life) {
   if (s.age === closureAge && s.seed % 4 === 1 && !s.choice) {
     s.choice = {
       title: "The last shift",
-      text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year at your current home costs ${money(12 * cost(s))}.`,
+      text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year of living expenses costs ${money(12 * livingExpenses(s))}.`,
       options: {
         transfer: "Transfer · keep " + money(s.pay) + " a month",
         redundancy: "Take " + money(6 * s.pay) + " and leave",
@@ -547,7 +559,12 @@ export function act(prev: Life, id: string): Life {
   if (id === "skipYears" && canSkipYears(s)) {
     do {
       advance(s);
-    } while (s.age !== retirementAge && canSkipYears(s) && !anniversary(s));
+    } while (
+      s.age !== retirementAge &&
+      canSkipYears(s) &&
+      !anniversary(s) &&
+      !childMilestone(s)
+    );
     return s;
   }
   if (id === "startSchool" && s.age < 5) {
@@ -577,6 +594,7 @@ export function act(prev: Life, id: string): Life {
       );
       return s;
     }
+    if (id.startsWith("child:")) return finishFamily(s, id) ? s : prev;
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
@@ -740,7 +758,7 @@ export function act(prev: Life, id: string): Life {
         note(
           s,
           "You settled into your new place. Monthly living costs are " +
-            money(cost(s)) +
+            money(livingExpenses(s)) +
             ".",
         );
         break;
@@ -834,6 +852,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "family" || id === "child" || id === "care") {
+      s.choice = familyPlans(s, id);
+      return s;
+    }
     if (id === "groupDinner") {
       s.choice = dinnerPlans(s, money);
       return s;
@@ -972,6 +994,7 @@ export function actions(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
+  Object.assign(options, childActions(s));
   if (s.age < 5 || s.energy < 20) return options;
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";

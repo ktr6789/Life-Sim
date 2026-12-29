@@ -7,6 +7,7 @@
 | @friendship | [friendship.ts](../../src/relationships/friendship.ts) | School friend, visits, writing and favours. The rental search unlocks a book outing using the regular visit limit. Only the hosting path sets helped. The age-43 book launch uses the library reply and subsequent advice history. The most recent writing memory selects a follow-up conversation, so an apology after the launch still matters. |
 | @peer | [peer.ts](../../src/relationships/peer.ts) | Housewarming acquaintance, activities and invitations |
 | @romance | [romance.ts](../../src/relationships/romance.ts), [dates.ts](../../src/dates.ts) | Dating interest, dates, check-ins and breakups |
+| @romance | [parenting.ts](../../src/relationships/parenting.ts) | childInfo derives one child from the arrival age, shared activities and care schedule in v3 memories. livingExpenses includes care until adulthood. Milestones stop skips without displacing a birthday choice. |
 
 `src/people.ts` routes per-contact actions. `act` validates choices and applies energy and yearly limits. Commands, contact IDs and save payloads retain their original keys. Check `advance` for event priority before adding a birthday request.
 
