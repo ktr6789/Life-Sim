@@ -7,6 +7,7 @@ import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
+import { degreeStory } from "./university";
 import { childInfo } from "./relationships/parenting";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
@@ -52,6 +53,7 @@ export function storyDetails(life: Life) {
         : "You finished a recovery plan for your wrist.",
     );
   const record = caseStory(life);
+  work.push(...degreeStory(life));
   work.push(...recoveryStory(life));
   if (record) work.push(record);
   const films = filmStory(life);

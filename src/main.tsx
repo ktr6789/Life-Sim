@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { businessEquity } from "./business";
+import { repayment } from "./university";
 import {
   Settings,
   BriefcaseBusiness,
@@ -363,6 +364,9 @@ function App() {
             id === "health" ||
             id === "transport" ||
             id === "retrain" ||
+            id === "university" ||
+            id === "repayTuition" ||
+            id.startsWith("uni:") ||
             id === "subjects" ||
             id.startsWith("case:") ||
             id.startsWith("film:") ||
@@ -866,6 +870,15 @@ function App() {
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(s.pay)} per month</p>
+                  {!!s.tuitionDebt && (
+                    <>
+                      <p>
+                        Tuition debt · {money(s.tuitionDebt)} ·{" "}
+                        {money(repayment(s))} per month
+                      </p>
+                      {options.repayTuition && buttons(["repayTuition"])}
+                    </>
+                  )}
                   {healthCost(s) > 0 && (
                     <p>
                       Health and routines · {money(healthCost(s))} per month
@@ -966,6 +979,7 @@ function App() {
                   "assignment",
                   "practice",
                   "retrain",
+                  "university",
                   "deliver",
                   "raise",
                   "weekend",

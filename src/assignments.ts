@@ -9,6 +9,80 @@ type Assignment = {
 };
 
 const assignments: Record<string, Assignment> = {
+  "nursing:1": {
+    title: "A familiar voice",
+    brief: "A new ward opens and families keep calling the wrong desk.",
+    cover: [
+      "Cover the phones",
+      "You spent the evening helping families find their way through the new building.",
+    ],
+    teach: [
+      "Coach the welcome team",
+      "You taught volunteers how to guide a visitor from the bus stop to the right lift.",
+    ],
+  },
+  "nursing:2": {
+    title: "A first handover",
+    brief:
+      "A group of students wants to practise speaking up during a busy shift.",
+    cover: [
+      "Run a practice shift",
+      "You played a patient who had lost both hearing aids and a very large hat.",
+    ],
+    teach: [
+      "Prepare student leaders",
+      "Your students ran their own rehearsal and left room for the quietest voice.",
+    ],
+  },
+  "nursing:3": {
+    title: "The night room",
+    brief:
+      "The staff room is closing for repairs during the busiest month of the year.",
+    cover: [
+      "Set up a quiet space",
+      "You borrowed a seminar room and found a sofa that fit through the door.",
+    ],
+    teach: [
+      "Guide the shift leads",
+      "The team planned overlapping breaks. For the first time in weeks everyone ate a hot dinner.",
+    ],
+  },
+  "planning:1": {
+    title: "Two stops too far",
+    brief: "The last bus leaves before the market traders can pack up.",
+    cover: [
+      "Ride the evening route",
+      "You rode the bus with a stopwatch and found room for a later departure.",
+    ],
+    teach: [
+      "Teach a travel survey",
+      "The interns discovered a whole shift of cleaners walking home after midnight.",
+    ],
+  },
+  "planning:2": {
+    title: "One square of shade",
+    brief: "A playground has plenty of benches and nowhere cool to sit.",
+    cover: [
+      "Draw a shade plan",
+      "You traced the shade of the old fig tree and shifted the benches.",
+    ],
+    teach: [
+      "Coach local students",
+      "The students built a cardboard park and moved a torch around it to track the sun.",
+    ],
+  },
+  "planning:3": {
+    title: "Under the railway",
+    brief: "A disused tunnel could connect two neighbourhoods.",
+    cover: [
+      "Lead a site walk",
+      "You took both neighbourhoods through the tunnel. They met in the middle with matching picnic baskets.",
+    ],
+    teach: [
+      "Train two facilitators",
+      "The new facilitators set up a shared map at each entrance and swapped them at lunch.",
+    ],
+  },
   "radio:1": {
     title: "A silent studio",
     brief: "A storm has knocked out the studio link before drive time.",

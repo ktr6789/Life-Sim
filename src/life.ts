@@ -1,5 +1,15 @@
 import { schoolYear } from "./childhood";
 import {
+  type Degree,
+  degreePlan,
+  debtPlan,
+  degreeDue,
+  repayment,
+  tuitionYear,
+  universityOption,
+  attend,
+} from "./university";
+import {
   type Connections,
   connectionActions,
   browse,
@@ -207,6 +217,7 @@ import {
 } from "./relationships/friendship";
 
 export type Choice = {
+  degreeTrack?: Degree["track"];
   subject?: Subject;
   campaign?: "run" | Policy;
   message?: string;
@@ -224,6 +235,8 @@ export type Life = {
   civic?: Civic;
   studio?: Studio;
   incident?: Incident;
+  degree?: Degree;
+  tuitionDebt?: number;
   wellness?: Wellness;
   course?: Course;
   pastJobs?: PastJob[];
@@ -405,6 +418,7 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
       : rentIn(city(s), housing);
 
 const otherExpenses = (s: Life) =>
+  repayment(s) +
   vehicleCost(s) +
   healthCost(s) +
   (childInfo(s)?.monthly ?? 0) +
@@ -500,7 +514,8 @@ export const rentLoan = 1200;
 
 export function netWorth(s: Life) {
   return (
-    s.cash +
+    s.cash -
+    (s.tuitionDebt ?? 0) +
     equity(s) +
     vehicleEquity(s) +
     holdings(s) +
@@ -661,6 +676,7 @@ function advance(s: Life, housingConfirmed = false) {
   siblingYear(s);
   filmYear(s);
   advanceLoan(s);
+  tuitionYear(s);
   const invested = investYear(s, 12 * net);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
@@ -837,6 +853,7 @@ function advance(s: Life, housingConfirmed = false) {
 export function canSkipYears(s: Life) {
   return (
     !studyDue(s) &&
+    !degreeDue(s) &&
     !needsCare(s) &&
     !caseDue(s) &&
     !s.memories.includes("repair:waiting") &&
@@ -915,6 +932,8 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("meet:")) return introductions(s, id) ? s : prev;
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
+    if (id.startsWith("uni:"))
+      return attend(s, id, prev.choice.degreeTrack, appoint) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
@@ -1276,6 +1295,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = coursePlan(s);
       return s;
     }
+    if (id === "university" || id === "repayTuition") {
+      s.choice = id === "university" ? degreePlan(s) : debtPlan(s);
+      return s;
+    }
     if (id === "health") {
       s.choice = healthPlan(s);
       return s;
@@ -1503,6 +1526,10 @@ export function actions(s: Life) {
     options.subjects = "Choose subjects · free";
   const course = studyOption(s);
   if (course) options.retrain = course;
+  const university = universityOption(s);
+  if (university) options.university = university;
+  if (s.tuitionDebt && s.cash >= s.tuitionDebt)
+    options.repayTuition = "Clear tuition debt";
   if (s.age >= 18) options.health = "Health and routines";
   if (rebuilding(s)) options.rebuild = "Rebuilding after court";
   if (caseAvailable(s))

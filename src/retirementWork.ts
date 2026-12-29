@@ -7,6 +7,19 @@ const jobs: Record<
   string,
   { offer: string; paid: string; mentor: string; reply: string }
 > = {
+  nursing: {
+    offer: "The nursing school needs a guest tutor.",
+    paid: "You ran a workshop on making patients feel heard.",
+    mentor: "You helped a new nurse settle into the night shift.",
+    reply:
+      "The nurse you mentored welcomed a new colleague with your favourite tea.",
+  },
+  planning: {
+    offer: "The planning office is mapping old walking routes.",
+    paid: "You marked the shortcuts everyone used but no map showed.",
+    mentor: "You taught a planner to lead a neighbourhood walk.",
+    reply: "A former trainee sent you a photo of the reopened footpath.",
+  },
   radio: {
     offer: "The station wants to digitise its archives.",
     paid: "You restored the sound of the station’s first broadcast.",

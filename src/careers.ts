@@ -3,6 +3,18 @@ import { localPay } from "./relocation";
 import { money, clamp } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
 export const careers: Record<string, [string, number][]> = {
+  nursing: [
+    ["Registered nurse", 5300],
+    ["Senior nurse", 6300],
+    ["Nurse educator", 7400],
+    ["Nursing director", 8800],
+  ],
+  planning: [
+    ["Town planner", 5400],
+    ["Senior planner", 6600],
+    ["Planning manager", 7900],
+    ["Planning director", 9600],
+  ],
   radio: [
     ["Radio assistant", 3600],
     ["Radio producer", 4600],
@@ -106,13 +118,14 @@ export function studyDue(s: Life) {
   return !!s.course && s.course.started < s.age && s.age < retirementAge;
 }
 export function studyOption(s: Life) {
+  if (s.degree) return;
   if (s.age < 24 || s.age >= retirementAge) return;
   if (s.course)
     return s.course.qualified ? "Review job offer" : "Continue retraining";
   if (s.age < retirementAge - 1 && !s.used.includes("careerChange"))
     return "Change careers";
 }
-function offer(s: Life, track: string) {
+export function offer(s: Life, track: string) {
   const [title, base] = careers[track][entry(track)];
   return title + " · " + money(localPay({ ...s, track }, base)) + "/mo";
 }
@@ -131,7 +144,13 @@ export function coursePlan(s: Life): Choice {
         : "Volunteer at the 5K or complete a public ambition for half fees. ") +
       "Offers show local starting pay. Finish before retirement at 65.";
     for (const track of Object.keys(careers))
-      if (track !== s.track && s.cash >= fee && s.energy >= 20)
+      if (
+        track !== "planning" &&
+        track !== "nursing" &&
+        track !== s.track &&
+        s.cash >= fee &&
+        s.energy >= 20
+      )
         options["learn:" + track] = offer(s, track) + " · Enrol " + money(fee);
   } else {
     text = offer(s, c.track) + ". ";
@@ -155,6 +174,18 @@ export function coursePlan(s: Life): Choice {
   return { title: "Part-time college", text, options };
 }
 
+export function changeCareer(
+  s: Life,
+  track: string,
+  appoint: (s: Life) => void,
+) {
+  (s.pastJobs ??= []).push(currentJob(s));
+  if (s.portfolio?.firm) s.portfolio.issuer ??= s.track;
+  s.track = track;
+  s.rank = entry(track);
+  s.memories = s.memories.filter((m) => m !== "review:pending");
+  appoint(s);
+}
 export function study(s: Life, id: string, appoint: (s: Life) => void) {
   if (!studyOption(s) || !Object.hasOwn(coursePlan(s).options, id))
     return false;
@@ -179,12 +210,7 @@ export function study(s: Life, id: string, appoint: (s: Life) => void) {
     log("You completed your placement. You have an offer in Work.");
   } else {
     if (id === "learn:accept") {
-      (s.pastJobs ??= []).push(currentJob(s));
-      if (s.portfolio?.firm) s.portfolio.issuer ??= s.track;
-      s.track = c.track;
-      s.rank = entry(c.track);
-      s.memories = s.memories.filter((m) => m !== "review:pending");
-      appoint(s);
+      changeCareer(s, c.track, appoint);
     } else log("You left the college route and kept your current plans.");
     delete s.course;
     s.used.push("careerChange");
