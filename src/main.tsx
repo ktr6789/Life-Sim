@@ -397,6 +397,8 @@ function App() {
             id === "peer:plan" ||
             id === "fiveK" ||
             id === "returnWork" ||
+            id === "holiday" ||
+            id.startsWith("away:") ||
             id === "trip" ||
             id === "groupDinner" ||
             id === "assignment" ||
@@ -1075,6 +1077,7 @@ function App() {
             panel === "Activities" &&
             buttons([
               "trip",
+              "holiday",
               "groupDinner",
               "fiveK",
               "run",

@@ -18,6 +18,7 @@ import { investmentStory } from "./invest";
 import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
 import { filmStory } from "./film";
+import { travelStory } from "./holidays";
 import { channelStory } from "./social";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
@@ -77,6 +78,8 @@ export function storyDetails(life: Life) {
   if (record) work.push(record);
   const films = filmStory(life);
   if (films) work.push(films);
+  const trips = travelStory(life);
+  if (trips) work.push(trips);
   const channel = channelStory(life);
   if (channel) work.push(channel);
   work.push(...musicStory(life));

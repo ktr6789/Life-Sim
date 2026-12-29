@@ -12,7 +12,7 @@ import { inOffice } from "./publicLife";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
 
-const visitCost = 800;
+export const visitCost = 800;
 function residence(s: Life) {
   const since = s.memories.find((k) => k.startsWith("city:arrival:"));
   return since ? s.age - Number(since.slice("city:arrival:".length)) : 0;

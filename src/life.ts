@@ -208,6 +208,7 @@ import {
 } from "./property";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
+import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
 import { canTravel, planTrip, finishTrip } from "./travel";
 import {
   canReturnToWork,
@@ -258,6 +259,7 @@ import {
 } from "./relationships/friendship";
 
 export type Choice = {
+  holiday?: Holiday;
   composer?: Composer;
   musicPage?: number;
   rentalId?: number;
@@ -1087,6 +1089,8 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
+    if (id.startsWith("away:"))
+      return bookHoliday(s, id, prev.choice.holiday) ? s : prev;
     if (id.startsWith("trip:")) return finishTrip(s, id) ? s : prev;
     if (id.startsWith("dinner:")) return finishDinner(s, id) ? s : prev;
     if (interact(s, id)) return s;
@@ -1471,6 +1475,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = dinnerPlans(s, money);
       return s;
     }
+    if (id === "holiday") {
+      s.choice = holidayPlan(s);
+      return s;
+    }
     if (id === "trip") {
       s.choice = planTrip(s, money);
       return s;
@@ -1677,6 +1685,7 @@ export function actions(s: Life) {
   options.run = "Go running";
   if (canRace(s)) options.fiveK = "Join the community 5K";
   if (canPlanDinner(s)) options.groupDinner = "Plan a group dinner";
+  if (canBook(s)) options.holiday = "Plan a holiday";
   if (canTravel(s)) options.trip = "Plan a trip with " + s.people.friend.name;
   if (s.age >= 18)
     options.game = `Work on your game (${Math.min(projectSteps, s.project + 1)}/${projectSteps})`;

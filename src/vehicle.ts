@@ -61,7 +61,7 @@ function value(v: Vehicle) {
 export function vehicleEquity(s: Life) {
   return s.vehicle ? value(s.vehicle) - s.vehicle.debt : 0;
 }
-function needsService(v: Vehicle) {
+export function needsService(v: Vehicle) {
   return v.sinceService >= 3;
 }
 export function delivery(s: Life) {

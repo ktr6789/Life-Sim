@@ -55,7 +55,7 @@ Relocation between Sydney and Newcastle now changes pay, rent, family life and b
 
 ## First M4 systems
 
-Public life gives adult players one local sponsorship opportunity after gaining recognition. Independent council candidates can lose, try again after four years, or win and allocate a grant. Leaving the city ends a term. Short films offer private screenings, cinema licensing and online releases with followers and delayed income. Solo artists and duos can self-release or sign with a label, collect royalties and tour. Dayline lets teenagers share privately. Adults can grow a public channel around their interests and work, earn ad revenue and tips, and hire an editor.
+Public life gives adult players one local sponsorship opportunity after gaining recognition. Independent council candidates can lose, try again after four years, or win and allocate a grant. Leaving the city ends a term. Short films offer private screenings, cinema licensing and online releases with followers and delayed income. Adult holidays include travel companions, transport, accommodation and a choice of activity. Solo artists and duos can self-release or sign with a label, collect royalties and tour. Dayline lets teenagers share privately. Adults can grow a public channel around their interests and work, earn ad revenue and tips, and hire an editor.
 
 ## Everyday health
 
