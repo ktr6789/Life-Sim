@@ -14,6 +14,7 @@ import { equity } from "./property";
 import { investmentStory } from "./invest";
 import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
+import { filmStory } from "./film";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
@@ -27,6 +28,8 @@ export function storyDetails(life: Life) {
   ];
   const weekend = weekendMemory(life);
   const sport = footballStory(life);
+  const films = filmStory(life);
+  if (films) work.push(films);
   work.push(...civicStories(life));
   if (sport) work.push(sport);
   if (city(life) === "Newcastle")

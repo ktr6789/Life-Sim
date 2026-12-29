@@ -55,6 +55,13 @@ import {
 } from "./business";
 import { weekendOffer, finishWeekend } from "./weekendWork";
 import {
+  filmPlan,
+  filmAction,
+  filmYear,
+  type Subject,
+  type Studio,
+} from "./film";
+import {
   civicAction,
   civicPlan,
   councilYear,
@@ -133,6 +140,7 @@ import {
 } from "./relationships/friendship";
 
 export type Choice = {
+  subject?: Subject;
   campaign?: "run" | Policy;
   message?: string;
   title: string;
@@ -147,6 +155,7 @@ export type Life = {
   portfolio?: Portfolio;
   football?: Football;
   civic?: Civic;
+  studio?: Studio;
   seed: number;
   name: string;
   age: number;
@@ -424,6 +433,7 @@ export function netWorth(s: Life) {
     s.cash +
     equity(s) +
     holdings(s) +
+    (s.studio?.due ?? 0) +
     (s.business ? s.business.cash + s.business.due : 0) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
@@ -564,6 +574,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.cash += 12 * net;
   s.age++;
   tradeYear(s);
+  filmYear(s);
   advanceLoan(s);
   const invested = investYear(s, 12 * net);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
@@ -787,6 +798,8 @@ export function act(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("film:"))
+      return filmAction(s, id, prev.choice.subject) ? s : prev;
     if (id.startsWith("civic:"))
       return civicAction(s, id, prev.choice.campaign) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
@@ -1122,6 +1135,10 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "film") {
+      s.choice = filmPlan(s);
+      return s;
+    }
     if (id === "publicLife") {
       s.choice = civicPlan(s);
       return s;
@@ -1322,6 +1339,8 @@ export function actions(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (s.age >= 18)
+    options.film = s.studio?.cut ? "Release your short" : "Short films";
   if (s.age >= 18)
     options.publicLife = pendingBudget(s)
       ? "Public life · Council grant"
