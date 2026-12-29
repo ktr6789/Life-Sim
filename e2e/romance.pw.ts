@@ -145,6 +145,8 @@ test("a player can cancel or confirm a breakup offline and keep in touch", async
   await button("People").click();
   await button("Meet someone new").press("Enter");
   await button("Filter by arts").press("Enter");
+  await expect(button("Show all profiles")).toBeVisible();
+  await expect(button(/Kai · Birdwatching/)).toHaveCount(0);
   await button(/Ren · Printmaking/).press("Enter");
   await expect(dialog).toContainText("disappear");
   await page.reload();
