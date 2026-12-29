@@ -2,6 +2,7 @@ import type { Life, Choice } from "./life";
 import { localPay } from "./relocation";
 import { money, clamp } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
+import { income } from "./workload";
 export const careers: Record<string, [string, number][]> = {
   nursing: [
     ["Registered nurse", 5300],
@@ -127,7 +128,9 @@ export function studyOption(s: Life) {
 }
 export function offer(s: Life, track: string) {
   const [title, base] = careers[track][entry(track)];
-  return title + " · " + money(localPay({ ...s, track }, base)) + "/mo";
+  return (
+    title + " · " + money(income(s, localPay({ ...s, track }, base))) + "/mo"
+  );
 }
 export function coursePlan(s: Life): Choice {
   const options: Record<string, string> = {};

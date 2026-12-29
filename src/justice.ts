@@ -126,6 +126,7 @@ export function casePlan(s: Life, confirm = false): Choice | null {
 }
 
 export function loseJob(s: Life) {
+  if (s.workload) s.workload.hours = 40;
   s.pay = 0;
   s.job = "Unemployed";
   s.memories = s.memories.filter((key) => key !== "review:pending");

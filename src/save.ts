@@ -12,6 +12,7 @@ import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
 import { validLineage } from "./legacy";
 import { validUniversity } from "./university";
+import { validWorkload } from "./workload";
 import { validConnections } from "./relationships/connections";
 import { validVehicle } from "./vehicle";
 import { validSibling } from "./relationships/siblings";
@@ -107,6 +108,7 @@ function valid(s: Life | null): s is Life {
     validReport(s) &&
     validLineage(s) &&
     validUniversity(s) &&
+    validWorkload(s) &&
     validConnections(s) &&
     validVehicle(s) &&
     validSibling(s) &&

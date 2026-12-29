@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { businessEquity } from "./business";
 import { repayment } from "./university";
+import { income, workSummary } from "./workload";
 import {
   Settings,
   BriefcaseBusiness,
@@ -364,6 +365,7 @@ function App() {
             id === "health" ||
             id === "transport" ||
             id === "retrain" ||
+            id === "hours" ||
             id === "university" ||
             id === "repayTuition" ||
             id.startsWith("uni:") ||
@@ -869,7 +871,7 @@ function App() {
                   {careCost > 0 && (
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
-                  <p>Income · {money(s.pay)} per month</p>
+                  <p>Income · {money(income(s))} per month</p>
                   {!!s.tuitionDebt && (
                     <>
                       <p>
@@ -969,9 +971,10 @@ function App() {
             <>
               <strong>{s.job}</strong>
               <p>
-                {money(s.pay)} per month · Skills {s.skill}/100
+                {money(income(s))} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([
@@ -979,6 +982,7 @@ function App() {
                   "assignment",
                   "practice",
                   "retrain",
+                  "hours",
                   "university",
                   "deliver",
                   "raise",

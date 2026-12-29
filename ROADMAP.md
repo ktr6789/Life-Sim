@@ -59,7 +59,7 @@ Public life gives adult players one local sponsorship opportunity after gaining 
 
 ## Everyday health
 
-Adult routines, an acquired wrist condition, care costs, family support and workplace adjustments are playable. Broader conditions and long-term disability support remain planned.
+Adult routines, an acquired wrist condition, care costs, family support and workplace adjustments are playable. Working hours change income and energy. Persistent overtime can lead to burnout, with warnings and recovery through shorter weeks. Broader conditions and long-term disability support remain planned.
 
 ## First M5 system
 

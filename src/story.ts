@@ -54,6 +54,12 @@ export function storyDetails(life: Life) {
     );
   const record = caseStory(life);
   work.push(...degreeStory(life));
+  if (life.memories.includes("work:burnout"))
+    work.push(
+      life.memories.includes("work:recovered")
+        ? "You recovered from burnout after changing your pace."
+        : "Long hours at work led to burnout.",
+    );
   work.push(...recoveryStory(life));
   if (record) work.push(record);
   const films = filmStory(life);

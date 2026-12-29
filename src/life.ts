@@ -1,5 +1,13 @@
 import { schoolYear } from "./childhood";
 import {
+  type Workload,
+  canSchedule,
+  income,
+  schedulePlan,
+  setHours,
+  workloadYear,
+} from "./workload";
+import {
   type Degree,
   degreePlan,
   debtPlan,
@@ -237,6 +245,7 @@ export type Life = {
   incident?: Incident;
   degree?: Degree;
   tuitionDebt?: number;
+  workload?: Workload;
   wellness?: Wellness;
   course?: Course;
   pastJobs?: PastJob[];
@@ -398,7 +407,7 @@ export function nextRole(s: Life) {
   const target = reviewTarget(s);
   return {
     title,
-    pay: localPay(s, pay),
+    pay: income(s, localPay(s, pay)),
     qualifyAt:
       (s.track === "tech" || s.track === "trade") && s.age < qualificationAge(s)
         ? qualificationAge(s)
@@ -429,7 +438,7 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
   cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  s.pay - livingExpenses(s, housing);
+  income(s) - livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
   if (
@@ -630,7 +639,7 @@ function appoint(s: Life) {
       ? "You enrolled in engineering and picked up weekend work."
       : "Your new role is " + job + ".") +
       " You take home " +
-      money(s.pay) +
+      money(income(s)) +
       " a month.",
   );
 }
@@ -670,6 +679,7 @@ function advance(s: Life, housingConfirmed = false) {
   const net = monthlyBalance(s);
   s.cash += 12 * net;
   s.age++;
+  workloadYear(s);
   tradeYear(s);
   mediationReply(s);
   vehicleYear(s);
@@ -832,7 +842,7 @@ function advance(s: Life, housingConfirmed = false) {
       title: "The last shift",
       text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year of living expenses costs ${money(12 * livingExpenses(s))}.`,
       options: {
-        transfer: "Transfer · keep " + money(s.pay) + " a month",
+        transfer: "Transfer · keep " + money(income(s)) + " a month",
         redundancy: "Take " + money(6 * s.pay) + " and leave",
       },
     };
@@ -854,6 +864,7 @@ export function canSkipYears(s: Life) {
   return (
     !studyDue(s) &&
     !degreeDue(s) &&
+    s.workload?.hours !== 50 &&
     !needsCare(s) &&
     !caseDue(s) &&
     !s.memories.includes("repair:waiting") &&
@@ -932,6 +943,7 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("meet:")) return introductions(s, id) ? s : prev;
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
+    if (id.startsWith("hours:")) return setHours(s, id) ? s : prev;
     if (id.startsWith("uni:"))
       return attend(s, id, prev.choice.degreeTrack, appoint) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
@@ -1291,6 +1303,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = subjectPlan(s);
       return s;
     }
+    if (id === "hours") {
+      s.choice = schedulePlan(s, livingExpenses(s));
+      return s;
+    }
     if (id === "retrain") {
       s.choice = coursePlan(s);
       return s;
@@ -1526,6 +1542,7 @@ export function actions(s: Life) {
     options.subjects = "Choose subjects · free";
   const course = studyOption(s);
   if (course) options.retrain = course;
+  if (canSchedule(s)) options.hours = "Weekly hours";
   const university = universityOption(s);
   if (university) options.university = university;
   if (s.tuitionDebt && s.cash >= s.tuitionDebt)
