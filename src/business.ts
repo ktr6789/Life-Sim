@@ -10,7 +10,23 @@ export type Business = {
   staffed: boolean;
   years: number;
   lost: boolean;
+  stake?: 60 | 35;
+  managed?: boolean;
 };
+const capital = 2400;
+const managementFee = 600;
+function share(b: Business, total: number) {
+  return Math.floor((total * (b.stake ?? 100)) / 100);
+}
+export function businessEquity(b: Business) {
+  return share(b, b.cash + b.due);
+}
+function delegate(b: Business) {
+  b.managed = true;
+  b.price = 1200;
+  b.staffed = true;
+  b.lost = false;
+}
 
 export function validBusiness(s: Life) {
   const b = s.business;
@@ -27,28 +43,38 @@ export function validBusiness(s: Life) {
       Object.hasOwn(demand, b.price) &&
       typeof b.staffed === "boolean" &&
       typeof b.lost === "boolean" &&
+      (b.stake === undefined || b.stake === 60 || b.stake === 35) &&
+      (b.managed === undefined || typeof b.managed === "boolean") &&
+      (b.stake !== 35 || b.managed === true) &&
+      (!b.managed || (!!b.stake && b.staffed && b.price === 1200)) &&
       (b.due === 0 ||
         (b.years === 1 && [900, 1200, 1600, 2700, 3600].includes(b.due))))
   );
 }
 
 function bookings(b: Business, price = b.price) {
-  return Math.min(b.staffed ? 6 : 3, demand[price] - (b.lost ? 3 : 0));
+  return Math.min(
+    b.staffed ? 6 : 3,
+    demand[price] - (b.lost && !b.managed ? 3 : 0),
+  );
 }
 function forecast(b: Business) {
   const jobs = bookings(b);
   const wages = b.staffed ? 3600 : 0;
-  const profit = jobs * (b.price - 150) - 600 - wages;
+  const profit =
+    jobs * (b.price - 150) - 600 - wages - (b.managed ? managementFee : 0);
   // The property manager pays for up to three sites a year late.
   const late = b.years === 0 ? Math.min(3, Math.max(0, jobs - 2)) * b.price : 0;
   const closing = b.cash + profit + b.due - late;
-  return { jobs, wages, profit, late, closing };
+  const payout = b.managed && closing >= 3000 ? 1000 : 0;
+  return { jobs, wages, profit, late, closing: closing - payout, payout };
 }
 export function payrollRisk(s: Life) {
   return !!s.business && forecast(s.business).closing < 0;
 }
 const back = { "firm:back": "Back to life" };
-export function businessPlan(s: Life, closingDown = false): Choice {
+type Review = "books" | "close" | "capital" | "sell";
+export function businessPlan(s: Life, review: Review = "books"): Choice {
   const b = s.business;
   if (!b)
     return {
@@ -63,12 +89,49 @@ export function businessPlan(s: Life, closingDown = false): Choice {
           ? { "firm:open": "Start Tideway · $2,000", ...back }
           : back,
     };
-  if (closingDown)
+  const { jobs, wages, profit, late, closing, payout } = forecast(b);
+  const options: Record<string, string> = {};
+  const canRaise =
+    closing < 0 &&
+    !b.managed &&
+    (b.stake === 60 || (!b.stake && !s.memories.includes("firm:funded")));
+  if (review === "capital" && canRaise)
+    return {
+      title: b.stake ? "Give up control?" : "Take on an investor?",
+      text:
+        "Rowan offers " +
+        money(capital) +
+        " for Tideway. " +
+        (b.stake
+          ? "You keep 35%. Rowan takes control permanently, keeps Mina on, replaces lost clients and charges $600 a year. You can collect dividends or sell your shares."
+          : "You keep 60% and control of hiring and pricing. You can hand over management or run Tideway yourself. You receive 60% of distributions and closure proceeds. This investor backs one business per life."),
+      options: {
+        "firm:accept": b.stake
+          ? "Accept rescue · keep 35%"
+          : "Accept investment · keep 60%",
+        "firm:review": "Keep current ownership",
+      },
+    };
+  if (review === "sell" && b.stake)
+    return {
+      title: "Sell your shares?",
+      text:
+        "Rowan will pay " +
+        money(businessEquity(b)) +
+        " for your " +
+        b.stake +
+        "% share of cash and receivables. Tideway will carry on without you.",
+      options: {
+        "firm:exit": "Sell my stake",
+        "firm:review": "Keep my shares",
+      },
+    };
+  if (review === "close" && !b.managed)
     return {
       title: "Close Tideway?",
       text:
         "Collect outstanding bills and return " +
-        money(b.cash + b.due) +
+        money(businessEquity(b)) +
         " to your savings." +
         (b.staffed ? " Mina will lose her weekend shifts." : ""),
       options: {
@@ -76,8 +139,45 @@ export function businessPlan(s: Life, closingDown = false): Choice {
         "firm:review": "Keep trading",
       },
     };
-  const { jobs, wages, profit, late, closing } = forecast(b);
-  const options: Record<string, string> = {};
+  if (b.stake)
+    options["firm:sell"] = "Sell shares · " + money(businessEquity(b));
+  if (b.managed) {
+    if (b.stake === 60) options["firm:resume"] = "Take management back";
+    return {
+      title: "Tideway Cleaning",
+      text:
+        "Rowan manages Tideway. You own " +
+        b.stake +
+        "% worth " +
+        money(businessEquity(b)) +
+        ". Cash " +
+        money(b.cash) +
+        " · Owed " +
+        money(b.due) +
+        ". Rowan secures five sites at $1,200 each, pays Mina $3,600 and charges $600 annually. Profit " +
+        money(profit) +
+        ". " +
+        (late
+          ? "Harbour Flats will pay " + money(late) + " a year late. "
+          : "") +
+        "At $3,000 cash the company distributes $1,000 each year. Your next dividend is " +
+        money(share(b, payout)) +
+        ". Closing cash " +
+        money(closing) +
+        ".",
+      options: { ...options, ...back },
+    };
+  }
+  if (canRaise)
+    options["firm:capital"] = b.stake
+      ? "Review rescue offer"
+      : "Seek outside investment";
+  if (
+    b.stake === 60 &&
+    forecast({ ...b, managed: true, staffed: true, price: 1200 }).closing >= 0
+  )
+    options["firm:delegate"] =
+      "Let Rowan manage · $600/yr · 5 sites · keep Mina";
   if (closing < 0 && s.cash >= -closing)
     options["firm:fund"] = "Add " + money(-closing) + " from savings";
   if (b.lost) {
@@ -95,7 +195,9 @@ export function businessPlan(s: Life, closingDown = false): Choice {
       options["firm:" + price] =
         "Quote " + money(price) + " · " + bookings(b, price) + " sites";
   if (b.cash >= 1000 && closing >= 1000)
-    options["firm:draw"] = "Withdraw $1,000";
+    options["firm:draw"] = b.stake
+      ? "Distribute $1,000 · keep " + money(share(b, 1000))
+      : "Withdraw $1,000";
   return {
     title:
       closing < 0 ? "Tideway needs " + money(-closing) : "Tideway Cleaning",
@@ -110,6 +212,9 @@ export function businessPlan(s: Life, closingDown = false): Choice {
       " · Asset value " +
       money(b.cash + b.due) +
       ". " +
+      (b.stake
+        ? "You own " + b.stake + "% worth " + money(businessEquity(b)) + ". "
+        : "") +
       (b.lost
         ? "You lost a client. Find three replacement sites through referrals or a 40-energy pitch. "
         : "") +
@@ -132,8 +237,14 @@ export function businessPlan(s: Life, closingDown = false): Choice {
 }
 
 export function changeBusiness(s: Life, id: string, previous: Choice) {
-  const confirming = Object.hasOwn(previous.options, "firm:confirm");
-  if (s.age < 18 || !Object.hasOwn(businessPlan(s, confirming).options, id))
+  const review = previous.options["firm:confirm"]
+    ? "close"
+    : previous.options["firm:accept"]
+      ? "capital"
+      : previous.options["firm:exit"]
+        ? "sell"
+        : "books";
+  if (s.age < 18 || !Object.hasOwn(businessPlan(s, review).options, id))
     return false;
   if (id === "firm:back") return true;
   const b = s.business;
@@ -149,11 +260,39 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
       lost: false,
     };
     text = "You opened Tideway Cleaning with a second-hand floor polisher.";
+  } else if (id === "firm:accept") {
+    b.cash += capital;
+    b.stake = b.stake ? 35 : 60;
+    if (b.stake === 35) delegate(b);
+    else s.memories.push("firm:funded");
+    text =
+      "Rowan invested " +
+      money(capital) +
+      ". You kept " +
+      b.stake +
+      "% of Tideway" +
+      (b.managed ? " and handed over control." : ".");
+  } else if (id === "firm:delegate" || id === "firm:resume") {
+    if (id === "firm:delegate") delegate(b);
+    else b.managed = false;
+    text = b.managed
+      ? "Rowan took over the roster and secured five contracts."
+      : "You returned to manage Tideway.";
+  } else if (id === "firm:exit") {
+    s.cash += businessEquity(b);
+    text =
+      "You sold your " +
+      b.stake +
+      "% of Tideway to Rowan for " +
+      money(businessEquity(b)) +
+      ".";
+    s.memories.push("firm:sold");
+    delete s.business;
   } else if (id === "firm:confirm") {
-    s.cash += b.cash + b.due;
+    s.cash += businessEquity(b);
     text =
       "You closed Tideway and took home " +
-      money(b.cash + b.due) +
+      money(businessEquity(b)) +
       "." +
       (b.staffed ? " Mina handed back her keys." : "");
     delete s.business;
@@ -169,28 +308,39 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
       "Three shops asked for quotes.";
   } else if (id === "firm:fund" || id === "firm:draw") {
     const amount = id === "firm:draw" ? -1000 : -forecast(b).closing;
-    s.cash -= amount;
+    s.cash += amount < 0 ? share(b, -amount) : -amount;
     b.cash += amount;
     text =
       amount > 0
         ? "You put " + money(amount) + " into Tideway."
-        : "You took $1,000 home from Tideway.";
+        : "You took " + money(share(b, 1000)) + " home from Tideway.";
   } else if (id === "firm:solo" || id === "firm:hire") {
     b.staffed = id === "firm:hire";
     text = b.staffed
       ? "Mina joined Tideway for weekend shifts."
       : "You took Mina off the roster and went solo.";
-  } else if (id !== "firm:close" && id !== "firm:review") {
+  } else if (
+    id === "firm:close" ||
+    id === "firm:sell" ||
+    id === "firm:capital"
+  ) {
+    s.choice = businessPlan(
+      s,
+      id === "firm:close" ? "close" : id === "firm:sell" ? "sell" : "capital",
+    );
+    return true;
+  } else if (id !== "firm:review") {
     b.price = Number(id.slice(5)) as Price;
   }
   if (text) s.log.push({ age: s.age, text });
-  if (s.business) s.choice = businessPlan(s, id === "firm:close");
+  if (s.business) s.choice = businessPlan(s);
   return true;
 }
 export function tradeYear(s: Life) {
   const b = s.business;
   if (!b) return;
-  const { jobs, wages, profit, late, closing } = forecast(b);
+  const { jobs, wages, profit, late, closing, payout } = forecast(b);
+  s.cash += share(b, payout);
   s.log.push({
     age: s.age,
     text:
@@ -206,6 +356,7 @@ export function tradeYear(s: Life) {
       " · Cash " +
       money(closing) +
       "." +
+      (payout ? " Your dividend was " + money(share(b, payout)) + "." : "") +
       (late
         ? " Harbour Flats switched cleaners and still owes " + money(late) + "."
         : ""),

@@ -95,6 +95,7 @@ import {
 import { canRace, raceDay, finishRace, goRunning } from "./running";
 import {
   type Business,
+  businessEquity,
   businessPlan,
   changeBusiness,
   payrollRisk,
@@ -495,7 +496,7 @@ export function netWorth(s: Life) {
     vehicleEquity(s) +
     holdings(s) +
     (s.studio?.due ?? 0) +
-    (s.business ? s.business.cash + s.business.due : 0) +
+    (s.business ? businessEquity(s.business) : 0) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
 }

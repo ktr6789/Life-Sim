@@ -87,6 +87,17 @@ export function storyDetails(life: Life) {
         (life.business.staffed ? " with Mina on the final roster" : "") +
         ".",
     );
+  if (life.business?.stake)
+    work.push(
+      "You owned " +
+        life.business.stake +
+        "% of Tideway. " +
+        (life.business.managed
+          ? "Rowan ran the business."
+          : "You stayed in charge."),
+    );
+  if (life.memories.includes("firm:sold"))
+    work.push("You sold your stake in Tideway to Rowan.");
   if (life.memories.includes("firm:closed"))
     work.push("You wound up a cleaning business and settled its accounts.");
   if (life.memories.includes("work:transfer"))

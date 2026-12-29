@@ -50,7 +50,7 @@ Relocation between Sydney and Newcastle now changes pay, rent, family life and b
 ## Proposed business sequence within and beyond M3
 
 1. Playable in Work. Tideway Cleaning covers hiring, pricing, unpaid invoices, payroll, closure and recovery after losing a client.
-2. Add products, competitors, co-founders, financing and delegation. Verify that dilution and losing a management role preserve the correct ownership.
+2. A funding gap can lead to outside investment, delegation, a rescue that transfers control, dividends and selling a stake. Products, competitors and co-founders remain planned.
 3. Extend to franchises, acquisitions, international groups and listings. Check phone performance as staff and subsidiaries grow. Keep the flagship ambition separate from M1.
 
 ## First M4 systems

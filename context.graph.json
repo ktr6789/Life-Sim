@@ -141,6 +141,7 @@
     ["@investing", "covers", "src/invest.ts#branchClosure"],
     ["@business", "covers", "src/business.ts#businessPlan"],
     ["@business", "covers", "src/business.ts#tradeYear"],
+    ["@business", "covers", "src/business.ts#businessEquity"],
     ["@business", "covers", "src/business.ts#changeBusiness"],
     ["@careers", "covers", "src/weekendWork.ts#weekendOffer"],
     ["@careers", "covers", "src/main.tsx#WorkOutlook"],

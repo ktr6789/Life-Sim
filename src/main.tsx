@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { businessEquity } from "./business";
 import {
   Settings,
   BriefcaseBusiness,
@@ -909,8 +910,9 @@ function App() {
                   <p>Net worth · {money(netWorth(s))}</p>
                   {s.business && (
                     <p>
-                      Business assets ·{" "}
-                      {money(s.business.cash + s.business.due)}
+                      Business assets · {money(businessEquity(s.business))}
+                      {s.business.stake &&
+                        " · " + s.business.stake + "% ownership"}
                     </p>
                   )}
                   {s.portfolio && (

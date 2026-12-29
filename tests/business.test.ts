@@ -5,6 +5,7 @@ import {
   start,
   canSkipYears,
   monthlyBalance,
+  netWorth,
   type Life,
 } from "../src/life";
 import { storySnapshot } from "../src/story";
@@ -21,6 +22,62 @@ function founder() {
   s.cash = 5000;
   return manage(s, "open");
 }
+it("separates funding, founder equity, distributions and closure proceeds", () => {
+  const s = manage(founder(), "hire");
+  const offer = manage(s, "capital");
+  expect(offer.choice?.text).toContain("60%");
+  const funded = manage(offer, "accept");
+  expect(funded.business).toMatchObject({ cash: 3800, stake: 60 });
+  expect(funded.cash).toBe(s.cash);
+  expect(netWorth(funded)).toBe(s.cash + 2280);
+  const stable = manage(funded, "solo");
+  const dividend = manage(stable, "draw");
+  expect(dividend.cash).toBe(s.cash + 600);
+  expect(netWorth(dividend)).toBe(netWorth(stable));
+  const closed = manage(manage(dividend, "close"), "confirm");
+  expect(closed.cash).toBe(s.cash + 2280);
+  expect(
+    act(manage(manage(closed, "open"), "hire"), "business").choice?.options[
+      "firm:capital"
+    ],
+  ).toBeUndefined();
+});
+it("lets the founder delegate and return while a rescue leaves a minority holding", () => {
+  const funded = manage(manage(manage(founder(), "hire"), "capital"), "accept");
+  const delegated = manage(funded, "delegate");
+  expect(
+    act(delegated, "business").choice?.options["firm:solo"],
+  ).toBeUndefined();
+  expect(manage(delegated, "resume").business?.managed).toBe(false);
+  const first = act(funded, "age");
+  const second = act(first, "age");
+  expect(second.business?.lost).toBe(true);
+  const gap = act(second, "age");
+  expect(gap.age).toBe(35);
+  const blocked = act(gap, "age");
+  expect(blocked.age).toBe(35);
+  const offer = act(blocked, "firm:capital");
+  expect(offer.choice?.text).toContain("35%");
+  const rescued = act(
+    act(JSON.parse(JSON.stringify(offer)), "firm:accept"),
+    "firm:back",
+  );
+  expect(rescued.business).toMatchObject({
+    stake: 35,
+    managed: true,
+    staffed: true,
+    lost: false,
+  });
+  const options = act(rescued, "business").choice?.options;
+  for (const id of ["resume", "solo", "close", "draw", "1600"])
+    expect(options?.["firm:" + id]).toBeUndefined();
+  const year = act(rescued, "age");
+  expect(year.cash).toBe(rescued.cash + 12 * monthlyBalance(rescued) + 350);
+  expect(storySnapshot(year).text).toContain("35%");
+  const sold = manage(manage(year, "sell"), "exit");
+  expect(sold.business).toBeUndefined();
+  expect(sold.cash).toBe(netWorth(year));
+});
 it("protects wages before advancing and collects late bills once", () => {
   const s = manage(founder(), "hire");
   expect(s.cash).toBe(3000);
