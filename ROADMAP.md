@@ -19,7 +19,7 @@
 
 **First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. Childhood includes family permission, pocket money, advice, secrets and apologies. At 38 a parent asks for help recording family stories. A promise brings a deadline at 40 and can change trust and later memories. Partners can start a family and share care after separation. Child expenses affect housing choices. The game is available on GitHub Pages.
 
-People includes a small inbox for unsolicited offers and favours. Couples can share a studio, marry and divorce.
+People includes a small inbox for unsolicited offers and favours. Couples can share a studio, marry and divorce. Single adults can filter four additional profiles, exchange messages and start a new relationship while keeping previous contacts and care arrangements.
 
 **Remaining work includes** more varied stories and relationship alternatives. The list below describes the whole target.
 

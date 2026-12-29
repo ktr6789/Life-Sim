@@ -3,6 +3,7 @@ import { clamp, currentHousing, city, rentIn, money } from "./shared";
 import { closeToPeer, peerActivities } from "./peer";
 export const eligible = (s: Life) => s.nsfw && s.age >= 19 && s.dating;
 function datingInterest(s: Life) {
+  if (s.connections && s.connections.active !== "original") return "interested";
   const preference = s.seed % 7;
   if (preference === 1) return "friends";
   if ((preference === 2 || preference === 3) && !closeToPeer(s)) return "wait";
@@ -147,7 +148,7 @@ export function interactRomance(s: Life, command: string): boolean {
     s.choice = {
       title: married(s) ? "End the marriage?" : "End the relationship?",
       text:
-        `You can still spend time with ${s.people.peer.name} as friends, but you won't be able to date again in this life.` +
+        `You and ${s.people.peer.name} can stay friends, but you won't be able to date again as a couple. You can meet other people.` +
         (currentHousing(s) === "together"
           ? ` You’ll keep the studio at ${money(rentIn(city(s), "studio"))} a month before child expenses.`
           : ""),

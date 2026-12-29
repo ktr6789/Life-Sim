@@ -367,6 +367,7 @@ function App() {
             id.startsWith("kick:") ||
             id === "invest" ||
             id.startsWith("trade:") ||
+            id.startsWith("meet:") ||
             id === "shelter" ||
             id === "will" ||
             id === "ambition" ||

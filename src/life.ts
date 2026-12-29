@@ -1,4 +1,11 @@
 import { schoolYear } from "./childhood";
+import {
+  type Connections,
+  connectionActions,
+  browse,
+  introductions,
+  switchContact,
+} from "./relationships/connections";
 import { continueChild, type Lineage } from "./legacy";
 import {
   delivery,
@@ -220,6 +227,7 @@ export type Life = {
   sibling?: Sibling;
   vehicle?: Vehicle;
   lineage?: Lineage;
+  connections?: Connections;
   seed: number;
   name: string;
   age: number;
@@ -886,6 +894,7 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("car:"))
       return garageAction(s, id, monthlyBalance(s)) ? s : prev;
     if (id.startsWith("sib:")) return siblingTime(s, id) ? s : prev;
+    if (id.startsWith("meet:")) return introductions(s, id) ? s : prev;
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
@@ -1227,6 +1236,11 @@ export function act(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "introductions") {
+      s.choice = browse(s);
+      return s;
+    }
+    if (id.startsWith("switch:")) return switchContact(s, id) ? s : prev;
     if (id === "transport") {
       s.choice = garage(s, monthlyBalance(s));
       return s;
@@ -1452,6 +1466,7 @@ export function actions(s: Life) {
   if (s.choice || s.age >= s.end) return options;
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, childActions(s));
+  Object.assign(options, connectionActions(s));
   Object.assign(options, adoptionActions(s));
   Object.assign(options, inbox(s));
   Object.assign(options, laterOptions(s));

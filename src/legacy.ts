@@ -1,6 +1,7 @@
 import type { Life, start } from "./life";
 import { careers } from "./careers";
 import { beneficiaryId } from "./laterLife";
+import { coParent } from "./relationships/connections";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
 import { childInfo } from "./relationships/parenting";
@@ -62,7 +63,7 @@ export function continueChild(parent: Life, create: typeof start): Life {
   s.people.mum.name = parent.name;
   s.people.mum.lostAt = s.age;
   if (!child.solo) {
-    s.people.dad.name = parent.people.peer.name;
+    s.people.dad.name = coParent(parent).name;
     s.people.dad.lostAt = s.age + 2 + (seed % 7);
   }
   const memory =

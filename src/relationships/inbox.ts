@@ -1,3 +1,4 @@
+import { coParent } from "./connections";
 import type { Choice, Life } from "../life";
 import { clamp, familyParents } from "./shared";
 import { childInfo } from "./parenting";
@@ -27,7 +28,7 @@ export function inbox(s: Life) {
   if (s.job === "Unemployed" && s.people.friend.trust >= 35)
     add("mail:lead", "An interview lead");
   const child = childInfo(s);
-  if (child && child.age >= 0 && child.age < 3)
+  if (child && !child.solo && child.age >= 0 && child.age < 3)
     add("mail:rest", "An afternoon off");
   if (
     s.age >= retirementAge &&
@@ -60,7 +61,7 @@ export function readMessage(s: Life, id: string): Choice | null {
       available = s.energy >= 20;
       break;
     case "mail:rest":
-      text = `${s.people.peer.name} writes, “I'll take ${childInfo(s)!.name} out for the afternoon. When did you last have the place to yourself?” Available until your child turns three.`;
+      text = `${coParent(s).name} writes, “I'll take ${childInfo(s)!.name} out for the afternoon. When did you last have the place to yourself?” Available until your child turns three.`;
       yes = "Take a break (+20 energy, up to 100)";
       break;
     case "mail:library":
@@ -113,9 +114,9 @@ export function reply(s: Life, id: string, answer: string) {
       break;
     case "mail:rest":
       s.energy = clamp(s.energy + 20);
-      s.people.peer.trust = clamp(s.people.peer.trust + 5);
+      coParent(s).trust = clamp(coParent(s).trust + 5);
       note(
-        `${s.people.peer.name} took the afternoon shift. You meant to read a chapter and slept through two alarms.`,
+        `${coParent(s).name} took the afternoon shift. You meant to read a chapter and slept through two alarms.`,
       );
       break;
     case "mail:library":

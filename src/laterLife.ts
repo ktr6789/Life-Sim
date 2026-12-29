@@ -47,6 +47,8 @@ function beneficiaries(s: Life) {
     "will:partner": s.people.peer.name,
   };
   if (child && child.age >= 0) names["will:child"] = child.name;
+  for (const r of s.connections?.others ?? [])
+    names["will:past:" + r.id] = r.person.name;
   const sibling = siblingInfo(s);
   if (sibling) names["will:sibling"] = sibling.name;
   return names;
@@ -91,6 +93,7 @@ export function laterChoice(s: Life, id: string): Choice {
   const current = beneficiary(s);
   for (const [key, name] of Object.entries(beneficiaries(s))) {
     if (key === "will:partner" && !s.dating) continue;
+    if (key.startsWith("will:past:")) continue;
     options[key] = "Leave savings to " + name;
   }
   options["will:later"] = current ? "Keep my will" : "Decide later";

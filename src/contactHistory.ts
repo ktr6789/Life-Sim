@@ -1,6 +1,7 @@
 import { housingOutlook, type Life } from "./life";
 import { postcards } from "./travel";
 import { datingStart, isEx, partnerTime } from "./relationships/romance";
+import { coParent } from "./relationships/connections";
 import type { Contact } from "./relationships/shared";
 
 export function promiseReminder(s: Life) {
@@ -163,6 +164,7 @@ export function sharedMemories(s: Life, id: Contact) {
   const stories = id === "friend" ? friendStories : peerStories;
   const start = id === "peer" ? datingStart(s) : null;
   const lines = s.memories.flatMap((key) => {
+    if (key === "mail:rest" && coParent(s) !== s.people.peer) return [];
     if (
       id === "peer" &&
       key === "peer:end" &&

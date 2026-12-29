@@ -1,5 +1,6 @@
 import type { Choice, Life } from "../life";
 import { establishedCouple } from "./commitment";
+import { coParent } from "./connections";
 import { clamp } from "./shared";
 
 const shared = 350;
@@ -153,15 +154,20 @@ export function childActions(s: Life) {
   const options: Record<string, string> = {};
   const child = childInfo(s);
   if (!child || child.age < 0 || s.choice || s.age >= s.end) return options;
-  if (!child.solo && !s.dating && child.age < 18 && !s.used.includes("care"))
-    options.care = "Arrange care with " + s.people.peer.name;
+  if (
+    !child.solo &&
+    (!s.dating || coParent(s) !== s.people.peer) &&
+    child.age < 18 &&
+    !s.used.includes("care")
+  )
+    options.care = "Arrange care with " + coParent(s).name;
   if (s.energy >= 20 && !s.used.includes("child"))
     options.child = "Spend time with " + child.name;
   return options;
 }
 
 export function familyPlans(s: Life, id: string): Choice {
-  const peer = s.people.peer.name;
+  const peer = id === "care" ? coParent(s).name : s.people.peer.name;
   if (id === "family")
     return {
       title: "Room for one more?",
@@ -218,8 +224,8 @@ export function finishFamily(s: Life, id: string) {
     if (id === "child:schooldays") s.memories.push(id);
     note(
       id === "child:schooldays"
-        ? `${name} will stay with you on weekdays and with ${s.people.peer.name} on weekends.`
-        : `You and ${s.people.peer.name} agreed to share nights with ${name} equally.`,
+        ? `${name} will stay with you on weekdays and with ${coParent(s).name} on weekends.`
+        : `You and ${coParent(s).name} agreed to share nights with ${name} equally.`,
     );
     return true;
   }
@@ -255,7 +261,7 @@ export function childMilestone(s: Life) {
   if (!child) return;
   const { age, name, path } = child;
   const moments: Record<number, string> = {
-    0: `You welcomed ${name}. At three in the morning, you and ${s.people.peer.name} took turns walking the hallway. Find ${name} in People.`,
+    0: `You welcomed ${name}. At three in the morning, you and ${coParent(s).name} took turns walking the hallway. Find ${name} in People.`,
     5: `${name} started school. The first drawing on the fridge was a map of the way home.`,
     13: `${name} turned thirteen and asked for a key. You stayed by the window until you heard it in the lock.`,
     18: `${name} chose ${path}. "I wanted you to hear it from me first." Your monthly care expenses have ended.`,

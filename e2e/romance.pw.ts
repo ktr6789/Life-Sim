@@ -142,6 +142,23 @@ test("a player can cancel or confirm a breakup offline and keep in touch", async
   await expect(button(/Ask out|Go on a date|Talk about sex/)).toHaveCount(0);
   await button("Team up for trivia").click();
   await expect(page.getByRole("main")).toContainText("octopus");
+  await button("People").click();
+  await button("Meet someone new").press("Enter");
+  await button("Filter by arts").press("Enter");
+  await button(/Ren · Printmaking/).press("Enter");
+  await expect(dialog).toContainText("disappear");
+  await page.reload();
+  await button("Decide").press("Enter");
+  await button(/Tell Ren/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("crooked neon sign");
+  await page.reload();
+  await button("People").click();
+  await expect(button(/Catch up with Jamie/)).toBeVisible();
+  await button(/Ren ·? ?Acquaintance/).click();
+  await button("Ask out Ren").click();
+  await expect(page.getByRole("main")).toContainText(
+    "you and Ren decided to start dating",
+  );
 });
 
 test("an anniversary remains a shared memory after separation", async ({

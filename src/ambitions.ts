@@ -11,7 +11,10 @@ const ambitions = [
     next(s: Life) {
       if (!s.memories.includes("friend:release"))
         return "Work on your game until you release it.";
-      if (!s.memories.includes("dinner:first"))
+      if (
+        !s.memories.includes("dinner:first") &&
+        !s.connections?.others.some((r) => r.memories.includes("dinner:first"))
+      )
         return "Plan a group dinner from age 19 to find your first players.";
     },
     scene:

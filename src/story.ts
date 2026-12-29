@@ -1,5 +1,6 @@
 import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
+import { introductionStory, coParent } from "./relationships/connections";
 import { contacts, known, city, parentLabel } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
@@ -128,10 +129,24 @@ export function storyDetails(life: Life) {
           ? "You lost " + role + " at " + life.people[id].lostAt + "."
           : id === "friend"
             ? "You met during your school years."
-            : "You met at a friend’s housewarming.",
+            : introductionStory(life.connections?.active ?? "original"),
         memories: sharedMemories(life, id),
       };
     });
+  for (const r of life.connections?.others ?? []) {
+    const memories = [...r.memories];
+    if (r.person === coParent(life) && life.memories.includes("mail:rest"))
+      memories.push("mail:rest");
+    people.push({
+      id: "contact:" + r.id,
+      title: r.person.name,
+      detail: introductionStory(r.id),
+      memories: sharedMemories(
+        { ...life, people: { ...life.people, peer: r.person }, memories },
+        "peer",
+      ),
+    });
+  }
   const sibling = siblingStory(life);
   if (sibling) people.push(sibling);
   const child = childInfo(life);
