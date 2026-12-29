@@ -55,7 +55,7 @@ Relocation between Sydney and Newcastle now changes pay, rent, family life and b
 
 ## First M4 systems
 
-Public life gives adult players one local sponsorship opportunity after gaining recognition. Independent council candidates can lose, try again after four years, or win and allocate a grant. Leaving the city ends a term. Short films offer private screenings, cinema licensing and online releases with followers and delayed income.
+Public life gives adult players one local sponsorship opportunity after gaining recognition. Independent council candidates can lose, try again after four years, or win and allocate a grant. Leaving the city ends a term. Short films offer private screenings, cinema licensing and online releases with followers and delayed income. Solo artists and duos can self-release or sign with a label, collect royalties and tour.
 
 ## Everyday health
 

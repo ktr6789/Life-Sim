@@ -18,6 +18,7 @@ import { investmentStory } from "./invest";
 import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
 import { filmStory } from "./film";
+import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -75,6 +76,7 @@ export function storyDetails(life: Life) {
   if (record) work.push(record);
   const films = filmStory(life);
   if (films) work.push(films);
+  work.push(...musicStory(life));
   work.push(...civicStories(life));
   if (sport) work.push(sport);
   if (city(life) === "Newcastle")

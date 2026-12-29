@@ -54,6 +54,7 @@ function profile(s: Life) {
         )
       : 0) +
     (s.football?.seasons ?? 0) +
+    (s.music?.catalogue.length ? 1 + Math.floor(s.music.fans / 500) : 0) +
     (s.football?.nationalSeasons ?? 0) * 2 +
     s.memories.filter((m) => m.startsWith("aim:") && m.endsWith(":public"))
       .length *
@@ -167,7 +168,7 @@ export function civicPlan(s: Life, stage?: Choice["campaign"]): Choice {
       (deal
         ? "Harbour Thread has one sponsorship offer. Take the fee or help juniors and build recognition. "
         : recognition === 0
-          ? "Build recognition through football, a public ambition, releasing a film or game, or volunteering at the 5K. "
+          ? "Build recognition through football, a public ambition, releasing a single, film or game, or volunteering at the 5K. "
           : ""),
     options: { ...options, ...back },
   };
