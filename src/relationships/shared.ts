@@ -1,6 +1,20 @@
 import type { Life } from "../life";
 export const contacts = ["mum", "dad", "friend", "peer"] as const;
 export type Contact = (typeof contacts)[number];
+export type Household = "both" | "mum" | "dad" | "random";
+
+export function household(s: Life) {
+  if (s.memories.includes("home:mum")) return "mum";
+  if (s.memories.includes("home:dad")) return "dad";
+  return "both";
+}
+
+export function familyParents(s: Life) {
+  const home = household(s);
+  return (["mum", "dad"] as const).filter(
+    (id) => home === "both" || home === id,
+  );
+}
 export function currentHousing(s: Life) {
   if (s.home === "Temporary room") return "temporary";
   if (s.home === "Family home") return "stay";
@@ -47,5 +61,5 @@ export function createPeople(seed: number): People {
 export function known(s: Life, id: Contact) {
   if (id === "friend") return s.age >= 5;
   if (id === "peer") return s.age >= 19;
-  return true;
+  return familyParents(s).includes(id);
 }

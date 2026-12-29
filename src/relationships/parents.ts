@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { clamp } from "./shared";
+import { clamp, familyParents } from "./shared";
 
 function familyLunch(s: Life, id: "mum" | "dad", who: string) {
   const stories = [
@@ -197,7 +197,7 @@ export function interactParent(s: Life, command: string): boolean {
       const survivor = s.people[other];
       s.memories.push(command);
       s.mood = clamp(s.mood + 5);
-      if (s.age < survivor.lostAt) {
+      if (familyParents(s).includes(other) && s.age < survivor.lostAt) {
         survivor.closeness = clamp(survivor.closeness + 5);
         s.memories.push(other + ":bake");
         note(
@@ -356,7 +356,7 @@ export function marketCheckIn(s: Life): Life["choice"] {
 
 export function familyRequest(s: Life): Life["choice"] {
   if (s.age === 45) {
-    const [id] = (["mum", "dad"] as const)
+    const [id] = familyParents(s)
       .filter(
         (parent) =>
           s.age < s.people[parent].lostAt &&
@@ -375,7 +375,7 @@ export function familyRequest(s: Life): Life["choice"] {
     };
   }
   if (s.age === 40) {
-    const id = (["mum", "dad"] as const).find((parent) =>
+    const id = familyParents(s).find((parent) =>
       s.memories.includes(parent + ":record"),
     );
     if (!id) return null;
@@ -390,15 +390,11 @@ export function familyRequest(s: Life): Life["choice"] {
     };
   }
   if (s.age !== 38) return null;
-  const { mum, dad } = s.people;
-  const id =
-    mum.closeness === dad.closeness
-      ? s.seed % 2 === 0
-        ? "mum"
-        : "dad"
-      : mum.closeness > dad.closeness
-        ? "mum"
-        : "dad";
+  const [id] = familyParents(s).sort(
+    (a, b) =>
+      s.people[b].closeness - s.people[a].closeness ||
+      (a === (s.seed % 2 === 0 ? "mum" : "dad") ? -1 : 1),
+  );
   const who = id === "mum" ? "Mum" : "Dad";
   return {
     title: "A shoebox of photos",
@@ -411,7 +407,7 @@ export function familyRequest(s: Life): Life["choice"] {
 }
 
 export function familyBirthday(s: Life) {
-  for (const id of ["mum", "dad"] as const) {
+  for (const id of familyParents(s)) {
     const parent = s.people[id];
     if (s.age !== parent.lostAt) continue;
     s.mood = clamp(s.mood - 12);

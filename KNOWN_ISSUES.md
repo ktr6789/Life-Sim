@@ -4,7 +4,7 @@
 
 There is one local save, a previous snapshot and upgrades from v1 and v2 to v3. Clearing site data still loses both snapshots. Portable backups support v3 game exports up to 5 MB. The checksum detects accidental changes, but anyone can edit and regenerate a file. Restore only trusted backups. Phone file pickers still need physical testing. Filtering hides private text in the interface. It does not encrypt or erase the underlying journal. The age-18 shortcut uses the same fixed recap as v1. Other starts share the same school setting and several quiet stretches in adulthood. Verify actual phone installation, storage pressure, screen reader use and long-session pacing before release.
 
-All prototype families have two parents. Their names, strictness and years of death are seeded. Existing late-life saves gain family records without rewriting the old journal. The four contacts are a starting cast. Wider social circles, independent schedules and fully two-way feelings are still planned. A quiet-year skip records bereavements in the journal without a separate pause.
+New lives can have one or two parents. Existing saves default to both. Their names, strictness and years of death are seeded. Existing late-life saves gain family records without rewriting the old journal. The starting cast includes a school friend and one potential partner. Players can raise one child. Wider social circles, independent schedules and fully two-way feelings are still planned. A quiet-year skip records bereavements in the journal without a separate pause.
 
 ## Reproduced and fixed
 

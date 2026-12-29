@@ -25,6 +25,9 @@ import { socialOptions, interact } from "./people";
 import {
   contacts,
   currentHousing,
+  household,
+  familyParents,
+  type Household,
   createPeople,
   clamp,
   type People,
@@ -98,7 +101,12 @@ export const school: Choice = {
     food: "Work at the café",
   },
 };
-export function start(seed: number, name: string, age: 0 | 18 = 0): Life {
+export function start(
+  seed: number,
+  name: string,
+  age: 0 | 18 = 0,
+  family: Household = "both",
+): Life {
   const s: Life = {
     seed,
     name,
@@ -128,6 +136,18 @@ export function start(seed: number, name: string, age: 0 | 18 = 0): Life {
     age: 0,
     text: "You were born in Sydney, Australia, on a rainy Sunday morning.",
   });
+  const home =
+    family === "random"
+      ? (["both", "mum", "dad"] as const)[Math.floor(seed / 7) % 3]
+      : family;
+  if (home !== "both") {
+    s.memories.push("home:" + home);
+    const who = home === "mum" ? "Mum" : "Dad";
+    s.log.push({
+      age: 0,
+      text: `At home it was you and ${who}. ${s.people[home].name} could get you to sleep by humming along to the washing machine.`,
+    });
+  }
   if (age === 0) return s;
   s.log.push(
     {
@@ -249,8 +269,9 @@ function housingOptions(s: Life) {
     options.share = `Move in with ${s.people.friend.name} · ${money(livingCosts.share)}/mo`;
   if (current !== "studio")
     options.studio = `Rent a studio · ${money(livingCosts.studio)}/mo`;
-  const familyAvailable =
-    s.age < Math.max(s.people.mum.lostAt, s.people.dad.lostAt);
+  const familyAvailable = familyParents(s).some(
+    (id) => s.age < s.people[id].lostAt,
+  );
   if (s.age === 23 || (current !== "stay" && familyAvailable))
     options.stay = `Move with family · ${money(livingCosts.stay)}/mo`;
   return options;
@@ -582,12 +603,12 @@ export function canSkipYears(s: Life) {
 
 export function act(prev: Life, id: string): Life {
   if (id === "skipSchool" && prev.age === 0) {
-    const next = start(prev.seed, prev.name, 18);
+    const next = start(prev.seed, prev.name, 18, household(prev));
     return {
       ...next,
       people: prev.people,
       mood: prev.mood,
-      log: [...prev.log, ...next.log.slice(1)],
+      log: [...prev.log, ...next.log.filter((entry) => entry.age > 0)],
       nsfw: prev.nsfw,
     };
   }

@@ -328,7 +328,8 @@ label {
   display: block;
   font-weight: 600;
 }
-input {
+input,
+select {
   font: inherit;
   accent-color: var(--ink);
   padding: 10px;

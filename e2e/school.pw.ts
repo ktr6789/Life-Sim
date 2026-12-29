@@ -161,3 +161,37 @@ test("Activities keeps training and game progress visible after spending energy"
   await button("Activities").click();
   await expect(panel).toContainText("Game released");
 });
+
+test("a single parent stays the only parent through an offline quick start", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  await button("Settings").click();
+  await button("New life").click();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await page.getByLabel("Your name").fill("Jo");
+  const home = page.getByLabel("Who raises you?");
+  await home.selectOption("dad");
+  await home.press("Tab");
+  await expect(button("Replace and start again")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toContainText("you and Dad");
+  await page.reload();
+  await button("Skip to 18").click();
+  await button("Choose your path").click();
+  await button("Train as an electrician").click();
+  await page.reload();
+  await button("People").click();
+  await expect(button(/Dad/)).toBeVisible();
+  await expect(button(/Mum/)).toHaveCount(0);
+  await button(/Dad/).press("Enter");
+  await expect(button("Ask for career advice")).toBeVisible();
+});

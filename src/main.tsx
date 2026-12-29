@@ -613,10 +613,20 @@ function App() {
                 e.preventDefault();
                 const form = new FormData(e.currentTarget);
                 const name = String(form.get("name")).trim();
+                const family = form.get("household");
                 if (name)
                   play(
                     "new",
-                    start(crypto.getRandomValues(new Uint32Array(1))[0], name),
+                    start(
+                      crypto.getRandomValues(new Uint32Array(1))[0],
+                      name,
+                      0,
+                      family === "mum" ||
+                        family === "dad" ||
+                        family === "random"
+                        ? family
+                        : "both",
+                    ),
                     form.has("keepStory"),
                   );
               }}
@@ -638,6 +648,15 @@ function App() {
               <label>
                 Your name
                 <input name="name" maxLength={30} required pattern=".*\S.*" />
+              </label>
+              <label>
+                Who raises you?
+                <select name="household" defaultValue="both">
+                  <option value="both">Mum and Dad</option>
+                  <option value="mum">Mum</option>
+                  <option value="dad">Dad</option>
+                  <option value="random">Surprise me</option>
+                </select>
               </label>
               <button className="row">
                 Replace and start again <ArrowRight />
