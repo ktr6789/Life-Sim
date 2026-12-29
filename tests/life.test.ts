@@ -7,7 +7,12 @@ it("starts at birth with no bills, future memories or adult actions, and can jum
   expect(baby.log.map((entry) => entry.age)).toEqual([0]);
   expect(baby.cash).toBe(0);
   expect(cost(baby)).toBe(0);
-  expect(Object.keys(actions(baby))).toEqual(["mum:time", "dad:time"]);
+  expect(Object.keys(actions(baby))).toEqual([
+    "mum:time",
+    "dad:time",
+    "play:book",
+    "play:ball",
+  ]);
   expect(act(baby, "food")).toBe(baby);
   expect(act(baby, "skipSchool")).toEqual(start(42, "Arun", 18));
 });

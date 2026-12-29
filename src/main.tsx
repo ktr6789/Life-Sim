@@ -534,7 +534,8 @@ function App() {
         {early && (
           <section className="early">
             <p>
-              Tap <b>Age +1</b> for each birthday, or jump ahead.
+              Play in <b>Activities</b>, tap <b>Age +1</b> for each birthday, or
+              jump ahead.
             </p>
             <button ref={nextDecision} onClick={() => play("startSchool")}>
               Start school at 5 <ArrowRight size={17} />
@@ -1020,7 +1021,21 @@ function App() {
             </>
           )}
           {early && panel === "Activities" && (
-            <p>You'll have more to do when you start school at 5.</p>
+            <>
+              <p>
+                Play once a year for 20 energy. Repeat a home game twice to
+                share it with a friend at school. Playgroup opens at 3.
+              </p>
+              {options["play:book"] ? (
+                buttons(["play:book", "play:ball", "play:group"])
+              ) : (
+                <p>
+                  {s.used.includes("play")
+                    ? "You’ve played together this year."
+                    : "You need 20 energy to play."}
+                </p>
+              )}
+            </>
           )}
           {panel === "People" && <PeoplePanel life={s} buttons={buttons} />}
           {!early && !ended && panel === "Activities" && (

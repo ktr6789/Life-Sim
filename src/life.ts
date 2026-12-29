@@ -5,7 +5,7 @@ import {
   socialPlan,
   socialYear,
 } from "./social";
-import { schoolYear } from "./childhood";
+import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
   type Rentals,
@@ -934,10 +934,11 @@ export function act(prev: Life, id: string): Life {
         ? {
             sandbox: prev.sandbox,
             cash: prev.cash + next.cash,
-            fitness: prev.fitness,
-            skill: prev.skill,
           }
         : {}),
+      fitness: prev.fitness,
+      skill: prev.skill,
+      ...(prev.sibling ? { sibling: prev.sibling } : {}),
       people: prev.people,
       mood: prev.mood,
       log: [...prev.log, ...next.log.filter((entry) => entry.age > 0)],
@@ -1327,11 +1328,16 @@ export function act(prev: Life, id: string): Life {
       default:
         return prev;
     }
+    if (id === "map" || id === "race") shareGame(s, id);
     if (s.age < 18) s.memories.push(id);
     if (s.age <= 18) s.choice = marketCheckIn(s);
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id.startsWith("play:")) {
+      playTogether(s, id);
+      return s;
+    }
     if (id === "schools" || id === "classmates") {
       s.choice = id === "schools" ? schoolPlan(s) : classPlan(s);
       return s;
@@ -1589,6 +1595,7 @@ export function actions(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
+  Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s));
   if (comparingSchools(s)) options.schools = "Compare high schools";
   const project = classAction(s);

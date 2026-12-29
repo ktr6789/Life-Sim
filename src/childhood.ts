@@ -1,4 +1,86 @@
 import type { Choice, Life } from "./life";
+import { clamp, familyParents, parentLabel } from "./relationships/shared";
+import { siblingInfo } from "./relationships/siblings";
+
+const books = [
+  "You patted the shiny red bus on every page of a board book.",
+  "You pointed to the red bus and made a very convincing engine noise.",
+  "You decided the driver needed a lunch break and tucked toast inside the book.",
+  "You drew a new stop for the red bus outside the penguin enclosure.",
+  "You made a paper timetable. Every bus went straight to the beach.",
+];
+const balls = [
+  "You reached for a soft striped ball. It rolled back and tickled your nose.",
+  "You rolled the striped ball under the sofa and waited for its return.",
+  "You kicked the striped ball through a goal made of shoes.",
+  "You lined up the washing baskets and invented indoor bowling.",
+  "You timed a lap of the garden by counting bounces of the striped ball.",
+];
+
+export function playOptions(s: Life): Record<string, string> {
+  if (s.age >= 5 || s.energy < 20 || s.used.includes("play")) return {};
+  const options: Record<string, string> = {
+    "play:book": "Read the red bus book · Skills",
+    "play:ball": "Play with the striped ball · Fitness",
+  };
+  if (s.age >= 3) options["play:group"] = "Join a playgroup · Making friends";
+  return options;
+}
+
+export function playTogether(s: Life, id: string) {
+  s.used.push("play");
+  s.energy -= 20;
+  s.memories.push(id + ":" + s.age);
+  let text: string;
+  if (id === "play:group") {
+    text =
+      s.age === 3
+        ? "At playgroup you saved a chair for a child hiding behind the coats."
+        : "At playgroup you taught the new kids to make a train out of chairs.";
+    s.mood = clamp(s.mood + 5);
+  } else {
+    const book = id === "play:book";
+    if (book) s.skill = clamp(s.skill + 2);
+    else s.fitness = clamp(s.fitness + 2);
+    const parents = familyParents(s);
+    const players: string[] = parents.map((id) => parentLabel(s, id));
+    for (const parent of parents)
+      s.people[parent].closeness = clamp(s.people[parent].closeness + 3);
+    if (s.sibling && siblingInfo(s)) {
+      players.push(s.sibling.name);
+      s.sibling.bond = clamp(s.sibling.bond + 3);
+    }
+    text =
+      (book ? books : balls)[s.age] +
+      " " +
+      players.join(" and ") +
+      " joined in.";
+  }
+  s.log.push({ age: s.age, text });
+}
+
+function repetitions(s: Life, game: string) {
+  return s.memories.filter((key) => key.startsWith("play:" + game + ":"))
+    .length;
+}
+function familiar(s: Life, choice: "map" | "race") {
+  return repetitions(s, choice === "map" ? "book" : "ball") >= 2;
+}
+export function shareGame(s: Life, choice: "map" | "race") {
+  if (!familiar(s, choice)) return;
+  const f = s.people.friend;
+  f.trust = clamp(f.trust + 5);
+  s.log.push({
+    age: s.age,
+    text:
+      choice === "map"
+        ? f.name +
+          " drew a red bus on your route and asked where you wanted to sit."
+        : "You taught " +
+          f.name +
+          " how to count a lap in bounces. You both lost count laughing.",
+  });
+}
 
 const milestones: Record<number, string> = {
   1: "You took your first steps towards the cat. The cat moved.",
@@ -18,14 +100,22 @@ export function schoolYear(s: Life): { text: string; choice?: Choice } {
   const friend = s.people.friend.name;
   if (s.age === 5) {
     s.job = "Primary school";
+    const visits = repetitions(s, "group");
+    s.people.friend.closeness = clamp(s.people.friend.closeness + visits * 5);
     return {
-      text: `On your first day of school, you met ${friend} under the big fig tree.`,
+      text:
+        `On your first day of school, you met ${friend} under the big fig tree.` +
+        (visits ? " You remembered playgroup and made room beside you." : ""),
       choice: {
         title: "The lunch bell",
         text: `${friend} has a stick of chalk. You have the whole playground and twenty minutes before class.`,
         options: {
-          map: "Draw a treasure map together",
-          race: "Mark out a race track",
+          map: familiar(s, "map")
+            ? "Draw a treasure map with the red bus from home"
+            : "Draw a treasure map together",
+          race: familiar(s, "race")
+            ? "Mark out a race track for the ball from home"
+            : "Mark out a race track",
         },
       },
     };
