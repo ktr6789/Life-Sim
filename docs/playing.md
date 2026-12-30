@@ -36,6 +36,8 @@ Self-publishing costs $600 and pays $5 a copy next birthday. Orchard Press pays 
 
 At 18, choose **Activities → Short films**. Film your city or tell a story from your football, business or game history. A phone shoot costs 40 energy. A crew costs $600 and 20 energy. Spend another 20 on release now or keep the cut for a later year. Choose a private screening, an $800 licence or Lantern Reel followers and royalties next birthday. Public releases can attract a sponsor.
 
+Before releasing a cut, choose **Enter the Tin Roof Festival** for $80 and 20 energy. The screen shows your odds and the jury answers next birthday. A top prize pays $1,500 and doubles the licence fee and online audience. Selection raises both by half. After a rejection, use the jury’s notes to recut the film once.
+
 From 18, open **Activities → Public life** to stand for council. Pledge a project, then spend 40 energy knocking on doors or $500 and 20 energy on a forum. More than half the vote wins. You can run every four years. Return to Public life after winning to fund a pitch or library project. Benefits start on your next birthday and end with the term. Football, volunteering at the 5K, a game release or a public ambition can attract a sponsor. Choose a paid advert or donate junior kits.
 
 Fund a project and finish the council term to unlock **Run for parliament** in that country. Stand independently for 40 energy or spend $1,000 and 20 energy campaigning with Common Ground. The party helps you win but chooses your bill. A majority gives you three years to cast a deciding vote in **Public life**. You can also abstain. Moving or entering custody ends your seat.

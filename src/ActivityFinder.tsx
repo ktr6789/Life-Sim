@@ -4,6 +4,7 @@ import { trainingYears, raceMemory } from "./running";
 import { parseCode } from "./challenges";
 import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
+import { awaitingFestival } from "./film";
 
 const groups = {
   "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
@@ -63,7 +64,7 @@ const keywords: Record<string, string> = {
   football: "soccer league club transfer",
   game: "developer release project",
   books: "write author novel story memoir royalties publishing fantasy mystery",
-  film: "movie cinema director video",
+  film: "movie cinema director video award jury",
   social: "Dayline followers livestream post creator photo",
   music: "tour band song live royalties recording duo",
   news: "local dispatch hiring economy events shift volunteer regional competition",
@@ -163,7 +164,8 @@ function suggestion(s: Life) {
   }
   if (s.mind?.struggling)
     return "Emotional wellbeing offers support even with no energy left.";
-  if (s.studio?.cut) return "Your short film is ready to release.";
+  if (s.studio?.cut && !awaitingFestival(s))
+    return "Your short film is ready to release.";
   if (s.music?.demo) return "Open Music career to release your demo.";
   return null;
 }
