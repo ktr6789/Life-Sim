@@ -164,7 +164,7 @@ export function interactRomance(s: Life, command: string): boolean {
     s.choice = {
       title: married(s) ? "End the marriage?" : "End the relationship?",
       text:
-        `You and ${s.people.peer.name} can stay friends. You can meet other people.` +
+        `You and ${s.people.peer.name} can stay friends, but you can’t ask them out again. If you get back together, it’ll be because they ask.` +
         (currentHousing(s) === "together"
           ? ` You’ll keep the studio at ${money(rentIn(city(s), "studio"))} a month before child expenses.`
           : "") +
