@@ -2093,13 +2093,17 @@ function applyAction(prev: Life, id: string): Life {
         s.skill = trainedSkill(s.skill, id);
         note(
           s,
-          vary(s, [
-            "You stayed after class until the tricky bits made sense.",
-            "You did the extra worksheet. There was another worksheet on the back.",
-            "You read ahead by torchlight and fell asleep on chapter four.",
-            "You explained your homework to the kettle. Halfway through you found the mistake.",
-            "You asked one more question after the bell. Your teacher sat back down.",
-          ]),
+          vary(
+            s,
+            [
+              "You stayed after class until the tricky bits made sense.",
+              "You did the extra worksheet. There was another worksheet on the back.",
+              "You read ahead by torchlight and fell asleep on chapter four.",
+              "You explained your homework to the kettle. Halfway through you found the mistake.",
+              "You asked one more question after the bell. Your teacher sat back down.",
+            ],
+            0,
+          ),
         );
         break;
       case "ask":
@@ -2138,13 +2142,17 @@ function applyAction(prev: Life, id: string): Life {
         s.skill = trainedSkill(s.skill, id);
         note(
           s,
-          vary(s, [
-            "You took a short course. Your work skills improved.",
-            "You spent six Tuesday nights in a classroom with bad coffee. It helped at work.",
-            "You finished an online course on the train. The certificate spelled your name right.",
-            "You asked the best person at work to show you how they do it. They were flattered and slow.",
-            "You took a weekend workshop and used one thing from it every day after.",
-          ]),
+          vary(
+            s,
+            [
+              "You took a short course. Your work skills improved.",
+              "You spent six Tuesday nights in a classroom with bad coffee. It helped at work.",
+              "You finished an online course on the train. The certificate spelled your name right.",
+              "You asked the best person at work to show you how they do it. They were flattered and slow.",
+              "You took a weekend workshop and used one thing from it every day after.",
+            ],
+            0,
+          ),
         );
         break;
       case "raise": {
