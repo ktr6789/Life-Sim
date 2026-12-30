@@ -203,6 +203,8 @@
     ["@friendship", "covers", "src/relationships/friendship.ts#kitchenMemory"],
     ["@friendship", "covers", "src/relationships/friendWedding.ts#weddingChoice"],
     ["@friendship", "covers", "src/relationships/friendWedding.ts#weddingYear"],
+    ["@friendship", "covers", "src/relationships/reunion.ts#reunionChoice"],
+    ["@friendship", "covers", "src/relationships/reunion.ts#reunionYear"],
     ["@housing", "covers", "src/life.ts#housingOptions"],
     ["@housing", "covers", "src/life.ts#housingPreview"],
     ["@housing", "covers", "src/life.ts#monthlyBalance"],

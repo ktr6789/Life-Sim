@@ -68,7 +68,7 @@ export function enrolSchool(s: Life, id: string) {
   });
   return true;
 }
-function classmate(s: Life) {
+export function classmate(s: Life) {
   return ["Inez", "Theo", "Anika"][s.seed % 3];
 }
 function rival(s: Life) {

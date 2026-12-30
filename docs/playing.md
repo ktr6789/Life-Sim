@@ -188,6 +188,8 @@ Between 34 and 43, a grown sibling with a bond of 40 or more may write about a b
 
 From your thirties, a partner of more than a year may be offered a dream job four hours away. Spend $1,500 on fares to back two years apart, spend 40 energy running the home while they commute, or ask them to turn it down. With trust below 50 they go anyway. Find the message in **People → Inbox**. Two years later you see how it left things. A breakup ends the story.
 
+Once between 43 and 50, your school friend may write about a reunion. Go for 20 energy, help organise it for 40 or stay home and send a story for free. Going brings you closer and organising earns more trust. Fares cost $50 from Newcastle and $600 from Wellington. The evening uses what you did at school. Two years later a classmate you had forgotten gets in touch, in a way that depends on your reply. The letter waits in **People → Inbox** for four birthdays, then closes without a penalty.
+
 A number on **People** shows how many messages await a reply. Open **Inbox** there to see offers linked to your first pay, unemployment, raising a young child or retirement. Reply later to leave one available while its circumstances last. Decline to close it. Unread invitations do not interrupt a skip. Making a promise stops the next skip at its deadline.
 
 Your school friend marries in their thirties. With at least 35 trust, an invitation arrives in the inbox when you’re between 31 and 34 and stays open for six years. Give a speech for 20 energy, take a $200 gift or decline freely. Going can lead to becoming a godparent two years later.
