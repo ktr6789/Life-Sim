@@ -53,14 +53,19 @@ The next batch adds three more.
 - **A sibling's big plan.** In your thirties or early forties a close sibling asks for help with a risky idea. Loans can go bad and be forgiven. [Sibling plan](src/relationships/siblingLeap.ts) · [Tests](tests/siblingLeap.test.ts)
 - **A partner's job offer.** A partner can be offered a job far away. With low trust they go even if asked to stay. [Job offer](src/relationships/partnerOffer.ts) · [Tests](tests/partnerOffer.test.ts)
 
-The latest batch adds two.
+The latest batch adds seven. Claude subagents built three of them on temporary branches.
 
 - **A teenager’s choice.** At 15 each child asks about leaving the choir or relay team. Your answer returns at 17 and 21. [Teenager](src/relationships/teenager.ts) · [Tests](tests/teenager.test.ts)
 - **Dishes from your life.** Promoted café workers add one dish a year, including family recipes and the school fair toastie. The third earns a booklet and $500. [Menu](src/menu.ts) · [Tests](tests/menu.test.ts)
+- **Mina as a partner.** After two trading years with Mina hired, she can buy 30% of Tideway at its current value. If you leave, she keeps it going. [Partner](src/cofounder.ts) · [Tests](tests/cofounder.test.ts)
+- **Couples and money.** Save together for two ibis portraits or keep money separate. Each person gets their share back if you separate. [Shared money](src/relationships/sharedMoney.ts) · [Tests](tests/sharedMoney.test.ts)
+- **Marnie the apprentice.** Trades supervisors teach her, deal with a seventh hole in a ceiling and hear from her years later. [Apprentice](src/apprentice.ts) · [Tests](tests/apprentice.test.ts)
+- **The sofa on Quill Street.** Senior planners decide what happens to a sofa on council land. [Planning](src/planning.ts) · [Tests](tests/planning.test.ts)
+- **Magda’s cuckoo clock.** A neighbour appears after two years in one home and remembers your answer. Any new code that moves the player must call `changeHome`. [Neighbours](src/neighbours.ts) · [Tests](tests/neighbours.test.ts)
 
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
-**Suggested next.** Start with any playtest notes from the owner. A co-founder for Tideway and shared finances for couples are next, then a story for the planning career in the [career order](ROADMAP.md).
+**Suggested next.** Start with any playtest notes from the owner. Astra is building a technology story about an old program nobody dares switch off. After that, consider a longer law story, more Tideway products and wider social circles from the [roadmap](ROADMAP.md).
 
 ## Where to look
 
