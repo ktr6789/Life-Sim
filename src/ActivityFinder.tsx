@@ -10,6 +10,7 @@ const groups = {
   Sports: ["fiveK", "run", "football", "basketball"],
   "Creative projects": ["game", "film", "books", "music", "social"],
   Community: [
+    "drift",
     "news",
     "publicLife",
     "politics",
@@ -28,6 +29,7 @@ const groups = {
 const shortcuts = {
   School: ["extras", "schools", "classmates", "subjects", "study"],
   Work: [
+    "service",
     "practice",
     "hours",
     "assignment",
@@ -55,6 +57,8 @@ const shortcuts = {
   ],
 };
 const keywords: Record<string, string> = {
+  drift:
+    "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
   "play:book": "read story",
   "play:ball": "sport",
   "play:group": "playgroup school",
@@ -103,6 +107,8 @@ const keywords: Record<string, string> = {
   empire:
     "business founder restaurant startup building shop franchise investors yacht",
   practice: "training skills",
+  service:
+    "police army military soldier detective fire firefighter ambulance paramedic uniform rescue deployment pension",
   team: "workplace colleagues mentors coworkers supervisor reference",
   jobs: "hiring application employment interviews vacancies bonus",
   retrain: "college career change finance budget analyst",
@@ -118,10 +124,12 @@ const keywords: Record<string, string> = {
 };
 // Hints are descriptive only. The simulation supplies every playable button.
 const later: Record<string, [string, number]> = {
+  drift: ["Dropping out", 24],
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
   night: ["A night out", 19],
   substances: ["Drink and drugs", 18],
+  service: ["Join a uniformed service", 18],
   gamble: ["Gambling", 18],
   extras: ["Family extras", 6],
   schools: ["Compare high schools", 10],

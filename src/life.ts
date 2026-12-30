@@ -1,3 +1,14 @@
+import {
+  type Dropout,
+  dropoutAction,
+  dropoutOptions,
+  dropoutPlan,
+  dropoutYear,
+  landValue,
+  notice,
+  reconcile,
+  reviewOptions,
+} from "./dropout";
 import { exYear, exBirthday, exAction, type Ex } from "./relationships/exes";
 import { canTrail, trailPlan, trailYear, walkTrail, type Trail } from "./trail";
 import { babyAction } from "./relationships/pregnancy";
@@ -234,6 +245,18 @@ import {
   type HomeLife,
 } from "./homeLife";
 import {
+  fallen,
+  isBranch,
+  pension,
+  serviceAction,
+  serviceBirthday,
+  serviceDue,
+  serviceOption,
+  servicePlan,
+  serviceYear,
+  type Service,
+} from "./service";
+import {
   loveAction,
   loveBirthday,
   loveYear,
@@ -446,6 +469,7 @@ export type Choice = {
 };
 export type Life = {
   trail?: Trail;
+  dropout?: Dropout;
   sandbox?: Sandbox;
   pets?: Pet[];
   business?: Business;
@@ -492,6 +516,7 @@ export type Life = {
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
+  service?: Service;
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -622,7 +647,12 @@ const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20 - (mentored(s) ? 5 : 0);
 
 export function jobSearch(s: Life) {
-  if (serving(s) || s.job !== "Unemployed" || !careers[s.track]?.[s.rank])
+  if (
+    serving(s) ||
+    s.job !== "Unemployed" ||
+    !careers[s.track]?.[s.rank] ||
+    isBranch(s.track)
+  )
     return null;
   const [title, pay] = careers[s.track][s.rank];
   const referrer = reference(s);
@@ -642,9 +672,10 @@ export function jobSearch(s: Life) {
 }
 
 export function nextRole(s: Life) {
-  if (jobSearch(s) || serving(s) || s.job === homeJob || atHome(s)) return null;
+  if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
+    return null;
   const next = careers[s.track]?.[s.rank + 1];
-  if (!next || s.age >= retirementAge) return null;
+  if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
   const [title, pay] = next;
   const target = reviewTarget(s);
   return {
@@ -666,7 +697,7 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
     ? 0
     : housing === "owned"
       ? ownershipCost(s.mortgage ?? 0)
-      : away(s)
+      : away(s) || s.dropout
         ? 0
         : rentIn(city(s), housing);
 
@@ -684,6 +715,7 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
 export const monthlyBalance = (s: Life, housing?: Housing) =>
   (away(s) ? 0 : income(s) + lawIncome(s, income(s))) +
   homeIncome(s, livingExpenses(s, housing)) +
+  pension(s) +
   rentalIncome(s) -
   livingExpenses(s, housing);
 
@@ -745,6 +777,7 @@ function shortfall(s: Life, housing?: Housing) {
 export function housingReview(s: Life): Choice | null {
   if (s.age < 18 || s.age >= s.end || away(s)) return null;
   const gap = shortfall(s);
+  if (s.dropout) return gap ? reviewOptions(s, gap) : null;
   const renewing = currentHousing(s) === "temporary";
   if (!gap && !renewing) return null;
   if (s.mortgage !== undefined) return propertyPlan(s, otherExpenses(s), gap);
@@ -763,6 +796,7 @@ export function housingReview(s: Life): Choice | null {
       (help ? " · " + money(help) + " in emergency support" : "");
   }
   if (!renewing) options.arrears = "Stay and owe " + money(gap) + " more";
+  if (s.age >= 24) options["drift:budget"] = "Consider living without a lease";
   options.reviewBudget = "Go back and review my budget";
   return {
     title: renewing ? "A room for another year?" : "Before the rent is due",
@@ -783,6 +817,7 @@ export function netWorth(s: Life) {
     (s.bank?.balance ?? 0) -
     (s.bank?.debt ?? 0) +
     equity(s) +
+    (s.age < s.end ? landValue(s) : 0) +
     rentalValue(s) +
     vehicleEquity(s) +
     holdings(s) +
@@ -804,6 +839,7 @@ export function rentOutstanding(s: Life) {
 }
 
 export function housingOutlook(s: Life) {
+  if (s.dropout) return null;
   if (city(s) !== "Sydney") return null;
   if (s.mortgage !== undefined) return null;
   if (s.age >= s.end || currentHousing(s) === "share") return null;
@@ -980,7 +1016,10 @@ function advance(s: Life, housingConfirmed = false) {
   politicsYear(s);
   healthYear(s);
   wellbeingYear(s);
+  dropoutYear(s);
+  serviceYear(s);
   s.used = [];
+  if (fallen(s)) return;
   if (s.age === s.end) {
     settleEstate(s);
     note(
@@ -1023,7 +1062,7 @@ function advance(s: Life, housingConfirmed = false) {
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
-  } else if (!away(s)) {
+  } else if (!away(s) && !s.dropout) {
     const lines = [
       "You and " +
         s.people.friend.name +
@@ -1152,7 +1191,9 @@ function advance(s: Life, housingConfirmed = false) {
     branchClosure(s.seed, s.age) &&
     !s.choice &&
     !jobSearch(s) &&
-    !atHome(s)
+    !atHome(s) &&
+    !s.dropout &&
+    !isBranch(s.track)
   ) {
     s.choice = {
       title: "The last shift",
@@ -1168,6 +1209,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (!s.choice && !away(s))
     s.choice =
       politicsBirthday(s) ??
+      serviceBirthday(s) ??
       loveBirthday(s) ??
       exBirthday(s) ??
       habitBirthday(s) ??
@@ -1181,7 +1223,8 @@ function advance(s: Life, housingConfirmed = false) {
       activityInvitation(s) ??
       reviewOffer(s) ??
       playerFeedback(s) ??
-      wrongedBirthday(s);
+      wrongedBirthday(s) ??
+      notice(s);
 }
 export function canSkipYears(s: Life) {
   if (away(s)) return !s.choice && s.age < s.end - 1;
@@ -1203,6 +1246,7 @@ export function canSkipYears(s: Life) {
     !s.business &&
     !s.empire?.firm &&
     !jobSearch(s) &&
+    !serviceDue(s) &&
     !s.choice &&
     !s.memories.includes("peer:promise") &&
     !duePromises(s).length &&
@@ -1215,6 +1259,7 @@ export function canSkipYears(s: Life) {
 export function act(prev: Life, id: string): Life {
   if (prev.challenge && id === "skipSchool") return prev;
   const next = applyAction(prev, id);
+  if (next !== prev && next.dropout) reconcile(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
 }
@@ -1284,6 +1329,8 @@ function applyAction(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("drift:"))
+      return dropoutAction(s, id, appoint) ? s : prev;
     if (id.startsWith("car:"))
       return garageAction(s, id, monthlyBalance(s)) ? s : prev;
     if (id.startsWith("sib:")) return siblingTime(s, id) ? s : prev;
@@ -1316,6 +1363,7 @@ function applyAction(prev: Life, id: string): Life {
       return homeAction(s, id, { costs: livingExpenses(s), appoint })
         ? s
         : prev;
+    if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
@@ -1687,6 +1735,10 @@ function applyAction(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "drift") {
+      s.choice = dropoutPlan(s);
+      return s;
+    }
     if (id.startsWith("play:")) {
       playTogether(s, id);
       return s;
@@ -1729,7 +1781,7 @@ function applyAction(prev: Life, id: string): Life {
       return s;
     }
     if (id === "hours") {
-      s.choice = schedulePlan(s, livingExpenses(s));
+      s.choice = schedulePlan(s, livingExpenses(s) - pension(s));
       return s;
     }
     if (id === "retrain") {
@@ -1783,6 +1835,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "crime" || id === "prison") {
       s.choice = id === "crime" ? streetLife(s) : prisonPlan(s);
+      return s;
+    }
+    if (id === "service") {
+      s.choice = servicePlan(s);
       return s;
     }
     if (id === "incident") {
@@ -2124,6 +2180,8 @@ export function actions(s: Life) {
     options.subjects = "Choose subjects · free";
   const course = studyOption(s);
   if (course) options.retrain = course;
+  const uniform = serviceOption(s);
+  if (uniform) options.service = uniform;
   if (canBrowse(s)) options.jobs = "Local job board";
   const menu = menuOffer(s);
   if (menu) options.menu = menu.title;
@@ -2190,7 +2248,7 @@ export function actions(s: Life) {
   if (s.age >= 18)
     options.business = s.business ? "Manage Tideway" : "Start a business";
   if (s.age >= 18) options.empire = "Business empire";
-  if (s.age < 5 || s.energy < 20) return options;
+  if (s.age < 5 || s.energy < 20) return dropoutOptions(s, options);
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
@@ -2214,5 +2272,5 @@ export function actions(s: Life) {
   if (s.age >= 18)
     options.game = `Work on your game (${Math.min(projectSteps, s.project + 1)}/${projectSteps})`;
   for (const key of s.used) delete options[key];
-  return options;
+  return dropoutOptions(s, options);
 }

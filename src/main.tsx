@@ -11,8 +11,10 @@ import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
 import { away, inside, onRun } from "./crime";
+import { home as homeLabel } from "./dropout/state";
 import { lawIncome, officeTitle, serving } from "./politics";
 import { atHome, homeIncome, homeSummary } from "./homeLife";
+import { pension, serviceSummary } from "./service";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -244,6 +246,8 @@ function actionPreview(s: Life, id: string) {
 }
 
 function WorkOutlook({ life }: { life: Life }) {
+  if (life.dropout)
+    return <p>Open Dropping out in Activities to return to town.</p>;
   if (life.age >= retirementAge) {
     const story = retirementStory(life);
     return (
@@ -269,6 +273,13 @@ function WorkOutlook({ life }: { life: Life }) {
           Applying takes 20 energy. A year without work costs{" "}
           {money(12 * livingExpenses(life))} in living expenses.
         </p>
+      </section>
+    );
+  const uniform = serviceSummary(life);
+  if (uniform)
+    return (
+      <section className="contact-update">
+        <p>{uniform}</p>
       </section>
     );
   const role = nextRole(life);
@@ -401,8 +412,12 @@ function App() {
             id.startsWith("song:") ||
             id === "incident" ||
             id === "crime" ||
+            id === "drift" ||
+            id.startsWith("drift:") ||
             id === "prison" ||
             id.startsWith("crime:") ||
+            id === "service" ||
+            id.startsWith("svc:") ||
             id === "night" ||
             id === "substances" ||
             id === "gamble" ||
@@ -1048,12 +1063,15 @@ function App() {
               ) : (
                 <>
                   <p>
-                    {s.home} · {money(cost(s))} monthly costs
+                    {homeLabel(s)} · {money(cost(s))} monthly costs
                   </p>
                   {careCost > 0 && (
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(monthlyIncome)} per month</p>
+                  {pension(s) > 0 && (
+                    <p>Service pension · {money(pension(s))} per month</p>
+                  )}
                   {lawIncome(s, income(s)) !== 0 && (
                     <p>
                       Laws you passed · {money(lawIncome(s, income(s)))} per
@@ -1202,11 +1220,14 @@ function App() {
               {speciality && <p>{speciality}</p>}
               {apprentice && <p>{apprentice}</p>}
               {program && <p>{program}</p>}
-              {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
+              {s.workload && !s.dropout && s.age < retirementAge && (
+                <p>{workSummary(s)}</p>
+              )}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "service",
                   "menu",
                   "festival",
                   "nightShow",

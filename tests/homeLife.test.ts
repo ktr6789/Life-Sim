@@ -82,6 +82,16 @@ describe("a life at home", () => {
     expect(worker.pastJobs).toBeUndefined();
     expect(careerPath(worker)).toEqual(["Barista"]);
     expect(await save(worker)).toEqual(worker);
+    // Taking a café job ends a food course you no longer need.
+    const course = { track: "food", started: 24, fee: 600, qualified: false };
+    const student = pick(
+      { ...later, track: "tech", course, energy: 85, choice: null, used: [] },
+      "athome",
+      "hearth:open:work",
+      "hearth:work:cafe",
+    );
+    expect(student.course).toBeUndefined();
+    expect(await save(student)).toEqual(student);
   });
 
   it("negotiates pay with a partner who can say no", async () => {
