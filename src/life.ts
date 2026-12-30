@@ -256,6 +256,20 @@ import {
   type Service,
 } from "./service";
 import {
+  funeral,
+  lateAction,
+  lateBirthday,
+  lateCost,
+  lateDeath,
+  lateOptions,
+  latePlan,
+  lateReview,
+  lateYear,
+  placeCost,
+  reconcileLate,
+  type Late,
+} from "./lateLife";
+import {
   loveAction,
   loveBirthday,
   loveYear,
@@ -468,6 +482,7 @@ export type Choice = {
 };
 export type Life = {
   dropout?: Dropout;
+  late?: Late;
   sandbox?: Sandbox;
   pets?: Pet[];
   business?: Business;
@@ -694,10 +709,12 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
   s.age < 18
     ? 0
     : housing === "owned"
-      ? ownershipCost(s.mortgage ?? 0)
-      : away(s) || s.dropout
-        ? 0
-        : rentIn(city(s), housing);
+      ? ownershipCost(s.mortgage ?? 0) + placeCost(s)
+      : s.late?.place
+        ? placeCost(s)
+        : away(s) || s.dropout
+          ? 0
+          : rentIn(city(s), housing);
 
 const otherExpenses = (s: Life) =>
   repayment(s) +
@@ -705,6 +722,7 @@ const otherExpenses = (s: Life) =>
   healthCost(s) +
   careCost(s) +
   (supportPlan(s)?.cost ?? 0) +
+  lateCost(s) +
   (companion(s)?.monthly ?? 0);
 
 export const livingExpenses = (s: Life, housing?: Housing) =>
@@ -776,6 +794,7 @@ export function housingReview(s: Life): Choice | null {
   if (s.age < 18 || s.age >= s.end || away(s)) return null;
   const gap = shortfall(s);
   if (s.dropout) return gap ? reviewOptions(s, gap) : null;
+  if (s.late?.place) return lateReview(s, gap);
   const renewing = currentHousing(s) === "temporary";
   if (!gap && !renewing) return null;
   if (s.mortgage !== undefined) return propertyPlan(s, otherExpenses(s), gap);
@@ -1015,6 +1034,7 @@ function advance(s: Life, housingConfirmed = false) {
   wellbeingYear(s);
   dropoutYear(s);
   serviceYear(s);
+  lateYear(s);
   s.used = [];
   if (fallen(s)) return;
   if (s.age === s.end) {
@@ -1026,8 +1046,10 @@ function advance(s: Life, housingConfirmed = false) {
         : s.memories.includes("fatal:drugs")
           ? "You died from an overdose at " + s.age + "."
           : (crimeDeath(s) ??
+            lateDeath(s) ??
             "You died peacefully in " + city(s) + " at " + s.age + "."),
     );
+    funeral(s);
     return;
   }
   if (
@@ -1211,6 +1233,7 @@ function advance(s: Life, housingConfirmed = false) {
       exBirthday(s) ??
       habitBirthday(s) ??
       homeBirthday(s) ??
+      lateBirthday(s) ??
       laterBirthday(s) ??
       familyRequest(s) ??
       writingRequest(s) ??
@@ -1257,6 +1280,7 @@ export function act(prev: Life, id: string): Life {
   if (prev.challenge && id === "skipSchool") return prev;
   const next = applyAction(prev, id);
   if (next !== prev && next.dropout) reconcile(next);
+  if (next !== prev && next.late) reconcileLate(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
 }
@@ -1359,6 +1383,7 @@ function applyAction(prev: Life, id: string): Life {
       return homeAction(s, id, { costs: livingExpenses(s), appoint })
         ? s
         : prev;
+    if (id.startsWith("late:")) return lateAction(s, id) ? s : prev;
     if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
@@ -1733,6 +1758,10 @@ function applyAction(prev: Life, id: string): Life {
     if (!Object.hasOwn(actions(s), id)) return prev;
     if (id === "drift") {
       s.choice = dropoutPlan(s);
+      return s;
+    }
+    if (id === "late") {
+      s.choice = latePlan(s);
       return s;
     }
     if (id.startsWith("play:")) {
@@ -2239,7 +2268,8 @@ export function actions(s: Life) {
   if (s.age >= 18)
     options.business = s.business ? "Manage Tideway" : "Start a business";
   if (s.age >= 18) options.empire = "Business empire";
-  if (s.age < 5 || s.energy < 20) return dropoutOptions(s, options);
+  if (s.age < 5 || s.energy < 20)
+    return lateOptions(s, dropoutOptions(s, options));
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
@@ -2263,5 +2293,5 @@ export function actions(s: Life) {
   if (s.age >= 18)
     options.game = `Work on your game (${Math.min(projectSteps, s.project + 1)}/${projectSteps})`;
   for (const key of s.used) delete options[key];
-  return dropoutOptions(s, options);
+  return lateOptions(s, dropoutOptions(s, options));
 }

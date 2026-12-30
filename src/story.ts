@@ -52,6 +52,7 @@ import { habitStories } from "./habits";
 import { politicsStories } from "./politics";
 import { homeStories } from "./homeLife";
 import { serviceStories } from "./service";
+import { lateStories } from "./lateLife";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -217,6 +218,7 @@ export function storyDetails(life: Life) {
   if (letter) work.push(letter);
   const estate = estateStory(life);
   if (estate) work.push(estate);
+  work.push(...lateStories(life));
 
   const people: {
     id: string;
