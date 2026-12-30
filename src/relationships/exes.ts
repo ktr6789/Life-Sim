@@ -1,4 +1,4 @@
-import { inside } from "../crime/state";
+import { away } from "../crime/state";
 import type { Choice, Life } from "../life";
 import { roll, yearRoll } from "../storyMix";
 import { switchContact, coParent } from "./connections";
@@ -68,7 +68,7 @@ export function exYear(s: Life) {
   if (s.age >= s.end) return;
   for (const e of s.exes ?? []) {
     if (
-      !inside(s) &&
+      !away(s) &&
       city(s) === e.city &&
       e.temper === "kind" &&
       coParent(s) === person(s, e.id) &&

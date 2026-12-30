@@ -78,6 +78,9 @@ The first batch under D138 builds a whole path.
 - **Affairs and addiction.** **A night out** covers affairs, discovery, open relationships and leaving for someone else. Partners cheat or leave for their own reasons. **Gambling** and compulsive sex can take hold, and gambling debt leads to the crime boss. [Affairs](src/relationships/affair.ts) · [Habits](src/habits.ts) · [Tests](tests/messy.test.ts)
 - **Politics.** **Activities → Politics** runs from a branch meeting to prime minister, with parties, elections, laws, scandals from the player’s real history, emergency powers and life after office. A devoted lifelong politician becomes prime minister in roughly half of lives. The older council and independent parliament routes still work, and joining a party keeps a seat already won. [Politics](src/politics/index.ts) · [Tests](tests/politics.test.ts)
 - **Messy families.** Flings, affairs and relationships can lead to a pregnancy, with doubt about the father. Divorce splits money, home and childcare. Exes come back, marry your friend or sleep on your sofa. Drink and drugs join gambling as habits. [Pregnancy](src/relationships/pregnancy.ts) · [Divorce](src/relationships/divorce.ts) · [Exes](src/relationships/exes.ts) · [Tests](tests/familyTies.test.ts)
+- **Crime, part two.** Anyone can be a victim or witness, tracked in `s.shadow` so it never makes them an offender. Players can escape and live on the run, commit crimes at work or blow the whistle, and bring adult children into the crew or leave it to an heir. `away(s)` means in prison or on the run. [Victims](src/crime/victim.ts) · [On the run](src/crime/run.ts) · [Office](src/crime/office.ts) · [Family](src/crime/family.ts) · [Tests](tests/crimeTwo.test.ts)
+- **Business empire.** **Work → Business empire** starts, buys or spins off a firm, then hires, borrows, takes investors, buys rivals and lists. Most firms fail. About 8% of devoted owners reach $10 million. Tideway is unchanged. [Empire](src/empire/index.ts) · [Tests](tests/empire.test.ts) · [Balance script](scripts/empire-balance.ts)
+- **A life at home.** At 18, or from **Work → Stay at home instead**, players can run a house as a full life, with money terms, skills, neighbours, sidelines, benefits, a later return to work and events that differ between lives. Winning office ends a spell at home. [Home life](src/homeLife/index.ts) · [Tests](tests/homeLife.test.ts)
 - **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
 
@@ -87,7 +90,7 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. More crime from the [roadmap](ROADMAP.md#first-m5-system), such as escapes and corruption.
+1. Whatever is still missing from [the design](docs/design/play.md). Life in uniform and dropping out are being built now.
 
 ## Where to look
 

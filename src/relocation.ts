@@ -1,3 +1,4 @@
+import { homeIncome } from "./homeLife";
 import type { Life, Choice } from "./life";
 import {
   city,
@@ -96,14 +97,16 @@ export function relocation(
     options[overseas ? "city:settle" : "city:go"] =
       "Move to " + place + " · " + money(movingCost) + " · 20 energy";
   options["city:back"] = "Stay in " + city(s);
-  const balance = income(s, pay) + rentalIncome(s) - rent - otherCosts;
+  const earned =
+    income(s, pay) + homeIncome(s, rent + otherCosts) + rentalIncome(s);
+  const balance = earned - rent - otherCosts;
   const dependents = children(s).filter((c) => c.monthly);
   return {
     title: "A move to " + place,
     text:
       status +
       "Monthly income " +
-      money(income(s, pay) + rentalIncome(s)) +
+      money(earned) +
       ". " +
       (home === "together"
         ? "Share a studio with " + s.people.peer.name
