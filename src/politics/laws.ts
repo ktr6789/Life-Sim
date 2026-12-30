@@ -241,7 +241,13 @@ export function passLaw(s: Life, id: LawId) {
   shift(p, { purse: l.purse, voice: l.voice, standing: 3 });
   note(
     s,
-    `Parliament passed ${l.name} at a quarter past ten at night. You’d rewritten the last line in the corridor.`,
+    `Parliament passed ${l.name} ` +
+      [
+        "at a quarter past ten at night. You’d rewritten the last line in the corridor.",
+        "by nine votes. You’d counted eight.",
+        "before lunch. Nobody shouted, which felt like cheating.",
+        "after eleven hours of debate, four of them about a comma.",
+      ][s.age % 4],
   );
   return true;
 }

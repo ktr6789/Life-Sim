@@ -247,7 +247,7 @@ export function contestOdds(s: Life, challenge = false) {
   return percent(
     p.standing * 0.6 +
       p.voice * 0.35 -
-      34 -
+      42 -
       (challenge ? 12 : 0) -
       (p.role < 2 ? 10 : 0),
   );
