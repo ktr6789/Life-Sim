@@ -10,7 +10,7 @@ Keep gameplay free, text-led, second-person and lightweight. Each life should st
 
 ## Current state and next task
 
-**Rounds 1 to 5 were merged to `main` at the owner's request and still need the owner's playtest.** Claude and Astra built two small features per round on `agents/rN-claude` and `agents/rN-astra`, combined on `agents/next`. The loop has stopped. Merging to `main` publishes the game, so get the owner's approval each time.
+**Everything below is live on `main` once its pull request merges, and still needs the owner's playtest.** Claude and Astra build small features in parallel on two reusable branches, `agents/claude` and `agents/astra`, which stay on this computer. They combine them on `agents/next`, the only agent branch on GitHub. Reuse these branches and avoid making one per feature. On 31 December 2026 the owner authorised them to merge their own `agents/next` pull requests into `main` when GitHub's check is green, and to keep working without fixed rounds. Merging publishes the game. Contributor pull requests still wait for the owner. Work stays in the owner's areas listed in [AGENTS.md](AGENTS.md#who-works-on-what).
 
 Round 1 adds two features.
 
@@ -37,9 +37,56 @@ Round 5 adds a feature and a set of fixes.
 - **Career specialities.** From the second rank, technology and trades workers can choose one speciality and complete one job for skills and mood. [Speciality](src/speciality.ts) · [Tests](tests/speciality.test.ts)
 - **Energy stays above zero.** Birthday options that cost more energy than the player has are hidden with a reason. Invitations that can wait return another year. Random lives exposed the bug. [Helper](src/relationships/shared.ts) · [Tests](tests/tiredChoices.test.ts)
 
+Round 6 adds two more.
+
+- **Grandchildren.** Most grown children have a baby between 28 and 33. Grandparents visit, take Fridays, start a savings tin and pass on family traditions. An heir keeps their own child, whose care costs apply. [Grandchildren](src/relationships/grandchildren.ts) · [Tests](tests/grandchildren.test.ts)
+- **Nell's lessons.** Teachers can help one adult learner and read her letter a year later. [Classroom](src/classroom.ts) · [Tests](tests/classroom.test.ts)
+
+Round 7 adds two more.
+
+- **A Tideway product.** After three trading years, Tideway can make a soap bar or a riskier spray. A fault leads to a recall or a warning label. [Product](src/product.ts) · [Tests](tests/product.test.ts)
+- **Ivo's Sunday lunch.** Senior nurses help a patient and his sons agree on life at home, then use what happened to change the ward. [Patient](src/patient.ts) · [Tests](tests/patient.test.ts)
+
+The next batch adds three more.
+
+- **Finance career.** Part-time college leads to Kite Ledger. Budget analysts fund late coaches or a second stage for a festival and hear the result two years later. [Finance](src/finance.ts) · [Tests](tests/finance.test.ts)
+- **A sibling's big plan.** In your thirties or early forties a close sibling asks for help with a risky idea. Loans can go bad and be forgiven. [Sibling plan](src/relationships/siblingLeap.ts) · [Tests](tests/siblingLeap.test.ts)
+- **A partner's job offer.** A partner can be offered a job far away. With low trust they go even if asked to stay. [Job offer](src/relationships/partnerOffer.ts) · [Tests](tests/partnerOffer.test.ts)
+
+The next batch adds seven.
+
+- **A teenager’s choice.** At 15 each child asks about leaving the choir or relay team. Your answer returns at 17 and 21. [Teenager](src/relationships/teenager.ts) · [Tests](tests/teenager.test.ts)
+- **Dishes from your life.** Promoted café workers add one dish a year, including family recipes and the school fair toastie. The third earns a booklet and $500. [Menu](src/menu.ts) · [Tests](tests/menu.test.ts)
+- **Mina as a partner.** After two trading years with Mina hired, she can buy 30% of Tideway at its current value. If you leave, she keeps it going. [Partner](src/cofounder.ts) · [Tests](tests/cofounder.test.ts)
+- **Couples and money.** Save together for two ibis portraits or keep money separate. Each person gets their share back if you separate. [Shared money](src/relationships/sharedMoney.ts) · [Tests](tests/sharedMoney.test.ts)
+- **Marnie the apprentice.** Trades supervisors teach her, deal with a seventh hole in a ceiling and hear from her years later. [Apprentice](src/apprentice.ts) · [Tests](tests/apprentice.test.ts)
+- **The sofa on Quill Street.** Senior planners decide what happens to a sofa on council land. [Planning](src/planning.ts) · [Tests](tests/planning.test.ts)
+- **Magda’s cuckoo clock.** A neighbour appears after two years in one home and remembers your answer. Any new code that moves the player must call `changeHome`. [Neighbours](src/neighbours.ts) · [Tests](tests/neighbours.test.ts)
+
+The latest batch gives each life its own mix of stories and adds four more.
+
+- **A different mix each life.** New lives and heirs leave out some optional stories, chosen from the seed and saved at the start. Stories the last life left out become more likely. Saves without a list and challenge runs keep every story. New optional stories need an entry and a `leftOut` check (D137). [Story mix](src/storyMix.ts) · [Tests](tests/storyMix.test.ts)
+- **The spare label.** Engineers look after an old lost-property program for a ferry wharf. [Old program](src/oldProgram.ts) · [Tests](tests/oldProgram.test.ts)
+- **Seven days aboard Patience.** Solicitors help two relatives share a houseboat. [Law story](src/lawStory.ts) · [Tests](tests/lawStory.test.ts)
+- **A school reunion.** From 43 to 50 the school friend writes, and the evening recalls what you did at school. [Reunion](src/relationships/reunion.ts) · [Tests](tests/reunion.test.ts)
+- **The two o’clock slot.** Radio producers take an overnight show with one loyal listener. [Night show](src/nightShow.ts) · [Tests](tests/nightShow.test.ts)
+
+The first batch under D138 builds a whole path.
+
+- **A life of crime.** **Activities → Street life** runs from shoplifting to leading a crew, with odds, police interest, trials, real prison years, parole, betrayal and ways out. Which situations arrive differs between lives. Use `arises` for new ones. [Crime](src/crime/index.ts) · [Tests](tests/crime.test.ts)
+
+- **Affairs and addiction.** **A night out** covers affairs, discovery, open relationships and leaving for someone else. Partners cheat or leave for their own reasons. **Gambling** and compulsive sex can take hold, and gambling debt leads to the crime boss. [Affairs](src/relationships/affair.ts) · [Habits](src/habits.ts) · [Tests](tests/messy.test.ts)
+- **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
-**Suggested next.** Start with the owner's playtest notes from [PR 1](https://github.com/ktr6789/Life-Sim/pull/1). Then add a second job to each speciality or give education careers the same choice, following the [career order](ROADMAP.md).
+**Direction from the owner, 31 December 2026 (D138).** Recent batches drifted into small, cosy one-off stories. Build whole paths instead. Read [the vision](AGENTS.md#know-the-vision-first) first.
+
+**Suggested next.** Start with any playtest notes from the owner. Then build these in order.
+
+1. Political parties, scandals and national leadership. See [public life](docs/design/public-life.md).
+2. More messy relationships, such as an unplanned pregnancy, jealous exes, and drink and drugs. See [relationships](docs/design/relationships.md).
+3. More crime from the [roadmap](ROADMAP.md#first-m5-system), such as escapes and corruption.
 
 ## Where to look
 

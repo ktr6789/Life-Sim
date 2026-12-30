@@ -1,4 +1,6 @@
 import { rivalStory } from "./business";
+import { partnerStories } from "./cofounder";
+import { productStories } from "./product";
 import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
 import { introductionStory, coParent } from "./relationships/connections";
@@ -6,13 +8,25 @@ import { contacts, known, city, parentLabel } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
+import { menuStories } from "./menu";
+import { festivalStories } from "./finance";
+import { nightShowStories } from "./nightShow";
+import { classroomStories } from "./classroom";
+import { patientStories } from "./patient";
+import { cornerStories } from "./planning";
+import { houseboatStories } from "./lawStory";
 import { specialityStories } from "./speciality";
+import { apprenticeStories } from "./apprentice";
+import { oldProgramStories } from "./oldProgram";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
 import { clinicStory } from "./clinic";
 import { degreeStory } from "./university";
 import { classStory } from "./secondary";
 import { children } from "./relationships/parenting";
+import { grandchildStories } from "./relationships/grandchildren";
+import { teenMemories } from "./relationships/teenager";
+import { leapMemories } from "./relationships/siblingLeap";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
 import { petStories } from "./pets";
@@ -28,8 +42,12 @@ import { personalitySummary, satisfaction } from "./personality";
 import { challengeSummary } from "./challenges";
 import { travelStory } from "./holidays";
 import { channelStory } from "./social";
+import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
+import { crimeStories } from "./crime";
+import { habitStories } from "./habits";
+import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
 // Both the screen and download use these public details, never the raw journal.
@@ -89,6 +107,7 @@ export function storyDetails(life: Life) {
     );
   work.push(...recoveryStory(life));
   if (record) work.push(record);
+  work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
   const films = filmStory(life);
@@ -132,8 +151,17 @@ export function storyDetails(life: Life) {
     work.push(
       "You stayed in temporary accommodation while you got back on your feet.",
     );
+  work.push(...neighbourStories(life));
   if (weekend) work.push(weekend);
+  work.push(...festivalStories(life), ...menuStories(life));
+  work.push(...nightShowStories(life));
+  work.push(...classroomStories(life));
+  work.push(...patientStories(life));
+  work.push(...cornerStories(life));
+  work.push(...houseboatStories(life));
   work.push(...assignmentStories(life), ...specialityStories(life));
+  work.push(...apprenticeStories(life));
+  work.push(...oldProgramStories(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +
@@ -153,6 +181,8 @@ export function storyDetails(life: Life) {
     );
   const renewal = rivalStory(life);
   if (renewal) work.push(renewal);
+  work.push(...productStories(life));
+  work.push(...partnerStories(life));
   if (life.memories.includes("firm:sold"))
     work.push("You sold your stake in Tideway to Rowan.");
   if (life.memories.includes("firm:closed"))
@@ -218,12 +248,17 @@ export function storyDetails(life: Life) {
   const classmate = classStory(life);
   if (classmate) people.push(classmate);
   const sibling = siblingStory(life);
-  if (sibling) people.push(sibling);
+  if (sibling)
+    people.push({
+      ...sibling,
+      memories: [...sibling.memories, ...leapMemories(life)],
+    });
   for (const child of children(life)) {
     if (child.age < 0) continue;
     const memories = [];
     if (child.stories) memories.push("You shared stories as they grew up.");
     if (child.projects) memories.push("You built things together.");
+    memories.push(...teenMemories(life, child));
     if (child.age >= 18) memories.push("At 18 they chose " + child.path + ".");
     if (child.id === "child" && life.memories.includes("promise:kit:kept"))
       memories.push("You helped pay for their first equipment.");
@@ -241,6 +276,7 @@ export function storyDetails(life: Life) {
       memories,
     });
   }
+  people.push(...grandchildStories(life));
   return {
     name: life.name,
     lifespan:

@@ -229,6 +229,45 @@ const assignments: Record<string, Assignment> = {
       "You taught divers to photograph the same patch of kelp every summer.",
     ],
   },
+  "finance:1": {
+    title: "The missing matinee",
+    brief:
+      "The theatre sold out on Saturday but the weekly figures show an empty house at two.",
+    cover: [
+      "Trace the ticket sales",
+      "You found the matinee receipts filed under the rehearsal date.",
+    ],
+    teach: [
+      "Walk a clerk through the ledger",
+      "You showed the box office clerk how to match the ticket stubs to each performance. A whole matinee turned up.",
+    ],
+  },
+  "finance:2": {
+    title: "Two opening nights",
+    brief:
+      "Two galleries have both budgeted for the full cost of a shared exhibition.",
+    cover: [
+      "Split the shared costs",
+      "You sat down with both galleries and found room in the budget for a travelling exhibit.",
+    ],
+    teach: [
+      "Pair the gallery analysts",
+      "You helped two analysts draw up a shared exhibition budget. They spotted a double booking for the string quartet.",
+    ],
+  },
+  "finance:3": {
+    title: "The last ferry",
+    brief:
+      "The board wants to know what it costs to keep the island museum open until the last ferry.",
+    cover: [
+      "Present the evening figures",
+      "You took the evening figures to the board. A trial of late openings brought the island shift workers through the doors.",
+    ],
+    teach: [
+      "Rehearse with the managers",
+      "You coached the museum managers through their first board presentation. They answered every question about overtime.",
+    ],
+  },
   "education:1": {
     title: "The evening class",
     brief:

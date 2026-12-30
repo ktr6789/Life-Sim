@@ -5,10 +5,11 @@ import { ChallengeLibrary } from "./ChallengeLibrary";
 import { challengeSummary } from "./challenges";
 import { Achievements } from "./AchievementShelf";
 import { badges } from "./achievements";
-import { businessEquity } from "./business";
+import { businessEquity, ownership } from "./business";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
+import { inside } from "./crime";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -41,13 +42,24 @@ import {
   start,
   type Life,
 } from "./life";
+import { menuStories } from "./menu";
+import { festivalSummary } from "./finance";
+import { nightShowSummary } from "./nightShow";
+import { classroomSummary } from "./classroom";
+import { patientSummary } from "./patient";
+import { cornerSummary } from "./planning";
+import { houseboatSummary } from "./lawStory";
 import { specialitySummary } from "./speciality";
+import { apprenticeSummary } from "./apprentice";
+import { oldProgramSummary } from "./oldProgram";
 import { Checkpoints } from "./Checkpoints";
 import { SandboxPanel } from "./SandboxPanel";
 import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
+import { neighbourSummary } from "./neighbours";
+import { mixStories } from "./storyMix";
 import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
 import { holdings } from "./invest";
@@ -366,6 +378,7 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "property" ||
+            id === "neighbour" ||
             id.startsWith("unit:") ||
             id === "relocate" ||
             id === "rentals" ||
@@ -383,6 +396,13 @@ function App() {
             id === "music" ||
             id.startsWith("song:") ||
             id === "incident" ||
+            id === "crime" ||
+            id === "prison" ||
+            id.startsWith("crime:") ||
+            id === "night" ||
+            id === "gamble" ||
+            id === "habit" ||
+            id.startsWith("love:") ||
             id === "rebuild" ||
             id === "clinic" ||
             id === "news" ||
@@ -425,7 +445,16 @@ function App() {
             id === "trip" ||
             id === "groupDinner" ||
             id === "team" ||
+            id === "festival" ||
+            id === "nightShow" ||
+            id === "menu" ||
+            id === "classroom" ||
+            id === "patient" ||
+            id === "corner" ||
+            id === "houseboat" ||
             id === "speciality" ||
+            id === "apprentice" ||
+            id === "oldProgram" ||
             id === "assignment" ||
             id === "business" ||
             id.startsWith("firm:") ||
@@ -456,8 +485,9 @@ function App() {
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
-  const news = c || ended ? null : familyNotice(s);
+  const news = c || ended || inside(s) ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
+  const nextDoor = neighbourSummary(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
@@ -503,7 +533,15 @@ function App() {
     notify("");
     open("");
   }
+  const festival = festivalSummary(s);
+  const nightShow = nightShowSummary(s);
+  const classroom = classroomSummary(s);
+  const patient = patientSummary(s);
+  const corner = cornerSummary(s);
+  const houseboat = houseboatSummary(s);
   const speciality = specialitySummary(s);
+  const apprentice = apprenticeSummary(s);
+  const program = oldProgramSummary(s);
   const history = new Map<string, JournalYear>();
   for (const entry of s.log) {
     const { age, fromAge } = entry;
@@ -543,7 +581,8 @@ function App() {
               {s.name}
             </strong>
             <small>
-              {s.age} · {city(s)} · {ended ? "Deceased" : s.job}
+              {s.age} · {city(s)} ·{" "}
+              {ended ? "Deceased" : inside(s) ? "In prison" : s.job}
             </small>
           </span>
         </button>
@@ -612,6 +651,14 @@ function App() {
               retirement.
             </small>
           </div>
+        )}
+        {options.prison && (
+          <section className="decision">
+            <strong>In prison until {s.crime!.inside!.until}</strong>
+            <button ref={nextDecision} onClick={() => play("prison")}>
+              Prison life <ArrowRight size={17} />
+            </button>
+          </section>
         )}
         {milestone && (
           <section className="decision">
@@ -717,18 +764,6 @@ function App() {
           )}
           {panel === "Settings" && (
             <>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={s.nsfw}
-                  onChange={() => play("toggle")}
-                />{" "}
-                NSFW content
-              </label>
-              <p>
-                Show consensual adult sex and private journal entries. Switching
-                this off hides past details and cancels open intimacy choices.
-              </p>
               <p>Saved automatically in this browser.</p>
               <small>Version {import.meta.env.VITE_VERSION}</small>
               {updates.settings}
@@ -758,6 +793,14 @@ function App() {
               <button className="row" onClick={() => open("New life")}>
                 New life <ArrowRight />
               </button>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={s.nsfw}
+                  onChange={() => play("toggle")}
+                />{" "}
+                NSFW content
+              </label>
             </>
           )}
           {panel === "Sandbox" && !ended && (
@@ -792,23 +835,26 @@ function App() {
                 if (name)
                   play(
                     "new",
-                    start(
-                      crypto.getRandomValues(new Uint32Array(1))[0],
-                      name,
-                      0,
-                      family === "mum" ||
-                        family === "dad" ||
-                        family === "random"
-                        ? family
-                        : "both",
-                      sibling === "older" ||
-                        sibling === "younger" ||
-                        sibling === "twin"
-                        ? sibling
-                        : undefined,
-                      budget === "tight" || budget === "roomy"
-                        ? budget
-                        : "steady",
+                    mixStories(
+                      start(
+                        crypto.getRandomValues(new Uint32Array(1))[0],
+                        name,
+                        0,
+                        family === "mum" ||
+                          family === "dad" ||
+                          family === "random"
+                          ? family
+                          : "both",
+                        sibling === "older" ||
+                          sibling === "younger" ||
+                          sibling === "twin"
+                          ? sibling
+                          : undefined,
+                        budget === "tight" || budget === "roomy"
+                          ? budget
+                          : "steady",
+                      ),
+                      s.missing,
                     ),
                     form.has("keepStory"),
                   );
@@ -1024,6 +1070,8 @@ function App() {
                     </p>
                   )}
                   {housing && <p className="contact-update">{housing}</p>}
+                  {nextDoor && <p>{nextDoor}</p>}
+                  {options.neighbour && buttons(["neighbour"])}
                   {options.move && buttons(["move"])}
                   {s.mortgage !== undefined && (
                     <p>
@@ -1040,13 +1088,16 @@ function App() {
                   )}
                   {options.transport && buttons(["transport"])}
                   <p>Net worth · {money(netWorth(s))}</p>
+                  {!!s.crime?.stash && (
+                    <p>Hidden money · {money(s.crime.stash)}</p>
+                  )}
                   {s.bank && <p>{bankSummary(s.bank)}</p>}
                   {options.bank && buttons(["bank"])}
                   {s.business && (
                     <p>
                       Business assets · {money(businessEquity(s.business))}
-                      {s.business.stake &&
-                        " · " + s.business.stake + "% ownership"}
+                      {ownership(s.business) < 100 &&
+                        " · " + ownership(s.business) + "% ownership"}
                     </p>
                   )}
                   {s.portfolio && (
@@ -1102,13 +1153,33 @@ function App() {
                 {money(income(s))} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {menuStories(s).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              {festival && <p>{festival}</p>}
+              {nightShow && <p>{nightShow}</p>}
+              {classroom && <p>{classroom}</p>}
+              {patient && <p>{patient}</p>}
+              {corner && <p>{corner}</p>}
+              {houseboat && <p>{houseboat}</p>}
               {speciality && <p>{speciality}</p>}
+              {apprentice && <p>{apprentice}</p>}
+              {program && <p>{program}</p>}
               {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "menu",
+                  "festival",
+                  "nightShow",
+                  "classroom",
+                  "patient",
+                  "corner",
+                  "houseboat",
                   "speciality",
+                  "apprentice",
+                  "oldProgram",
                   "assignment",
                   "team",
                   "practice",

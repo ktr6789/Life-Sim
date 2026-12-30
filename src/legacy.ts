@@ -2,9 +2,12 @@ import type { Life, start } from "./life";
 import { careers } from "./careers";
 import { beneficiaryId } from "./laterLife";
 import { coParent } from "./relationships/connections";
+import { changeHome } from "./neighbours";
+import { mixStories } from "./storyMix";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
 import { children } from "./relationships/parenting";
+import { grandchild } from "./relationships/grandchildren";
 import { city, money } from "./relationships/shared";
 
 export type Lineage = {
@@ -43,6 +46,7 @@ export function continueChild(parent: Life, create: typeof start): Life {
   const seed = (Math.imul(parent.seed, 1664525) + 1013904223) >>> 0;
   const s = create(seed, child.name, 18, child.solo ? "mum" : "both");
   s.age = child.age;
+  mixStories(s, parent.missing);
   const other = children(parent).find((c) => c.id !== child.id && c.age >= 0);
   if (other)
     s.sibling = {
@@ -60,7 +64,15 @@ export function continueChild(parent: Life, create: typeof start): Life {
   if (city(parent) === "Newcastle") s.memories.push("city:newcastle");
   if (city(parent) === "Wellington")
     s.memories.push("city:arrival:" + s.age, "city:visit");
+  // Their own child comes with them. The co-parent takes the partner slot.
+  const own = grandchild(parent, child.id);
+  if (own)
+    s.memories.push(
+      "child:arrival:" + (s.age - own.age),
+      "child:name:" + own.name,
+    );
   s.home = "Studio";
+  changeHome(s);
   s.track = child.field;
   s.rank = Math.min(2, Math.floor((child.age - 18) / 10));
   const [role, pay] = careers[s.track][s.rank];
@@ -111,6 +123,14 @@ export function continueChild(parent: Life, create: typeof start): Life {
           ? "You inherited " + money(child.inheritance) + " in savings."
           : "You received no savings under the will."),
     },
+    ...(own
+      ? [
+          {
+            age: s.age,
+            text: `You and ${s.people.peer.name} live apart and are raising ${own.name} together. ${own.name} is ${own.age}.`,
+          },
+        ]
+      : []),
   ];
   return s;
 }

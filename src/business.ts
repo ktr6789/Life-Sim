@@ -1,5 +1,30 @@
 import type { Life, Choice } from "./life";
 import { money } from "./relationships/shared";
+import { leftOut } from "./storyMix";
+import {
+  canPartner,
+  changePartner,
+  leaveToMina,
+  minaShare,
+  partnerOptions,
+  partnerPlan,
+  partnerTerms,
+  partnerWage,
+  partnerYear,
+  validPartner,
+  type Partner,
+} from "./cofounder";
+import {
+  canDevelop,
+  changeProduct,
+  productOptions,
+  productPlan,
+  productSales,
+  productTerms,
+  productYear,
+  validProduct,
+  type Product,
+} from "./product";
 
 const demand = { 900: 6, 1200: 5, 1600: 3 };
 type Price = keyof typeof demand;
@@ -13,6 +38,8 @@ export type Business = {
   stake?: 60 | 35;
   managed?: boolean;
   rival?: "offer" | "hold" | "service";
+  product?: Product;
+  mina?: Partner;
 };
 const capital = 2400;
 const managementFee = 600;
@@ -61,8 +88,12 @@ function rivalTerms(b: Business) {
     " at no cost with a 1 in 3 chance of losing three sites next birthday. "
   );
 }
+// The percentage you own.
+export function ownership(b: Business) {
+  return b.stake ?? (b.mina ? 100 - minaShare : 100);
+}
 function share(b: Business, total: number) {
-  return Math.floor((total * (b.stake ?? 100)) / 100);
+  return Math.floor((total * ownership(b)) / 100);
 }
 export function businessEquity(b: Business) {
   return share(b, b.cash + b.due);
@@ -72,6 +103,10 @@ function delegate(b: Business) {
   b.price = 1200;
   b.staffed = true;
   b.lost = false;
+}
+// Leaves enough for next year's bills after spending from Tideway's cash.
+function canPay(b: Business) {
+  return (amount: number) => b.cash >= amount && forecast(b).closing >= amount;
 }
 
 export function validBusiness(s: Life) {
@@ -93,6 +128,8 @@ export function validBusiness(s: Life) {
           (b.rival === "offer" ||
             b.rival === "hold" ||
             b.rival === "service"))) &&
+      validProduct(b) &&
+      validPartner(b) &&
       typeof b.price === "number" &&
       Object.hasOwn(demand, b.price) &&
       typeof b.staffed === "boolean" &&
@@ -114,11 +151,12 @@ function bookings(b: Business, price = b.price) {
 }
 function forecast(b: Business) {
   const jobs = bookings(b);
-  const wages = b.staffed ? 3600 : 0;
+  const wages = b.staffed ? (b.mina ? partnerWage : 3600) : 0;
   const profit =
     jobs * (b.price - 150) -
     600 -
-    wages -
+    wages +
+    productSales(b) -
     (b.managed ? managementFee : 0) -
     (b.rival === "service" && !shortOfClients(b) ? visitCost : 0);
   // The property manager pays for up to three sites a year late.
@@ -131,7 +169,7 @@ export function payrollRisk(s: Life) {
   return !!s.business && forecast(s.business).closing < 0;
 }
 const back = { "firm:back": "Back to life" };
-type Review = "books" | "close" | "capital" | "sell";
+type Review = "books" | "close" | "capital" | "sell" | "product" | "mina";
 export function businessPlan(s: Life, review: Review = "books"): Choice {
   const b = s.business;
   if (!b)
@@ -154,9 +192,20 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
       "Book a service visit · " + money(visitCost) + " from Tideway";
     options["firm:hold"] = "Hold steady · free";
   }
+  Object.assign(options, productOptions(b, canPay(b)));
+  if (canDevelop(s, b, canPay(b))) {
+    if (review === "product") return productPlan(s, canPay(b));
+    options["firm:product"] = "Make a Tideway product · 20 energy";
+  }
+  Object.assign(options, partnerOptions(b, canPay(b)));
+  if (canPartner(b) && !leftOut(s, "minaPartner")) {
+    if (review === "mina") return partnerPlan(b, wages);
+    options["firm:mina"] = "Hear Mina’s proposal · free";
+  }
   const canRaise =
     closing < 0 &&
     !b.managed &&
+    !b.mina &&
     (b.stake === 60 || (!b.stake && !s.memories.includes("firm:funded")));
   if (review === "capital" && canRaise)
     return {
@@ -191,14 +240,17 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
     };
   if (review === "close" && !b.managed)
     return {
-      title: "Close Tideway?",
-      text:
-        "Collect outstanding bills and return " +
-        money(businessEquity(b)) +
-        " to your savings." +
-        (b.staffed ? " Mina will lose her weekend shifts." : ""),
+      title: b.mina ? "Leave Tideway to Mina?" : "Close Tideway?",
+      text: b.mina
+        ? "Take " +
+          money(businessEquity(b)) +
+          " for your share. Mina keeps the clients and carries on without you."
+        : "Collect outstanding bills and return " +
+          money(businessEquity(b)) +
+          " to your savings." +
+          (b.staffed ? " Mina will lose her weekend shifts." : ""),
       options: {
-        "firm:confirm": "Close and settle",
+        "firm:confirm": b.mina ? "Hand Mina the keys" : "Close and settle",
         "firm:review": "Keep trading",
       },
     };
@@ -210,6 +262,7 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
       title: "Tideway Cleaning",
       text:
         rivalTerms(b) +
+        productTerms(b) +
         "Rowan manages Tideway. You own " +
         b.stake +
         "% worth " +
@@ -250,8 +303,9 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
     else if (s.energy >= 40)
       options["firm:recover"] = "Pitch to local shops · 40 energy";
   }
-  if (b.staffed) options["firm:solo"] = "End Mina’s shifts and work solo";
-  else
+  if (b.staffed) {
+    if (!b.mina) options["firm:solo"] = "End Mina’s shifts and work solo";
+  } else
     options["firm:hire"] =
       "Hire Mina · up to 6 sites · $3,600/yr · save 20 energy";
   for (const price of [900, 1200, 1600] as const)
@@ -259,9 +313,10 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
       options["firm:" + price] =
         "Quote " + money(price) + " · " + bookings(b, price) + " sites";
   if (b.cash >= 1000 && closing >= 1000)
-    options["firm:draw"] = b.stake
-      ? "Distribute $1,000 · keep " + money(share(b, 1000))
-      : "Withdraw $1,000";
+    options["firm:draw"] =
+      ownership(b) < 100
+        ? "Distribute $1,000 · keep " + money(share(b, 1000))
+        : "Withdraw $1,000";
   return {
     title:
       closing < 0 ? "Tideway needs " + money(-closing) : "Tideway Cleaning",
@@ -270,6 +325,8 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
         ? "Cover the gap, change plans or close before ageing. "
         : "") +
       rivalTerms(b) +
+      productTerms(b) +
+      partnerTerms(b) +
       "Cash " +
       money(b.cash) +
       " · Owed " +
@@ -277,8 +334,12 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
       " · Asset value " +
       money(b.cash + b.due) +
       ". " +
-      (b.stake
-        ? "You own " + b.stake + "% worth " + money(businessEquity(b)) + ". "
+      (ownership(b) < 100
+        ? "You own " +
+          ownership(b) +
+          "% worth " +
+          money(businessEquity(b)) +
+          ". "
         : "") +
       (b.lost
         ? "You lost a client. Find three replacement sites through referrals or a 40-energy pitch. "
@@ -297,7 +358,11 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
       " · Closing cash " +
       money(closing) +
       ".",
-    options: { ...options, "firm:close": "Close business", ...back },
+    options: {
+      ...options,
+      "firm:close": b.mina ? "Leave Tideway to Mina" : "Close business",
+      ...back,
+    },
   };
 }
 
@@ -308,7 +373,11 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
       ? "capital"
       : previous.options["firm:exit"]
         ? "sell"
-        : "books";
+        : previous.options["firm:bar"]
+          ? "product"
+          : previous.options["firm:partner"]
+            ? "mina"
+            : "books";
   if (s.age < 18 || !Object.hasOwn(businessPlan(s, review).options, id))
     return false;
   if (id === "firm:back") return true;
@@ -331,6 +400,12 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
       b.rival === "service"
         ? "You booked a Saturday walk-through with the arcade manager."
         : "You let Tideway’s work speak for itself.";
+  } else if (
+    ["firm:bar", "firm:spray", "firm:recall", "firm:label"].includes(id)
+  ) {
+    text = changeProduct(s, b, id);
+  } else if (["firm:partner", "firm:hall", "firm:nohall"].includes(id)) {
+    text = changePartner(s, b, id);
   } else if (id === "firm:accept") {
     b.cash += capital;
     b.stake = b.stake ? 35 : 60;
@@ -361,13 +436,16 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
     delete s.business;
   } else if (id === "firm:confirm") {
     s.cash += businessEquity(b);
-    text =
-      "You closed Tideway and took home " +
-      money(businessEquity(b)) +
-      "." +
-      (b.staffed ? " Mina handed back her keys." : "");
+    if (b.mina) text = leaveToMina(s);
+    else {
+      text =
+        "You closed Tideway and took home " +
+        money(businessEquity(b)) +
+        "." +
+        (b.staffed ? " Mina handed back her keys." : "");
+      if (!s.memories.includes("firm:closed")) s.memories.push("firm:closed");
+    }
     delete s.business;
-    if (!s.memories.includes("firm:closed")) s.memories.push("firm:closed");
   } else if (id === "firm:recover") {
     const referral = s.memories.includes("promise:shop:kept");
     if (!referral) s.energy -= 40;
@@ -393,11 +471,21 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
   } else if (
     id === "firm:close" ||
     id === "firm:sell" ||
+    id === "firm:product" ||
+    id === "firm:mina" ||
     id === "firm:capital"
   ) {
     s.choice = businessPlan(
       s,
-      id === "firm:close" ? "close" : id === "firm:sell" ? "sell" : "capital",
+      id === "firm:close"
+        ? "close"
+        : id === "firm:sell"
+          ? "sell"
+          : id === "firm:product"
+            ? "product"
+            : id === "firm:mina"
+              ? "mina"
+              : "capital",
     );
     return true;
   } else if (id !== "firm:review") {
@@ -437,6 +525,8 @@ export function tradeYear(s: Life) {
   b.due = late;
   b.years++;
   if (late) b.lost = true;
+  productYear(s, b);
+  partnerYear(s, b);
   if (b.rival) {
     const result = shortOfClients(b)
       ? "moved"
@@ -455,6 +545,7 @@ export function tradeYear(s: Life) {
     b.years >= 2 &&
     !shortOfClients(b) &&
     s.age < s.end &&
+    !leftOut(s, "rivalCleaner") &&
     !s.memories.includes("firm:bid")
   ) {
     s.memories.push("firm:bid");

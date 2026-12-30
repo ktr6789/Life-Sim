@@ -12,6 +12,7 @@ export const employers: Record<string, string> = {
   food: "Sunroom Cafés",
   tech: "Cloudline Software",
   trade: "Beacon Electrical",
+  finance: "Kite Ledger",
   education: "Inkstone College",
   radio: "Morning Tides Radio",
   boats: "Heron Boatworks",

@@ -40,6 +40,12 @@ export const careers: Record<string, [string, number][]> = {
     ["Research lead", 7200],
     ["Research director", 8900],
   ],
+  finance: [
+    ["Finance assistant", 4300],
+    ["Budget analyst", 5500],
+    ["Finance manager", 7100],
+    ["Finance director", 8700],
+  ],
   education: [
     ["Community tutor", 4400],
     ["Programme teacher", 5300],

@@ -11,8 +11,14 @@ import {
   children,
   adoptionActions,
 } from "./relationships/parenting";
+import {
+  grandchildActions,
+  grandchildren,
+} from "./relationships/grandchildren";
+import { teenActions } from "./relationships/teenager";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
+import { pendingMoney, moneyMemory } from "./relationships/sharedMoney";
 import { partnerRole } from "./relationships/commitment";
 import {
   contacts,
@@ -163,6 +169,7 @@ export function PeoplePanel({ life, buttons }: Props) {
         {adoption.adopt && buttons(["adopt"], adoption)}
         {children(life).map((child) => {
           const family = childActions(life, child.id);
+          Object.assign(family, teenActions(life, child));
           return (
             <section key={child.id} className="contact-update">
               <strong>
@@ -188,10 +195,23 @@ export function PeoplePanel({ life, buttons }: Props) {
             </section>
           );
         })}
+        {grandchildren(life).map((g) => {
+          const visits = grandchildActions(life, g.id);
+          return (
+            <section key={g.id} className="contact-update">
+              <strong>
+                {g.name} · Grandchild · Age {g.age}
+              </strong>
+              <p>{g.parent}’s child</p>
+              {buttons(Object.keys(visits), visits)}
+            </section>
+          );
+        })}
       </>
     );
   const person = life.people[selected];
   const choices = socialOptions(life, selected);
+  const plan = selected === "peer" && pendingMoney(life);
   const memories = sharedMemories(life, selected);
   const update = contactUpdate(life, selected);
   return (
@@ -205,6 +225,7 @@ export function PeoplePanel({ life, buttons }: Props) {
       <p>
         Trust {person.trust} · Closeness {person.closeness}
       </p>
+      {plan && <p className="contact-update">{moneyMemory(plan)}</p>}
       {update && <p className="contact-update">{update}</p>}
       {memories.length > 0 && (
         <details className="memories" key={selected}>

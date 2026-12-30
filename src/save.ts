@@ -5,6 +5,8 @@ import { sandboxCopy, outcomes } from "./sandbox";
 import { validPets } from "./pets";
 import { validBusiness } from "./business";
 import { validProperty } from "./property";
+import { validNeighbour } from "./neighbours";
+import { mixStories, validMix } from "./storyMix";
 import { validPortfolio } from "./invest";
 import { validBasketball } from "./basketball";
 import { validFootball } from "./football";
@@ -13,21 +15,34 @@ import { validCivic } from "./publicLife";
 import { validBooks } from "./books";
 import { validStudio } from "./film";
 import { validMind } from "./wellbeing";
+import { validMoney } from "./relationships/sharedMoney";
 import { validBank } from "./bank";
 import { validPersonality } from "./personality";
 import { validChannel } from "./social";
 import { validMusic } from "./music";
 import { validIncident } from "./justice";
+import { validCrime } from "./crime";
+import { validHabits } from "./habits";
+import { validLovers } from "./relationships/affair";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
 import { validLineage } from "./legacy";
+import { validTeenagers } from "./relationships/teenager";
 import { validUniversity } from "./university";
 import { validWorkload } from "./workload";
 import { validRentals } from "./rentals";
 import { validConnections } from "./relationships/connections";
 import { validVehicle } from "./vehicle";
 import { validSibling } from "./relationships/siblings";
+import { validFestival } from "./finance";
+import { validNightShow } from "./nightShow";
+import { validClassroom } from "./classroom";
+import { validPatient } from "./patient";
+import { validCorner } from "./planning";
+import { validHouseboat } from "./lawStory";
 import { validSpecialities } from "./speciality";
+import { validApprentice } from "./apprentice";
+import { validOldProgram } from "./oldProgram";
 import { careers, validCareer } from "./careers";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
@@ -112,6 +127,8 @@ function valid(s: Life | null): s is Life {
     validPets(s) &&
     validBusiness(s) &&
     validProperty(s) &&
+    validNeighbour(s) &&
+    validMix(s) &&
     validPortfolio(s) &&
     validBasketball(s) &&
     validFootball(s) &&
@@ -126,6 +143,9 @@ function valid(s: Life | null): s is Life {
     validChannel(s) &&
     validMusic(s) &&
     validIncident(s) &&
+    validCrime(s) &&
+    validLovers(s) &&
+    validHabits(s) &&
     validWellness(s) &&
     validReport(s) &&
     validLineage(s) &&
@@ -136,7 +156,15 @@ function valid(s: Life | null): s is Life {
     validVehicle(s) &&
     validSibling(s) &&
     validCareer(s) &&
+    validFestival(s) &&
+    validNightShow(s) &&
+    validClassroom(s) &&
+    validPatient(s) &&
+    validCorner(s) &&
+    validHouseboat(s) &&
     validSpecialities(s) &&
+    validApprentice(s) &&
+    validOldProgram(s) &&
     (s.sandbox === undefined ||
       (s.sandbox && outcomes.includes(s.sandbox.promotion))) &&
     contacts.every((id) => {
@@ -155,6 +183,8 @@ function valid(s: Life | null): s is Life {
     }) &&
     Array.isArray(s.memories) &&
     s.memories.every((id) => typeof id === "string") &&
+    validTeenagers(s) &&
+    validMoney(s) &&
     Array.isArray(s.log) &&
     s.log.length > 0 &&
     s.log.every(
@@ -246,7 +276,7 @@ export async function resume(): Promise<{ slot: Slot; message: string }> {
   return db.transaction("rw", slots, async () => {
     const row = await slots.get(1);
     if (!row) {
-      const current = start(42, "Arun Das");
+      const current = mixStories(start(42, "Arun Das"));
       const initial = {
         id: 1,
         revision: 1,
