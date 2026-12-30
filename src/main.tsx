@@ -9,7 +9,7 @@ import { businessEquity, ownership } from "./business";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
-import { inside } from "./crime";
+import { away, inside, onRun } from "./crime";
 import { lawIncome, officeTitle, serving } from "./politics";
 import { income, workSummary } from "./workload";
 import {
@@ -489,7 +489,7 @@ function App() {
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
-  const news = c || ended || inside(s) ? null : familyNotice(s);
+  const news = c || ended || away(s) ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
   const nextDoor = neighbourSummary(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
@@ -590,12 +590,14 @@ function App() {
                 ? "Deceased"
                 : inside(s)
                   ? "In prison"
-                  : (officeTitle(s) ?? s.job)}
+                  : onRun(s)
+                    ? "On the run"
+                    : (officeTitle(s) ?? s.job)}
             </small>
           </span>
         </button>
         <button className="balance" onClick={() => open("Assets")}>
-          {money(s.cash)}
+          {money(onRun(s) ? s.crime!.stash : s.cash)}
         </button>
       </section>
       {message && !panel && <aside role="alert">{message}</aside>}
@@ -665,6 +667,14 @@ function App() {
             <strong>In prison until {s.crime!.inside!.until}</strong>
             <button ref={nextDecision} onClick={() => play("prison")}>
               Prison life <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
+        {options["crime:run"] && (
+          <section className="decision">
+            <strong>On the run as {s.crime!.run!.name}</strong>
+            <button ref={nextDecision} onClick={() => play("crime:run")}>
+              Life on the run <ArrowRight size={17} />
             </button>
           </section>
         )}
