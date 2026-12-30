@@ -296,6 +296,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").press("Enter");
   await expect(page.getByRole("dialog")).toContainText("Mum");
   await choose("Race Mum again (20 energy)", /finish line/);
+  await choose("Skip quiet years", /could use some help at home/);
   await choose("Skip quiet years", /A familiar name/);
   await page.reload();
   await button("Decide").click();
@@ -310,6 +311,12 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").press("Enter");
   await expect(button("Close")).toBeFocused();
   await choose("Visit each week · 20 energy", /shopping every week/);
+  await choose("Skip quiet years", /Dad passed away this year/);
+  await button("Remember and settle the estate").press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("savings account");
+  await button("Decide later").press("Enter");
+  await choose("Skip quiet years", /Mum could use some help at home/);
+  await choose("Skip quiet years", /Mum passed away this year/);
   await choose("Skip quiet years", /You retired/);
   await button("Work").click();
   await expect(page.getByRole("dialog")).toContainText(

@@ -237,7 +237,11 @@ import {
   applyForRole,
   reference,
 } from "./jobs";
-import { arrangements, arrange } from "./relationships/parentCare";
+import {
+  arrangements,
+  arrange,
+  familyNotice,
+} from "./relationships/parentCare";
 import { bulletin, respondToNews } from "./news";
 import { type Challenge, checkRun } from "./challenges";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
@@ -1042,6 +1046,7 @@ function applyAction(prev: Life, id: string): Life {
       canSkipYears(s) &&
       !anniversary(s) &&
       !childMilestone(s) &&
+      !familyNotice(s) &&
       !petLoss(s)
     );
     return s;

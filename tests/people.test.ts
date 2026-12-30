@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { act, actions, start } from "../src/life";
+import { skipPastFamilyNews } from "./skip";
 
 it("only flatmates can settle the dishes, and the agreement shapes later catch-ups", () => {
   let s = act(start(42, "Jo", 18), "food");
@@ -53,9 +54,9 @@ it("the closer parent follows up on a recording promise even after a reload", ()
   expect(missed.people.dad.trust).toBeLessThan(s.people.dad.trust);
   expect(missed.people.mum).toEqual(s.people.mum);
   expect(act(kept, "dad:finish")).toBe(kept);
-  expect(act(kept, "skipYears").choice?.options.mentor).toBeTruthy();
+  expect(skipPastFamilyNews(kept).choice?.options.mentor).toBeTruthy();
   const remember = (life: typeof s) => {
-    const retired = act(act(act(life, "skipYears"), "mentor"), "skipYears");
+    const retired = skipPastFamilyNews(act(skipPastFamilyNews(life), "mentor"));
     return act(retired, "dad:remember").log.at(-1)?.text;
   };
   expect(remember(kept)).toContain("Dad's voice");
@@ -68,7 +69,7 @@ function afterFamilyPhotos(life: ReturnType<typeof start>) {
   const decline = life.choice?.options["mum:decline"]
     ? "mum:decline"
     : "dad:decline";
-  return act(act(life, decline), "skipYears");
+  return skipPastFamilyNews(act(life, decline));
 }
 
 it("the closer parent offers a paper boat rematch and remembers only a race you accepted", () => {
@@ -88,7 +89,7 @@ it("the closer parent offers a paper boat rematch and remembers only a race you 
   expect(passed.mood).toBe(offer.mood);
   expect(passed.people).toEqual(offer.people);
   const recall = (life: typeof offer) => {
-    const retired = act(act(act(life, "skipYears"), "mentor"), "skipYears");
+    const retired = skipPastFamilyNews(act(skipPastFamilyNews(life), "mentor"));
     expect(retired.age).toBe(65);
     return act(retired, "dad:remember").log.at(-1)?.text;
   };

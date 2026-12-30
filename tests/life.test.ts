@@ -292,9 +292,9 @@ it("skips quiet years exactly like annual play through anniversaries, decisions 
   expect(request.choice?.options["mum:record"]).toBeTruthy();
   expect(act(request, "skipYears")).toBe(request);
   s = act(request, "mum:decline");
-  const mentor = skipTo(s, 40, 45, 48);
+  const mentor = skipTo(s, 40, 45, 47, 48);
   expect(act(mentor, "skipYears")).toBe(mentor);
-  const retired = skipTo(act(mentor, "mentor"), 50, 55, 60, 65);
+  const retired = skipTo(act(mentor, "mentor"), 50, 55, 56, 59, 60, 65);
   expect(retired.age).toBe(65);
   expect(retired.job).toBe("Retired");
   const reunion = act(retired, "skipYears");
