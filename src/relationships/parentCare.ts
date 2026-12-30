@@ -31,6 +31,23 @@ export function parentTask(s: Life, id: Parent) {
     return "Plan help at home";
   return null;
 }
+// Family news worth stopping for. It clears next birthday or once handled.
+export function familyNotice(s: Life) {
+  for (const id of familyParents(s)) {
+    const label = parentTask(s, id);
+    const left = s.people[id].lostAt - s.age;
+    if (!label || (left !== 0 && left !== careWindow)) continue;
+    const who = s.lineage ? s.people[id].name : parentLabel(s, id);
+    return {
+      action: id + ":arrange",
+      label,
+      text: left
+        ? who + " could use some help at home"
+        : who + " passed away this year",
+    };
+  }
+  return null;
+}
 export function arrangements(s: Life, id: Parent): Choice | null {
   const title = parentTask(s, id);
   if (!title) return null;

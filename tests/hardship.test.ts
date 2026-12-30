@@ -61,7 +61,11 @@ it("a quiet skip pauses before a shortfall and an explicit arrears choice advanc
     cash: 6000,
     seed: 42,
   };
-  const notice = act(s, "skipYears");
+  // The first skip stops at 56 for a parent. The bill is reviewed on the next.
+  const news = act(s, "skipYears");
+  expect(news.age).toBe(56);
+  expect(news.choice).toBeNull();
+  const notice = act(news, "skipYears");
   expect(notice.age).toBe(56);
   expect(notice.cash).toBe(1200);
   const debt = act(notice, "arrears");

@@ -14,6 +14,8 @@ test("study law offline, resume a clinic case and use the bursary", async ({
   await button(/Borrow tuition/).press("Enter");
   await expect(journal).toContainText("borrowed $3,600");
   await click("Activities", "Community legal clinic");
+  // The dialog opens once the choice is saved, so the reload can't race it.
+  await expect(button(/Negotiate a settlement/)).toBeVisible();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await button("Decide").press("Enter");

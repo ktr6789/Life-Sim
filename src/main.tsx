@@ -67,6 +67,7 @@ import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
 import { careCost as monthlyCareCost } from "./relationships/parenting";
 import { companion } from "./pets";
+import { familyNotice } from "./relationships/parentCare";
 import { beneficiary, supportPlan } from "./laterLife";
 import { promiseReminder } from "./contactHistory";
 import { duePromises } from "./relationships/promises";
@@ -412,6 +413,7 @@ function App() {
             id === "peer:plan" ||
             id === "fiveK" ||
             id === "returnWork" ||
+            id.endsWith(":arrange") ||
             id === "bank" ||
             id.startsWith("bank:") ||
             id === "interests" ||
@@ -451,6 +453,7 @@ function App() {
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
+  const news = c || ended ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
   function buttons(keys: string[], labels = options) {
@@ -581,6 +584,14 @@ function App() {
             </button>
           </section>
         )}
+        {news && (
+          <section className="decision">
+            <strong>{news.text}</strong>
+            <button onClick={() => play(news.action)}>
+              {news.label} <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
         {reminder && <p role="status">{reminder}</p>}
         {!ended && duePromises(s).length > 0 && (
           <p role="status">
@@ -593,7 +604,7 @@ function App() {
               Skip quiet years <ArrowRight size={17} />
             </button>
             <small>
-              Stop at your next decision, family milestone, anniversary or
+              Stop at your next decision, family news, anniversary or
               retirement.
             </small>
           </div>

@@ -108,7 +108,7 @@ From 18, **Activities → Visit the animal shelter** offers one companion at a t
 
 From 18, open **Activities → Choose an ambition**. Release a game and organise a group dinner to host a festival, join or volunteer at the 5K to start a running club, or complete an assignment or retirement job to teach a workshop. Earlier achievements count. Change or drop the goal for free. A small event takes 20 energy and builds trust. A public event takes 40 energy and brings news next year. Life story records completed events and unfinished ambitions.
 
-Open the character profile for stats. From age 28, **Skip quiet years** advances to a decision, a family milestone, a relationship anniversary or retirement, applying the same income, bills and relationship changes as individual birthdays. After 70, use Age +1. Settings contains the optional adult content switch and **New life**, which replaces the current journal.
+Open the character profile for stats. From age 28, **Skip quiet years** advances to a decision, a child’s milestone, a parent asking for help, the loss of a parent or pet, a relationship anniversary or retirement, applying the same income, bills and relationship changes as individual birthdays. After 70, use Age +1. Settings contains the optional adult content switch and **New life**, which replaces the current journal.
 
 To move a playable life, choose **Settings → Backups → Download backup**. Keep the JSON file private. It includes hidden journal entries in plain text. On the other device, back up any life you want to keep, then use **Choose backup file** in Backups. Check the name, age, pending decision and content setting before selecting **Replace and restore**. Close the panel to cancel. Use only trusted, unedited files.
 

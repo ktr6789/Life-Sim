@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import { act, actions, start, type Life } from "../src/life";
 import { storySnapshot } from "../src/story";
+import { familyNotice } from "../src/relationships/parentCare";
 function family() {
   const s = act(start(42, "Jo", 18, "dad", "twin"), "food");
   s.age = s.people.dad.lostAt - 2;
@@ -56,4 +57,41 @@ it("keeps a deceased predecessor's will out of the second generation's estate ch
   s.memories = [];
   expect(actions(s)["mum:arrange"]).toBeUndefined();
   expect(actions(s)["dad:arrange"]).toBeTruthy();
+});
+it("pauses a quiet skip when a parent asks for help and when they die, matching annual play", () => {
+  const s = act(start(42, "Jo", 18, "dad"), "food");
+  s.home = "Studio";
+  const lost = s.people.dad.lostAt;
+  s.age = lost - 5;
+  s.cash = 50000;
+  expect(familyNotice(s)).toBeNull();
+  // Clear unrelated birthday decisions so only family news can stop the skip.
+  const skip = (life: Life) => {
+    let next = act(JSON.parse(JSON.stringify(life)), "skipYears");
+    expect(next).not.toEqual(life);
+    while (!familyNotice(next)) {
+      next.choice = null;
+      next = act(next, "skipYears");
+    }
+    return next;
+  };
+  const asks = skip(s);
+  expect(asks.age).toBe(lost - 3);
+  expect(familyNotice(asks)).toMatchObject({ action: "dad:arrange" });
+  asks.choice = null;
+  expect(actions(asks)["dad:arrange"]).toBeTruthy();
+  const helped = choose(asks, "service");
+  expect(familyNotice(helped)).toBeNull();
+  const loss = skip(asks);
+  expect(loss.age).toBe(lost);
+  loss.choice = null;
+  expect(familyNotice(loss)?.text).toContain("Dad");
+  let yearly = asks;
+  while (yearly.age < lost) yearly = { ...act(yearly, "age"), choice: null };
+  expect(loss).toEqual(yearly);
+  // Settling is optional. The pause never repeats or blocks another skip.
+  expect(familyNotice(choose(loss, "donate"))).toBeNull();
+  const later = act(loss, "skipYears");
+  expect(later.age).toBeGreaterThan(lost);
+  expect(familyNotice(later)).toBeNull();
 });
