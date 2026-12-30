@@ -1,0 +1,34 @@
+﻿import { expect, test } from "@playwright/test";
+test("choose a royal birth and perform a duty by keyboard", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  await button("Settings").press("Enter");
+  await button("New life").press("Enter");
+  await page.getByLabel("Your name").fill("Jo");
+  const background = page.getByLabel("Family background");
+  await expect(background).toHaveValue("random");
+  await background.press("Home");
+  for (let i = 0; i < 3; i++) await background.press("ArrowDown");
+  await expect(background).toHaveValue("royal");
+  await button("Replace and start again").press("Enter");
+  await expect(page.getByRole("main")).toContainText("royal house of Orra");
+  await button("Skip to 18").press("Enter");
+  await button("Choose your path").press("Enter");
+  await button("Train as an electrician").press("Enter");
+  await expect(button(/Jo 18 .*Apprentice electrician/)).toBeVisible();
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Activities").press("Enter");
+  await button(/Born into it.*Royalty/).press("Enter");
+  const panel = page.getByRole("dialog");
+  await expect(panel).toHaveAccessibleName("Royalty");
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button(/Open the ferry season/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("You cut the ribbon");
+});

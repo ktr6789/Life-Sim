@@ -1,4 +1,12 @@
 import {
+  birthLabel,
+  birthPlan,
+  birthYear,
+  birthBirthday,
+  birthAction,
+} from "./birthright";
+import type { Birthright } from "./birthright/state";
+import {
   type Dropout,
   dropoutAction,
   dropoutOptions,
@@ -455,6 +463,7 @@ export type Choice = {
   options: Record<string, string>;
 };
 export type Life = {
+  birthright?: Birthright;
   dropout?: Dropout;
   sandbox?: Sandbox;
   pets?: Pet[];
@@ -948,6 +957,7 @@ function advance(s: Life, housingConfirmed = false) {
     schoolResults(s);
     s.age++;
     siblingYear(s);
+    birthYear(s);
     s.used = [];
     if (s.age === 18) {
       payGraduation(s);
@@ -959,7 +969,7 @@ function advance(s: Life, housingConfirmed = false) {
     }
     const year = schoolYear(s);
     note(s, year.text);
-    s.choice = year.choice ?? marketCheckIn(s);
+    s.choice = year.choice ?? marketCheckIn(s) ?? birthBirthday(s);
     return;
   }
   const net = monthlyBalance(s);
@@ -995,6 +1005,7 @@ function advance(s: Life, housingConfirmed = false) {
   healthYear(s);
   wellbeingYear(s);
   dropoutYear(s);
+  birthYear(s);
   s.used = [];
   if (s.age === s.end) {
     settleEstate(s);
@@ -1183,6 +1194,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.choice = crimeBirthday(s);
   if (!s.choice && !away(s))
     s.choice =
+      birthBirthday(s) ??
       politicsBirthday(s) ??
       loveBirthday(s) ??
       exBirthday(s) ??
@@ -1259,6 +1271,7 @@ function applyAction(prev: Life, id: string): Life {
       fitness: prev.fitness,
       skill: prev.skill,
       ...(prev.sibling ? { sibling: prev.sibling } : {}),
+      ...(prev.birthright ? { birthright: prev.birthright } : {}),
       ...(prev.missing ? { missing: prev.missing } : {}),
       people: prev.people,
       mood: prev.mood,
@@ -1302,6 +1315,7 @@ function applyAction(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("birth:")) return birthAction(s, id) ? s : prev;
     if (id.startsWith("drift:"))
       return dropoutAction(s, id, appoint) ? s : prev;
     if (id.startsWith("car:"))
@@ -1706,6 +1720,10 @@ function applyAction(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "birth:family") {
+      s.choice = birthPlan(s);
+      return s;
+    }
     if (id === "drift") {
       s.choice = dropoutPlan(s);
       return s;
@@ -2112,6 +2130,8 @@ export function actions(s: Life) {
   if (s.choice || s.age >= s.end) return options;
   if (inside(s)) return prisonActions(s);
   if (onRun(s)) return runActions(s);
+  const family = birthLabel(s);
+  if (family) options["birth:family"] = family;
   Object.assign(options, crimeActions(s));
   if (s.age >= 19) options.night = "A night out";
   Object.assign(options, habitActions(s), homeActions(s));

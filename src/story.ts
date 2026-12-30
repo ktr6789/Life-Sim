@@ -47,6 +47,7 @@ import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
+import { birthStories } from "./birthright/state";
 import { dropoutStories, home as homeLabel } from "./dropout/state";
 import { habitStories } from "./habits";
 import { politicsStories } from "./politics";
@@ -113,7 +114,7 @@ export function storyDetails(life: Life) {
   work.push(...recoveryStory(life));
   if (record) work.push(record);
   work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
-  work.push(...dropoutStories(life));
+  work.push(...dropoutStories(life), ...birthStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
   const films = filmStory(life);
