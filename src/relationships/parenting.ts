@@ -7,7 +7,12 @@ const shared = 350;
 const schooldays = 550;
 const arrival = "child:arrival:";
 const application = "adopt:since:";
+// Continuing as a parent keeps the name their child already had.
+const givenName = ":name:";
 const childName = (s: Life, id: ChildId = "child") =>
+  s.memories
+    .find((k) => k.startsWith(id + givenName))
+    ?.slice((id + givenName).length) ??
   ["Kit", "Noor", "Ari"][(s.seed + (id === "second" ? 1 : 0)) % 3];
 const adoptionAge = (s: Life) => (s.seed % 2 === 0 ? 6 : 13);
 const later = { "child:later": "Decide later" };
