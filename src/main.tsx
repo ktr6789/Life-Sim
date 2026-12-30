@@ -46,6 +46,7 @@ import { festivalSummary } from "./finance";
 import { classroomSummary } from "./classroom";
 import { patientSummary } from "./patient";
 import { cornerSummary } from "./planning";
+import { houseboatSummary } from "./lawStory";
 import { specialitySummary } from "./speciality";
 import { apprenticeSummary } from "./apprentice";
 import { oldProgramSummary } from "./oldProgram";
@@ -440,6 +441,7 @@ function App() {
             id === "classroom" ||
             id === "patient" ||
             id === "corner" ||
+            id === "houseboat" ||
             id === "speciality" ||
             id === "apprentice" ||
             id === "oldProgram" ||
@@ -525,6 +527,7 @@ function App() {
   const classroom = classroomSummary(s);
   const patient = patientSummary(s);
   const corner = cornerSummary(s);
+  const houseboat = houseboatSummary(s);
   const speciality = specialitySummary(s);
   const apprentice = apprenticeSummary(s);
   const program = oldProgramSummary(s);
@@ -1138,6 +1141,7 @@ function App() {
               {classroom && <p>{classroom}</p>}
               {patient && <p>{patient}</p>}
               {corner && <p>{corner}</p>}
+              {houseboat && <p>{houseboat}</p>}
               {speciality && <p>{speciality}</p>}
               {apprentice && <p>{apprentice}</p>}
               {program && <p>{program}</p>}
@@ -1151,6 +1155,7 @@ function App() {
                   "classroom",
                   "patient",
                   "corner",
+                  "houseboat",
                   "speciality",
                   "apprentice",
                   "oldProgram",

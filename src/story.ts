@@ -13,6 +13,7 @@ import { festivalStories } from "./finance";
 import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
 import { cornerStories } from "./planning";
+import { houseboatStories } from "./lawStory";
 import { specialityStories } from "./speciality";
 import { apprenticeStories } from "./apprentice";
 import { oldProgramStories } from "./oldProgram";
@@ -151,6 +152,7 @@ export function storyDetails(life: Life) {
   work.push(...classroomStories(life));
   work.push(...patientStories(life));
   work.push(...cornerStories(life));
+  work.push(...houseboatStories(life));
   work.push(...assignmentStories(life), ...specialityStories(life));
   work.push(...apprenticeStories(life));
   work.push(...oldProgramStories(life));
