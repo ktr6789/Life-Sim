@@ -393,6 +393,8 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "property" ||
+            id === "loft" ||
+            id.startsWith("loft:") ||
             id === "neighbour" ||
             id.startsWith("unit:") ||
             id === "relocate" ||

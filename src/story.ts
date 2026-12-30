@@ -14,6 +14,7 @@ import { festivalStories } from "./finance";
 import { nightShowStories } from "./nightShow";
 import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
+import { loftStory } from "./loft";
 import { cornerStories } from "./planning";
 import { houseboatStories } from "./lawStory";
 import { specialityStories } from "./speciality";
@@ -93,6 +94,8 @@ export function storyDetails(life: Life) {
     );
   const record = caseStory(life);
   work.push(...degreeStory(life));
+  const raced = loftStory(life);
+  if (raced) work.push(raced);
   const clinic = clinicStory(life);
   if (clinic) work.push(clinic);
   if (life.rentals)
