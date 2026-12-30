@@ -1,3 +1,4 @@
+import { leftOut } from "../storyMix";
 import type { Choice, Life } from "../life";
 import { campus, classmate } from "../secondary";
 import { spouse } from "./friendWedding";
@@ -134,6 +135,7 @@ const isClose = (s: Life) =>
   (!s.memories.includes("betrayed") || s.memories.includes("apologised"));
 
 export function reunionMail(s: Life) {
+  if (leftOut(s, "reunion")) return {};
   const options: Record<string, string> = {};
   if (
     !s.lineage &&

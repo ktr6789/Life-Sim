@@ -61,6 +61,8 @@ it.each([
   ["festival", "festival", { track: "finance", rank: 1 }],
   ["apprentice", "apprentice", { track: "trade", rank: 2 }],
   ["oldProgram", "oldProgram", { track: "tech", rank: 2 }],
+  ["houseboat", "houseboat", { track: "law", rank: 1 }],
+  ["reunion", "mail:oldclass", { age: 46 }],
 ] as const)("a life without %s never offers it", (story, id, change) => {
   const s: Life = {
     ...act(start(42, "Jo", 18), "food"),

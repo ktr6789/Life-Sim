@@ -11,6 +11,7 @@ export const storyOdds = {
   neighbour: 0.5,
   rivalCleaner: 0.6,
   minaPartner: 0.6,
+  reunion: 0.5,
   // Career stories depend on taking that job, so they turn up more often.
   festival: 0.8,
   classroom: 0.8,
@@ -18,6 +19,7 @@ export const storyOdds = {
   corner: 0.8,
   apprentice: 0.8,
   oldProgram: 0.8,
+  houseboat: 0.8,
 };
 export type Story = keyof typeof storyOdds;
 const stories = Object.keys(storyOdds) as Story[];

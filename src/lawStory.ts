@@ -1,3 +1,4 @@
+import { leftOut } from "./storyMix";
 import type { Choice, Life } from "./life";
 import { clamp, spendEnergy, withinEnergy } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
@@ -193,6 +194,7 @@ function introduction(s: Life): Choice {
 }
 
 export function houseboatOffer(s: Life): Choice | null {
+  if (leftOut(s, "houseboat")) return null;
   if (!solicitor(s) || !canSchedule(s)) return null;
   const h = s.houseboat;
   if (h ? closed(s, h) || !h.settled || h.reply : s.age + wait >= retirementAge)
