@@ -1,4 +1,5 @@
 import type { Life } from "../life";
+import { vary } from "../wording";
 import { clamp, currentHousing, spendEnergy, withinEnergy } from "./shared";
 type Outing = {
   id: string;
@@ -336,8 +337,12 @@ export function interactFriend(s: Life, command: string): boolean {
         `You and ${friend.name} walked to the shops for milk and took the long way back.`,
         `You called ${friend.name} for five minutes. By the time you hung up, your tea was cold.`,
         `You played cards with ${friend.name}. Neither of you could remember the rules, so you made up your own.`,
+        `${friend.name} needed a second opinion on a coat. You gave the wrong one.`,
+        `You and ${friend.name} sat in the car outside the shop and finished the conversation.`,
+        `${friend.name} dropped off a pie dish you’d lent them. It had a pie in it.`,
+        `You helped ${friend.name} look for their keys. They were in the door.`,
       ];
-      return catchUp(visits[(s.seed + s.age) % visits.length]);
+      return catchUp(vary(s, visits));
     }
   }
   if (id === "friend") {

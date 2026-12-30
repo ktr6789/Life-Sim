@@ -1,8 +1,10 @@
+import { born } from "./birthright/state";
 import type { Life } from "./life";
 
 // The chance that a life includes each optional story. Core systems such as school, promotions
 // and family stay out of this list. So do things the player starts, such as a business.
 export const storyOdds = {
+  birthright: 0.5,
   notice: 0.55,
   wedding: 0.7,
   siblingPlan: 0.5,
@@ -14,6 +16,11 @@ export const storyOdds = {
   minaPartner: 0.6,
   reunion: 0.5,
   temptation: 0.6,
+  // Moments from the school years that used to find everybody.
+  schoolFair: 0.8,
+  gamesNight: 0.6,
+  shoebox: 0.7,
+  timeCapsule: 0.6,
   // Career stories depend on taking that job, so they turn up more often.
   festival: 0.8,
   classroom: 0.8,
@@ -46,8 +53,9 @@ function chance(story: Story, last?: string[]) {
   return last.includes(story) ? (1 + odds) / 2 : odds * 0.8;
 }
 // Call when a life begins. The list is saved, so reloads and later changes to the odds keep it.
-export function mixStories(s: Life, last?: string[]) {
+export function mixStories(s: Life, last?: string[], family = "random") {
   s.missing = stories.filter((id) => roll(s.seed, id) >= chance(id, last));
+  born(s, family);
   return s;
 }
 // Saves from before the mix have no list and keep every story.
