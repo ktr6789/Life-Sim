@@ -10,6 +10,7 @@ import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
 import { inside } from "./crime";
+import { home as homeLabel } from "./dropout/state";
 import { lawIncome, officeTitle, serving } from "./politics";
 import { income, workSummary } from "./workload";
 import {
@@ -242,6 +243,8 @@ function actionPreview(s: Life, id: string) {
 }
 
 function WorkOutlook({ life }: { life: Life }) {
+  if (life.dropout)
+    return <p>Open Dropping out in Activities to return to town.</p>;
   if (life.age >= retirementAge) {
     const story = retirementStory(life);
     return (
@@ -398,6 +401,8 @@ function App() {
             id.startsWith("song:") ||
             id === "incident" ||
             id === "crime" ||
+            id === "drift" ||
+            id.startsWith("drift:") ||
             id === "prison" ||
             id.startsWith("crime:") ||
             id === "night" ||
@@ -1029,7 +1034,7 @@ function App() {
               ) : (
                 <>
                   <p>
-                    {s.home} · {money(cost(s))} monthly costs
+                    {homeLabel(s)} · {money(cost(s))} monthly costs
                   </p>
                   {careCost > 0 && (
                     <p>Child expenses · {money(careCost)} per month</p>
@@ -1179,7 +1184,9 @@ function App() {
               {speciality && <p>{speciality}</p>}
               {apprentice && <p>{apprentice}</p>}
               {program && <p>{program}</p>}
-              {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
+              {s.workload && !s.dropout && s.age < retirementAge && (
+                <p>{workSummary(s)}</p>
+              )}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([

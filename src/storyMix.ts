@@ -3,6 +3,7 @@ import type { Life } from "./life";
 // The chance that a life includes each optional story. Core systems such as school, promotions
 // and family stay out of this list. So do things the player starts, such as a business.
 export const storyOdds = {
+  notice: 0.55,
   wedding: 0.7,
   siblingPlan: 0.5,
   partnerOffer: 0.5,

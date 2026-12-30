@@ -1,3 +1,14 @@
+import {
+  type Dropout,
+  dropoutAction,
+  dropoutOptions,
+  dropoutPlan,
+  dropoutYear,
+  landValue,
+  notice,
+  reconcile,
+  reviewOptions,
+} from "./dropout";
 import { exYear, exBirthday, exAction, type Ex } from "./relationships/exes";
 import { babyAction } from "./relationships/pregnancy";
 import {
@@ -420,6 +431,7 @@ export type Choice = {
   options: Record<string, string>;
 };
 export type Life = {
+  dropout?: Dropout;
   sandbox?: Sandbox;
   pets?: Pet[];
   business?: Business;
@@ -612,7 +624,7 @@ export function jobSearch(s: Life) {
 }
 
 export function nextRole(s: Life) {
-  if (jobSearch(s) || serving(s)) return null;
+  if (s.dropout || jobSearch(s) || serving(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge) return null;
   const [title, pay] = next;
@@ -636,7 +648,7 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
     ? 0
     : housing === "owned"
       ? ownershipCost(s.mortgage ?? 0)
-      : inside(s)
+      : inside(s) || s.dropout
         ? 0
         : rentIn(city(s), housing);
 
@@ -714,6 +726,7 @@ function shortfall(s: Life, housing?: Housing) {
 export function housingReview(s: Life): Choice | null {
   if (s.age < 18 || s.age >= s.end || inside(s)) return null;
   const gap = shortfall(s);
+  if (s.dropout) return gap ? reviewOptions(s, gap) : null;
   const renewing = currentHousing(s) === "temporary";
   if (!gap && !renewing) return null;
   if (s.mortgage !== undefined) return propertyPlan(s, otherExpenses(s), gap);
@@ -732,6 +745,7 @@ export function housingReview(s: Life): Choice | null {
       (help ? " · " + money(help) + " in emergency support" : "");
   }
   if (!renewing) options.arrears = "Stay and owe " + money(gap) + " more";
+  if (s.age >= 24) options["drift:budget"] = "Consider living without a lease";
   options.reviewBudget = "Go back and review my budget";
   return {
     title: renewing ? "A room for another year?" : "Before the rent is due",
@@ -752,6 +766,7 @@ export function netWorth(s: Life) {
     (s.bank?.balance ?? 0) -
     (s.bank?.debt ?? 0) +
     equity(s) +
+    (s.age < s.end ? landValue(s) : 0) +
     rentalValue(s) +
     vehicleEquity(s) +
     holdings(s) +
@@ -771,6 +786,7 @@ export function rentOutstanding(s: Life) {
 }
 
 export function housingOutlook(s: Life) {
+  if (s.dropout) return null;
   if (city(s) !== "Sydney") return null;
   if (s.mortgage !== undefined) return null;
   if (s.age >= s.end || currentHousing(s) === "share") return null;
@@ -939,6 +955,7 @@ function advance(s: Life, housingConfirmed = false) {
   politicsYear(s);
   healthYear(s);
   wellbeingYear(s);
+  dropoutYear(s);
   s.used = [];
   if (s.age === s.end) {
     note(
@@ -979,7 +996,7 @@ function advance(s: Life, housingConfirmed = false) {
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
-  } else if (!inside(s)) {
+  } else if (!inside(s) && !s.dropout) {
     const lines = [
       "You and " +
         s.people.friend.name +
@@ -1104,7 +1121,12 @@ function advance(s: Life, housingConfirmed = false) {
     const story = magazineOutcome(s);
     if (story) note(s, story);
   }
-  if (branchClosure(s.seed, s.age) && !s.choice && !jobSearch(s)) {
+  if (
+    branchClosure(s.seed, s.age) &&
+    !s.choice &&
+    !jobSearch(s) &&
+    !s.dropout
+  ) {
     s.choice = {
       title: "The last shift",
       text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year of living expenses costs ${money(12 * livingExpenses(s))}.`,
@@ -1130,7 +1152,8 @@ function advance(s: Life, housingConfirmed = false) {
       dinnerInvitation(s) ??
       activityInvitation(s) ??
       reviewOffer(s) ??
-      playerFeedback(s);
+      playerFeedback(s) ??
+      notice(s);
 }
 export function canSkipYears(s: Life) {
   if (inside(s)) return !s.choice && s.age < s.end - 1;
@@ -1163,6 +1186,7 @@ export function canSkipYears(s: Life) {
 export function act(prev: Life, id: string): Life {
   if (prev.challenge && id === "skipSchool") return prev;
   const next = applyAction(prev, id);
+  if (next !== prev && next.dropout) reconcile(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
 }
@@ -1231,6 +1255,8 @@ function applyAction(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("drift:"))
+      return dropoutAction(s, id, appoint) ? s : prev;
     if (id.startsWith("car:"))
       return garageAction(s, id, monthlyBalance(s)) ? s : prev;
     if (id.startsWith("sib:")) return siblingTime(s, id) ? s : prev;
@@ -1628,6 +1654,10 @@ function applyAction(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "drift") {
+      s.choice = dropoutPlan(s);
+      return s;
+    }
     if (id.startsWith("play:")) {
       playTogether(s, id);
       return s;
@@ -2112,7 +2142,7 @@ export function actions(s: Life) {
   if (neighbour) options.neighbour = neighbour.title;
   if (s.age >= 18)
     options.business = s.business ? "Manage Tideway" : "Start a business";
-  if (s.age < 5 || s.energy < 20) return options;
+  if (s.age < 5 || s.energy < 20) return dropoutOptions(s, options);
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
@@ -2136,5 +2166,5 @@ export function actions(s: Life) {
   if (s.age >= 18)
     options.game = `Work on your game (${Math.min(projectSteps, s.project + 1)}/${projectSteps})`;
   for (const key of s.used) delete options[key];
-  return options;
+  return dropoutOptions(s, options);
 }
