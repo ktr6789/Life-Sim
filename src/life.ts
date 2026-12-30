@@ -285,6 +285,13 @@ import {
 } from "./retirementWork";
 import { magazineRequest, magazineOutcome } from "./schoolMagazine";
 import { anniversary, datePlans, finishDate, returnInvitation } from "./dates";
+import {
+  moneyTalk,
+  moneyReply,
+  moneyYear,
+  reservedMoney,
+  pendingMoney,
+} from "./relationships/sharedMoney";
 import { socialOptions, interact } from "./people";
 import {
   contacts,
@@ -648,6 +655,7 @@ export function netWorth(s: Life) {
   return (
     s.cash -
     (s.tuitionDebt ?? 0) +
+    reservedMoney(s) +
     (s.bank?.balance ?? 0) -
     (s.bank?.debt ?? 0) +
     equity(s) +
@@ -825,6 +833,7 @@ function advance(s: Life, housingConfirmed = false) {
   const invested = investYear(s, afterBank);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
+  moneyYear(s);
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
   parliamentYear(s);
@@ -1077,9 +1086,11 @@ function applyAction(prev: Life, id: string): Life {
   if ((id === "sex" || id === "wait") && !eligible(prev)) return prev;
   const s = structuredClone(prev);
   if (id === "skipYears" && canSkipYears(s)) {
+    const settling = pendingMoney(s);
     do {
       advance(s);
     } while (
+      !settling &&
       s.age !== retirementAge &&
       canSkipYears(s) &&
       !anniversary(s) &&
@@ -1201,6 +1212,7 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id.startsWith("child:") || id.startsWith("second:"))
       return finishFamily(s, id) ? s : prev;
+    if (id.startsWith("pot:")) return moneyReply(s, id) ? s : prev;
     if (id.startsWith("vows:")) return finishCommitment(s, id) ? s : prev;
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
@@ -1613,6 +1625,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "will" || id === "support") {
       s.choice = laterChoice(s, id);
+      return s;
+    }
+    if (id === "moneyTalk") {
+      s.choice = moneyTalk(s);
       return s;
     }
     if (id === "propose" || id === "wedding") {

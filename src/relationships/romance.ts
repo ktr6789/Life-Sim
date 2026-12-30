@@ -1,3 +1,4 @@
+import { closeMoney } from "./sharedMoney";
 import type { Life } from "../life";
 import {
   clamp,
@@ -39,6 +40,7 @@ function endRelationship(s: Life, text: string) {
     s.memories.push("peer:divorce");
     text += " You finalised the divorce.";
   }
+  closeMoney(s, "split");
   s.dating = false;
   s.memories = s.memories.filter(
     (key) =>
