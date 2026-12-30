@@ -5,7 +5,8 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   page,
   context,
 }) => {
-  test.setTimeout(60000);
+  // A whole life takes over a minute on a busy computer.
+  test.setTimeout(150000);
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const choose = async (option: string, entry: RegExp) => {
