@@ -20,8 +20,8 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
-  "Live music": ["band"],
   "After dark": ["night", "substances", "gamble", "habit"],
+  "Live music": ["band"],
   Crime: ["crime", "prison"],
 };
 const shortcuts = {
