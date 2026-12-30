@@ -1,5 +1,6 @@
 import type { Choice, Life } from "./life";
 import { clamp } from "./relationships/shared";
+import { vary } from "./wording";
 
 export function raceMemory(s: Life) {
   const time = s.memories.find((key) => key.startsWith("race:time:"));
@@ -88,8 +89,10 @@ export function goRunning(s: Life) {
       "You took the long loop around the park and still had enough breath to chat on the way back.",
       "You reached the oval just as the sprinklers came on. Everyone voted for another lap.",
       "You stopped at the footbridge to watch a family of ducklings make the crossing.",
+      "You ran in the rain because you’d already put your shoes on.",
+      "A dog joined you for two kilometres, then went home without a word.",
     ];
-    text = routes[(s.seed + s.age) % routes.length];
+    text = vary(s, routes);
   }
   s.log.push({ age: s.age, text });
 }

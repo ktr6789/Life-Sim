@@ -4,6 +4,7 @@ import { trainingYears, raceMemory } from "./running";
 import { parseCode } from "./challenges";
 import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
+import { activeAmbition } from "./ambitions";
 
 const groups = {
   "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
@@ -25,6 +26,26 @@ const groups = {
   "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
+// Things you've already taken up. They come first once there are any.
+function takenUp(s: Life) {
+  const party = s.politics?.party ?? "none";
+  const mine: Record<string, unknown> = {
+    politics: party !== "none" || s.politics?.role,
+    publicLife: s.civic || s.parliament,
+    crime: s.crime?.jobs && s.crime.left === undefined,
+    "crime:office": s.crime?.scheme,
+    ambition: activeAmbition(s),
+    film: s.studio,
+    books: s.books,
+    music: s.music,
+    social: s.channel,
+    game: s.project,
+    football: s.football,
+    basketball: s.basketball,
+    habit: s.habits,
+  };
+  return Object.keys(mine).filter((id) => mine[id]);
+}
 const shortcuts = {
   School: ["extras", "schools", "classmates", "subjects", "study"],
   Work: [
@@ -224,6 +245,7 @@ export function ActivityFinder({
           .toLowerCase()
           .includes(word),
       );
+  const mine = term ? [] : takenUp(s).filter((id) => options[id]);
   const sections = Object.entries(
     term
       ? {
@@ -231,11 +253,16 @@ export function ActivityFinder({
           ...shortcuts,
           "Early years": ["play:book", "play:ball", "play:group"],
         }
-      : groups,
+      : { ...(mine.length ? { "In your life now": mine } : {}), ...groups },
   )
     .map(([group, keys]) => ({
       group,
-      ids: keys.filter((k) => options[k] && match(k, options[k], group)),
+      ids: keys.filter(
+        (k) =>
+          options[k] &&
+          (keys === mine || !mine.includes(k)) &&
+          match(k, options[k], group),
+      ),
     }))
     .filter((row) => row.ids.length);
   const locked = show

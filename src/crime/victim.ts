@@ -36,8 +36,9 @@ const latest = (s: Life) =>
 function closest(s: Life) {
   const list = [
     ...(s.dating ? [s.people.peer.name] : []),
+    // Nobody follows an eighty-year-old out of a bar.
     ...familyParents(s)
-      .filter((id) => s.people[id].lostAt > s.age + 1)
+      .filter((id) => s.age < 35 && s.people[id].lostAt > s.age + 1)
       .map((id) => s.people[id].name),
     ...children(s)
       .filter((k) => k.age >= 18)
@@ -149,6 +150,8 @@ function fresh(s: Life): Choice | null {
   const past = s.shadow?.wrongs ?? [];
   if (
     s.age < 18 ||
+    // Ministers have drivers, guards and somebody to open the post.
+    (s.politics?.role ?? 0) >= 2 ||
     past.length >= most ||
     past.some((w) => w.stage !== "done" && w.stage !== "freed") ||
     past.some((w) => s.age - w.age < gap)
@@ -158,6 +161,7 @@ function fresh(s: Life): Choice | null {
     (k) =>
       !past.some((w) => w.kind === k) &&
       !(k === "scammed" && s.cash < 5000) &&
+      !(k === "hurt" && s.age >= 65) &&
       roll(s.seed, "wrong done:" + k) < odds &&
       yearRoll(s, "wrong:" + k) < yearly,
   );

@@ -3,11 +3,12 @@ import { away } from "../crime/state";
 import { childInfo } from "../relationships/parenting";
 import { clamp, money } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
+import { lately, vary } from "../wording";
 import {
   forecast,
   crashRisk,
   arises,
-  childrenAtHome,
+  partyChild,
   empireWorth,
   record,
   risk,
@@ -23,12 +24,25 @@ function trouble(s: Life, f: Firm): Issue | undefined {
   if (f.stage !== "private" && f.profit < 0 && arises(s, "vote", 0.85, 0.55))
     return "board";
   if (f.stage === "listed" && arises(s, "bid", 0.7, 0.18)) return "bid";
-  if (f.staffed && arises(s, "strike", 0.7, f.quality < 2 ? 0.34 : 0.09))
+  if (
+    f.staffed &&
+    !lately(s, "The picket line", 10) &&
+    !lately(s, "You broke the strike", 10) &&
+    arises(s, "strike", 0.7, f.quality < 2 ? 0.34 : 0.09)
+  )
     return "strike";
-  if (arises(s, "harm", 0.75, f.quality < 2 ? 0.35 : 0.06)) return "harm";
-  if (childrenAtHome(s).length && arises(s, "party", 0.8, 0.28))
-    return "birthday";
-  if (arises(s, "rival", 0.6, 0.12)) return "sabotage";
+  if (
+    !lately(s, trades[f.trade].harm, 10) &&
+    arises(s, "harm", 0.75, f.quality < 2 ? 0.35 : 0.06)
+  )
+    return "harm";
+  if (partyChild(s) && arises(s, "party", 0.8, 0.28)) return "birthday";
+  if (
+    !lately(s, "Quay Nine. Their director", 10) &&
+    !lately(s, "you were still open", 10) &&
+    arises(s, "rival", 0.6, 0.12)
+  )
+    return "sabotage";
 }
 export function closeFirm(s: Life, reason: string) {
   const e = s.empire!,
@@ -89,7 +103,9 @@ export function empireYear(s: Life) {
   s.log.push({
     age: s.age,
     text:
-      `${t.name} · ${bad ? t.loss : t.win} Profit ${money(f.profit)}. Cash ${money(f.cash)}.` +
+      `${t.name} · ${vary(s, bad ? t.loss : t.win)} ` +
+      `${f.profit < 0 ? "Lost" : "Profit"} ${money(Math.abs(f.profit))}. ` +
+      `${f.cash < 0 ? "Short by" : "Cash"} ${money(Math.abs(f.cash))}.` +
       (dividend ? " You received " + money(dividend) + "." : "") +
       (away(s) ? " The duty manager ran things while you were away." : ""),
   });

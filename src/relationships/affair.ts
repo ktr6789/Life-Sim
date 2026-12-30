@@ -6,6 +6,7 @@ import { fedByFling } from "../habits";
 import { available, becomePartner } from "./connections";
 import { endRelationship, married } from "./romance";
 import { clamp } from "./shared";
+import { vary } from "../wording";
 
 export type Lovers = {
   affair?: { id: string; name: string; since: number; bond: number };
@@ -109,7 +110,11 @@ export function loveAction(s: Life, id: string): boolean {
       peer.closeness = clamp(peer.closeness + 5);
       note(
         s,
-        `You and ${peer.name} took the last ferry home on Sunday. You had the whole deck to yourselves.`,
+        vary(s, [
+          `You and ${peer.name} took the last ferry home on Sunday. You had the whole deck to yourselves.`,
+          `You and ${peer.name} booked a cabin with a hot tub. The hot tub had a frog in it. You let the frog have it.`,
+          `You and ${peer.name} drove until the radio lost the station, then found somewhere to stay.`,
+        ]),
       );
       surprise(s, "partner");
       return true;
@@ -119,7 +124,12 @@ export function loveAction(s: Life, id: string): boolean {
       s.people.friend.trust = clamp(s.people.friend.trust + 3);
       note(
         s,
-        `You danced with ${s.people.friend.name} until the lights came up and showed what the floor was like.`,
+        vary(s, [
+          `You danced with ${s.people.friend.name} until the lights came up and showed what the floor was like.`,
+          `You and ${s.people.friend.name} missed the last ferry and split a kebab on the wharf.`,
+          `${s.people.friend.name} requested the same song four times. The DJ gave in on the fifth.`,
+          `You and ${s.people.friend.name} got as far as the first bar, found two seats and stayed there.`,
+        ]),
       );
       return true;
     case "love:fling": {
@@ -133,8 +143,10 @@ export function loveAction(s: Life, id: string): boolean {
         "You spent the night with a stranger who had a very old dog. You think about the dog sometimes.",
         "You went home with someone who was leaving the country at noon. It suited you both.",
         "You left before they woke up, then had to go back for your shoes.",
+        "You went home with someone who turned out to live across the road. You take the back lane now.",
+        "You both fell asleep during the film you’d put on as an excuse.",
       ];
-      const text = nights[(s.seed + l.flings) % nights.length];
+      const text = vary(s, nights);
       if (s.dating && !l.open) {
         l.risk = clamp(l.risk + 18);
         s.log.push({
@@ -157,7 +169,18 @@ export function loveAction(s: Life, id: string): boolean {
         s,
         l.open
           ? `You started seeing ${name}. ${peer.name} asked what they were like and listened to the answer.`
-          : `You met ${name} two suburbs from anyone you know. You took your ring hand off the table.`,
+          : vary(
+              s,
+              [
+                `You met ${name} two suburbs from anyone you know. ` +
+                  (married(s)
+                    ? "You took your ring hand off the table."
+                    : "You turned your phone over on the table."),
+                `${name} asked if you were seeing anyone. You asked for the menu.`,
+                `You told ${peer.name} you were working late. ${name} had already ordered for you.`,
+              ],
+              0,
+            ),
       );
       return true;
     }
@@ -168,12 +191,22 @@ export function loveAction(s: Life, id: string): boolean {
       a.bond = clamp(a.bond + 15);
       s.mood = clamp(s.mood + 5);
       if (s.dating && !l.open) l.risk = clamp(l.risk + 14);
-      const lines = [
-        `You and ${a.name} spent an afternoon in a hotel by the airport and talked about anywhere else.`,
-        `${a.name} cooked for you. There was a second toothbrush in the bathroom.`,
-        `You and ${a.name} drove to a beach nobody you know goes to. You saw your old maths teacher.`,
-      ];
-      note(s, lines[(s.seed + s.age) % lines.length]);
+      // Nobody left to hide from means no airport hotels.
+      const lines =
+        s.dating && !l.open
+          ? [
+              `You and ${a.name} spent an afternoon in a hotel by the airport and talked about anywhere else.`,
+              `${a.name} cooked for you. There was a second toothbrush in the bathroom.`,
+              `You and ${a.name} drove to a beach nobody you know goes to. You saw your old maths teacher.`,
+              `You saved ${a.name} in your phone as the dentist. You have a lot of appointments.`,
+              `${a.name} asked what you were doing at Christmas. You both looked at the window.`,
+            ]
+          : [
+              `${a.name} cooked for you. There was a second toothbrush in the bathroom.`,
+              `You and ${a.name} spent a wet Sunday on the sofa with the wrong end of a crossword.`,
+              `You met some of ${a.name}’s friends. They’d plainly been briefed.`,
+            ];
+      note(s, vary(s, lines));
       surprise(s, "affair");
       return true;
     }

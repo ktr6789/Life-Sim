@@ -40,6 +40,8 @@ import {
   reflect,
   interests,
 } from "./personality";
+import { leftOut, yearRoll } from "./storyMix";
+import { vary } from "./wording";
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
@@ -886,11 +888,17 @@ function movingOut(s: Life): Choice {
 function note(s: Life, text: string) {
   s.log.push({ age: s.age, text });
 }
+// Quiet years share one line. Busy ones share a line every five years.
 function recordSavings(s: Life, amount: number) {
-  const last = s.log.at(-1);
+  if (!amount) return;
+  let at = s.log.length - 1;
+  while (at >= 0 && s.log[at].saved === undefined) at--;
+  const last = s.log[at];
   const previous =
-    last?.saved !== undefined && last.age === s.age - 1
-      ? s.log.pop()
+    last?.age === s.age - 1 &&
+    (at === s.log.length - 1 || s.age % 5 !== 1) &&
+    last.saved! < 0 === amount < 0
+      ? s.log.splice(at, 1)[0]
       : undefined;
   const saved = (previous?.saved ?? 0) + amount;
   s.log.push({
@@ -1065,8 +1073,16 @@ function advance(s: Life, housingConfirmed = false) {
     s.pay = homePension(s);
     note(
       s,
-      settled ??
-        "You retired. Your monthly retirement income is " + money(s.pay) + ".",
+      onRun(s)
+        ? "Your pension started. It went into an account you can’t touch."
+        : inside(s)
+          ? "You turned 65 inside. The pension starts when you get out. Someone in the kitchen put a candle in a bread roll."
+          : serving(s)
+            ? "Your old job stopped holding your place and sent a clock. The pension starts when you leave parliament."
+            : (settled ??
+              "You retired. Your monthly retirement income is " +
+                money(s.pay) +
+                "."),
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
@@ -1097,7 +1113,7 @@ function advance(s: Life, housingConfirmed = false) {
       "You helped a neighbour move into the flat next door.",
       "You caught up with an old schoolmate on the ferry.",
     ];
-    note(s, lines[(s.age + s.seed) % lines.length]);
+    note(s, vary(s, lines));
   }
   festivalYear(s);
   nightShowYear(s);
@@ -1115,7 +1131,7 @@ function advance(s: Life, housingConfirmed = false) {
   const milestone = childMilestone(s);
   if (milestone) note(s, milestone);
   const teen = teenNews(s);
-  if (teen) note(s, teen);
+  if (teen && !away(s)) note(s, teen);
   grandchildYear(s);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
@@ -1147,7 +1163,7 @@ function advance(s: Life, housingConfirmed = false) {
         }
       : movingOut(s);
   }
-  if (s.age === 25) {
+  if (s.age === 25 && !leftOut(s, "schoolFair")) {
     const event = s.memories.includes("fairRun")
       ? "relay"
       : s.memories.includes("fairFood")
@@ -1162,7 +1178,7 @@ function advance(s: Life, housingConfirmed = false) {
       },
     };
   }
-  if (s.age === 30)
+  if (s.age === 30 && !leftOut(s, "gamesNight"))
     s.choice = {
       title: "One more play",
       text: s.memories.includes("fairGame")
@@ -1179,7 +1195,7 @@ function advance(s: Life, housingConfirmed = false) {
         advise: "Send them your old plans",
       },
     };
-  if (s.age === 70)
+  if (s.age === 70 && !leftOut(s, "timeCapsule"))
     s.choice = {
       title: "The time capsule",
       text: s.memories.includes("mentor")
@@ -1190,7 +1206,7 @@ function advance(s: Life, housingConfirmed = false) {
         letter: "Write to the next class instead",
       },
     };
-  if (s.age === 73) s.choice = magazineRequest(s);
+  if (s.age === 73 && !leftOut(s, "timeCapsule")) s.choice = magazineRequest(s);
   if (s.age === 75) {
     const story = magazineOutcome(s);
     if (story) note(s, story);
@@ -1201,7 +1217,8 @@ function advance(s: Life, housingConfirmed = false) {
     !jobSearch(s) &&
     !atHome(s) &&
     !s.dropout &&
-    !isBranch(s.track)
+    !isBranch(s.track) &&
+    !serving(s)
   ) {
     s.choice = {
       title: "The last shift",
@@ -1214,6 +1231,7 @@ function advance(s: Life, housingConfirmed = false) {
   }
   if (!s.choice && caseDue(s)) s.choice = casePlan(s);
   s.choice = crimeBirthday(s);
+  const wait = packed(s);
   if (!s.choice && !away(s))
     s.choice =
       birthBirthday(s) ??
@@ -1227,14 +1245,22 @@ function advance(s: Life, housingConfirmed = false) {
       familyRequest(s) ??
       writingRequest(s) ??
       partnerCheckIn(s) ??
-      returnInvitation(s) ??
-      dinnerInvitation(s) ??
-      activityInvitation(s) ??
+      (wait
+        ? null
+        : (returnInvitation(s) ??
+          dinnerInvitation(s) ??
+          activityInvitation(s))) ??
       reviewOffer(s) ??
       playerFeedback(s) ??
-      wrongedBirthday(s) ??
-      notice(s);
+      (wait ? null : (wrongedBirthday(s) ?? notice(s)));
 }
+// A seat, a uniform, a crew or a company fills the year. Invitations that keep wait for a gap about half the time.
+const packed = (s: Life) =>
+  (serving(s) ||
+    (isBranch(s.track) && s.pay > 0) ||
+    (s.crime?.rank ?? 0) > 0 ||
+    (!!s.empire?.firm && !s.empire.firm.heir)) &&
+  yearRoll(s, "packed") < 0.5;
 export function canSkipYears(s: Life) {
   if (away(s)) return !s.choice && s.age < s.end - 1;
   return (
@@ -2065,7 +2091,16 @@ function applyAction(prev: Life, id: string): Life {
     switch (id) {
       case "study":
         s.skill = trainedSkill(s.skill, id);
-        note(s, "You stayed after class until the tricky bits made sense.");
+        note(
+          s,
+          vary(s, [
+            "You stayed after class until the tricky bits made sense.",
+            "You did the extra worksheet. There was another worksheet on the back.",
+            "You read ahead by torchlight and fell asleep on chapter four.",
+            "You explained your homework to the kettle. Halfway through you found the mistake.",
+            "You asked one more question after the bell. Your teacher sat back down.",
+          ]),
+        );
         break;
       case "ask":
         if (s.people.peer.closeness < 40 + (s.seed % 3) * 10)
@@ -2101,7 +2136,16 @@ function applyAction(prev: Life, id: string): Life {
       }
       case "practice":
         s.skill = trainedSkill(s.skill, id);
-        note(s, "You took a short course. Your work skills improved.");
+        note(
+          s,
+          vary(s, [
+            "You took a short course. Your work skills improved.",
+            "You spent six Tuesday nights in a classroom with bad coffee. It helped at work.",
+            "You finished an online course on the train. The certificate spelled your name right.",
+            "You asked the best person at work to show you how they do it. They were flattered and slow.",
+            "You took a weekend workshop and used one thing from it every day after.",
+          ]),
+        );
         break;
       case "raise": {
         const outcome = s.sandbox?.promotion ?? "normal";
@@ -2154,7 +2198,32 @@ export function display(entry: Life["log"][number], nsfw: boolean) {
     ? "You kept part of this year to yourself."
     : "You spent a quiet evening together.";
 }
+// Offers that come with the day job, or make no sense to anyone holding a seat.
+const dayJob = [
+  "jobs",
+  "retrain",
+  "menu",
+  "festival",
+  "nightShow",
+  "classroom",
+  "patient",
+  "corner",
+  "houseboat",
+  "speciality",
+  "apprentice",
+  "oldProgram",
+  "team",
+  "weekend",
+  "deliver",
+  "returnWork",
+  "friend:interview",
+];
 export function actions(s: Life) {
+  const options = available(s);
+  if (serving(s)) for (const id of dayJob) delete options[id];
+  return options;
+}
+function available(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
   if (inside(s)) return prisonActions(s);

@@ -1,4 +1,5 @@
 import type { Life, Choice } from "../life";
+import { vary } from "../wording";
 import { money, clamp, familyParents, city, parentLabel } from "./shared";
 import { closeSibling } from "./siblings";
 import { allowances, familyBudget } from "../familyBudget";
@@ -124,8 +125,13 @@ export function arrange(s: Life, key: string) {
     if (mode === "service") {
       s.cash -= fee;
       text =
-        who +
-        " chose a local helper who knew which fruit stall sold the best peaches. You paid " +
+        vary(s, [
+          who +
+            " chose a local helper who knew which fruit stall sold the best peaches.",
+          "The helper says " + who + " cheats at cards. It’s going well.",
+          who + " and the helper have started a feud with the pharmacy.",
+        ]) +
+        " You paid " +
         money(fee) +
         " for the year.";
     } else if (mode === "share" && s.sibling) {
@@ -141,9 +147,17 @@ export function arrange(s: Life, key: string) {
       s.energy -= 20;
       text =
         city(s) === "Sydney"
-          ? "You took " +
-            who +
-            " shopping every week. Half the list was an excuse to stop for tea."
+          ? vary(s, [
+              "You took " +
+                who +
+                " shopping every week. Half the list was an excuse to stop for tea.",
+              "You drove " +
+                who +
+                " to nine appointments. They knew every receptionist by name.",
+              "You changed the high light bulbs for " +
+                who +
+                ", who stood below and gave directions.",
+            ])
           : "You called " +
             who +
             " when the groceries arrived and cooked the same meal on video.";
