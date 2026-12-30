@@ -71,15 +71,22 @@ The latest batch gives each life its own mix of stories and adds four more.
 - **A school reunion.** From 43 to 50 the school friend writes, and the evening recalls what you did at school. [Reunion](src/relationships/reunion.ts) · [Tests](tests/reunion.test.ts)
 - **The two o’clock slot.** Radio producers take an overnight show with one loyal listener. [Night show](src/nightShow.ts) · [Tests](tests/nightShow.test.ts)
 
+The first batch under D138 builds a whole path.
+
+- **A life of crime.** **Activities → Street life** runs from shoplifting to leading a crew, with odds, police interest, trials, real prison years, parole, betrayal and ways out. Which situations arrive differs between lives. Use `arises` for new ones. [Crime](src/crime/index.ts) · [Tests](tests/crime.test.ts)
+
+- **Affairs and addiction.** **A night out** covers affairs, discovery, open relationships and leaving for someone else. Partners cheat or leave for their own reasons. **Gambling** and compulsive sex can take hold, and gambling debt leads to the crime boss. [Affairs](src/relationships/affair.ts) · [Habits](src/habits.ts) · [Tests](tests/messy.test.ts)
+- **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
 **Direction from the owner, 31 December 2026 (D138).** Recent batches drifted into small, cosy one-off stories. Build whole paths instead. Read [the vision](AGENTS.md#know-the-vision-first) first.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. A life of crime, from petty theft to running a crew, with police, betrayal, prison and going straight. See [justice](docs/design/justice.md).
-2. Affairs, compulsive behaviour, gambling and partners who cheat or leave for their own reasons. See [relationships](docs/design/relationships.md).
-3. Political parties, scandals and national leadership. See [public life](docs/design/public-life.md).
+1. Political parties, scandals and national leadership. See [public life](docs/design/public-life.md).
+2. More messy relationships, such as an unplanned pregnancy, jealous exes, and drink and drugs. See [relationships](docs/design/relationships.md).
+3. More crime from the [roadmap](ROADMAP.md#first-m5-system), such as escapes and corruption.
 
 ## Where to look
 

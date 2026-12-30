@@ -9,6 +9,7 @@ import { localPay } from "./relocation";
 import { outlook } from "./news";
 import { mentorReference } from "./team";
 import { income } from "./workload";
+import { recentRecord } from "./crime/state";
 export function reference(s: Life) {
   if (
     s.incident?.releaseAge &&
@@ -96,6 +97,7 @@ function openings(s: Life) {
   return tracks.filter(
     (track, i) =>
       track !== s.track &&
+      !(track === "education" && recentRecord(s)) &&
       i !== closed &&
       (outlook(s).level >= 0 || i !== (closed + 1) % tracks.length),
   );

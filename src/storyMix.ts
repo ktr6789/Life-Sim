@@ -12,6 +12,7 @@ export const storyOdds = {
   rivalCleaner: 0.6,
   minaPartner: 0.6,
   reunion: 0.5,
+  temptation: 0.6,
   // Career stories depend on taking that job, so they turn up more often.
   festival: 0.8,
   classroom: 0.8,
@@ -26,7 +27,7 @@ export type Story = keyof typeof storyOdds;
 const stories = Object.keys(storyOdds) as Story[];
 
 // Each story has its own roll, so adding one never changes the others for a seed.
-function roll(seed: number, story: string) {
+export function roll(seed: number, story: string) {
   let hash = 2166136261 ^ seed;
   for (const letter of story)
     hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619);
@@ -34,6 +35,9 @@ function roll(seed: number, story: string) {
   hash = Math.imul(hash ^ (hash >>> 13), 3266489909);
   return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
 }
+// Repeatable for the same life and year, so reloading never changes the result.
+export const yearRoll = (s: Life, tag: string) =>
+  roll((s.seed + Math.imul(s.age, 7919)) >>> 0, tag);
 // Halves the gap to certain for a story the last life left out. One it included is a fifth less likely.
 function chance(story: Story, last?: string[]) {
   const odds = storyOdds[story];

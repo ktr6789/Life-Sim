@@ -23,7 +23,7 @@ Two people work on this game, often with their own agents. Before choosing a tas
 
 | Area | Who | Main files |
 | --- | --- | --- |
-| Crime, justice and politics | Owner | `src/crime.ts`, `src/justice.ts`, `src/publicLife.ts`, `src/parliament.ts` |
+| Crime, justice and politics | Owner | `src/crime/`, `src/justice.ts`, `src/publicLife.ts`, `src/parliament.ts` |
 | Careers, study, business, money, housing, relationships and family | Owner | `src/careers.ts`, `src/speciality.ts`, `src/university.ts`, `src/business.ts`, `src/property.ts`, `src/rentals.ts`, `src/invest.ts`, `src/relationships/` |
 | Sport, music, books, film, social media, holidays and pets | Contributor | `src/basketball.ts`, `src/football.ts`, `src/running.ts`, `src/music.ts`, `src/books.ts`, `src/film.ts`, `src/social.ts`, `src/holidays.ts`, `src/pets.ts` |
 | Shared code | Either, with small edits | `src/life.ts`, `src/main.tsx`, `src/save.ts`, `src/story.ts` |
@@ -31,7 +31,7 @@ Two people work on this game, often with their own agents. Before choosing a tas
 
 - Stay in your person's area, even when the roadmap or handoff suggests work elsewhere. If a task needs the other area, stop and ask your person to agree it with the other one.
 - In shared files, only add the lines that connect your feature. Leave reformatting and restructuring for a separate agreed change.
-- An optional story that turns up on its own needs an entry in `src/storyMix.ts` and a `leftOut` check where it is first offered. Each life then includes some stories and leaves out others (D137).
+- An optional story that turns up on its own needs an entry in `src/storyMix.ts` and a `leftOut` check where it is first offered. Each life then includes some stories and leaves out others (D137). Situations inside a larger path, such as crime or an affair, can use a per-life roll like `arises` in `src/crime/state.ts` instead.
 - **Contributors:** fetch, then branch from the latest `origin/main` as `contributor/<feature>`. Run `npm run check`, push the branch and open a pull request to `main`. Never push to `main` or merge your own pull request. Merging publishes the game, so the owner merges contributor work.
 - Check open pull requests before starting so nobody builds the same thing twice. Merge the latest `main` into your branch before asking for review.
 - Contributors leave `HANDOFF.md` alone and put their summary in the pull request. The owner's agent updates the handoff after merging.
