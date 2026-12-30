@@ -4,6 +4,7 @@ import Dexie from "dexie";
 import { sandboxCopy, outcomes } from "./sandbox";
 import { validPets } from "./pets";
 import { validBusiness } from "./business";
+import { validEmpire } from "./empire/state";
 import { validProperty } from "./property";
 import { validNeighbour } from "./neighbours";
 import { mixStories, validMix } from "./storyMix";
@@ -25,6 +26,7 @@ import { validCrime } from "./crime";
 import { validExes } from "./relationships/exes";
 import { validHabits } from "./habits";
 import { validPolitics } from "./politics";
+import { validHome } from "./homeLife";
 import { validLovers } from "./relationships/affair";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
@@ -128,6 +130,7 @@ function valid(s: Life | null): s is Life {
     Array.isArray(s.used) &&
     validPets(s) &&
     validBusiness(s) &&
+    validEmpire(s) &&
     validProperty(s) &&
     validNeighbour(s) &&
     validMix(s) &&
@@ -149,6 +152,7 @@ function valid(s: Life | null): s is Life {
     validLovers(s) &&
     validHabits(s) &&
     validPolitics(s) &&
+    validHome(s) &&
     validWellness(s) &&
     validReport(s) &&
     validLineage(s) &&

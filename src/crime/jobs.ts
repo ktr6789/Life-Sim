@@ -278,8 +278,9 @@ export function doJob(s: Life, id: string, style: string) {
       loyalty: 2,
     });
     remember(c, job.kind, s.age);
+    if (c.run) c.run.hunt = Math.min(100, c.run.hunt + 10);
     // Pocket change goes straight in your pocket. Bigger sums need cleaning.
-    if (job.pay < 1000) s.cash += t.pay;
+    if (job.pay < 1000 && !c.run) s.cash += t.pay;
     else c.stash += t.pay;
     note(s, `${text} Your share was ${money(t.pay)}.`);
     return true;

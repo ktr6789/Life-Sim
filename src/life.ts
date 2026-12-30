@@ -72,7 +72,10 @@ import {
   introductions,
   switchContact,
 } from "./relationships/connections";
-import { continueChild, type Lineage } from "./legacy";
+import { continueChild, successor, type Lineage } from "./legacy";
+import { empirePlan, empireAction } from "./empire";
+import { empireWorth, type Empire } from "./empire/state";
+import { empireYear, settleEstate, familyFirm } from "./empire/year";
 import {
   delivery,
   deliver,
@@ -188,15 +191,22 @@ import {
   type Incident,
 } from "./justice";
 import {
-  canOffend,
+  away,
   crimeAction,
+  crimeActions,
   crimeBirthday,
+  crimeDeath,
+  crimeMenu,
   crimeYear,
   inside,
+  onRun,
   prisonActions,
   prisonPlan,
+  runActions,
   streetLife,
+  wrongedBirthday,
   type Crime,
+  type Shadow,
 } from "./crime";
 import {
   gamblingPlan,
@@ -208,6 +218,20 @@ import {
   habitYear,
   type Habits,
 } from "./habits";
+import {
+  atHome,
+  homeAction,
+  homeActions,
+  homeBirthday,
+  homeIncome,
+  homePension,
+  homeRetirement,
+  homeYear,
+  homeJob,
+  leaveHome,
+  openHome,
+  type HomeLife,
+} from "./homeLife";
 import {
   loveAction,
   loveBirthday,
@@ -423,6 +447,7 @@ export type Life = {
   sandbox?: Sandbox;
   pets?: Pet[];
   business?: Business;
+  empire?: Empire;
   mortgage?: number;
   inspection?: "sound" | "leak" | "credit" | "pending";
   rentals?: Rentals;
@@ -460,9 +485,11 @@ export type Life = {
   apprentice?: Apprentice;
   oldProgram?: OldProgram;
   crime?: Crime;
+  shadow?: Shadow;
   lovers?: Lovers;
   habits?: Habits;
   exes?: Ex[];
+  homeLife?: HomeLife;
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -508,6 +535,7 @@ export const school: Choice = {
     tech: "Study software engineering",
     trade: "Train as an electrician",
     food: "Work at the café",
+    "hearth:stay": "Stay home and run the house",
   },
 };
 export function start(
@@ -612,7 +640,7 @@ export function jobSearch(s: Life) {
 }
 
 export function nextRole(s: Life) {
-  if (jobSearch(s) || serving(s)) return null;
+  if (jobSearch(s) || serving(s) || s.job === homeJob || atHome(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge) return null;
   const [title, pay] = next;
@@ -636,7 +664,7 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
     ? 0
     : housing === "owned"
       ? ownershipCost(s.mortgage ?? 0)
-      : inside(s)
+      : away(s)
         ? 0
         : rentIn(city(s), housing);
 
@@ -652,7 +680,8 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
   cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  (inside(s) ? 0 : income(s) + lawIncome(s, income(s))) +
+  (away(s) ? 0 : income(s) + lawIncome(s, income(s))) +
+  homeIncome(s, livingExpenses(s, housing)) +
   rentalIncome(s) -
   livingExpenses(s, housing);
 
@@ -712,7 +741,7 @@ function shortfall(s: Life, housing?: Housing) {
 }
 
 export function housingReview(s: Life): Choice | null {
-  if (s.age < 18 || s.age >= s.end || inside(s)) return null;
+  if (s.age < 18 || s.age >= s.end || away(s)) return null;
   const gap = shortfall(s);
   const renewing = currentHousing(s) === "temporary";
   if (!gap && !renewing) return null;
@@ -758,6 +787,8 @@ export function netWorth(s: Life) {
     (s.books?.due ?? 0) +
     (s.studio?.due ?? 0) +
     (s.business ? businessEquity(s.business) : 0) +
+    empireWorth(s) +
+    (s.homeLife?.tin ?? 0) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
 }
@@ -853,6 +884,7 @@ function workOnGame(s: Life) {
   s.project = 0;
 }
 function appoint(s: Life) {
+  leaveHome(s);
   const [job, pay] = careers[s.track][s.rank];
   if (s.job === "Unemployed") {
     if (s.incident?.releaseAge && !s.memories.includes("hall:rehired"))
@@ -876,8 +908,12 @@ function advance(s: Life, housingConfirmed = false) {
     s.choice = casePlan(s);
     return;
   }
+  if (!away(s) && s.empire?.firm?.issue) {
+    s.choice = empirePlan(s);
+    return;
+  }
   // Nobody runs a one-person cleaning round from prison.
-  const trading = !inside(s) || s.business?.staffed || s.business?.managed;
+  const trading = !away(s) || s.business?.staffed || s.business?.managed;
   if (trading && payrollRisk(s)) {
     s.choice = businessPlan(s);
     return;
@@ -916,10 +952,12 @@ function advance(s: Life, housingConfirmed = false) {
   workloadYear(s);
   rentYear(s);
   if (trading) tradeYear(s);
+  empireYear(s);
   crimeYear(s);
   loveYear(s);
   exYear(s);
   habitYear(s);
+  homeYear(s);
   mediationReply(s);
   vehicleYear(s);
   siblingYear(s);
@@ -941,22 +979,23 @@ function advance(s: Life, housingConfirmed = false) {
   wellbeingYear(s);
   s.used = [];
   if (s.age === s.end) {
+    settleEstate(s);
     note(
       s,
       s.memories.includes("fatal:drink")
         ? "You died from alcohol poisoning at " + s.age + "."
         : s.memories.includes("fatal:drugs")
           ? "You died from an overdose at " + s.age + "."
-          : inside(s)
-            ? "You died in prison at " + s.age + "."
-            : "You died peacefully in " + city(s) + " at " + s.age + ".",
+          : (crimeDeath(s) ??
+            "You died peacefully in " + city(s) + " at " + s.age + "."),
     );
     return;
   }
   if (
     s.age === qualificationAge(s) &&
     (s.track === "tech" || s.track === "trade") &&
-    !inside(s)
+    !away(s) &&
+    !atHome(s)
   ) {
     note(
       s,
@@ -971,15 +1010,17 @@ function advance(s: Life, housingConfirmed = false) {
       delete s.course;
       note(s, "Your part-time college place ended at retirement.");
     }
+    const settled = homeRetirement(s);
     s.job = "Retired";
-    s.pay = 3100;
+    s.pay = homePension(s);
     note(
       s,
-      "You retired. Your monthly retirement income is " + money(s.pay) + ".",
+      settled ??
+        "You retired. Your monthly retirement income is " + money(s.pay) + ".",
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
-  } else if (!inside(s)) {
+  } else if (!away(s)) {
     const lines = [
       "You and " +
         s.people.friend.name +
@@ -1104,7 +1145,12 @@ function advance(s: Life, housingConfirmed = false) {
     const story = magazineOutcome(s);
     if (story) note(s, story);
   }
-  if (branchClosure(s.seed, s.age) && !s.choice && !jobSearch(s)) {
+  if (
+    branchClosure(s.seed, s.age) &&
+    !s.choice &&
+    !jobSearch(s) &&
+    !atHome(s)
+  ) {
     s.choice = {
       title: "The last shift",
       text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year of living expenses costs ${money(12 * livingExpenses(s))}.`,
@@ -1116,12 +1162,13 @@ function advance(s: Life, housingConfirmed = false) {
   }
   if (!s.choice && caseDue(s)) s.choice = casePlan(s);
   s.choice = crimeBirthday(s);
-  if (!s.choice && !inside(s))
+  if (!s.choice && !away(s))
     s.choice =
       politicsBirthday(s) ??
       loveBirthday(s) ??
       exBirthday(s) ??
       habitBirthday(s) ??
+      homeBirthday(s) ??
       laterBirthday(s) ??
       familyRequest(s) ??
       writingRequest(s) ??
@@ -1130,10 +1177,11 @@ function advance(s: Life, housingConfirmed = false) {
       dinnerInvitation(s) ??
       activityInvitation(s) ??
       reviewOffer(s) ??
-      playerFeedback(s);
+      playerFeedback(s) ??
+      wrongedBirthday(s);
 }
 export function canSkipYears(s: Life) {
-  if (inside(s)) return !s.choice && s.age < s.end - 1;
+  if (away(s)) return !s.choice && s.age < s.end - 1;
   return (
     (!s.challenge ||
       s.challenge.won !== undefined ||
@@ -1150,6 +1198,7 @@ export function canSkipYears(s: Life) {
     !pendingVote(s) &&
     !pendingBudget(s) &&
     !s.business &&
+    !s.empire?.firm &&
     !jobSearch(s) &&
     !s.choice &&
     !s.memories.includes("peer:promise") &&
@@ -1167,7 +1216,8 @@ export function act(prev: Life, id: string): Life {
   return next;
 }
 function applyAction(prev: Life, id: string): Life {
-  if (id === "continueChild") return continueChild(prev, start);
+  if (id === "continueChild")
+    return familyFirm(prev, continueChild(prev, start), successor(prev)?.id);
   if (id === "skipSchool" && prev.age === 0) {
     const next = start(
       prev.seed,
@@ -1258,6 +1308,10 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("ex:")) return exAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
+    if (id.startsWith("hearth:"))
+      return homeAction(s, id, { costs: livingExpenses(s), appoint })
+        ? s
+        : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
@@ -1279,6 +1333,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("unit:"))
       return changeProperty(s, id, otherExpenses(s), prev.choice) ? s : prev;
     if (id.startsWith("wall:")) return neighbourAction(s, id) ? s : prev;
+    if (id.startsWith("corp:")) return empireAction(s, id) ? s : prev;
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
     if (id.startsWith("grand:")) return visitGrandchild(s, id) ? s : prev;
@@ -1710,6 +1765,14 @@ function applyAction(prev: Life, id: string): Life {
             : habitPlan(s);
       return s;
     }
+    if (id === "athome") {
+      s.choice = openHome(s, livingExpenses(s));
+      return s;
+    }
+    if (id.startsWith("crime:")) {
+      s.choice = crimeMenu(s, id);
+      return s;
+    }
     if (id === "crime" || id === "prison") {
       s.choice = id === "crime" ? streetLife(s) : prisonPlan(s);
       return s;
@@ -1768,6 +1831,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "neighbour") {
       s.choice = neighbourOffer(s);
+      return s;
+    }
+    if (id === "empire") {
+      s.choice = empirePlan(s);
       return s;
     }
     if (id === "business") {
@@ -2017,9 +2084,10 @@ export function actions(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
   if (inside(s)) return prisonActions(s);
-  if (canOffend(s)) options.crime = "Street life";
+  if (onRun(s)) return runActions(s);
+  Object.assign(options, crimeActions(s));
   if (s.age >= 19) options.night = "A night out";
-  Object.assign(options, habitActions(s));
+  Object.assign(options, habitActions(s), homeActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));
@@ -2112,6 +2180,7 @@ export function actions(s: Life) {
   if (neighbour) options.neighbour = neighbour.title;
   if (s.age >= 18)
     options.business = s.business ? "Manage Tideway" : "Start a business";
+  if (s.age >= 18) options.empire = "Business empire";
   if (s.age < 5 || s.energy < 20) return options;
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";
