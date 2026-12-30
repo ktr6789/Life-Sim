@@ -22,9 +22,14 @@ Round 2 adds two more.
 - **Family news.** Quiet-year skips stop when a parent asks for help and when a parent dies. The main screen links straight to the choice. [Rule](src/relationships/parentCare.ts) · [Tests](tests/parentCare.test.ts)
 - **Building inspection.** Before buying the flat, $400 reveals whether the balcony leaks. A credit covers the repair. Buying without a report risks one $4,800 bill. Existing owners never receive it. [Property](src/property.ts) · [Tests](tests/property.test.ts)
 
+Round 3 adds two more.
+
+- **Studio auctions.** Once a year, set a limit for a rental studio that needs repairs. The crowd hints at the strongest bid. [Rentals](src/rentals.ts) · [Tests](tests/rentals.test.ts)
+- **Football derby.** The sixth match is a derby. Selected players choose a side to shoot for in the 89th minute. Life story keeps the record. [Football](src/football.ts) · [Tests](tests/football.test.ts)
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page. Reloading straight after a click has twice failed on GitHub Actions while passing locally.
 
-**Suggested next.** Add auctions for rental studios and a rivalry with a decisive moment in local football. Both are planned in the [roadmap](ROADMAP.md).
+**Suggested next.** Give the school friend a life of their own, starting with a wedding invitation in the inbox. Add a rival firm to Tideway Cleaning. Both extend planned systems in the [roadmap](ROADMAP.md).
 
 ## Where to look
 
