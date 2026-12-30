@@ -42,9 +42,14 @@ Round 6 adds two more.
 - **Grandchildren.** Most grown children have a baby between 28 and 33. Grandparents visit, take Fridays, start a savings tin and pass on family traditions. An heir keeps their own child, whose care costs apply. [Grandchildren](src/relationships/grandchildren.ts) · [Tests](tests/grandchildren.test.ts)
 - **Nell's lessons.** Teachers can help one adult learner and read her letter a year later. [Classroom](src/classroom.ts) · [Tests](tests/classroom.test.ts)
 
+Round 7 adds two more.
+
+- **A Tideway product.** After three trading years, Tideway can make a soap bar or a riskier spray. A fault leads to a recall or a warning label. [Product](src/product.ts) · [Tests](tests/product.test.ts)
+- **Ivo's Sunday lunch.** Senior nurses help a patient and his sons agree on life at home, then use what happened to change the ward. [Patient](src/patient.ts) · [Tests](tests/patient.test.ts)
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
-**Suggested next.** Start with any playtest notes from [PR 1](https://github.com/ktr6789/Life-Sim/pull/1) and the open pull request. Then give nursing a patient story, following the [career order](ROADMAP.md), and look at product or co-founder choices for Tideway.
+**Suggested next.** Start with any playtest notes from [PR 1](https://github.com/ktr6789/Life-Sim/pull/1) and [PR 2](https://github.com/ktr6789/Life-Sim/pull/2). Law already has the clinic, so finance is the next new path in the [career order](ROADMAP.md). A co-founder for Tideway and more varied stories for siblings and partners are also open.
 
 ## Where to look
 
