@@ -1,6 +1,14 @@
 import type { Choice, Life } from "../life";
 import { clamp } from "./shared";
 
+// What a sibling does once their big plan works. See siblingLeap.ts.
+const ventures: Record<string, string> = {
+  "a set designer": "a puppet theatre",
+  "a park ranger": "a canoe trail",
+  "a radio presenter": "a community radio station",
+  "a boatbuilder": "a dinner ferry",
+  "a marine biologist": "a rock pool school",
+};
 const gaps = { older: 3, twin: 0, younger: -3 };
 export type SiblingKind = keyof typeof gaps;
 export type Sibling = {
@@ -69,6 +77,8 @@ export function siblingInfo(s: Life, playerAge = s.age) {
     : b.creative
       ? "a set designer"
       : "a park ranger";
+  const venture =
+    age >= 25 && s.memories.some((key) => key.startsWith("leap:good:"));
   const role =
     b.kind === "twin"
       ? "Twin"
@@ -83,7 +93,9 @@ export function siblingInfo(s: Life, playerAge = s.age) {
     path,
     detail:
       age >= 18
-        ? b.name + " works as " + path + "."
+        ? venture
+          ? b.name + " runs " + ventures[path] + "."
+          : b.name + " works as " + path + "."
         : b.creative
           ? "Always drawing the next big idea."
           : "Happiest exploring outdoors.",

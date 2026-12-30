@@ -160,6 +160,8 @@ After your life ends, **Life story** replaces Work. Revisit your career, home an
 
 If your child is at least 18, choose **Continue as** at the end of **Life story**. If both children are adults, you continue as the one named in your will, or the eldest by default. Their sibling stays in People. Review the handover before confirming. They start at their current age in your city with a studio, $2,400 and any positive savings left to them by name in your will. Property, investments and debts do not carry over. Sharing more stories than projects during childhood leads to radio, more projects leads to boatbuilding and an even split leads to marine biology. You can revisit a memory of your parent in People. A fresh start is always available.
 
+Between 34 and 43, a grown sibling with a bond of 40 or more may write about a big plan. It has an even chance of working. Lend $3,000, spend 40 energy helping or ask a hard question to raise that to two in three. Two years later you hear how it went. If a loan goes bad, forgive it or take $1,000 a year for three years. Find the letter in **People → Inbox**.
+
 A number on **People** shows how many messages await a reply. Open **Inbox** there to see offers linked to your first pay, unemployment, raising a young child or retirement. Reply later to leave one available while its circumstances last. Decline to close it. Unread invitations do not interrupt a skip. Making a promise stops the next skip at its deadline.
 
 Your school friend marries in their thirties. With at least 35 trust, an invitation arrives in the inbox when you’re between 31 and 34 and stays open for six years. Give a speech for 20 energy, take a $200 gift or decline freely. Going can lead to becoming a godparent two years later.
