@@ -12,6 +12,7 @@ export const storyOdds = {
   rivalCleaner: 0.6,
   minaPartner: 0.6,
   reunion: 0.5,
+  temptation: 0.6,
   // Career stories depend on taking that job, so they turn up more often.
   festival: 0.8,
   classroom: 0.8,
@@ -26,7 +27,7 @@ export type Story = keyof typeof storyOdds;
 const stories = Object.keys(storyOdds) as Story[];
 
 // Each story has its own roll, so adding one never changes the others for a seed.
-function roll(seed: number, story: string) {
+export function roll(seed: number, story: string) {
   let hash = 2166136261 ^ seed;
   for (const letter of story)
     hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619);

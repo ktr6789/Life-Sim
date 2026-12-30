@@ -19,6 +19,7 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
+  Crime: ["crime", "prison"],
 };
 const shortcuts = {
   School: ["extras", "schools", "classmates", "subjects", "study"],
@@ -71,6 +72,9 @@ const keywords: Record<string, string> = {
     "politics election mayor council sponsor advert party parliament pension reform",
   incident: "volunteer justice",
   rebuild: "court mentor",
+  crime:
+    "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
+  prison: "jail custody sentence visit parole",
   clinic: "law lawyer solicitor volunteer case hearing",
   mind: "stress counselling support grief",
   health: "hearing aids captions access wrist treatment rehab walk pool",
@@ -97,6 +101,7 @@ const keywords: Record<string, string> = {
 // Hints are descriptive only. The simulation supplies every playable button.
 const later: Record<string, [string, number]> = {
   interests: ["Interests and values", 5],
+  crime: ["Street life", 14],
   extras: ["Family extras", 6],
   schools: ["Compare high schools", 10],
   subjects: ["Choose subjects", 12],

@@ -73,6 +73,8 @@ Adult routines, an acquired wrist condition, care costs, family support and work
 
 The community fundraiser offers an honest route, a confirmed theft and delayed discovery. The hearing can lead to dismissal, community work or a short sentence. A review, visits, study and re-employment keep the same life playable. Court orders and release unlock paid placements, voluntary mediation, access projects and later mentoring.
 
+Street life is a whole criminal path. It runs from shoplifting to leading a crew, with police, trials, long sentences, parole, betrayal and ways out. **Planned next.** Escapes and life on the run, corruption while in office, being a victim or witness, and children who inherit a crew.
+
 ## Proposed sports sequence within and beyond M4
 
 1. Playable in Activities. A local six-match season covers contracts, training, selection, injuries and career totals. Tests compare balanced match choices with a season skip.

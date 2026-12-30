@@ -21,6 +21,7 @@ import { validPersonality } from "./personality";
 import { validChannel } from "./social";
 import { validMusic } from "./music";
 import { validIncident } from "./justice";
+import { validCrime } from "./crime";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
 import { validLineage } from "./legacy";
@@ -140,6 +141,7 @@ function valid(s: Life | null): s is Life {
     validChannel(s) &&
     validMusic(s) &&
     validIncident(s) &&
+    validCrime(s) &&
     validWellness(s) &&
     validReport(s) &&
     validLineage(s) &&

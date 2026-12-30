@@ -9,6 +9,7 @@ import { businessEquity, ownership } from "./business";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
+import { inside } from "./crime";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -395,6 +396,9 @@ function App() {
             id === "music" ||
             id.startsWith("song:") ||
             id === "incident" ||
+            id === "crime" ||
+            id === "prison" ||
+            id.startsWith("crime:") ||
             id === "rebuild" ||
             id === "clinic" ||
             id === "news" ||
@@ -477,7 +481,7 @@ function App() {
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
-  const news = c || ended ? null : familyNotice(s);
+  const news = c || ended || inside(s) ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
   const nextDoor = neighbourSummary(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
@@ -573,7 +577,8 @@ function App() {
               {s.name}
             </strong>
             <small>
-              {s.age} · {city(s)} · {ended ? "Deceased" : s.job}
+              {s.age} · {city(s)} ·{" "}
+              {ended ? "Deceased" : inside(s) ? "In prison" : s.job}
             </small>
           </span>
         </button>
@@ -642,6 +647,14 @@ function App() {
               retirement.
             </small>
           </div>
+        )}
+        {options.prison && (
+          <section className="decision">
+            <strong>In prison until {s.crime!.inside!.until}</strong>
+            <button ref={nextDecision} onClick={() => play("prison")}>
+              Prison life <ArrowRight size={17} />
+            </button>
+          </section>
         )}
         {milestone && (
           <section className="decision">
@@ -1075,6 +1088,9 @@ function App() {
                   )}
                   {options.transport && buttons(["transport"])}
                   <p>Net worth · {money(netWorth(s))}</p>
+                  {!!s.crime?.stash && (
+                    <p>Hidden money · {money(s.crime.stash)}</p>
+                  )}
                   {s.bank && <p>{bankSummary(s.bank)}</p>}
                   {options.bank && buttons(["bank"])}
                   {s.business && (

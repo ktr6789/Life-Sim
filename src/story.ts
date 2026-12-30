@@ -45,6 +45,7 @@ import { channelStory } from "./social";
 import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
+import { crimeStories } from "./crime";
 import { caseStory, recoveryStory } from "./justice";
 
 // Both the screen and download use these public details, never the raw journal.
@@ -104,6 +105,7 @@ export function storyDetails(life: Life) {
     );
   work.push(...recoveryStory(life));
   if (record) work.push(record);
+  work.push(...crimeStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
   const films = filmStory(life);
