@@ -8,6 +8,7 @@ import { parentTask } from "../relationships/parentCare";
 import { city, clamp, familyParents, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
 import { rentalIncome } from "../rentals";
+import { isBranch } from "../service/state";
 import { income } from "../workload";
 import {
   atHome,
@@ -755,7 +756,8 @@ function workPlan(s: Life): Choice {
   const tired = s.energy < effort;
   const tried = s.used.includes("hearth:work");
   if (!tired && !tried) {
-    if (!h.never)
+    // A uniformed service recruits through its own selection.
+    if (!h.never && !isBranch(s.track))
       options["hearth:work:old"] =
         `Apply as ${title.toLowerCase()} · ${money(localPay(s, pay))} a month · ${odds}% · ${effort} energy`;
     if (h.never || s.track !== "food")
@@ -768,7 +770,7 @@ function workPlan(s: Life): Choice {
       `You’ve been at home for ${gap} ${gap === 1 ? "year" : "years"}. ` +
       (h.never
         ? "You’ve never had a payslip. "
-        : rank < s.rank
+        : rank < s.rank && !isBranch(s.track)
           ? `You left as ${careers[s.track][s.rank][0].toLowerCase()}. They’d start you lower now. `
           : "") +
       (tried

@@ -23,10 +23,12 @@ import { validChannel } from "./social";
 import { validMusic } from "./music";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
+import { validDropout } from "./dropout/state";
 import { validExes } from "./relationships/exes";
 import { validHabits } from "./habits";
 import { validPolitics } from "./politics";
 import { validHome } from "./homeLife";
+import { validService } from "./service";
 import { validLovers } from "./relationships/affair";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
@@ -151,8 +153,10 @@ function valid(s: Life | null): s is Life {
     validCrime(s) &&
     validLovers(s) &&
     validHabits(s) &&
+    validDropout(s) &&
     validPolitics(s) &&
     validHome(s) &&
+    validService(s) &&
     validWellness(s) &&
     validReport(s) &&
     validLineage(s) &&
@@ -270,7 +274,7 @@ export async function readBackup(file: File): Promise<Life> {
     !Number.isSafeInteger(life.seed) ||
     !Number.isInteger(life.rank) ||
     life.rank < 0 ||
-    life.rank > 3 ||
+    life.rank >= (careers[life.track]?.length ?? 4) ||
     !Number.isInteger(life.end) ||
     life.end < 18 ||
     !life.used.every((key) => typeof key === "string") ||
