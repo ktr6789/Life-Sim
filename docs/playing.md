@@ -116,6 +116,8 @@ Once you reach software engineer or site supervisor, open **Work → Choose a sp
 
 From Programme teacher, open **Work → Help Nell with directions**. Record a walk for 10 energy and up to 8 mood, or build a map for 20 energy and up to 10 skills. You can leave it for free. From your next birthday, look in Work for a letter and reply for free. You can skip quiet years. Redundancy pauses the letter until rehire. Changing careers or retiring ends the exchange. Life story keeps the lesson and any reply.
 
+From Senior nurse through age 63, open **Work → Sunday lunch with Ivo**. A family rota keeps everyone at the table for 20 energy and up to 10 skills. Lunches for two let Ivo cook on his own for 10 energy and up to 8 mood. From your next birthday, open **Ivo at the ward review** to hear what happened and choose a change for the next family. Each review has a free option. You can leave either decision for free and skip quiet years. Rehire resumes the review. A career change or retirement closes it, and Life story keeps your choices.
+
 After earning a promotion, open **Work → Lead an assignment**. Spend 20 energy to earn $600 or teach a colleague for up to 10 skill points. You can decide later for free. Each assignment stays available until you complete it, move up again or retire. Check Life story to see how it went.
 
 From 18, **Activities → Visit the animal shelter** offers one companion at a time outside temporary housing. Adoption takes 20 energy. A cat costs $120 plus $80 a month, a dog $220 plus $140 a month. Assets includes routine care. In People, spend 20 energy once a year to play or invite someone along. You can also confirm a new home for your pet without spending energy. After rehoming or a loss, the shelter reopens next birthday.

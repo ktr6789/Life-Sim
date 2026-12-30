@@ -235,6 +235,7 @@ import {
   type Speciality,
 } from "./speciality";
 import { classroomAction, classroomOffer, type Classroom } from "./classroom";
+import { patientAction, patientOffer, type Patient } from "./patient";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
 import {
@@ -351,6 +352,7 @@ export type Life = {
   wellness?: Wellness;
   course?: Course;
   classroom?: Classroom;
+  patient?: Patient;
   specialities?: Speciality[];
   pastJobs?: PastJob[];
   report?: Report;
@@ -1184,6 +1186,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
     if (id.startsWith("team:")) return finishTeam(s, id) ? s : prev;
     if (id.startsWith("lesson:")) return classroomAction(s, id) ? s : prev;
+    if (id.startsWith("patient:")) return patientAction(s, id) ? s : prev;
     if (id.startsWith("special:")) return specialityAction(s, id) ? s : prev;
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
@@ -1651,6 +1654,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = specialityOffer(s);
       return s;
     }
+    if (id === "patient") {
+      s.choice = patientOffer(s);
+      return s;
+    }
     if (id === "assignment") {
       s.choice = assignmentOffer(s, retirementAge);
       return s;
@@ -1802,6 +1809,8 @@ export function actions(s: Life) {
   if (canBrowse(s)) options.jobs = "Local job board";
   const classroom = classroomOffer(s);
   if (classroom) options.classroom = classroom.title;
+  const patient = patientOffer(s);
+  if (patient) options.patient = patient.title;
   const speciality = specialityOffer(s);
   if (speciality)
     options.speciality =

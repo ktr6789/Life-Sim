@@ -8,6 +8,7 @@ import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
 import { classroomStories } from "./classroom";
+import { patientStories } from "./patient";
 import { specialityStories } from "./speciality";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
@@ -137,6 +138,7 @@ export function storyDetails(life: Life) {
     );
   if (weekend) work.push(weekend);
   work.push(...classroomStories(life));
+  work.push(...patientStories(life));
   work.push(...assignmentStories(life), ...specialityStories(life));
   if (life.business)
     work.push(
