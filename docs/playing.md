@@ -108,6 +108,8 @@ If savings and pay cannot cover the next year, **Age +1** and **Skip quiet years
 
 Once you can set weekly hours, choose **Work → Workplace team** once a year for 20 energy. Share credit on a project to ask for mentoring next year. Taking the $600 bonus for yourself means you’ll need to correct the record first. A mentor lowers the promotion target in that career by five points and can recommend you for other jobs. Return to coach new hires for skill and mood.
 
+Once you reach software engineer or site supervisor, open **Work → Choose a speciality**. Accessibility and heritage wiring favour mood. Security and solar favour skills. Choosing is free and opens one optional job for 20 energy. Return to Work to take it. You can stay a generalist and choose later without affecting pay or promotion rules. Redundancy pauses the job until rehire. Changing careers or retiring ends it. Life story keeps your speciality and any completed job.
+
 After earning a promotion, open **Work → Lead an assignment**. Spend 20 energy to earn $600 or teach a colleague for up to 10 skill points. You can decide later for free. Each assignment stays available until you complete it, move up again or retire. Check Life story to see how it went.
 
 From 18, **Activities → Visit the animal shelter** offers one companion at a time outside temporary housing. Adoption takes 20 energy. A cat costs $120 plus $80 a month, a dog $220 plus $140 a month. Assets includes routine care. In People, spend 20 energy once a year to play or invite someone along. You can also confirm a new home for your pet without spending energy. After rehoming or a loss, the shelter reopens next birthday.
