@@ -83,6 +83,44 @@ const assignments: Record<string, Assignment> = {
       "The new facilitators set up a shared map at each entrance and swapped them at lunch.",
     ],
   },
+  "law:1": {
+    title: "The unread lease",
+    brief: "Forty tenants have a week to sign a lease nobody understands.",
+    cover: [
+      "Read every page",
+      "You read all forty leases. Number thirty-one had someone’s shopping list stapled inside.",
+    ],
+    teach: [
+      "Run a lease night",
+      "You taught the tenants to spot a bad clause. They found two you had missed.",
+    ],
+  },
+  "law:2": {
+    title: "A will at the kitchen table",
+    brief:
+      "Three siblings can’t agree on who should have their mother’s piano.",
+    cover: [
+      "Mediate the evening",
+      "You kept everyone talking until midnight. The piano will spend four months a year in each house.",
+    ],
+    teach: [
+      "Coach a new mediator",
+      "Your trainee asked who could actually play. Nobody could, and the mood lifted.",
+    ],
+  },
+  "law:3": {
+    title: "The river agreement",
+    brief:
+      "A rowing club, a farm and a ferry all claim the same stretch of river.",
+    cover: [
+      "Draft the agreement",
+      "You drafted a timetable for the river. The ducks were not consulted and did not comply.",
+    ],
+    teach: [
+      "Guide the junior team",
+      "The juniors met everyone on the ferry. By the third crossing they had a deal.",
+    ],
+  },
   "radio:1": {
     title: "A silent studio",
     brief: "A storm has knocked out the studio link before drive time.",

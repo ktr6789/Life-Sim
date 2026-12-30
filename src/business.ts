@@ -12,9 +12,55 @@ export type Business = {
   lost: boolean;
   stake?: 60 | 35;
   managed?: boolean;
+  rival?: "offer" | "hold" | "service";
 };
 const capital = 2400;
 const managementFee = 600;
+const visitCost = 300;
+const renewals = {
+  service:
+    "A service visit kept the arcade with Tideway despite Bristle Bay’s lower quote.",
+  managed:
+    "Rowan kept the arcade with Tideway by guaranteeing a regular crew against Bristle Bay’s cheaper bid.",
+  lost: "The arcade left Tideway for Bristle Bay, taking three sites with it.",
+  stayed:
+    "The arcade turned down Bristle Bay and renewed with Tideway at your usual rate.",
+  moved:
+    "Moving ended Tideway’s bid for the arcade before Bristle Bay could win it.",
+};
+export function rivalStory(s: Life) {
+  const result = (Object.keys(renewals) as (keyof typeof renewals)[]).find(
+    (key) => s.memories.includes("firm:renewal:" + key),
+  );
+  return result && renewals[result];
+}
+
+function shortOfClients(b: Business) {
+  return b.lost && !b.managed;
+}
+
+function rivalTerms(b: Business) {
+  if (!b.rival) return "";
+  if (shortOfClients(b))
+    return "The move put the arcade renewal on hold. Replace lost clients before your birthday to revive it. No visit fee while on hold. ";
+  if (b.rival === "service")
+    return (
+      "The arcade will renew despite Bristle Bay’s lower quote. The forecast includes one " +
+      money(visitCost) +
+      " service visit. "
+    );
+  if (b.managed)
+    return "Rowan will keep the arcade despite Bristle Bay’s lower quote at no extra cost. ";
+  return (
+    "Bristle Bay has undercut Tideway for the arcade. " +
+    (b.rival === "offer"
+      ? "A one-off " +
+        money(visitCost) +
+        " service visit guarantees renewal. Otherwise you hold steady"
+      : "You chose to hold steady") +
+    " at no cost with a 1 in 3 chance of losing three sites next birthday. "
+  );
+}
 function share(b: Business, total: number) {
   return Math.floor((total * (b.stake ?? 100)) / 100);
 }
@@ -39,6 +85,14 @@ export function validBusiness(s: Life) {
       Number.isInteger(b.years) &&
       b.years >= 0 &&
       b.years <= s.age - 18 &&
+      (b.rival === undefined ||
+        (b.years >= 2 &&
+          Array.isArray(s.memories) &&
+          s.memories.includes("firm:bid") &&
+          !rivalStory(s) &&
+          (b.rival === "offer" ||
+            b.rival === "hold" ||
+            b.rival === "service"))) &&
       typeof b.price === "number" &&
       Object.hasOwn(demand, b.price) &&
       typeof b.staffed === "boolean" &&
@@ -55,14 +109,18 @@ export function validBusiness(s: Life) {
 function bookings(b: Business, price = b.price) {
   return Math.min(
     b.staffed ? 6 : 3,
-    demand[price] - (b.lost && !b.managed ? 3 : 0),
+    demand[price] - (shortOfClients(b) ? 3 : 0),
   );
 }
 function forecast(b: Business) {
   const jobs = bookings(b);
   const wages = b.staffed ? 3600 : 0;
   const profit =
-    jobs * (b.price - 150) - 600 - wages - (b.managed ? managementFee : 0);
+    jobs * (b.price - 150) -
+    600 -
+    wages -
+    (b.managed ? managementFee : 0) -
+    (b.rival === "service" && !shortOfClients(b) ? visitCost : 0);
   // The property manager pays for up to three sites a year late.
   const late = b.years === 0 ? Math.min(3, Math.max(0, jobs - 2)) * b.price : 0;
   const closing = b.cash + profit + b.due - late;
@@ -91,6 +149,11 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
     };
   const { jobs, wages, profit, late, closing, payout } = forecast(b);
   const options: Record<string, string> = {};
+  if (!b.managed && !b.lost && b.rival === "offer") {
+    options["firm:service"] =
+      "Book a service visit · " + money(visitCost) + " from Tideway";
+    options["firm:hold"] = "Hold steady · free";
+  }
   const canRaise =
     closing < 0 &&
     !b.managed &&
@@ -146,6 +209,7 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
     return {
       title: "Tideway Cleaning",
       text:
+        rivalTerms(b) +
         "Rowan manages Tideway. You own " +
         b.stake +
         "% worth " +
@@ -205,6 +269,7 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
       (closing < 0
         ? "Cover the gap, change plans or close before ageing. "
         : "") +
+      rivalTerms(b) +
       "Cash " +
       money(b.cash) +
       " · Owed " +
@@ -260,6 +325,12 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
       lost: false,
     };
     text = "You opened Tideway Cleaning with a second-hand floor polisher.";
+  } else if (id === "firm:service" || id === "firm:hold") {
+    b.rival = id === "firm:service" ? "service" : "hold";
+    text =
+      b.rival === "service"
+        ? "You booked a Saturday walk-through with the arcade manager."
+        : "You let Tideway’s work speak for itself.";
   } else if (id === "firm:accept") {
     b.cash += capital;
     b.stake = b.stake ? 35 : 60;
@@ -366,4 +437,31 @@ export function tradeYear(s: Life) {
   b.due = late;
   b.years++;
   if (late) b.lost = true;
+  if (b.rival) {
+    const result = shortOfClients(b)
+      ? "moved"
+      : b.rival === "service"
+        ? "service"
+        : b.managed
+          ? "managed"
+          : s.seed % 3 === 0
+            ? "lost"
+            : "stayed";
+    if (result === "lost") b.lost = true;
+    s.memories.push("firm:renewal:" + result);
+    s.log.push({ age: s.age, text: renewals[result] });
+    delete b.rival;
+  } else if (
+    b.years >= 2 &&
+    !shortOfClients(b) &&
+    s.age < s.end &&
+    !s.memories.includes("firm:bid")
+  ) {
+    s.memories.push("firm:bid");
+    b.rival = "offer";
+    s.log.push({
+      age: s.age,
+      text: rivalTerms(b) + "See Work → Manage Tideway.",
+    });
+  }
 }

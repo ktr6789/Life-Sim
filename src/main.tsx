@@ -41,6 +41,7 @@ import {
   start,
   type Life,
 } from "./life";
+import { specialitySummary } from "./speciality";
 import { Checkpoints } from "./Checkpoints";
 import { SandboxPanel } from "./SandboxPanel";
 import { resume, commit } from "./save";
@@ -67,6 +68,7 @@ import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
 import { careCost as monthlyCareCost } from "./relationships/parenting";
 import { companion } from "./pets";
+import { familyNotice } from "./relationships/parentCare";
 import { beneficiary, supportPlan } from "./laterLife";
 import { promiseReminder } from "./contactHistory";
 import { duePromises } from "./relationships/promises";
@@ -364,6 +366,7 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "property" ||
+            id.startsWith("unit:") ||
             id === "relocate" ||
             id === "rentals" ||
             id.startsWith("rent:") ||
@@ -381,6 +384,7 @@ function App() {
             id.startsWith("song:") ||
             id === "incident" ||
             id === "rebuild" ||
+            id === "clinic" ||
             id === "news" ||
             id.startsWith("news:") ||
             id === "mind" ||
@@ -411,6 +415,7 @@ function App() {
             id === "peer:plan" ||
             id === "fiveK" ||
             id === "returnWork" ||
+            id.endsWith(":arrange") ||
             id === "bank" ||
             id.startsWith("bank:") ||
             id === "interests" ||
@@ -420,6 +425,7 @@ function App() {
             id === "trip" ||
             id === "groupDinner" ||
             id === "team" ||
+            id === "speciality" ||
             id === "assignment" ||
             id === "business" ||
             id.startsWith("firm:") ||
@@ -450,6 +456,7 @@ function App() {
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
+  const news = c || ended ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
   function buttons(keys: string[], labels = options) {
@@ -496,6 +503,7 @@ function App() {
     notify("");
     open("");
   }
+  const speciality = specialitySummary(s);
   const history = new Map<string, JournalYear>();
   for (const entry of s.log) {
     const { age, fromAge } = entry;
@@ -580,6 +588,14 @@ function App() {
             </button>
           </section>
         )}
+        {news && (
+          <section className="decision">
+            <strong>{news.text}</strong>
+            <button onClick={() => play(news.action)}>
+              {news.label} <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
         {reminder && <p role="status">{reminder}</p>}
         {!ended && duePromises(s).length > 0 && (
           <p role="status">
@@ -592,7 +608,7 @@ function App() {
               Skip quiet years <ArrowRight size={17} />
             </button>
             <small>
-              Stop at your next decision, family milestone, anniversary or
+              Stop at your next decision, family news, anniversary or
               retirement.
             </small>
           </div>
@@ -1086,11 +1102,13 @@ function App() {
                 {money(income(s))} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {speciality && <p>{speciality}</p>}
               {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "speciality",
                   "assignment",
                   "team",
                   "practice",

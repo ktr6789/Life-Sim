@@ -104,11 +104,11 @@ export function bulletin(s: Life, regions = false): Choice {
       market.conditions +
       ". " +
       (market.level > 0
-        ? "Employers are interviewing more newcomers. "
+        ? "Employers are interviewing more newcomers."
         : market.level < 0
-          ? "Open roles face tougher competition. "
-          : "Hiring follows the usual requirements. ") +
-      personal(s) +
+          ? "Open roles face tougher competition."
+          : "Hiring follows the usual requirements.") +
+      (personal(s) && " " + personal(s)) +
       (done
         ? " You’ve already taken part this year."
         : " Choose one local opportunity a year for 20 energy."),

@@ -4,6 +4,25 @@ Read [HANDOFF.md](HANDOFF.md) once at the start of a chat. Check `git status -sb
 
 Prefer normal local Git commands. Request elevated approval when the sandbox blocks Git writes. If local Git remains unavailable, use the GitHub connector as a fallback for authorised operations and follow the [read-only Git procedure](docs/development.md#read-only-git). Verify local HEAD, the index and working files against GitHub main after syncing.
 
+## Who works on what
+
+Two people work on this game, often with their own agents. Before choosing a task, find out which one you are helping. The owner is `ktr6789` on GitHub. If it isn't clear, ask.
+
+| Area | Who | Main files |
+| --- | --- | --- |
+| Careers, study, business, money, housing, relationships and family | Owner | `src/careers.ts`, `src/speciality.ts`, `src/university.ts`, `src/business.ts`, `src/property.ts`, `src/rentals.ts`, `src/invest.ts`, `src/relationships/` |
+| Sport, music, books, film, social media, holidays and pets | Contributor | `src/basketball.ts`, `src/football.ts`, `src/running.ts`, `src/music.ts`, `src/books.ts`, `src/film.ts`, `src/social.ts`, `src/holidays.ts`, `src/pets.ts` |
+| Shared code | Either, with small edits | `src/life.ts`, `src/main.tsx`, `src/save.ts`, `src/story.ts` |
+| Everything else | Agree first | Health, justice, politics, news, school and new systems |
+
+- Stay in your person's area, even when the roadmap or handoff suggests work elsewhere. If a task needs the other area, stop and ask your person to agree it with the other one.
+- In shared files, only add the lines that connect your feature. Leave reformatting and restructuring for a separate agreed change.
+- **Contributors:** fetch, then branch from the latest `origin/main` as `contributor/<feature>`. Run `npm run check`, push the branch and open a pull request to `main`. Never push to `main` or merge your own pull request. Merging publishes the game, so the owner does it.
+- Check open pull requests before starting so nobody builds the same thing twice. Merge the latest `main` into your branch before asking for review.
+- Contributors leave `HANDOFF.md` alone and put their summary in the pull request. The owner's agent updates the handoff after merging.
+
+The owner can change this split by editing the table.
+
 ## Efficient development (D134)
 
 Work solo unless the owner asks for delegation. Follow D135 by prioritising playable systems and connections across the current milestone. Group related work into one testable release. Respect narrow requests.

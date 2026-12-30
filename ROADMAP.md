@@ -15,7 +15,7 @@
 
 ## Proposed M1 scope
 
-**Already playable.** Primary and high school include five core decisions, optional high school programmes, a class project, subject choices and grade-based scholarships. The fair can lead to paid work at 25, mentoring at 48 and a callback at 70. A new life can use a chosen name and a random seed. From 24, a rotating job board offers interviews in radio, boatbuilding, tutoring and hospitality. Relevant projects and contacts matter. Sharing credit at work opens mentoring, which helps with promotions and provides a job reference. Players can negotiate hours or a signing bonus. Across nine careers, earned promotions increase pay and unlock twenty-five role-specific assignments. Part-time university offers nursing and urban planning degrees, tuition loans and graduate jobs. Part-time college from 24 enables career changes, including a new education route. Later years support optional skips, grouped savings, home support, wills and letters. Workplace closures can lead to a transfer, redundancy and reapplication. A rent shortfall pauses time for temporary housing, a move or arrears. Fresh starts begin in Sydney with one or two parents. Adult children can take over in their parent’s city after the life story. New lives can have an older sibling, a twin or a younger sibling.
+**Already playable.** Primary and high school include five core decisions, optional high school programmes, a class project, subject choices and grade-based scholarships. The fair can lead to paid work at 25, mentoring at 48 and a callback at 70. A new life can use a chosen name and a random seed. From 24, a rotating job board offers interviews in radio, boatbuilding, tutoring and hospitality. Relevant projects and contacts matter. Sharing credit at work opens mentoring, which helps with promotions and provides a job reference. Players can negotiate hours or a signing bonus. Across ten careers, earned promotions increase pay and unlock twenty-eight role-specific assignments. Part-time university offers nursing, urban planning and law degrees, a community legal clinic, tuition loans and graduate jobs. Part-time college from 24 enables career changes, including a new education route. Later years support optional skips, grouped savings, home support, wills and letters. Workplace closures can lead to a transfer, redundancy and reapplication. A rent shortfall pauses time for temporary housing, a move or arrears. Fresh starts begin in Sydney with one or two parents. Adult children can take over in their parent’s city after the life story. New lives can have an older sibling, a twin or a younger sibling.
 
 **First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. From six to seventeen, family resources cover pocket money, extra lessons and graduation deposits. A free library circle gives the same academic benefit for more energy. Early play builds family bonds and carries into the first playground meeting. Childhood includes family permission, pocket money, advice, secrets and apologies. At 38 a parent asks for help recording family stories. A promise brings a deadline at 40 and can change trust and later memories. Partners can raise two children and agree on care separately after separation. Either adult child can continue with their sibling in People. Adults can help ageing parents, share errands with a sibling, and keep or donate an inheritance. Child expenses affect housing choices. The game is available on GitHub Pages.
 
@@ -43,20 +43,20 @@ Players can start an offline challenge branch for a scholarship, a duo performan
 
 Players can keep named checkpoints and explore independent autosaving branches offline. The active life can be backed up separately. Sandbox copies support cash, stat and promotion changes.
 
-Friends and adult children can ask for help a year in advance. The inbox tracks independent deadlines, alternatives and consequences.
+Friends and adult children can ask for help a year in advance. The inbox tracks independent deadlines, alternatives and consequences. In your thirties a trusted school friend marries. The invitation can lead to a speech about your shared history and becoming a godparent.
 
 ## First M3 systems
 
 Two banks offer savings targets, interest, automatic transfers and emergency loans. Deposits cover living shortfalls and estates settle bank debt before inheritance.
 
-From 24, players can buy a fixed-price flat, pay down a mortgage, sell or return to renting. Rental studios use regional prices and support multiple tenants, renovations, repairs, delegated management and sale. Inspections and auctions remain planned. Assets also tracks net worth, monthly market prices, a broad fund and employer shares that can drop when the workplace closes.
+From 24, players can buy a fixed-price flat, pay down a mortgage, sell or return to renting. Rental studios use regional prices and support multiple tenants, renovations, repairs, delegated management and sale. An optional inspection can uncover a balcony leak and let the buyer negotiate a repair credit. Rental studios also come up at auction once a year, with a spending limit and a kitchen to repair. Assets also tracks net worth, monthly market prices, a broad fund and employer shares that can drop when the workplace closes.
 
 Local news rotates regional hiring conditions, event shifts, volunteering and cleaning contracts. Relocation between Sydney and Newcastle now changes pay, rent, family life and business demand. Players can visit Wellington, move overseas, qualify for dual citizenship and return to Sydney. A licence unlocks a car or van with financing, servicing, resale and paid delivery routes.
 
 ## Proposed business sequence within and beyond M3
 
 1. Playable in Work. Tideway Cleaning covers hiring, pricing, unpaid invoices, payroll, closure and recovery after losing a client.
-2. A funding gap can lead to outside investment, delegation, a rescue that transfers control, dividends and selling a stake. Products, competitors and co-founders remain planned.
+2. A funding gap can lead to outside investment, delegation, a rescue that transfers control, dividends and selling a stake. Bristle Bay competes for a three-site cleaning contract. Products and co-founders remain planned.
 3. Extend to franchises, acquisitions, international groups and listings. Check phone performance as staff and subsidiaries grow. Keep the flagship ambition separate from M1.
 
 ## First M4 systems
@@ -76,7 +76,7 @@ The community fundraiser offers an honest route, a confirmed theft and delayed d
 ## Proposed sports sequence within and beyond M4
 
 1. Playable in Activities. A local six-match season covers contracts, training, selection, injuries and career totals. Tests compare balanced match choices with a season skip.
-2. Local results unlock a tougher National League with transfers, renewals and a return to local play. Interactive moments, rivalries and international competition remain planned. Measure phone performance and save growth before expanding coverage.
+2. Local results unlock a tougher National League with transfers, renewals and a return to local play. Both leagues end with a derby. Selected players choose where to shoot in the 89th minute, and Life story remembers each rivalry. International competition remains planned. Measure phone performance and save growth before expanding coverage.
 3. Basketball now offers a 3x3 knockout cup with junior grants, adult prizes and a Coast Tour. The same rules resolve manual and simulated possessions.
 4. Extend towards [the full sporting design](GAME_DESIGN.md) with more leagues, coaching, ownership, optional 2D presentation and other sports. Verify that switching clubs preserves history. No 3D work is planned.
 
@@ -84,7 +84,7 @@ The community fundraiser offers an honest route, a confirmed theft and delayed d
 
 The agreed direction for a substantial release is roughly 100 occupations including 10-15 deeply developed paths. Eventually aim for 300-500 occupations, counting junior and senior roles together. These targets do not expand M1. See [career decisions D55-D58](DECISIONS.md).
 
-**Proposed order.** Deepen technology and trades first using the prototype jobs, then education, medicine, law and finance. Expand other fields alongside them. Defer custom occupations until freelance pricing and demand work.
+The prototype now offers two optional specialities each for technology and trades after the first promotion. **Proposed order.** Continue deepening these jobs first, then education, medicine, law and finance. Expand other fields alongside them. Defer custom occupations until freelance pricing and demand work.
 
 **Scope after round 6E.** Keep M1 unchanged. For later supporting careers, start with the shared employment rules and distinctive events. For public service, retain ranks, postings, family decisions and consequences. Leave out standalone training games, detailed military operations, live dispatch queues and full staffing simulations for every agency. Revisit individual additions if they create worthwhile decisions and measured costs are acceptable.
 

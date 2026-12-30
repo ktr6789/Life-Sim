@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { act, start } from "../src/life";
+import { exportBackup } from "../src/save";
+import { at24 } from "./at24";
 test("resume a 3x3 semi-final offline and collect the city prize", async ({
   page,
   context,
@@ -40,4 +43,41 @@ test("resume a 3x3 semi-final offline and collect the city prize", async ({
   await expect(dialog).toContainText("Prize money $300");
   await click("Back to life", "Activities", "Local news");
   await expect(dialog).toContainText("3x3 basketball final");
+});
+
+test("resume a junior coaching decision offline at 320px", async ({
+  page,
+  context,
+}) => {
+  const { click, button } = await at24(page, context);
+  const s = act(start(42, "Jo", 18), "food");
+  const player = [
+    "basketball",
+    "hoop:open",
+    "hoop:simulate",
+    "hoop:back",
+  ].reduce((life, id) => act(life, id), s);
+  player.age = 30;
+  player.energy = 15;
+  await click("Settings", "Backups");
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "coach.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(player)),
+  });
+  await click("Replace and restore");
+  await expect(button(/Jo 30 /)).toBeVisible();
+  await click("Activities", "3x3 basketball", /Coach a junior team/);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveAccessibleName("Junior 3x3");
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Decide").press("Enter");
+  await expect(button("Close")).toBeFocused();
+  await expect(dialog).toContainText("65%");
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button("Play to win").press("Enter");
+  await expect(dialog).toContainText("Junior seasons coached 1");
 });

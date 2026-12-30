@@ -1,3 +1,4 @@
+import { rivalStory } from "./business";
 import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
 import { introductionStory, coParent } from "./relationships/connections";
@@ -5,8 +6,10 @@ import { contacts, known, city, parentLabel } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
+import { specialityStories } from "./speciality";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
+import { clinicStory } from "./clinic";
 import { degreeStory } from "./university";
 import { classStory } from "./secondary";
 import { children } from "./relationships/parenting";
@@ -66,6 +69,8 @@ export function storyDetails(life: Life) {
     );
   const record = caseStory(life);
   work.push(...degreeStory(life));
+  const clinic = clinicStory(life);
+  if (clinic) work.push(clinic);
   if (life.rentals)
     work.push(
       "You bought " +
@@ -128,7 +133,7 @@ export function storyDetails(life: Life) {
       "You stayed in temporary accommodation while you got back on your feet.",
     );
   if (weekend) work.push(weekend);
-  work.push(...assignmentStories(life));
+  work.push(...assignmentStories(life), ...specialityStories(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +
@@ -146,6 +151,8 @@ export function storyDetails(life: Life) {
           ? "Rowan ran the business."
           : "You stayed in charge."),
     );
+  const renewal = rivalStory(life);
+  if (renewal) work.push(renewal);
   if (life.memories.includes("firm:sold"))
     work.push("You sold your stake in Tideway to Rowan.");
   if (life.memories.includes("firm:closed"))

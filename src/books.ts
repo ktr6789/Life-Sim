@@ -163,7 +163,7 @@ export function bookPlan(s: Life): Choice {
   }
   return {
     title: "Book publishing",
-    text: text + bookStory(s),
+    text: [text.trim(), bookStory(s)].filter(Boolean).join(" "),
     options: { ...options, ...back },
   };
 }

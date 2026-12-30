@@ -1,6 +1,101 @@
 import { it, expect } from "vitest";
 import { act, actions, start, type Life } from "../src/life";
 import { storySnapshot } from "../src/story";
+import { exportBackup, readBackup } from "../src/save";
+
+async function resume(s: Life) {
+  return readBackup(new File([await exportBackup(s)], "football.json"));
+}
+function afterFive(s: Life) {
+  for (let i = 0; i < 5; i++) s = play(s, "next");
+  return s;
+}
+it("resumes the same derby chance and settles the winner, table and bonus once", async () => {
+  const s = afterFive(play(sign(13, "bonus"), "train"));
+  expect(s.choice?.text).toContain("keeper hugs the near post");
+  expect(s.choice?.options["kick:next"]).toContain("far post");
+  const saved = await resume(s);
+  const win = play(saved, "next");
+  const draw = play(saved, "switch");
+  expect(play(s, "finish")).toEqual(win);
+  expect(play(s, "switch")).toEqual(draw);
+  expect(win.football!.matches[5]).toContain("Rivergate · 2–1");
+  expect(draw.football!.matches[5]).toContain("Rivergate · 1–1");
+  expect(win.cash - draw.cash).toBe(400);
+  expect(win.football!.seasonGoals - draw.football!.seasonGoals).toBe(1);
+  const [us, a, b, them] = draw.football!.table!;
+  expect(win.football!.table).toEqual([
+    {
+      points: us.points + 2,
+      difference: us.difference + 1,
+      goals: us.goals + 1,
+    },
+    a,
+    b,
+    { ...them, points: them.points - 1, difference: them.difference - 1 },
+  ]);
+  expect(act(win, "kick:switch")).toBe(win);
+  expect(await resume(win)).toEqual(win);
+  win.football!.derbies!.coast.wins++;
+  await expect(resume(win)).rejects.toThrow();
+});
+it("can beat the balanced shot by switching posts", () => {
+  const s = afterFive(sign(38));
+  expect(s.choice?.text).toContain("keeper hugs the near post");
+  expect(s.choice?.options["kick:switch"]).toContain("far post");
+  expect(play(s, "finish").football!.derbies!.coast.draws).toBe(1);
+  expect(play(s, "switch").football!.derbies!.coast.wins).toBe(1);
+});
+it("finishes a legacy contract from mid-season with the original draws", async () => {
+  const s = play(play(sign(42), "train"), "next");
+  delete s.football!.derbies;
+  const restored = await resume(s);
+  const final = play(restored, "finish");
+  expect(final.football).toMatchObject({
+    points: 10,
+    played: 6,
+    goals: 0,
+    earnings: 900,
+    matches: [
+      "Glass Bay · 0–1. You played.",
+      "Bell Yard · 1–1. You played.",
+      "Rivergate · 0–3. You played.",
+      "Glass Bay · 1–0. You played.",
+      "Bell Yard · 2–1. You played.",
+      "Rivergate · 2–1. You played.",
+    ],
+  });
+  expect(final.football?.derbies).toBeUndefined();
+  expect(await resume(final)).toEqual(final);
+});
+it("lets substitutes and injured players watch the derby", () => {
+  const sub = afterFive(sign(999));
+  let hurt = sign(5);
+  for (let i = 0; i < 4; i++) hurt = play(hurt, "next");
+  hurt = play(hurt, "press");
+  expect(hurt.football?.injured).toBe(true);
+  for (const s of [sub, hurt]) {
+    expect(s.choice?.options["kick:switch"]).toBeUndefined();
+    const done = play(s, "next");
+    expect(done).toEqual(play(s, "finish"));
+    expect(done.cash).toBe(s.cash);
+    expect(storySnapshot(done).text).toContain("Rivergate derby");
+  }
+});
+it("remembers three local derbies and keeps national results separate", async () => {
+  let s = play(play(sign(1), "train"), "finish");
+  const pro = play(act(act(play(s, "back"), "age"), "football"), "transfer");
+  const end = play(pro, "finish");
+  expect(storySnapshot(end).text).toContain("Cape United derby");
+  expect(storySnapshot(end).text).toContain("Rivergate derby");
+  for (let i = 0; i < 2; i++) {
+    const next = play(s, "back");
+    next.age++;
+    next.energy = 100;
+    s = play(play(act(next, "football"), "fee"), "finish");
+  }
+  expect(storySnapshot(await resume(s)).text).toContain("swap shirts");
+});
 function sign(seed: number, deal = "fee") {
   const s = act(start(seed, "Jo", 18), "food");
   const offer = act(s, "football");

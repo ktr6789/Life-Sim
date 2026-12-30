@@ -1,6 +1,6 @@
 # Years Between handoff
 
-**30 December 2026 · M0 playable prototype**
+**31 December 2026 · M0 playable prototype**
 
 ## Resume
 
@@ -10,9 +10,36 @@ Keep gameplay free, text-led, second-person and lightweight. Each life should st
 
 ## Current state and next task
 
-The latest checkpoint adds **Activities → 3x3 basketball** from age 12. Practice builds fitness and trust. Junior winners get one study grant at 18. Adults can enter city cups and qualify for the Coast Tour. News, recognition and Life story reflect results. [Simulation](src/basketball.ts) · [Focused tests](tests/basketball.test.ts) · [Offline test](e2e/basketball.pw.ts) · [Manual route](docs/playtests.md)
+**Rounds 1 to 5 were merged to `main` at the owner's request and still need the owner's playtest.** Claude and Astra built two small features per round on `agents/rN-claude` and `agents/rN-astra`, combined on `agents/next`. The loop has stopped. Merging to `main` publishes the game, so get the owner's approval each time.
 
-**Proposed next task, pending owner direction.** Explore a legal career linking part-time study, paid work and community cases. No law degree or legal career has been implemented. Check the latest branch before starting. Begin with [university](src/university.ts), [careers](src/careers.ts) and [career design](docs/design/careers.md). Keep the existing tuition, admissions, promotion and career-change rules shared where they apply. The [roadmap](ROADMAP.md) separates playable features from future scope.
+Round 1 adds two features.
+
+- **Law.** A third part-time degree leads to a four-rank legal career. From the first study year, **Activities → Community legal clinic** offers one unpaid case a year. Players choose a certain settlement or a hearing with its odds shown. A student case takes $600 off the next law study year. [Clinic](src/clinic.ts) · [University](src/university.ts) · [Tests](tests/law.test.ts)
+- **Junior 3x3 coaching.** From 30, anyone who has entered a cup can coach once a year, including in retirement. Teenage children can join. [Simulation](src/basketball.ts) · [Tests](tests/basketball.test.ts)
+
+Round 2 adds two more.
+
+- **Family news.** Quiet-year skips stop when a parent asks for help and when a parent dies. The main screen links straight to the choice. [Rule](src/relationships/parentCare.ts) · [Tests](tests/parentCare.test.ts)
+- **Building inspection.** Before buying the flat, $400 reveals whether the balcony leaks. A credit covers the repair. Buying without a report risks one $4,800 bill. Existing owners never receive it. [Property](src/property.ts) · [Tests](tests/property.test.ts)
+
+Round 3 adds two more.
+
+- **Studio auctions.** Once a year, set a limit for a rental studio that needs repairs. The crowd hints at the strongest bid. [Rentals](src/rentals.ts) · [Tests](tests/rentals.test.ts)
+- **Football derby.** The sixth match is a derby. Selected players choose a side to shoot for in the 89th minute. Life story keeps the record. [Football](src/football.ts) · [Tests](tests/football.test.ts)
+
+Round 4 adds two more.
+
+- **A friend's wedding.** The school friend marries in their thirties and invites a trusted player through the inbox. Speeches use shared history. Guests can become a godparent. [Wedding](src/relationships/friendWedding.ts) · [Tests](tests/friendWedding.test.ts)
+- **A rival cleaner.** After two trading years, Bristle Bay bids once for one of Tideway's contracts. Pay for a service visit or hold steady. [Business](src/business.ts) · [Tests](tests/business.test.ts)
+
+Round 5 adds a feature and a set of fixes.
+
+- **Career specialities.** From the second rank, technology and trades workers can choose one speciality and complete one job for skills and mood. [Speciality](src/speciality.ts) · [Tests](tests/speciality.test.ts)
+- **Energy stays above zero.** Birthday options that cost more energy than the player has are hidden with a reason. Invitations that can wait return another year. Random lives exposed the bug. [Helper](src/relationships/shared.ts) · [Tests](tests/tiredChoices.test.ts)
+
+**Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
+
+**Suggested next.** Start with the owner's playtest notes from [PR 1](https://github.com/ktr6789/Life-Sim/pull/1). Then add a second job to each speciality or give education careers the same choice, following the [career order](ROADMAP.md).
 
 ## Where to look
 

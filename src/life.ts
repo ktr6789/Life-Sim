@@ -220,7 +220,13 @@ import {
 } from "./property";
 import { parliamentYear, pendingVote, type Parliament } from "./parliament";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
+import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
+import {
+  specialityAction,
+  specialityOffer,
+  type Speciality,
+} from "./speciality";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
 import {
@@ -236,7 +242,11 @@ import {
   applyForRole,
   reference,
 } from "./jobs";
-import { arrangements, arrange } from "./relationships/parentCare";
+import {
+  arrangements,
+  arrange,
+  familyNotice,
+} from "./relationships/parentCare";
 import { bulletin, respondToNews } from "./news";
 import { type Challenge, checkRun } from "./challenges";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
@@ -311,6 +321,7 @@ export type Life = {
   pets?: Pet[];
   business?: Business;
   mortgage?: number;
+  inspection?: "sound" | "leak" | "credit" | "pending";
   rentals?: Rentals;
   portfolio?: Portfolio;
   basketball?: Basketball;
@@ -331,6 +342,7 @@ export type Life = {
   workload?: Workload;
   wellness?: Wellness;
   course?: Course;
+  specialities?: Speciality[];
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -1041,6 +1053,7 @@ function applyAction(prev: Life, id: string): Life {
       canSkipYears(s) &&
       !anniversary(s) &&
       !childMilestone(s) &&
+      !familyNotice(s) &&
       !petLoss(s)
     );
     return s;
@@ -1083,13 +1096,14 @@ function applyAction(prev: Life, id: string): Life {
       return perform(s, id, prev.choice.musicPage) ? s : prev;
     if (id.startsWith("civic:"))
       return civicAction(s, id, prev.choice.campaign) ? s : prev;
+    if (id.startsWith("clinic:")) return runClinic(s, id) ? s : prev;
     if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
     if (id.startsWith("city:"))
       return changeCity(s, id, otherExpenses(s)) ? s : prev;
     if (id.startsWith("trade:")) return trade(s, id) ? s : prev;
     if (id.startsWith("unit:"))
-      return changeProperty(s, id, otherExpenses(s)) ? s : prev;
+      return changeProperty(s, id, otherExpenses(s), prev.choice) ? s : prev;
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
     if (id.startsWith("adopt:")) return finishAdoption(s, id) ? s : prev;
@@ -1157,6 +1171,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
     if (id.startsWith("team:")) return finishTeam(s, id) ? s : prev;
+    if (id.startsWith("special:")) return specialityAction(s, id) ? s : prev;
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
@@ -1473,6 +1488,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = id === "university" ? degreePlan(s) : debtPlan(s);
       return s;
     }
+    if (id === "clinic") {
+      s.choice = clinicPlan(s);
+      return s;
+    }
     if (id === "news") {
       s.choice = bulletin(s);
       return s;
@@ -1605,6 +1624,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "team") {
       s.choice = teamPlan(s);
+      return s;
+    }
+    if (id === "speciality") {
+      s.choice = specialityOffer(s);
       return s;
     }
     if (id === "assignment") {
@@ -1751,6 +1774,11 @@ export function actions(s: Life) {
   const course = studyOption(s);
   if (course) options.retrain = course;
   if (canBrowse(s)) options.jobs = "Local job board";
+  const speciality = specialityOffer(s);
+  if (speciality)
+    options.speciality =
+      speciality.title +
+      (speciality.options["special:finish"] ? " · Specialist job" : " · free");
   if (hasTeam(s)) options.team = "Workplace team";
   if (canSchedule(s)) options.hours = "Weekly hours";
   const university = universityOption(s);
@@ -1760,6 +1788,7 @@ export function actions(s: Life) {
   if (s.age >= 18) options.news = "Local news";
   if (s.age >= 18) options.mind = "Emotional wellbeing";
   if (s.age >= 18) options.health = "Health and routines";
+  if (canVisitClinic(s)) options.clinic = "Community legal clinic";
   if (rebuilding(s)) options.rebuild = "Rebuilding after court";
   if (caseAvailable(s))
     options.incident = s.incident

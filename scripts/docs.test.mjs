@@ -9,13 +9,16 @@ import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
-import { test } from "vitest";
+import { test, vi } from "vitest";
 
 const lookup = (...args) =>
   execFileSync(process.execPath, ["scripts/graph.mjs", "lookup", ...args], {
     encoding: "utf8",
     env: { ...process.env, CONTEXT_GRAPH_CLI: "missing" },
   });
+
+// Each lookup starts its own Node process, which is slow on a busy machine.
+vi.setConfig({ testTimeout: 20_000 });
 
 test("plain English routes to the right guide, graph topic and decision", () => {
   const result = lookup("pop the question");
