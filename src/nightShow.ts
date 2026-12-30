@@ -1,3 +1,4 @@
+import { leftOut } from "./storyMix";
 import type { Choice, Life } from "./life";
 import { clamp, spendEnergy, withinEnergy } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
@@ -153,6 +154,7 @@ function letter(n: NightShow) {
 }
 
 export function nightShowOffer(s: Life): Choice | null {
+  if (leftOut(s, "nightShow")) return null;
   if (!producer(s) || !canSchedule(s)) return null;
   const n = s.nightShow;
   if (

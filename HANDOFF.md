@@ -53,7 +53,7 @@ The next batch adds three more.
 - **A sibling's big plan.** In your thirties or early forties a close sibling asks for help with a risky idea. Loans can go bad and be forgiven. [Sibling plan](src/relationships/siblingLeap.ts) · [Tests](tests/siblingLeap.test.ts)
 - **A partner's job offer.** A partner can be offered a job far away. With low trust they go even if asked to stay. [Job offer](src/relationships/partnerOffer.ts) · [Tests](tests/partnerOffer.test.ts)
 
-The latest batch adds seven. Claude subagents built three of them on temporary branches.
+The next batch adds seven.
 
 - **A teenager’s choice.** At 15 each child asks about leaving the choir or relay team. Your answer returns at 17 and 21. [Teenager](src/relationships/teenager.ts) · [Tests](tests/teenager.test.ts)
 - **Dishes from your life.** Promoted café workers add one dish a year, including family recipes and the school fair toastie. The third earns a booklet and $500. [Menu](src/menu.ts) · [Tests](tests/menu.test.ts)
@@ -63,9 +63,17 @@ The latest batch adds seven. Claude subagents built three of them on temporary b
 - **The sofa on Quill Street.** Senior planners decide what happens to a sofa on council land. [Planning](src/planning.ts) · [Tests](tests/planning.test.ts)
 - **Magda’s cuckoo clock.** A neighbour appears after two years in one home and remembers your answer. Any new code that moves the player must call `changeHome`. [Neighbours](src/neighbours.ts) · [Tests](tests/neighbours.test.ts)
 
+The latest batch gives each life its own mix of stories and adds four more.
+
+- **A different mix each life.** New lives and heirs leave out some optional stories, chosen from the seed and saved at the start. Stories the last life left out become more likely. Saves without a list and challenge runs keep every story. New optional stories need an entry and a `leftOut` check (D137). [Story mix](src/storyMix.ts) · [Tests](tests/storyMix.test.ts)
+- **The spare label.** Engineers look after an old lost-property program for a ferry wharf. [Old program](src/oldProgram.ts) · [Tests](tests/oldProgram.test.ts)
+- **Seven days aboard Patience.** Solicitors help two relatives share a houseboat. [Law story](src/lawStory.ts) · [Tests](tests/lawStory.test.ts)
+- **A school reunion.** From 43 to 50 the school friend writes, and the evening recalls what you did at school. [Reunion](src/relationships/reunion.ts) · [Tests](tests/reunion.test.ts)
+- **The two o’clock slot.** Radio producers take an overnight show with one loyal listener. [Night show](src/nightShow.ts) · [Tests](tests/nightShow.test.ts)
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
-**Suggested next.** Start with any playtest notes from the owner. Astra is building a technology story about an old program nobody dares switch off. After that, consider a longer law story, more Tideway products and wider social circles from the [roadmap](ROADMAP.md).
+**Suggested next.** Start with any playtest notes from the owner. Add a pool of rare moments that most lives never see, following [how stories carry forward](docs/design/stories.md). Then consider event frequency settings, more Tideway products and wider social circles from the [roadmap](ROADMAP.md). Tune `storyOdds` from the owner’s playtest.
 
 ## Where to look
 
