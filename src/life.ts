@@ -234,6 +234,12 @@ import {
   specialityOffer,
   type Speciality,
 } from "./speciality";
+import {
+  festivalAction,
+  festivalOffer,
+  festivalYear,
+  type Festival,
+} from "./finance";
 import { classroomAction, classroomOffer, type Classroom } from "./classroom";
 import { patientAction, patientOffer, type Patient } from "./patient";
 import { assignmentOffer, finishAssignment } from "./assignments";
@@ -351,6 +357,7 @@ export type Life = {
   workload?: Workload;
   wellness?: Wellness;
   course?: Course;
+  festival?: Festival;
   classroom?: Classroom;
   patient?: Patient;
   specialities?: Speciality[];
@@ -874,6 +881,7 @@ function advance(s: Life, housingConfirmed = false) {
     ];
     note(s, lines[(s.age + s.seed) % lines.length]);
   }
+  festivalYear(s);
   if (s.age > retirementAge) mentorReply(s);
   familyBirthday(s);
   inboxFollowUp(s);
@@ -1185,6 +1193,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
     if (id.startsWith("team:")) return finishTeam(s, id) ? s : prev;
+    if (id.startsWith("festival:")) return festivalAction(s, id) ? s : prev;
     if (id.startsWith("lesson:")) return classroomAction(s, id) ? s : prev;
     if (id.startsWith("patient:")) return patientAction(s, id) ? s : prev;
     if (id.startsWith("special:")) return specialityAction(s, id) ? s : prev;
@@ -1646,6 +1655,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "festival") {
+      s.choice = festivalOffer(s);
+      return s;
+    }
     if (id === "classroom") {
       s.choice = classroomOffer(s);
       return s;
@@ -1807,6 +1820,8 @@ export function actions(s: Life) {
   const course = studyOption(s);
   if (course) options.retrain = course;
   if (canBrowse(s)) options.jobs = "Local job board";
+  const festival = festivalOffer(s);
+  if (festival) options.festival = festival.title;
   const classroom = classroomOffer(s);
   if (classroom) options.classroom = classroom.title;
   const patient = patientOffer(s);

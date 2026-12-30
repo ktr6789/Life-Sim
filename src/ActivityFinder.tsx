@@ -83,7 +83,7 @@ const keywords: Record<string, string> = {
   practice: "training skills",
   team: "workplace colleagues mentors coworkers supervisor reference",
   jobs: "hiring application employment interviews vacancies bonus",
-  retrain: "college career change",
+  retrain: "college career change finance budget analyst",
   university: "nursing urban planning law lawyer degree tuition loan",
   bank: "savings account deposit interest loan borrowing",
   invest: "fund company shares portfolio",

@@ -41,6 +41,7 @@ import {
   start,
   type Life,
 } from "./life";
+import { festivalSummary } from "./finance";
 import { classroomSummary } from "./classroom";
 import { patientSummary } from "./patient";
 import { specialitySummary } from "./speciality";
@@ -427,6 +428,7 @@ function App() {
             id === "trip" ||
             id === "groupDinner" ||
             id === "team" ||
+            id === "festival" ||
             id === "classroom" ||
             id === "patient" ||
             id === "speciality" ||
@@ -507,6 +509,7 @@ function App() {
     notify("");
     open("");
   }
+  const festival = festivalSummary(s);
   const classroom = classroomSummary(s);
   const patient = patientSummary(s);
   const speciality = specialitySummary(s);
@@ -1108,6 +1111,7 @@ function App() {
                 {money(income(s))} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {festival && <p>{festival}</p>}
               {classroom && <p>{classroom}</p>}
               {patient && <p>{patient}</p>}
               {speciality && <p>{speciality}</p>}
@@ -1116,6 +1120,7 @@ function App() {
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "festival",
                   "classroom",
                   "patient",
                   "speciality",
