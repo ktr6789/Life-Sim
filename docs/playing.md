@@ -30,6 +30,8 @@ From 13, open **Activities → Social media**. Send a private photo to your frie
 
 At 18, open **Activities → Music career**. Record alone or with a trusted friend for 20 energy. Release one single per year for another 20. Pay $600 to keep the master and earn royalties for five birthdays, or take a $1,500 Pocket Sky advance and double your initial audience. The label owns that master. Your 30% share repays the advance from that single before you receive more cash. Duos split costs and earnings equally. Play locally or tour once a year. After two consecutive duo tours your friend takes a year off.
 
+Every four singles can become an album for 40 energy. Raw takes cost $1,000 and win more fans. Strings cost $800 more and improve the sound and your chance of an award. Pocket Sky charges $200 for each recording it owns. Album sales arrive next birthday.
+
 From 18, open **Activities → Book publishing**. Draft a mystery, fantasy or memoir for 40 energy. A memoir draws on a public journal entry from a previous year. Spend 20 energy to revise once for higher sales and 20 to publish. Each title can be published once, with one release per year.
 
 Self-publishing costs $600 and pays $5 a copy next birthday. Orchard Press pays $900 now for print rights and $2 a copy next birthday. Either lets you adapt the book in **Short films**. Selling all rights pays $2,200 immediately and rules out royalties and adaptations. Sales appear in Life story.

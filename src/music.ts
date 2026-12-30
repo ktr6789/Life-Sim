@@ -9,7 +9,17 @@ type Release = Demo & {
   debut: number;
   listeners: number;
 };
+type Album = {
+  title: string;
+  age: number;
+  quality: number;
+  award: boolean;
+  // Sales owed on the next birthday.
+  due: number;
+};
 export type Music = {
+  // Album n collects the nth group of four singles in release order.
+  albums?: Album[];
   demo?: Demo;
   catalogue: Release[];
   shows: number;
@@ -27,6 +37,28 @@ function validDemo(d: Demo) {
     Number.isInteger(d.quality) &&
     d.quality >= 0 &&
     d.quality <= 100
+  );
+}
+const tracks = 4;
+function validAlbums(s: Life, m: Music) {
+  return (
+    m.albums === undefined ||
+    (Array.isArray(m.albums) &&
+      m.albums.length * tracks <= m.catalogue.length &&
+      m.albums.every(
+        (a, i) =>
+          !!a &&
+          typeof a.title === "string" &&
+          typeof a.award === "boolean" &&
+          Number.isInteger(a.age) &&
+          a.age >= m.catalogue[(i + 1) * tracks - 1].age &&
+          a.age <= s.age &&
+          Number.isInteger(a.quality) &&
+          a.quality >= 0 &&
+          a.quality <= 100 &&
+          Number.isSafeInteger(a.due) &&
+          a.due >= 0,
+      ))
   );
 }
 export function validMusic(s: Life) {
@@ -58,7 +90,8 @@ export function validMusic(s: Life) {
           r.balance <= 1500 &&
           r.debut >= 1 &&
           r.debut <= 100,
-      ))
+      ) &&
+      validAlbums(s, m))
   );
 }
 function title(s: Life) {
@@ -124,6 +157,73 @@ function recordLine(s: Life, r: Release) {
     "."
   );
 }
+const pressing = 1000,
+  orchestra = 800,
+  licence = 200,
+  stringsGain = 15;
+const awardChance = (quality: number) => Math.max(0, quality - 50);
+function nextAlbum(m: Music) {
+  const from = (m.albums?.length ?? 0) * tracks;
+  const songs = m.catalogue.slice(from, from + tracks);
+  if (songs.length < tracks) return { ready: false as const, songs };
+  const best = songs.reduce((a, b) => (b.quality > a.quality ? b : a));
+  const quality = Math.floor(
+    songs.reduce((sum, r) => sum + r.quality, 0) / tracks,
+  );
+  const licensed = songs.filter((r) => r.label).length;
+  return {
+    ready: true as const,
+    songs,
+    licensed,
+    title: best.title + " and Other Songs",
+    quality,
+    polished: clamp(quality + stringsGain),
+    cost: pressing + licensed * licence,
+  };
+}
+function albumText(m: Music) {
+  const album = nextAlbum(m);
+  if (!album.ready)
+    return `Your next album has ${album.songs.length} of ${tracks} singles. `;
+  return (
+    `Four singles are ready for an album. Raw takes win more fans and lift your mood. Strings cost ${money(orchestra)} more and improve the sound. Your chance of the Soundings album award is ${awardChance(album.quality)}% raw or ${awardChance(album.polished)}% with strings. Sales arrive next birthday, with half the share on duo songs. ` +
+    (album.licensed
+      ? `Pocket Sky charges ${money(licence)} for each of the ${album.licensed} ${album.licensed === 1 ? "recording" : "recordings"} it owns. `
+      : "")
+  );
+}
+function pressAlbum(s: Life, m: Music, strings: boolean) {
+  const album = nextAlbum(m);
+  if (!album.ready) return;
+  const quality = strings ? album.polished : album.quality;
+  const cost = album.cost + (strings ? orchestra : 0);
+  const share =
+    album.songs.reduce((sum, r) => sum + (r.duo ? 0.5 : 1), 0) / tracks;
+  const due = Math.floor((quality * 40 + m.fans * 2) * share);
+  const award = (s.seed * 31 + s.age * 53) % 100 < awardChance(quality);
+  s.cash -= cost;
+  s.energy -= 40;
+  s.mood = clamp(s.mood + (strings ? 4 : 8));
+  m.costs += cost;
+  m.fans += (strings ? 200 : 400) + (award ? 1000 : 0);
+  (m.albums ??= []).push({
+    title: album.title,
+    age: s.age,
+    quality,
+    award,
+    due,
+  });
+  s.log.push({
+    age: s.age,
+    text:
+      `You released the album “${album.title}”. ` +
+      (strings
+        ? "The cellist asked to keep the sheet music."
+        : "You left in the kettle that clicks off during the last chorus.") +
+      (award ? " It won the Soundings album award." : "") +
+      ` Expect ${money(due)} in sales next year.`,
+  });
+}
 export function musicStory(s: Life) {
   const m = s.music;
   if (!m) return [];
@@ -136,6 +236,11 @@ export function musicStory(s: Life) {
       " · Costs " +
       money(m.costs) +
       ".",
+    ...(m.albums ?? []).map(
+      (a) =>
+        `Age ${a.age} · Album “${a.title}”` +
+        (a.award ? " · Soundings album award." : "."),
+    ),
     ...m.catalogue.map((r) => recordLine(s, r)),
   ];
 }
@@ -203,6 +308,18 @@ export function musicPlan(s: Life, page?: number): Choice {
           ? " needs a break until age " + m.breakUntil + ". "
           : " is open to recording together again. ");
     if (last) {
+      const album = nextAlbum(m);
+      text += albumText(m);
+      if (album.ready && s.energy >= 40) {
+        if (s.cash >= album.cost)
+          options["song:rough"] =
+            "Album with raw takes · " + money(album.cost) + " · 40 energy";
+        if (s.cash >= album.cost + orchestra)
+          options["song:strings"] =
+            "Album with strings · " +
+            money(album.cost + orchestra) +
+            " · 40 energy";
+      }
       const cost = split(liveDuo(s), 800);
       text +=
         "Latest single · “" +
@@ -255,6 +372,11 @@ export function perform(s: Life, id: string, page?: number) {
   const m = (s.music ??= newArtist());
   const note = (text: string) => s.log.push({ age: s.age, text });
   const friend = s.people.friend;
+  if (id === "song:rough" || id === "song:strings") {
+    pressAlbum(s, m, id === "song:strings");
+    s.choice = musicPlan(s);
+    return true;
+  }
   if (id === "song:solo" || id === "song:duo") {
     const duo = id === "song:duo";
     const reunion = duo && !!m.breakUntil;
@@ -365,6 +487,11 @@ export function musicYear(s: Life) {
     r.balance -= offset;
     r.paid += royalty - offset;
     total += royalty - offset;
+  }
+  for (const album of m.albums ?? []) {
+    if (album.age >= s.age) continue;
+    total += album.due;
+    album.due = 0;
   }
   if (total) {
     m.income += total;
