@@ -43,7 +43,7 @@ Players can start an offline challenge branch for a scholarship, a duo performan
 
 Players can keep named checkpoints and explore independent autosaving branches offline. The active life can be backed up separately. Sandbox copies support cash, stat and promotion changes.
 
-Friends and adult children can ask for help a year in advance. The inbox tracks independent deadlines, alternatives and consequences.
+Friends and adult children can ask for help a year in advance. The inbox tracks independent deadlines, alternatives and consequences. In your thirties a trusted school friend marries. The invitation can lead to a speech about your shared history and becoming a godparent.
 
 ## First M3 systems
 

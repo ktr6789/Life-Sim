@@ -10,6 +10,12 @@ import {
   promiseReply,
   promiseYear,
 } from "./promises";
+import {
+  weddingChoice,
+  weddingMail,
+  weddingReply,
+  weddingYear,
+} from "./friendWedding";
 
 function sender(s: Life) {
   const parents = familyParents(s);
@@ -19,7 +25,7 @@ function sender(s: Life) {
 export function inbox(s: Life) {
   const options: Record<string, string> = {};
   if (s.age < 18 || s.age >= s.end || s.choice) return options;
-  Object.assign(options, promiseMail(s));
+  Object.assign(options, promiseMail(s), weddingMail(s));
   function add(id: string, label: string) {
     if (!s.memories.includes(id) && !s.memories.includes(id + ":no"))
       options[id] = label;
@@ -42,7 +48,7 @@ export function inbox(s: Life) {
 export function readMessage(s: Life, id: string): Choice | null {
   const title = inbox(s)[id];
   if (!title) return null;
-  const promise = promiseChoice(s, id);
+  const promise = promiseChoice(s, id) ?? weddingChoice(s, id);
   if (promise) return promise;
   const friend = s.people.friend.name;
   let text: string;
@@ -86,6 +92,10 @@ export function reply(s: Life, id: string, answer: string) {
   if (!message || !Object.hasOwn(message.options, answer)) return false;
   if (promiseMail(s)[id]) {
     promiseReply(s, id, answer);
+    return true;
+  }
+  if (weddingMail(s)[id]) {
+    weddingReply(s, id, answer);
     return true;
   }
   if (answer === "reply:no") {
@@ -132,6 +142,7 @@ export function reply(s: Life, id: string, answer: string) {
 
 export function inboxFollowUp(s: Life) {
   promiseYear(s);
+  weddingYear(s);
   if (s.memories.includes("mail:pay") && !s.memories.includes("mail:matched")) {
     const parent = sender(s);
     s.cash += 400;
