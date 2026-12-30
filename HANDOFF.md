@@ -10,9 +10,14 @@ Keep gameplay free, text-led, second-person and lightweight. Each life should st
 
 ## Current state and next task
 
-The latest checkpoint adds **Activities → 3x3 basketball** from age 12. Practice builds fitness and trust. Junior winners get one study grant at 18. Adults can enter city cups and qualify for the Coast Tour. News, recognition and Life story reflect results. [Simulation](src/basketball.ts) · [Focused tests](tests/basketball.test.ts) · [Offline test](e2e/basketball.pw.ts) · [Manual route](docs/playtests.md)
+**On `agents/next`, awaiting owner playtest. `main` is what players see.** An autonomous loop merges two small features per round here. Each has its own branch, `agents/rN-claude` or `agents/rN-astra`. One open pull request leads to `main`, and only the owner merges it.
 
-**Proposed next task, pending owner direction.** Explore a legal career linking part-time study, paid work and community cases. No law degree or legal career has been implemented. Check the latest branch before starting. Begin with [university](src/university.ts), [careers](src/careers.ts) and [career design](docs/design/careers.md). Keep the existing tuition, admissions, promotion and career-change rules shared where they apply. The [roadmap](ROADMAP.md) separates playable features from future scope.
+Round 1 adds two features.
+
+- **Law.** A third part-time degree leads to a four-rank legal career. From the first study year, **Activities → Community legal clinic** offers one unpaid case a year. Players choose a certain settlement or a hearing with its odds shown. A student case takes $600 off the next law study year. [Clinic](src/clinic.ts) · [University](src/university.ts) · [Tests](tests/law.test.ts)
+- **Junior 3x3 coaching.** From 30, anyone who has entered a cup can coach once a year, including in retirement. Teenage children can join. [Simulation](src/basketball.ts) · [Tests](tests/basketball.test.ts)
+
+**Suggested next.** Pause quiet-year skips when someone close dies, a limitation listed in [known issues](KNOWN_ISSUES.md). Add an optional building inspection before buying a flat, planned in the [roadmap](ROADMAP.md).
 
 ## Where to look
 
