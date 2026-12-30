@@ -21,8 +21,8 @@ const groups = {
   ],
   Health: ["health", "mind"],
   Home: ["athome"],
-  "After dark": ["night", "substances", "gamble", "habit"],
   Online: ["gossip"],
+  "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
 const shortcuts = {

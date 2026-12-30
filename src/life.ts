@@ -2098,9 +2098,9 @@ export function actions(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
   if (inside(s)) return prisonActions(s);
-  if (canGossip(s)) options.gossip = "Anonymous account";
   if (onRun(s)) return runActions(s);
   Object.assign(options, crimeActions(s));
+  if (canGossip(s)) options.gossip = "Anonymous account";
   if (s.age >= 19) options.night = "A night out";
   Object.assign(options, habitActions(s), homeActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
