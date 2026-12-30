@@ -5,7 +5,7 @@ import { ChallengeLibrary } from "./ChallengeLibrary";
 import { challengeSummary } from "./challenges";
 import { Achievements } from "./AchievementShelf";
 import { badges } from "./achievements";
-import { businessEquity } from "./business";
+import { businessEquity, ownership } from "./business";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
@@ -1056,8 +1056,8 @@ function App() {
                   {s.business && (
                     <p>
                       Business assets · {money(businessEquity(s.business))}
-                      {s.business.stake &&
-                        " · " + s.business.stake + "% ownership"}
+                      {ownership(s.business) < 100 &&
+                        " · " + ownership(s.business) + "% ownership"}
                     </p>
                   )}
                   {s.portfolio && (

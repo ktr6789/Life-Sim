@@ -231,6 +231,8 @@
     ["@business", "covers", "src/business.ts#tradeYear"],
     ["@business", "covers", "src/business.ts#businessEquity"],
     ["@business", "covers", "src/business.ts#changeBusiness"],
+    ["@business", "covers", "src/cofounder.ts#changePartner"],
+    ["@business", "covers", "src/cofounder.ts#partnerYear"],
     ["@business", "covers", "src/product.ts#changeProduct"],
     ["@business", "covers", "src/product.ts#productYear"],
     ["@careers", "covers", "src/weekendWork.ts#weekendOffer"],

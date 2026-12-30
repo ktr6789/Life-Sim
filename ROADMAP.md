@@ -56,7 +56,7 @@ Local news rotates regional hiring conditions, event shifts, volunteering and cl
 ## Proposed business sequence within and beyond M3
 
 1. Playable in Work. Tideway Cleaning covers hiring, pricing, unpaid invoices, payroll, closure and recovery after losing a client.
-2. A funding gap can lead to outside investment, delegation, a rescue that transfers control, dividends and selling a stake. Bristle Bay competes for a three-site cleaning contract. Tideway can launch one product and handle a fault. Further products and co-founders remain planned.
+2. A funding gap can lead to outside investment, delegation, a rescue that transfers control, dividends and selling a stake. Bristle Bay competes for a three-site cleaning contract. Tideway can launch one product and handle a fault. Mina can buy in as a partner and take over if you leave. Further products remain planned.
 3. Extend to franchises, acquisitions, international groups and listings. Check phone performance as staff and subsidiaries grow. Keep the flagship ambition separate from M1.
 
 ## First M4 systems
