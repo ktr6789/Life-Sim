@@ -21,7 +21,7 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
-  Home: ["athome"],
+  Home: ["athome", "birth:family"],
   "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
@@ -56,6 +56,7 @@ const shortcuts = {
   ],
 };
 const keywords: Record<string, string> = {
+  "birth:family": "family trust inheritance royal debt famous parent crown",
   drift:
     "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
   "play:book": "read story",

@@ -1,3 +1,4 @@
+import { inheritHouse } from "./birthright/state";
 import type { Life, start } from "./life";
 import { inheritCrime } from "./crime";
 import { careers } from "./careers";
@@ -140,5 +141,5 @@ export function continueChild(parent: Life, create: typeof start): Life {
       : []),
   ];
   inheritCrime(parent, s, child.id);
-  return s;
+  return inheritHouse(parent, s, beneficiaryId(parent));
 }
