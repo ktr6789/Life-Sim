@@ -1,3 +1,4 @@
+import { leftOut } from "./storyMix";
 import type { Choice, Life } from "./life";
 import { clamp, spendEnergy, withinEnergy } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
@@ -58,6 +59,7 @@ export function validFestival(s: Life) {
   );
 }
 export function festivalOffer(s: Life): Choice | null {
+  if (leftOut(s, "festival")) return null;
   if (s.festival || !analyst(s) || s.age < 25 || !canSchedule(s)) return null;
   let choice: Choice = {
     title: "The lantern festival budget",

@@ -1,3 +1,4 @@
+import { leftOut } from "./storyMix";
 import type { Choice, Life } from "./life";
 import { clamp, spendEnergy, withinEnergy } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
@@ -117,6 +118,7 @@ export function patientSummary(s: Life) {
 }
 
 export function patientOffer(s: Life): Choice | null {
+  if (leftOut(s, "patient")) return null;
   if (!senior(s) || !canSchedule(s)) return null;
   const p = s.patient;
   if (

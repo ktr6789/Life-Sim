@@ -4,19 +4,34 @@ Read [HANDOFF.md](HANDOFF.md) once at the start of a chat. Check `git status -sb
 
 Prefer normal local Git commands. Request elevated approval when the sandbox blocks Git writes. If local Git remains unavailable, use the GitHub connector as a fallback for authorised operations and follow the [read-only Git procedure](docs/development.md#read-only-git). Verify local HEAD, the index and working files against GitHub main after syncing.
 
+## Know the vision first
+
+The player can live any life they want: criminal, politician, sports star, homemaker, sex addict, tycoon or someone with a quiet job (D138). The tone runs from funny to dark. Ambition, relationships and everyday life matter equally, and the game never scores a life's morality.
+
+Before choosing or building anything, read [GAME_DESIGN.md](GAME_DESIGN.md), the design guide for your area in `docs/design/` and its decisions in `docs/decisions/`. The roadmap and handoff only describe progress. They don't explain what the game is meant to become. Then check your plan:
+
+- Does it build a path someone could follow for years, with ways in, up, down and out? Prefer that to another one-off story with two choices and a letter later.
+- Do people act for their own reasons, including saying no, lying, leaving or turning up uninvited?
+- Can it go badly wrong and stay playable? Does it change work, money, home or relationships?
+- Does it follow from what the player did, with room for luck?
+
+Sensitive material stays within the agreed limits: non-graphic crime (D105), adults-only, non-explicit sex behind the NSFW switch (D128, D131) and no NSFW involving minors.
+
 ## Who works on what
 
 Two people work on this game, often with their own agents. Before choosing a task, find out which one you are helping. The owner is `ktr6789` on GitHub. If it isn't clear, ask.
 
 | Area | Who | Main files |
 | --- | --- | --- |
+| Crime, justice and politics | Owner | `src/crime.ts`, `src/justice.ts`, `src/publicLife.ts`, `src/parliament.ts` |
 | Careers, study, business, money, housing, relationships and family | Owner | `src/careers.ts`, `src/speciality.ts`, `src/university.ts`, `src/business.ts`, `src/property.ts`, `src/rentals.ts`, `src/invest.ts`, `src/relationships/` |
 | Sport, music, books, film, social media, holidays and pets | Contributor | `src/basketball.ts`, `src/football.ts`, `src/running.ts`, `src/music.ts`, `src/books.ts`, `src/film.ts`, `src/social.ts`, `src/holidays.ts`, `src/pets.ts` |
 | Shared code | Either, with small edits | `src/life.ts`, `src/main.tsx`, `src/save.ts`, `src/story.ts` |
-| Everything else | Agree first | Health, justice, politics, news, school and new systems |
+| Everything else | Agree first | Health, news, school and new systems |
 
 - Stay in your person's area, even when the roadmap or handoff suggests work elsewhere. If a task needs the other area, stop and ask your person to agree it with the other one.
 - In shared files, only add the lines that connect your feature. Leave reformatting and restructuring for a separate agreed change.
+- An optional story that turns up on its own needs an entry in `src/storyMix.ts` and a `leftOut` check where it is first offered. Each life then includes some stories and leaves out others (D137).
 - **Contributors:** fetch, then branch from the latest `origin/main` as `contributor/<feature>`. Run `npm run check`, push the branch and open a pull request to `main`. Never push to `main` or merge your own pull request. Merging publishes the game, so the owner merges contributor work.
 - Check open pull requests before starting so nobody builds the same thing twice. Merge the latest `main` into your branch before asking for review.
 - Contributors leave `HANDOFF.md` alone and put their summary in the pull request. The owner's agent updates the handoff after merging.

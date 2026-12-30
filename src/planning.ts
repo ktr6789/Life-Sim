@@ -1,3 +1,4 @@
+import { leftOut } from "./storyMix";
 import type { Choice, Life } from "./life";
 import { clamp, spendEnergy, withinEnergy } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
@@ -144,6 +145,7 @@ function reward(s: Life, { reward, gain }: Option) {
 }
 
 export function cornerOffer(s: Life): Choice | null {
+  if (leftOut(s, "corner")) return null;
   if (!senior(s) || !canSchedule(s)) return null;
   const c = s.corner;
   if (

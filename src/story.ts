@@ -10,11 +10,14 @@ import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
 import { menuStories } from "./menu";
 import { festivalStories } from "./finance";
+import { nightShowStories } from "./nightShow";
 import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
 import { cornerStories } from "./planning";
+import { houseboatStories } from "./lawStory";
 import { specialityStories } from "./speciality";
 import { apprenticeStories } from "./apprentice";
+import { oldProgramStories } from "./oldProgram";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
 import { clinicStory } from "./clinic";
@@ -147,11 +150,14 @@ export function storyDetails(life: Life) {
   work.push(...neighbourStories(life));
   if (weekend) work.push(weekend);
   work.push(...festivalStories(life), ...menuStories(life));
+  work.push(...nightShowStories(life));
   work.push(...classroomStories(life));
   work.push(...patientStories(life));
   work.push(...cornerStories(life));
+  work.push(...houseboatStories(life));
   work.push(...assignmentStories(life), ...specialityStories(life));
   work.push(...apprenticeStories(life));
+  work.push(...oldProgramStories(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +

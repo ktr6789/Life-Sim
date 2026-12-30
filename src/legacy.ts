@@ -3,6 +3,7 @@ import { careers } from "./careers";
 import { beneficiaryId } from "./laterLife";
 import { coParent } from "./relationships/connections";
 import { changeHome } from "./neighbours";
+import { mixStories } from "./storyMix";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
 import { children } from "./relationships/parenting";
@@ -45,6 +46,7 @@ export function continueChild(parent: Life, create: typeof start): Life {
   const seed = (Math.imul(parent.seed, 1664525) + 1013904223) >>> 0;
   const s = create(seed, child.name, 18, child.solo ? "mum" : "both");
   s.age = child.age;
+  mixStories(s, parent.missing);
   const other = children(parent).find((c) => c.id !== child.id && c.age >= 0);
   if (other)
     s.sibling = {

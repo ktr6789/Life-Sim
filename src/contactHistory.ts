@@ -1,6 +1,7 @@
 import { housingOutlook, type Life } from "./life";
 import { careStories } from "./relationships/parentCare";
 import { weddingMemories } from "./relationships/friendWedding";
+import { reunionMemories } from "./relationships/reunion";
 import { moneyMemory } from "./relationships/sharedMoney";
 import { offerMemory } from "./relationships/partnerOffer";
 import { postcards } from "./travel";
@@ -191,6 +192,6 @@ export function sharedMemories(s: Life, id: Contact) {
   });
   if (id === "friend" && s.helped)
     lines.push("You offered a spare room and handed over a key.");
-  if (id === "friend") lines.push(...weddingMemories(s));
+  if (id === "friend") lines.push(...weddingMemories(s), ...reunionMemories(s));
   return lines;
 }

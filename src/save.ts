@@ -6,6 +6,7 @@ import { validPets } from "./pets";
 import { validBusiness } from "./business";
 import { validProperty } from "./property";
 import { validNeighbour } from "./neighbours";
+import { mixStories, validMix } from "./storyMix";
 import { validPortfolio } from "./invest";
 import { validBasketball } from "./basketball";
 import { validFootball } from "./football";
@@ -31,11 +32,14 @@ import { validConnections } from "./relationships/connections";
 import { validVehicle } from "./vehicle";
 import { validSibling } from "./relationships/siblings";
 import { validFestival } from "./finance";
+import { validNightShow } from "./nightShow";
 import { validClassroom } from "./classroom";
 import { validPatient } from "./patient";
 import { validCorner } from "./planning";
+import { validHouseboat } from "./lawStory";
 import { validSpecialities } from "./speciality";
 import { validApprentice } from "./apprentice";
+import { validOldProgram } from "./oldProgram";
 import { careers, validCareer } from "./careers";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
@@ -121,6 +125,7 @@ function valid(s: Life | null): s is Life {
     validBusiness(s) &&
     validProperty(s) &&
     validNeighbour(s) &&
+    validMix(s) &&
     validPortfolio(s) &&
     validBasketball(s) &&
     validFootball(s) &&
@@ -146,11 +151,14 @@ function valid(s: Life | null): s is Life {
     validSibling(s) &&
     validCareer(s) &&
     validFestival(s) &&
+    validNightShow(s) &&
     validClassroom(s) &&
     validPatient(s) &&
     validCorner(s) &&
+    validHouseboat(s) &&
     validSpecialities(s) &&
     validApprentice(s) &&
+    validOldProgram(s) &&
     (s.sandbox === undefined ||
       (s.sandbox && outcomes.includes(s.sandbox.promotion))) &&
     contacts.every((id) => {
@@ -262,7 +270,7 @@ export async function resume(): Promise<{ slot: Slot; message: string }> {
   return db.transaction("rw", slots, async () => {
     const row = await slots.get(1);
     if (!row) {
-      const current = start(42, "Arun Das");
+      const current = mixStories(start(42, "Arun Das"));
       const initial = {
         id: 1,
         revision: 1,

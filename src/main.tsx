@@ -43,11 +43,14 @@ import {
 } from "./life";
 import { menuStories } from "./menu";
 import { festivalSummary } from "./finance";
+import { nightShowSummary } from "./nightShow";
 import { classroomSummary } from "./classroom";
 import { patientSummary } from "./patient";
 import { cornerSummary } from "./planning";
+import { houseboatSummary } from "./lawStory";
 import { specialitySummary } from "./speciality";
 import { apprenticeSummary } from "./apprentice";
+import { oldProgramSummary } from "./oldProgram";
 import { Checkpoints } from "./Checkpoints";
 import { SandboxPanel } from "./SandboxPanel";
 import { resume, commit } from "./save";
@@ -55,6 +58,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { neighbourSummary } from "./neighbours";
+import { mixStories } from "./storyMix";
 import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
 import { holdings } from "./invest";
@@ -434,12 +438,15 @@ function App() {
             id === "groupDinner" ||
             id === "team" ||
             id === "festival" ||
+            id === "nightShow" ||
             id === "menu" ||
             id === "classroom" ||
             id === "patient" ||
             id === "corner" ||
+            id === "houseboat" ||
             id === "speciality" ||
             id === "apprentice" ||
+            id === "oldProgram" ||
             id === "assignment" ||
             id === "business" ||
             id.startsWith("firm:") ||
@@ -519,11 +526,14 @@ function App() {
     open("");
   }
   const festival = festivalSummary(s);
+  const nightShow = nightShowSummary(s);
   const classroom = classroomSummary(s);
   const patient = patientSummary(s);
   const corner = cornerSummary(s);
+  const houseboat = houseboatSummary(s);
   const speciality = specialitySummary(s);
   const apprentice = apprenticeSummary(s);
+  const program = oldProgramSummary(s);
   const history = new Map<string, JournalYear>();
   for (const entry of s.log) {
     const { age, fromAge } = entry;
@@ -812,23 +822,26 @@ function App() {
                 if (name)
                   play(
                     "new",
-                    start(
-                      crypto.getRandomValues(new Uint32Array(1))[0],
-                      name,
-                      0,
-                      family === "mum" ||
-                        family === "dad" ||
-                        family === "random"
-                        ? family
-                        : "both",
-                      sibling === "older" ||
-                        sibling === "younger" ||
-                        sibling === "twin"
-                        ? sibling
-                        : undefined,
-                      budget === "tight" || budget === "roomy"
-                        ? budget
-                        : "steady",
+                    mixStories(
+                      start(
+                        crypto.getRandomValues(new Uint32Array(1))[0],
+                        name,
+                        0,
+                        family === "mum" ||
+                          family === "dad" ||
+                          family === "random"
+                          ? family
+                          : "both",
+                        sibling === "older" ||
+                          sibling === "younger" ||
+                          sibling === "twin"
+                          ? sibling
+                          : undefined,
+                        budget === "tight" || budget === "roomy"
+                          ? budget
+                          : "steady",
+                      ),
+                      s.missing,
                     ),
                     form.has("keepStory"),
                   );
@@ -1128,11 +1141,14 @@ function App() {
                 <p key={line}>{line}</p>
               ))}
               {festival && <p>{festival}</p>}
+              {nightShow && <p>{nightShow}</p>}
               {classroom && <p>{classroom}</p>}
               {patient && <p>{patient}</p>}
               {corner && <p>{corner}</p>}
+              {houseboat && <p>{houseboat}</p>}
               {speciality && <p>{speciality}</p>}
               {apprentice && <p>{apprentice}</p>}
+              {program && <p>{program}</p>}
               {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
@@ -1140,11 +1156,14 @@ function App() {
                   "apply",
                   "menu",
                   "festival",
+                  "nightShow",
                   "classroom",
                   "patient",
                   "corner",
+                  "houseboat",
                   "speciality",
                   "apprentice",
+                  "oldProgram",
                   "assignment",
                   "team",
                   "practice",
