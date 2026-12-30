@@ -399,6 +399,10 @@ function App() {
             id === "crime" ||
             id === "prison" ||
             id.startsWith("crime:") ||
+            id === "night" ||
+            id === "gamble" ||
+            id === "habit" ||
+            id.startsWith("love:") ||
             id === "rebuild" ||
             id === "clinic" ||
             id === "news" ||
@@ -760,18 +764,6 @@ function App() {
           )}
           {panel === "Settings" && (
             <>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={s.nsfw}
-                  onChange={() => play("toggle")}
-                />{" "}
-                NSFW content
-              </label>
-              <p>
-                Show consensual adult sex and private journal entries. Switching
-                this off hides past details and cancels open intimacy choices.
-              </p>
               <p>Saved automatically in this browser.</p>
               <small>Version {import.meta.env.VITE_VERSION}</small>
               {updates.settings}
@@ -801,6 +793,14 @@ function App() {
               <button className="row" onClick={() => open("New life")}>
                 New life <ArrowRight />
               </button>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={s.nsfw}
+                  onChange={() => play("toggle")}
+                />{" "}
+                NSFW content
+              </label>
             </>
           )}
           {panel === "Sandbox" && !ended && (

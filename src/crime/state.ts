@@ -1,6 +1,6 @@
 import type { Life } from "../life";
 import { clamp } from "../relationships/shared";
-import { roll } from "../storyMix";
+import { roll, yearRoll } from "../storyMix";
 
 // Years are the usual sentence after a trial. Records add to them and guilty pleas shorten them.
 export const offences = {
@@ -163,9 +163,9 @@ export const cast = (s: Life) => ({
   cell: pick(["Moss", "Fitz", "Bailey"], s.seed, 11),
 });
 
-// Repeatable for the same life, year and situation, so reloading never changes the result.
+// Counting jobs lets two jobs in one year go differently.
 export const chance = (s: Life, tag: string) =>
-  roll((s.seed + Math.imul(s.age, 7919)) >>> 0, tag + (s.crime?.jobs ?? 0));
+  yearRoll(s, tag + (s.crime?.jobs ?? 0));
 // A situation only exists in some lives, and arrives in its own time.
 export function arises(s: Life, key: string, odds: number, yearly = 0.4) {
   return (

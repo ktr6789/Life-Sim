@@ -35,6 +35,9 @@ export function roll(seed: number, story: string) {
   hash = Math.imul(hash ^ (hash >>> 13), 3266489909);
   return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
 }
+// Repeatable for the same life and year, so reloading never changes the result.
+export const yearRoll = (s: Life, tag: string) =>
+  roll((s.seed + Math.imul(s.age, 7919)) >>> 0, tag);
 // Halves the gap to certain for a story the last life left out. One it included is a fifth less likely.
 function chance(story: Story, last?: string[]) {
   const odds = storyOdds[story];

@@ -197,6 +197,22 @@ import {
   type Crime,
 } from "./crime";
 import {
+  gamblingPlan,
+  habitAction,
+  habitActions,
+  habitBirthday,
+  habitPlan,
+  habitYear,
+  type Habits,
+} from "./habits";
+import {
+  loveAction,
+  loveBirthday,
+  loveYear,
+  nightPlan,
+  type Lovers,
+} from "./relationships/affair";
+import {
   filmPlan,
   filmAction,
   filmYear,
@@ -429,6 +445,8 @@ export type Life = {
   apprentice?: Apprentice;
   oldProgram?: OldProgram;
   crime?: Crime;
+  lovers?: Lovers;
+  habits?: Habits;
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -459,7 +477,8 @@ export type Life = {
   log: {
     age: number;
     text: string;
-    private?: boolean;
+    // “solo” hides something the player did without their partner.
+    private?: boolean | "solo";
     fromAge?: number;
     saved?: number;
   }[];
@@ -879,6 +898,8 @@ function advance(s: Life, housingConfirmed = false) {
   rentYear(s);
   if (trading) tradeYear(s);
   crimeYear(s);
+  loveYear(s);
+  habitYear(s);
   mediationReply(s);
   vehicleYear(s);
   siblingYear(s);
@@ -1072,6 +1093,8 @@ function advance(s: Life, housingConfirmed = false) {
   s.choice = crimeBirthday(s);
   if (!s.choice && !inside(s))
     s.choice =
+      loveBirthday(s) ??
+      habitBirthday(s) ??
       laterBirthday(s) ??
       familyRequest(s) ??
       writingRequest(s) ??
@@ -1203,6 +1226,8 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
     if (id.startsWith("crime:")) return crimeAction(s, id) ? s : prev;
+    if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
+    if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
@@ -1641,6 +1666,15 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = rebuilding(s);
       return s;
     }
+    if (id === "night" || id === "gamble" || id === "habit") {
+      s.choice =
+        id === "night"
+          ? nightPlan(s)
+          : id === "gamble"
+            ? gamblingPlan(s)
+            : habitPlan(s);
+      return s;
+    }
     if (id === "crime" || id === "prison") {
       s.choice = id === "crime" ? streetLife(s) : prisonPlan(s);
       return s;
@@ -1935,15 +1969,18 @@ function applyAction(prev: Life, id: string): Life {
   return s;
 }
 export function display(entry: Life["log"][number], nsfw: boolean) {
-  return entry.private && !nsfw
-    ? "You spent a quiet evening together."
-    : entry.text;
+  if (!entry.private || nsfw) return entry.text;
+  return entry.private === "solo"
+    ? "You kept part of this year to yourself."
+    : "You spent a quiet evening together.";
 }
 export function actions(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
   if (inside(s)) return prisonActions(s);
   if (canOffend(s)) options.crime = "Street life";
+  if (s.age >= 19) options.night = "A night out";
+  Object.assign(options, habitActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));

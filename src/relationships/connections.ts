@@ -86,10 +86,11 @@ export function coParent(s: Life) {
   const c = s.connections;
   return c?.others.find((r) => r.id === c.parent)?.person ?? s.people.peer;
 }
-const available = (s: Life) =>
+export const available = (s: Life) =>
   profiles.filter(
     (p) =>
       p.id !== s.connections?.active &&
+      p.id !== s.lovers?.affair?.id &&
       !s.connections?.others.some((r) => r.id === p.id),
   );
 export function connectionActions(s: Life) {
@@ -137,6 +138,22 @@ function select(s: Life, next: Connection) {
   if (s.age === next.age) s.used.push(...next.used);
   c.active = next.id;
   s.people.peer = next.person;
+}
+// Someone you were already seeing becomes your partner.
+export function becomePartner(
+  s: Life,
+  id: string,
+  name: string,
+  closeness: number,
+) {
+  select(s, {
+    id,
+    person: { name, trust: 45, closeness },
+    age: s.age,
+    memories: ["match:" + id, "peer:since:" + s.age],
+    used: [],
+  });
+  s.dating = true;
 }
 export function switchContact(s: Life, id: string) {
   const next = s.connections?.others.find((r) => "switch:" + r.id === id);
