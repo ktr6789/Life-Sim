@@ -3,6 +3,7 @@ import { careers } from "./careers";
 import { beneficiaryId } from "./laterLife";
 import { coParent } from "./relationships/connections";
 import { changeHome } from "./neighbours";
+import { inheritName } from "./politics";
 import { mixStories } from "./storyMix";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
@@ -104,6 +105,7 @@ export function continueChild(parent: Life, create: typeof start): Life {
     inheritance: child.inheritance,
     memory,
   };
+  inheritName(parent, s);
   s.log = [
     { age: 18, text: "You chose " + child.path + "." },
     {

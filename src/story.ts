@@ -48,6 +48,7 @@ import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
 import { habitStories } from "./habits";
+import { politicsStories } from "./politics";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -127,7 +128,7 @@ export function storyDetails(life: Life) {
   const channel = channelStory(life);
   if (channel) work.push(channel);
   work.push(...musicStory(life));
-  work.push(...civicStories(life));
+  work.push(...civicStories(life), ...politicsStories(life));
   if (sport) work.push(sport);
   if (city(life) === "Newcastle")
     work.push("You moved from Sydney to Newcastle.");
@@ -275,7 +276,9 @@ export function storyDetails(life: Life) {
       detail:
         child.adoptedAt !== null
           ? `You adopted ${child.name} at age ${child.adoptedAt}${child.solo ? "" : " with " + coParent(life).name}.`
-          : `You welcomed ${child.name} at ${child.born} with ${coParent(life).name}.`,
+          : child.solo
+            ? `You welcomed ${child.name} at ${child.born} on your own.`
+            : `You welcomed ${child.name} at ${child.born} with ${coParent(life).name}.`,
       memories,
     });
   }
