@@ -42,7 +42,7 @@ export function terms(s: Life) {
     agreed,
     buyout,
     half,
-    text: ` ${s.people.peer.name} wants half your savings.${owned ? ` Selling the flat adds ${money(saleProceeds(s))} after costs. You’ll rent for ${money(rentIn(city(s), "studio"))} a month unless you keep it.` : ""} ${agreed ? "Confirm divorce to keep what’s in your own names and leave care as it is." : "They won’t sign unless you divide the money."}`,
+    text: ` ${s.people.peer.name} wants half your savings.${owned ? ` Selling the flat adds ${money(saleProceeds(s))} after costs. You’ll rent for ${money(rentIn(s, "studio"))} a month unless you keep it.` : ""} ${agreed ? "Confirm divorce to keep what’s in your own names and leave care as it is." : "They won’t sign unless you divide the money."}`,
   };
 }
 export function settle(s: Life, id: string) {

@@ -2,6 +2,7 @@ import { rememberEx } from "./exes";
 import { settle, terms } from "./divorce";
 import { closeMoney } from "./sharedMoney";
 import type { Life } from "../life";
+import { vary } from "../wording";
 import {
   clamp,
   currentHousing,
@@ -37,7 +38,7 @@ export function endRelationship(s: Life, text: string, agreement?: string) {
   rememberEx(s, agreement);
   if (currentHousing(s) === "together") {
     s.home = "Studio";
-    text += ` You kept the studio. Living alone costs ${money(rentIn(city(s), "studio"))} a month before child expenses.`;
+    text += ` You kept the studio. Living alone costs ${money(rentIn(s, "studio"))} a month before child expenses.`;
   }
   if (married(s)) {
     s.memories.push("peer:divorce");
@@ -166,7 +167,7 @@ export function interactRomance(s: Life, command: string): boolean {
       text:
         `You and ${s.people.peer.name} can stay friends, but you can’t ask them out again. If you get back together, it’ll be because they ask.` +
         (currentHousing(s) === "together"
-          ? ` You’ll keep the studio at ${money(rentIn(city(s), "studio"))} a month before child expenses.`
+          ? ` You’ll keep the studio at ${money(rentIn(s, "studio"))} a month before child expenses.`
           : "") +
         (agreement?.text ?? ""),
       options: {
@@ -238,7 +239,16 @@ export function interactRomance(s: Life, command: string): boolean {
     }
     note(
       s.dating
-        ? `You took ${peer.name} to the little restaurant where you first got together.`
+        ? vary(s, [
+            `You took ${peer.name} to the little restaurant where you first got together.`,
+            `You and ${peer.name} got dressed up, found the restaurant shut and ate noodles on a wall.`,
+            `You cooked for ${peer.name}. The smoke alarm got involved during the second course.`,
+            `You and ${peer.name} saw a play. You both hated it and talked about it for a week.`,
+            `${peer.name} picked the place this time. You had to look up half the menu.`,
+            `You took ${peer.name} rowing. You went in a circle, then in the other circle.`,
+            `You and ${peer.name} walked home the long way with your shoes in your hands.`,
+            `You and ${peer.name} went to an auction for fun and came home with a lamp.`,
+          ])
         : `Over dinner, you and ${peer.name} decided to start dating.`,
     );
     if (!s.dating) s.memories.push("peer:since:" + s.age);

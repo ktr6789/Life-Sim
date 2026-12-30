@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { at24 } from "./at24";
 
 test("a rental loan survives offline and settles before the housing decision", async ({
   page,
@@ -22,7 +23,7 @@ test("a rental loan survives offline and settles before the housing decision", a
   ])
     await button(name).click();
   const loan = button("Lend $1,200 for rent");
-  await expect(loan).toHaveAccessibleDescription("$60,000 left in savings");
+  await expect(loan).toHaveAccessibleDescription("$21,912 left in savings");
   await loan.press("Enter");
   await expect(page.getByRole("main")).toContainText("lent Maya");
   await page.reload();
@@ -39,7 +40,7 @@ test("a rental loan survives offline and settles before the housing decision", a
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await button("Decide").press("Enter");
   await expect(button("Accept $1,200 back")).toHaveAccessibleDescription(
-    "$149,400 in savings",
+    "$42,156 in savings",
   );
   expect(
     await page
@@ -134,25 +135,19 @@ test("a friend returns interview help after a failed promotion review offline", 
   page,
   context,
 }) => {
-  await page.goto("./");
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
-  await context.setOffline(true);
-  const click = (name: string | RegExp) =>
-    page.getByRole("button", { name, exact: typeof name === "string" }).click();
-  for (const label of [
-    "Skip to 18",
-    "Choose your path",
-    /Work at the caf/,
+  // Reviews open after a few years in the role.
+  const { click } = await at24(page, context);
+  await click(
     "People",
     /School friend/,
     "Help prepare for a job interview",
     "Work",
     "Ask for a promotion",
     "Age +1",
-  ])
-    await click(label);
+    "Decide",
+    "Keep the weekend free",
+    "Age +1",
+  );
   await expect(page.getByRole("main")).toContainText("A practice run");
   await page.reload();
   await click("Decide");
@@ -304,8 +299,10 @@ test("Work explains the next review, training and a successful promotion", async
   await button("Work").press("Enter");
   const work = page.getByRole("dialog");
   await expect(work).toContainText("Shift leader", { timeout: 3000 });
-  await expect(work).toContainText("$4,100");
-  await expect(work).toContainText("10 more skill points");
+  await expect(work).toContainText("$2,777 per month");
+  await expect(work).toContainText("You can ask in 4 years");
+  await expect(work).toContainText("Reaching 20 skills would help");
+  await expect(button("Ask for a promotion")).toHaveCount(0);
   expect(await work.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -314,7 +311,22 @@ test("Work explains the next review, training and a successful promotion", async
   );
   await button("Take a course").press("Enter");
   await button("Work").click();
-  await expect(work).toContainText("Your skills meet the target");
+  await expect(work).toContainText("You can ask in");
+  await expect(work).not.toContainText("skills would help");
+  await button("Close").click();
+  // A sandbox copy stands in for the years served and a review that goes well.
+  await button("Settings").click();
+  await button("Sandbox").click();
+  await page.getByLabel("Sandbox name").fill("Review");
+  await button("Create sandbox copy").click();
+  await expect(
+    page.getByRole("button", { name: /Sandbox · Arun Das/ }),
+  ).toBeVisible();
+  await button("Settings").click();
+  await button("Sandbox").click();
+  await page.getByLabel("Next promotion review").selectOption("pass");
+  await button("Apply sandbox changes").click();
+  await button("Work").click();
   await button("Ask for a promotion").click();
   await expect(page.getByRole("main")).toContainText(
     "Your new role is Shift leader",
@@ -322,7 +334,7 @@ test("Work explains the next review, training and a successful promotion", async
   await page.reload();
   await button("Work").click();
   await expect(work).toContainText("Café manager");
-  await expect(work).toContainText("Next review at 19");
+  await expect(work).toContainText("You can ask in");
   await expect(button("Ask for a promotion")).toHaveCount(0);
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await button("Lead an assignment").press("Enter");

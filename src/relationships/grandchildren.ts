@@ -1,6 +1,8 @@
+import { away } from "../crime/state";
 import type { Choice, Life } from "../life";
 import { childInfo, children, type ChildId } from "./parenting";
 import { clamp, money } from "./shared";
+import { barred } from "../raising/state";
 
 const tin = 1000;
 const names = ["Juno", "Theo", "Pip", "Esme"];
@@ -141,7 +143,7 @@ const canSave = (s: Life, id: ChildId, age: number) =>
 export function grandchildActions(s: Life, id: ChildId) {
   const g = grandchild(s, id);
   const options: Record<string, string> = {};
-  if (!g || s.choice || s.age >= s.end) return options;
+  if (!g || s.choice || s.age >= s.end || barred(s, id)) return options;
   if (
     (s.energy >= 20 && !s.used.includes("visited:" + id)) ||
     canSave(s, id, g.age)
@@ -227,7 +229,9 @@ export function grandchildNews(s: Life) {
   return grandchildren(s)
     .map((g) => {
       if (g.age === 0)
-        return `${g.parent} called before sunrise. You have a grandchild. ${g.name} already has a firm grip. Visit them in People.`;
+        return away(s)
+          ? `${g.parent} had a baby called ${g.name}. You heard about it three weeks later.`
+          : `${g.parent} called before sunrise. You have a grandchild. ${g.name} already has a firm grip. Visit them in People.`;
       if (g.age === 6 && did(s, g.id, "fridays"))
         return `${g.name}’s class drew the days of the week. For Friday, ${g.name} drew you.`;
       if (g.age === 18 && did(s, g.id, "tin"))

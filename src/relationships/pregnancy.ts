@@ -1,7 +1,7 @@
 import type { Life } from "../life";
 import { away } from "../crime/state";
 import { roll, yearRoll } from "../storyMix";
-import { childInfo } from "./parenting";
+import { childInfo, nameChild } from "./parenting";
 import { coParent } from "./connections";
 import { endRelationship } from "./romance";
 import { clamp } from "./shared";
@@ -132,6 +132,7 @@ export function babyAction(
       `${s.people.peer.name} moved out. You took their number off the hospital form.`,
     );
   s.memories.push(who + ":arrival:" + (s.age + 1));
+  nameChild(s, who);
   if (solo) s.memories.push(who + ":alone");
   else if (s.connections) s.connections.parent = s.connections.active;
   note(

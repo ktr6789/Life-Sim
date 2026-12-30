@@ -1,6 +1,7 @@
 import type { Choice, Life } from "../life";
 import { city, clamp, money } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
+import { vary } from "../wording";
 import { repeal } from "./laws";
 import {
   base,
@@ -159,7 +160,12 @@ export function runCampaign(s: Life, id: string) {
       s,
       wasSeated
         ? `You lost your seat with ${result}% of the vote. By Monday your office had someone else’s kettle in it.`
-        : `You got ${result}% of the vote. You thanked everyone in a school hall, then helped stack the chairs.`,
+        : vary(s, [
+            `You got ${result}% of the vote. You thanked everyone in a school hall, then helped stack the chairs.`,
+            `You got ${result}% of the vote. The winner thanked you for a clean fight and got your name wrong.`,
+            `You got ${result}% of the vote. A man you’d never met drove you home and said nothing, which was right.`,
+            `You got ${result}% of the vote. You took down your own posters on Sunday. It took longer than putting them up.`,
+          ]),
     );
     return true;
   }
@@ -209,7 +215,16 @@ export function runCampaign(s: Life, id: string) {
     s,
     (first
       ? `You won with ${result}% of the vote. You’re the member of parliament for ${city(s)}. Someone gave you a pass, a locker and a map with the toilets marked wrong. `
-      : `You kept your seat with ${result}% of the vote. `) +
+      : vary(
+          s,
+          [
+            `You kept your seat with ${result}% of the vote. `,
+            `They sent you back with ${result}% of the vote. The locker was still yours. `,
+            `You held on with ${result}% of the vote and thanked people until your voice went. `,
+            `You got ${result}% of the vote, which was enough, and fell asleep in the car on the way home from the count. `,
+          ],
+          0,
+        )) +
       (p.party === "none"
         ? "You sit alone, near the door."
         : p.power === "lead"
@@ -235,7 +250,11 @@ export function watchElection(s: Life) {
       : p.power === "junior"
         ? `${upper(partyName(p))} will help run the country as a junior partner.`
         : before === "none"
-          ? `${upper(partyName(p))} lost the election. You put the leaflets out for recycling.`
+          ? vary(s, [
+              `${upper(partyName(p))} lost the election. You put the leaflets out for recycling.`,
+              `${upper(partyName(p))} lost again. The branch agreed the voters would come round.`,
+              `${upper(partyName(p))} lost the election. Somebody had already iced the cake.`,
+            ])
           : `${upper(partyName(p))} is out of government.`,
   );
   if (p.power === "none") p.vacant = yearRoll(s, "pol:quits") < 0.5;
