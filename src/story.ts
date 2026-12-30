@@ -13,6 +13,7 @@ import { festivalStories } from "./finance";
 import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
 import { specialityStories } from "./speciality";
+import { apprenticeStories } from "./apprentice";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
 import { clinicStory } from "./clinic";
@@ -146,6 +147,7 @@ export function storyDetails(life: Life) {
   work.push(...classroomStories(life));
   work.push(...patientStories(life));
   work.push(...assignmentStories(life), ...specialityStories(life));
+  work.push(...apprenticeStories(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +

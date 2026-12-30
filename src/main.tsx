@@ -46,6 +46,7 @@ import { festivalSummary } from "./finance";
 import { classroomSummary } from "./classroom";
 import { patientSummary } from "./patient";
 import { specialitySummary } from "./speciality";
+import { apprenticeSummary } from "./apprentice";
 import { Checkpoints } from "./Checkpoints";
 import { SandboxPanel } from "./SandboxPanel";
 import { resume, commit } from "./save";
@@ -434,6 +435,7 @@ function App() {
             id === "classroom" ||
             id === "patient" ||
             id === "speciality" ||
+            id === "apprentice" ||
             id === "assignment" ||
             id === "business" ||
             id.startsWith("firm:") ||
@@ -515,6 +517,7 @@ function App() {
   const classroom = classroomSummary(s);
   const patient = patientSummary(s);
   const speciality = specialitySummary(s);
+  const apprentice = apprenticeSummary(s);
   const history = new Map<string, JournalYear>();
   for (const entry of s.log) {
     const { age, fromAge } = entry;
@@ -1120,6 +1123,7 @@ function App() {
               {classroom && <p>{classroom}</p>}
               {patient && <p>{patient}</p>}
               {speciality && <p>{speciality}</p>}
+              {apprentice && <p>{apprentice}</p>}
               {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
@@ -1130,6 +1134,7 @@ function App() {
                   "classroom",
                   "patient",
                   "speciality",
+                  "apprentice",
                   "assignment",
                   "team",
                   "practice",
