@@ -7,7 +7,7 @@ test("resume a radio interview offline and sign for a shorter week", async ({
   const { click, button } = await at24(page, context);
   const dialog = page.getByRole("dialog");
   await click("Work", "Take a course");
-  await expect(page.getByRole("main")).toContainText("six Tuesday nights");
+  await expect(page.getByRole("main")).toContainText("short course");
   await click(
     "Work",
     "Local job board",
