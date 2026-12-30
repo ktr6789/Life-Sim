@@ -21,8 +21,9 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
+  Home: ["athome"],
   "After dark": ["night", "substances", "gamble", "habit"],
-  Crime: ["crime", "prison"],
+  Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
 const shortcuts = {
   School: ["extras", "schools", "classmates", "subjects", "study"],
@@ -34,6 +35,7 @@ const shortcuts = {
     "weekend",
     "returnWork",
     "business",
+    "empire",
     "jobs",
     "retrain",
     "university",
@@ -77,6 +79,8 @@ const keywords: Record<string, string> = {
   politics:
     "election party minister prime minister parliament leader government law march protest vote scandal",
   incident: "volunteer justice",
+  athome:
+    "homemaker housewife househusband stay parent quit resign house garden cooking committee sideline allowance benefits",
   rebuild: "court mentor",
   crime:
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
@@ -84,6 +88,8 @@ const keywords: Record<string, string> = {
   substances: "drink drugs alcohol addiction help recovery",
   gamble: "casino bet poker cards races addiction",
   habit: "sex addiction support recovery",
+  "crime:office": "work fraud skim invoices insider secrets whistleblow boss",
+  "crime:run": "fugitive hide escape false name surrender",
   prison: "jail custody sentence visit parole",
   clinic: "law lawyer solicitor volunteer case hearing",
   mind: "stress counselling support grief",
@@ -94,6 +100,8 @@ const keywords: Record<string, string> = {
   classmates: "project referral",
   hours: "burnout overtime schedule",
   business: "company Tideway cleaning",
+  empire:
+    "business founder restaurant startup building shop franchise investors yacht",
   practice: "training skills",
   team: "workplace colleagues mentors coworkers supervisor reference",
   jobs: "hiring application employment interviews vacancies bonus",

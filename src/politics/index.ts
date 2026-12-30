@@ -1,4 +1,4 @@
-import { inside } from "../crime/state";
+import { away } from "../crime/state";
 import type { Choice, Life } from "../life";
 import { nation, seated } from "../parliament";
 import { profile } from "../publicLife";
@@ -52,7 +52,7 @@ const citizen = (s: Life) =>
   city(s) !== "Wellington" || s.memories.includes("city:citizen");
 
 export const canEnter = (s: Life) =>
-  s.age >= 18 && s.age < s.end && !!s.track && !inside(s);
+  s.age >= 18 && s.age < s.end && !!s.track && !away(s);
 export const politicsLabel = (s: Life) => {
   const title = officeTitle(s);
   return title ? "Politics · " + title : "Politics";
@@ -479,7 +479,7 @@ function work(s: Life, id: string): boolean {
 export function politicsYear(s: Life) {
   const p = s.politics;
   if (!p || s.age >= s.end) return;
-  if (inside(s)) delete p.candidate;
+  if (away(s)) delete p.candidate;
   lawYear(s);
   const swing = (tag: string, by: number) =>
     (yearRoll(s, "pol:" + tag) * 2 - 1) * by;
@@ -509,7 +509,7 @@ export function politicsYear(s: Life) {
   }
   if (primeMinister(s)) p.years++;
   if (s.age >= p.next && !p.role && !p.candidate) {
-    if (p.left === undefined && p.party !== "none" && !inside(s))
+    if (p.left === undefined && p.party !== "none" && !away(s))
       watchElection(s);
     else {
       p.next = s.age + 3;
