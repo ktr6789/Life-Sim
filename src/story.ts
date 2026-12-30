@@ -14,6 +14,7 @@ import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
 import { specialityStories } from "./speciality";
 import { apprenticeStories } from "./apprentice";
+import { oldProgramStories } from "./oldProgram";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
 import { clinicStory } from "./clinic";
@@ -148,6 +149,7 @@ export function storyDetails(life: Life) {
   work.push(...patientStories(life));
   work.push(...assignmentStories(life), ...specialityStories(life));
   work.push(...apprenticeStories(life));
+  work.push(...oldProgramStories(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +

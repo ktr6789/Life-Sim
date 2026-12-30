@@ -256,6 +256,12 @@ import {
   apprenticeYear,
   type Apprentice,
 } from "./apprentice";
+import {
+  oldProgramAction,
+  oldProgramOffer,
+  oldProgramYear,
+  type OldProgram,
+} from "./oldProgram";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
 import {
@@ -383,6 +389,7 @@ export type Life = {
   patient?: Patient;
   specialities?: Speciality[];
   apprentice?: Apprentice;
+  oldProgram?: OldProgram;
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -908,6 +915,7 @@ function advance(s: Life, housingConfirmed = false) {
   festivalYear(s);
   menuYear(s);
   apprenticeYear(s);
+  oldProgramYear(s);
   if (s.age > retirementAge) mentorReply(s);
   familyBirthday(s);
   inboxFollowUp(s);
@@ -1232,6 +1240,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("patient:")) return patientAction(s, id) ? s : prev;
     if (id.startsWith("special:")) return specialityAction(s, id) ? s : prev;
     if (id.startsWith("apprentice:")) return apprenticeAction(s, id) ? s : prev;
+    if (id.startsWith("program:")) return oldProgramAction(s, id) ? s : prev;
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
@@ -1714,6 +1723,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = specialityOffer(s);
       return s;
     }
+    if (id === "oldProgram") {
+      s.choice = oldProgramOffer(s);
+      return s;
+    }
     if (id === "apprentice") {
       s.choice = apprenticeOffer(s);
       return s;
@@ -1888,6 +1901,8 @@ export function actions(s: Life) {
       (speciality.options["special:finish"] ? " · Specialist job" : " · free");
   const apprentice = apprenticeOffer(s);
   if (apprentice) options.apprentice = apprentice.title;
+  const program = oldProgramOffer(s);
+  if (program) options.oldProgram = program.title;
   if (hasTeam(s)) options.team = "Workplace team";
   if (canSchedule(s)) options.hours = "Weekly hours";
   const university = universityOption(s);
