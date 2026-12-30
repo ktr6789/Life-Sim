@@ -1,7 +1,8 @@
 import type { Life, Choice } from "./life";
 import { city, money, clamp } from "./relationships/shared";
 
-export type Subject = "city" | "club" | "game" | "shop";
+import { adaptations, type Genre } from "./books";
+export type Subject = Genre | "city" | "club" | "game" | "shop";
 type Cut = { title: string; quality: number };
 export type Studio = {
   cut?: Cut;
@@ -69,7 +70,7 @@ function subjects(s: Life) {
   if (s.memories.includes("friend:release"))
     list.game = "One More Build · Making your game";
   if (s.business?.years) list.shop = "Before Opening · A year at Tideway";
-  return list;
+  return { ...list, ...adaptations(s) };
 }
 export function filmStory(s: Life) {
   const f = s.studio;
@@ -131,7 +132,7 @@ export function filmPlan(s: Life, subject?: Subject): Choice {
     text:
       (f.last === s.age
         ? "Your next shoot can start next year. "
-        : "Choose a subject. Football, game releases and running a company unlock new stories. ") +
+        : "Choose a subject. Books with screen rights, football, game releases and running a company unlock new stories. ") +
       (filmStory(s) ?? "") +
       (f.due ? " Expected royalties · " + money(f.due) + "." : ""),
     options: { ...options, ...back },

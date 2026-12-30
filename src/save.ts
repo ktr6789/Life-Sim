@@ -8,6 +8,7 @@ import { validProperty } from "./property";
 import { validPortfolio } from "./invest";
 import { validFootball } from "./football";
 import { validCivic } from "./publicLife";
+import { validBooks } from "./books";
 import { validStudio } from "./film";
 import { validMind } from "./wellbeing";
 import { validBank } from "./bank";
@@ -111,6 +112,7 @@ function valid(s: Life | null): s is Life {
     validPortfolio(s) &&
     validFootball(s) &&
     validCivic(s) &&
+    validBooks(s) &&
     validStudio(s) &&
     validChallenge(s) &&
     validMind(s) &&

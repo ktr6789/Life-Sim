@@ -30,6 +30,10 @@ From 13, open **Activities → Social media**. Send a private photo to your frie
 
 At 18, open **Activities → Music career**. Record alone or with a trusted friend for 20 energy. Release one single per year for another 20. Pay $600 to keep the master and earn royalties for five birthdays, or take a $1,500 Pocket Sky advance and double your initial audience. The label owns that master. Your 30% share repays the advance from that single before you receive more cash. Duos split costs and earnings equally. Play locally or tour once a year. After two consecutive duo tours your friend takes a year off.
 
+From 18, open **Activities → Book publishing**. Draft a mystery, fantasy or memoir for 40 energy. A memoir draws on a public journal entry from a previous year. Spend 20 energy to revise once for higher sales and 20 to publish. Each title can be published once, with one release per year.
+
+Self-publishing costs $600 and pays $5 a copy next birthday. Orchard Press pays $900 now for print rights and $2 a copy next birthday. Either lets you adapt the book in **Short films**. Selling all rights pays $2,200 immediately and rules out royalties and adaptations. Sales appear in Life story.
+
 At 18, choose **Activities → Short films**. Film your city or tell a story from your football, business or game history. A phone shoot costs 40 energy. A crew costs $600 and 20 energy. Spend another 20 on release now or keep the cut for a later year. Choose a private screening, an $800 licence or Lantern Reel followers and royalties next birthday. Public releases can attract a sponsor.
 
 From 18, open **Activities → Public life** to stand for council. Pledge a project, then spend 40 energy knocking on doors or $500 and 20 energy on a forum. More than half the vote wins. You can run every four years. Return to Public life after winning to fund a pitch or library project. Benefits start on your next birthday and end with the term. Football, volunteering at the 5K, a game release or a public ambition can attract a sponsor. Choose a paid advert or donate junior kits.

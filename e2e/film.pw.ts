@@ -39,3 +39,48 @@ test("save a film offline and collect its first royalty after release", async ({
   await button("Public life").click();
   await expect(button(/Film a local advert/)).toBeVisible();
 });
+test("draft a mystery offline and film it after licensing print rights", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  async function click(...names: (string | RegExp)[]) {
+    for (const name of names) await button(name).click();
+  }
+  await click(
+    "Skip to 18",
+    "Choose your path",
+    "Work at the café",
+    "Activities",
+    "Book publishing",
+    /Write a mystery/,
+  );
+  await expect(page.getByRole("main")).toContainText("first draft");
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await click("Activities", "Book publishing");
+  await expect(button("Close")).toBeFocused();
+  const dialog = page.getByRole("dialog");
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button(/License print rights/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("kept screen rights");
+  await page.reload();
+  await click("Age +1");
+  await expect(page.getByRole("main")).toContainText("book royalties");
+  await click(
+    "Activities",
+    "Short films",
+    /The Borrowed Alibi/,
+    /Shoot on your phone/,
+  );
+  await expect(page.getByRole("main")).toContainText("finished editing");
+});

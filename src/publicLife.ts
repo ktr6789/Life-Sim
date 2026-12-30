@@ -45,6 +45,7 @@ export function pendingBudget(s: Life) {
 }
 function profile(s: Life) {
   const known =
+    (s.books?.catalogue.length ?? 0) +
     (s.studio
       ? Math.min(
           5,
@@ -170,7 +171,7 @@ export function civicPlan(s: Life, stage?: Choice["campaign"]): Choice {
       (deal
         ? "Harbour Thread has one sponsorship offer. Take the fee or help juniors and build recognition. "
         : recognition === 0
-          ? "Build recognition through football, a public ambition, releasing a single, film or game, or volunteering at the 5K. "
+          ? "Build recognition through football, a public ambition, releasing a book, single, film or game, or volunteering at the 5K. "
           : ""),
     options: { ...options, ...back },
   };

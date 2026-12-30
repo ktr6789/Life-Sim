@@ -211,6 +211,7 @@ import {
   ownershipCost,
   propertyPlan,
 } from "./property";
+import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
@@ -306,6 +307,7 @@ export type Life = {
   portfolio?: Portfolio;
   football?: Football;
   civic?: Civic;
+  books?: Books;
   studio?: Studio;
   challenge?: Challenge;
   mind?: Mind;
@@ -604,6 +606,7 @@ export function netWorth(s: Life) {
     rentalValue(s) +
     vehicleEquity(s) +
     holdings(s) +
+    (s.books?.due ?? 0) +
     (s.studio?.due ?? 0) +
     (s.business ? businessEquity(s.business) : 0) +
     (rentOutstanding(s) ? rentLoan : 0)
@@ -764,6 +767,7 @@ function advance(s: Life, housingConfirmed = false) {
   mediationReply(s);
   vehicleYear(s);
   siblingYear(s);
+  bookYear(s);
   filmYear(s);
   musicYear(s);
   socialYear(s);
@@ -1056,6 +1060,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
+    if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
       return filmAction(s, id, prev.choice.subject) ? s : prev;
     if (id.startsWith("budget:")) return spendExtras(s, id) ? s : prev;
@@ -1486,6 +1491,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = musicPlan(s);
       return s;
     }
+    if (id === "books") {
+      s.choice = bookPlan(s);
+      return s;
+    }
     if (id === "film") {
       s.choice = filmPlan(s);
       return s;
@@ -1738,6 +1747,7 @@ export function actions(s: Life) {
     options.incident = s.incident
       ? "The missing lift fund"
       : "Community fundraiser";
+  if (s.age >= 18) options.books = "Book publishing";
   if (s.age >= 18)
     options.film = s.studio?.cut ? "Release your short" : "Short films";
   if (s.age >= 6 && s.age < 18) options.extras = "Family extras";

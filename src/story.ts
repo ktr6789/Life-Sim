@@ -17,6 +17,7 @@ import { equity } from "./property";
 import { investmentStory } from "./invest";
 import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
+import { bookStory } from "./books";
 import { filmStory } from "./film";
 import { personalitySummary, satisfaction } from "./personality";
 import { challengeSummary } from "./challenges";
@@ -78,6 +79,8 @@ export function storyDetails(life: Life) {
     );
   work.push(...recoveryStory(life));
   if (record) work.push(record);
+  const books = bookStory(life);
+  if (books) work.push(books);
   const films = filmStory(life);
   if (films) work.push(films);
   if (life.personality)

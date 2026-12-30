@@ -8,7 +8,7 @@ import { footballStory } from "./football";
 const groups = {
   "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
   Sports: ["fiveK", "run", "football"],
-  "Creative projects": ["game", "film", "music", "social"],
+  "Creative projects": ["game", "film", "books", "music", "social"],
   Community: [
     "news",
     "publicLife",
@@ -60,6 +60,7 @@ const keywords: Record<string, string> = {
   run: "jog fitness exercise",
   football: "soccer league club transfer",
   game: "developer release project",
+  books: "write author novel story memoir royalties publishing fantasy mystery",
   film: "movie cinema director video",
   social: "Dayline followers livestream post creator photo",
   music: "tour band song live royalties recording duo",
@@ -99,6 +100,7 @@ const later: Record<string, [string, number]> = {
   football: ["Play local football", 16],
   game: ["Work on your game", 18],
   music: ["Music career", 18],
+  books: ["Book publishing", 18],
   film: ["Short films", 18],
   publicLife: ["Public life", 18],
   holiday: ["Plan a holiday", 18],

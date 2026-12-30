@@ -370,6 +370,7 @@ function App() {
             id.startsWith("city:") ||
             id === "football" ||
             id === "publicLife" ||
+            id === "books" ||
             id === "film" ||
             id === "extras" ||
             id === "social" ||
