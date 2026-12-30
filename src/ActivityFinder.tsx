@@ -22,6 +22,7 @@ const groups = {
   Health: ["health", "mind"],
   "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "prison"],
+  Online: ["gossip"],
 };
 const shortcuts = {
   School: ["extras", "schools", "classmates", "subjects", "study"],
@@ -74,6 +75,7 @@ const keywords: Record<string, string> = {
     "politics election mayor council sponsor advert party parliament pension reform",
   politics:
     "election party minister prime minister parliament leader government law march protest vote scandal",
+  gossip: "social media rumour secret post followers news",
   incident: "volunteer justice",
   rebuild: "court mentor",
   crime:
@@ -112,6 +114,7 @@ const later: Record<string, [string, number]> = {
   crime: ["Street life", 14],
   night: ["A night out", 19],
   substances: ["Drink and drugs", 18],
+  gossip: ["Anonymous account", 18],
   gamble: ["Gambling", 18],
   extras: ["Family extras", 6],
   schools: ["Compare high schools", 10],

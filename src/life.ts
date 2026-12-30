@@ -1,3 +1,10 @@
+import {
+  canGossip,
+  gossipPlan,
+  gossipYear,
+  postGossip,
+  type Gossip,
+} from "./gossip";
 import { exYear, exBirthday, exAction, type Ex } from "./relationships/exes";
 import { babyAction } from "./relationships/pregnancy";
 import {
@@ -439,6 +446,7 @@ export type Life = {
   books?: Books;
   studio?: Studio;
   challenge?: Challenge;
+  gossip?: Gossip;
   mind?: Mind;
   bank?: Bank;
   personality?: Personality;
@@ -937,6 +945,7 @@ function advance(s: Life, housingConfirmed = false) {
   councilYear(s);
   parliamentYear(s);
   politicsYear(s);
+  gossipYear(s);
   healthYear(s);
   wellbeingYear(s);
   s.used = [];
@@ -1247,6 +1256,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("family:")) return arrange(s, id) ? s : prev;
     if (id.startsWith("hire:"))
       return applyForRole(s, id, prev.choice.application, appoint) ? s : prev;
+    if (id.startsWith("anon:")) return postGossip(s, id) ? s : prev;
     if (id.startsWith("news:")) return respondToNews(s, id) ? s : prev;
     if (id.startsWith("mind:")) return supportAction(s, id) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
@@ -1689,6 +1699,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = supportMenu(s);
       return s;
     }
+    if (id === "gossip") {
+      s.choice = gossipPlan(s);
+      return s;
+    }
     if (id === "health") {
       s.choice = healthPlan(s);
       return s;
@@ -2018,6 +2032,7 @@ export function actions(s: Life) {
   if (s.choice || s.age >= s.end) return options;
   if (inside(s)) return prisonActions(s);
   if (canOffend(s)) options.crime = "Street life";
+  if (canGossip(s)) options.gossip = "Anonymous account";
   if (s.age >= 19) options.night = "A night out";
   Object.assign(options, habitActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));

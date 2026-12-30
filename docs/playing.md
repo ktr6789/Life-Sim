@@ -20,6 +20,8 @@ When a parent asks for help, open **People**, select them and choose **Plan help
 
 From 18, **Activities → Local news** compares fictional events in three cities. Hiring conditions affect the number of openings and interview competition. Spend 20 energy once a year to work an event shift, volunteer for recognition or take a cleaning contract for Tideway. Contract proceeds go into the business account.
 
+From 18, choose **Activities → Anonymous account** to post what you overhear on the bus. Harmless posts grow slowly. Checked stories and rumours grow faster and make it easier to work out who you are, and a false rumour hurts someone. The menu shows your chance of being found out by next year. A builder may pay for your silence and your friend may ask if it’s you. Once your name is out, sign every post or delete it all.
+
 From 24 until retirement, open **Work → Local job board** outside a course or degree. Browse freely or interview once a year while keeping your current job. Spend 20 energy on a live or simulated interview, or 40 to prepare and answer yourself. Work samples and references can help. Check the offer before accepting, asking for a 30-hour week or risking it for a $1,200 bonus.
 
 From 18, open **Assets → Banking**. Compare both banks, move $1,000 at a time into savings or withdraw the balance. Savings cover living shortfalls before a housing review. The remaining deposit earns interest each birthday. A $2,000 loan carries a one-time fee. Repay up to $1,100 from each year’s surplus, then automatically save up to $1,200 toward a $5,000 or $30,000 goal before automatic investing. You can switch banks when the loan is clear.

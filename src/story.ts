@@ -11,6 +11,7 @@ import { weekendMemory } from "./weekendWork";
 import { menuStories } from "./menu";
 import { festivalStories } from "./finance";
 import { nightShowStories } from "./nightShow";
+import { gossipStory } from "./gossip";
 import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
 import { cornerStories } from "./planning";
@@ -63,6 +64,8 @@ export function storyDetails(life: Life) {
   ];
   const weekend = weekendMemory(life);
   if (life.basketball) work.push(courtRecord(life));
+  const gossiped = gossipStory(life);
+  if (gossiped) work.push(gossiped);
   const sport = footballStory(life);
   if (life.lineage)
     work.push(

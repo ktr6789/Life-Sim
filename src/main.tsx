@@ -405,6 +405,8 @@ function App() {
             id === "gamble" ||
             id === "habit" ||
             id.startsWith("love:") ||
+            id === "gossip" ||
+            id.startsWith("anon:") ||
             id === "rebuild" ||
             id === "clinic" ||
             id === "news" ||

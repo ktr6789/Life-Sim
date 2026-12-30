@@ -53,6 +53,8 @@
     ["@public-life", "covers", "src/politics/elections.ts#runCampaign"],
     ["@public-life", "covers", "src/politics/laws.ts#lawIncome"],
     ["@public-life", "covers", "src/politics/scandal.ts#breakStory"],
+    ["@activities", "covers", "src/gossip.ts#gossipPlan"],
+    ["@activities", "covers", "src/gossip.ts#postGossip"],
     ["@activities", "covers", "src/personality.ts#interests"],
     ["@activities", "covers", "src/personality.ts#reflect"],
     ["@activities", "covers", "src/personality.ts#reflectYear"],
