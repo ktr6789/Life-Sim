@@ -21,6 +21,7 @@ import { validIncident } from "./justice";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
 import { validLineage } from "./legacy";
+import { validTeenagers } from "./relationships/teenager";
 import { validUniversity } from "./university";
 import { validWorkload } from "./workload";
 import { validRentals } from "./rentals";
@@ -161,6 +162,7 @@ function valid(s: Life | null): s is Life {
     }) &&
     Array.isArray(s.memories) &&
     s.memories.every((id) => typeof id === "string") &&
+    validTeenagers(s) &&
     Array.isArray(s.log) &&
     s.log.length > 0 &&
     s.log.every(

@@ -169,6 +169,8 @@
     ["@romance", "covers", "src/relationships/parenting.ts#children"],
     ["@romance", "covers", "src/relationships/parenting.ts#careCost"],
     ["@romance", "covers", "src/relationships/parenting.ts#childInfo"],
+    ["@romance", "covers", "src/relationships/teenager.ts#teenNews"],
+    ["@romance", "covers", "src/relationships/teenager.ts#teenReply"],
     ["@romance", "covers", "src/relationships/grandchildren.ts#grandchildYear"],
     ["@romance", "covers", "src/relationships/grandchildren.ts#visitGrandchild"],
     ["@romance", "covers", "src/relationships/partnerOffer.ts#offerReply"],

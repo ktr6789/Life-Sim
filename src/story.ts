@@ -18,6 +18,7 @@ import { degreeStory } from "./university";
 import { classStory } from "./secondary";
 import { children } from "./relationships/parenting";
 import { grandchildStories } from "./relationships/grandchildren";
+import { teenMemories } from "./relationships/teenager";
 import { leapMemories } from "./relationships/siblingLeap";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
@@ -238,6 +239,7 @@ export function storyDetails(life: Life) {
     const memories = [];
     if (child.stories) memories.push("You shared stories as they grew up.");
     if (child.projects) memories.push("You built things together.");
+    memories.push(...teenMemories(life, child));
     if (child.age >= 18) memories.push("At 18 they chose " + child.path + ".");
     if (child.id === "child" && life.memories.includes("promise:kit:kept"))
       memories.push("You helped pay for their first equipment.");
