@@ -1,6 +1,7 @@
 import { housingOutlook, type Life } from "./life";
 import { careStories } from "./relationships/parentCare";
 import { weddingMemories } from "./relationships/friendWedding";
+import { moneyMemory } from "./relationships/sharedMoney";
 import { offerMemory } from "./relationships/partnerOffer";
 import { postcards } from "./travel";
 import { datingStart, isEx, partnerTime } from "./relationships/romance";
@@ -184,7 +185,7 @@ export function sharedMemories(s: Life, id: Contact) {
           : `You celebrated ${years} years together over dinner at home.`,
       ];
     }
-    const offer = id === "peer" && offerMemory(key);
+    const offer = id === "peer" && (offerMemory(key) ?? moneyMemory(key));
     if (offer) return [offer];
     return Object.hasOwn(stories, key) ? [stories[key]] : [];
   });

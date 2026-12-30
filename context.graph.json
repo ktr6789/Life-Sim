@@ -175,6 +175,8 @@
     ["@romance", "covers", "src/relationships/grandchildren.ts#visitGrandchild"],
     ["@romance", "covers", "src/relationships/partnerOffer.ts#offerReply"],
     ["@romance", "covers", "src/relationships/partnerOffer.ts#offerYear"],
+    ["@romance", "covers", "src/relationships/sharedMoney.ts#moneyTalk"],
+    ["@romance", "covers", "src/relationships/sharedMoney.ts#moneyYear"],
     ["@romance", "covers", "src/relationships/parenting.ts#finishFamily"],
     ["@romance", "covers", "src/relationships/commitment.ts#finishCommitment"],
     ["@housing", "covers", "src/relationships/commitment.ts#establishedCouple"],

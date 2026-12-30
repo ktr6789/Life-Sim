@@ -96,6 +96,8 @@ After a year together, choose **People → Partner → Talk about marriage**. Yo
 
 From 23, a close partner can share a studio with you for $1,650 a month if you have been together a year and have no outstanding promise to reconnect. Marriage and living together are separate choices. If either of you ends the relationship while sharing a studio, you keep it at $3,000 a month before child expenses. Check **Assets** for other homes.
 
+After a year together, share a studio, get engaged or marry to unlock **People → your partner → Talk about money**. Once per couple, keep money separate and swap homemade surprises for 4 trust, or put $120 each in an ibis jar for two portraits and 8 closeness. Your partner may prefer separate money. Change or stop for free until next birthday. Each person gets their own share back if the jar closes early. Bills stay the same. **Skip quiet years** stops for the result.
+
 After a year together, before age 50, open **People → Partner → Talk about starting a family**. Resolve any outstanding promise to reconnect first. You can postpone for free or welcome a child next year. This works with adult content off. Find your child under **People**. Spend 20 energy once a year on stories or hands-on projects. Their interests influence what they choose at 18. You can keep spending time together as adults.
 
 Once your first child is at least two, choose **People → Plan a second child** with the same co-parent before age 50. Shared care starts at $350 a month per child. Choose activities, holiday guests and care schedules separately. Each share ends on that child’s 18th birthday.

@@ -13,6 +13,7 @@ import { validCivic } from "./publicLife";
 import { validBooks } from "./books";
 import { validStudio } from "./film";
 import { validMind } from "./wellbeing";
+import { validMoney } from "./relationships/sharedMoney";
 import { validBank } from "./bank";
 import { validPersonality } from "./personality";
 import { validChannel } from "./social";
@@ -163,6 +164,7 @@ function valid(s: Life | null): s is Life {
     Array.isArray(s.memories) &&
     s.memories.every((id) => typeof id === "string") &&
     validTeenagers(s) &&
+    validMoney(s) &&
     Array.isArray(s.log) &&
     s.log.length > 0 &&
     s.log.every(
