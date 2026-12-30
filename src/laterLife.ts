@@ -1,5 +1,6 @@
 import type { Choice, Life } from "./life";
 import { childInfo } from "./relationships/parenting";
+import { lateHeirs } from "./lateLife";
 import { money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
 import { closeSibling, siblingInfo } from "./relationships/siblings";
@@ -53,7 +54,7 @@ function beneficiaries(s: Life) {
     names["will:past:" + r.id] = r.person.name;
   const sibling = siblingInfo(s);
   if (sibling) names["will:sibling"] = sibling.name;
-  return names;
+  return Object.assign(names, lateHeirs(s));
 }
 
 export function beneficiaryId(s: Life) {
@@ -95,7 +96,7 @@ export function laterChoice(s: Life, id: string): Choice {
   const current = beneficiary(s);
   for (const [key, name] of Object.entries(beneficiaries(s))) {
     if (key === "will:partner" && !s.dating) continue;
-    if (key.startsWith("will:past:")) continue;
+    if (key.startsWith("will:past:") || key.startsWith("will:late:")) continue;
     options[key] = "Leave savings to " + name;
   }
   options["will:later"] = current ? "Keep my will" : "Decide later";

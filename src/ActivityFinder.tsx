@@ -23,6 +23,7 @@ const groups = {
   ],
   Health: ["health", "mind"],
   Home: ["athome", "birth:family"],
+  "Later years": ["late"],
   "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
@@ -78,6 +79,7 @@ const shortcuts = {
 };
 const keywords: Record<string, string> = {
   "birth:family": "family trust inheritance royal debt famous parent crown",
+  late: "old age elderly care home carer will inheritance funeral obituary letters heist runaway confession last words dementia",
   drift:
     "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
   "play:book": "read story",
@@ -145,6 +147,7 @@ const keywords: Record<string, string> = {
 // Hints are descriptive only. The simulation supplies every playable button.
 const later: Record<string, [string, number]> = {
   drift: ["Dropping out", 24],
+  late: ["Growing old", 60],
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
   night: ["A night out", 19],
