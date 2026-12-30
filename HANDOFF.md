@@ -10,7 +10,7 @@ Keep gameplay free, text-led, second-person and lightweight. Each life should st
 
 ## Current state and next task
 
-**Rounds 1 to 5 were merged to `main` at the owner's request and still need the owner's playtest.** Claude and Astra built two small features per round on `agents/rN-claude` and `agents/rN-astra`, combined on `agents/next`. The loop has stopped. Merging to `main` publishes the game, so get the owner's approval each time.
+**Rounds 1 to 5 are live on `main` and still need the owner's playtest. Later rounds wait on `agents/next`.** Claude and Astra built two small features per round on `agents/rN-claude` and `agents/rN-astra`, combined on `agents/next`. The owner restarted the loop for up to five more rounds, from round 6. Merging to `main` publishes the game, so only the owner does it or asks for it. Work stays in the owner's areas listed in [AGENTS.md](AGENTS.md#who-works-on-what).
 
 Round 1 adds two features.
 
@@ -37,9 +37,14 @@ Round 5 adds a feature and a set of fixes.
 - **Career specialities.** From the second rank, technology and trades workers can choose one speciality and complete one job for skills and mood. [Speciality](src/speciality.ts) · [Tests](tests/speciality.test.ts)
 - **Energy stays above zero.** Birthday options that cost more energy than the player has are hidden with a reason. Invitations that can wait return another year. Random lives exposed the bug. [Helper](src/relationships/shared.ts) · [Tests](tests/tiredChoices.test.ts)
 
+Round 6 adds two more.
+
+- **Grandchildren.** Most grown children have a baby between 28 and 33. Grandparents visit, take Fridays, start a savings tin and pass on family traditions. An heir keeps their own child, whose care costs apply. [Grandchildren](src/relationships/grandchildren.ts) · [Tests](tests/grandchildren.test.ts)
+- **Nell's lessons.** Teachers can help one adult learner and read her letter a year later. [Classroom](src/classroom.ts) · [Tests](tests/classroom.test.ts)
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
-**Suggested next.** Start with the owner's playtest notes from [PR 1](https://github.com/ktr6789/Life-Sim/pull/1). Then add a second job to each speciality or give education careers the same choice, following the [career order](ROADMAP.md).
+**Suggested next.** Start with any playtest notes from [PR 1](https://github.com/ktr6789/Life-Sim/pull/1) and the open pull request. Then give nursing a patient story, following the [career order](ROADMAP.md), and look at product or co-founder choices for Tideway.
 
 ## Where to look
 
