@@ -60,6 +60,8 @@
     ["@public-life", "covers", "src/music.ts#musicYear"],
     ["@activities", "covers", "src/books.ts#bookPlan"],
     ["@activities", "covers", "src/books.ts#bookAction"],
+    ["@activities", "covers", "src/rescue.ts#rescuePlan"],
+    ["@activities", "covers", "src/rescue.ts#runRescue"],
     ["@activities", "covers", "src/books.ts#adaptations"],
     ["@public-life", "covers", "src/books.ts#bookYear"],
     ["@activities", "covers", "src/film.ts#filmPlan"],

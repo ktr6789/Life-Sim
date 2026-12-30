@@ -419,6 +419,8 @@ function App() {
             id.startsWith("uni:") ||
             id === "subjects" ||
             id === "schools" ||
+            id === "rescue" ||
+            id.startsWith("den:") ||
             id === "classmates" ||
             id.startsWith("case:") ||
             id.startsWith("film:") ||

@@ -6,6 +6,7 @@ import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
 
 const groups = {
+  Animals: ["rescue"],
   "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
   Sports: ["fiveK", "run", "football", "basketball"],
   "Creative projects": ["game", "film", "books", "music", "social"],
@@ -71,6 +72,7 @@ const keywords: Record<string, string> = {
   news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
+  rescue: "pet dog cat goat shelter charity volunteer",
   incident: "volunteer justice",
   rebuild: "court mentor",
   crime:
@@ -107,6 +109,7 @@ const later: Record<string, [string, number]> = {
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
   night: ["A night out", 19],
+  rescue: ["Animal rescue", 18],
   gamble: ["Gambling", 18],
   extras: ["Family extras", 6],
   schools: ["Compare high schools", 10],

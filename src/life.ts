@@ -288,6 +288,13 @@ import {
   nightShowYear,
   type NightShow,
 } from "./nightShow";
+import {
+  canRescue,
+  rescuePlan,
+  rescueYear,
+  runRescue,
+  type Rescue,
+} from "./rescue";
 import { classroomAction, classroomOffer, type Classroom } from "./classroom";
 import { patientAction, patientOffer, type Patient } from "./patient";
 import {
@@ -430,6 +437,7 @@ export type Life = {
   channel?: Channel;
   music?: Music;
   incident?: Incident;
+  rescue?: Rescue;
   degree?: Degree;
   tuitionDebt?: number;
   workload?: Workload;
@@ -917,6 +925,7 @@ function advance(s: Life, housingConfirmed = false) {
   councilYear(s);
   parliamentYear(s);
   healthYear(s);
+  rescueYear(s);
   wellbeingYear(s);
   s.used = [];
   if (s.age === s.end) {
@@ -1217,6 +1226,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
       return attend(s, id, prev.choice.degreeTrack, appoint) ? s : prev;
+    if (id.startsWith("den:")) return runRescue(s, id) ? s : prev;
     if (id.startsWith("family:")) return arrange(s, id) ? s : prev;
     if (id.startsWith("hire:"))
       return applyForRole(s, id, prev.choice.application, appoint) ? s : prev;
@@ -1654,6 +1664,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = bulletin(s);
       return s;
     }
+    if (id === "rescue") {
+      s.choice = rescuePlan(s);
+      return s;
+    }
     if (id === "mind") {
       s.choice = supportMenu(s);
       return s;
@@ -1978,6 +1992,7 @@ export function actions(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
   if (inside(s)) return prisonActions(s);
+  if (canRescue(s)) options.rescue = "Animal rescue";
   if (canOffend(s)) options.crime = "Street life";
   if (s.age >= 19) options.night = "A night out";
   Object.assign(options, habitActions(s));
