@@ -39,6 +39,33 @@ test("run a cleaning round offline and recover a pending payroll decision", asyn
   await button("Back to life").click();
   await button("Age +1").click();
   await expect(page.getByText(/Harbour Flats switched/).first()).toBeVisible();
+  for (const name of [
+    "Work",
+    "Manage Tideway",
+    /Pitch to local shops/,
+    "Back to life",
+    "Age +1",
+    "Decide",
+    "Offer the spare room",
+    "Work",
+    "Manage Tideway",
+  ])
+    await button(name).press("Enter");
+  await expect(dialog).toContainText("Bristle Bay");
+  await button(/Book a service visit/).press("Enter");
+  await expect(dialog).toContainText("Closing cash $8,750");
+  await page.reload();
+  await button("Decide").press("Enter");
+  await expect(dialog).toContainText("one $300 service visit");
+  await expect(button(/Book a service visit/)).toHaveCount(0);
+  await button("Back to life").press("Enter");
+  await button("Age +1").press("Enter");
+  await expect(
+    page.getByText(/service visit kept the arcade/).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Profit $2,250 · Cash $8,750.").first(),
+  ).toBeVisible();
 });
 
 test("resume an investment offer and delegate Tideway by keyboard", async ({
