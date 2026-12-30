@@ -10,6 +10,7 @@ const groups = {
   Sports: ["fiveK", "run", "football", "basketball"],
   "Creative projects": ["game", "film", "books", "music", "social"],
   Community: [
+    "drift",
     "news",
     "publicLife",
     "politics",
@@ -54,6 +55,8 @@ const shortcuts = {
   ],
 };
 const keywords: Record<string, string> = {
+  drift:
+    "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
   "play:book": "read story",
   "play:ball": "sport",
   "play:group": "playgroup school",
@@ -116,6 +119,7 @@ const keywords: Record<string, string> = {
 };
 // Hints are descriptive only. The simulation supplies every playable button.
 const later: Record<string, [string, number]> = {
+  drift: ["Dropping out", 24],
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
   night: ["A night out", 19],

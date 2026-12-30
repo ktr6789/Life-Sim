@@ -199,6 +199,8 @@ export function changeCareer(
 ) {
   if (!s.homeLife?.never) (s.pastJobs ??= []).push(currentJob(s));
   if (s.portfolio?.firm) s.portfolio.issuer ??= s.track;
+  // You can’t keep studying for a job you now have.
+  if (s.course?.track === track) delete s.course;
   s.track = track;
   s.rank = entry(track);
   s.memories = s.memories.filter((m) => m !== "review:pending");

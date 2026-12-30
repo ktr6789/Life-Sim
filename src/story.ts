@@ -47,6 +47,7 @@ import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
+import { dropoutStories, home as homeLabel } from "./dropout/state";
 import { habitStories } from "./habits";
 import { politicsStories } from "./politics";
 import { homeStories } from "./homeLife";
@@ -58,7 +59,7 @@ export function storyDetails(life: Life) {
   const work = [
     ...homeStories(life),
     careerPath(life).join(" → "),
-    life.home +
+    homeLabel(life) +
       " · " +
       (life.cash < 0
         ? money(-life.cash) + " owed"
@@ -112,6 +113,7 @@ export function storyDetails(life: Life) {
   work.push(...recoveryStory(life));
   if (record) work.push(record);
   work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
+  work.push(...dropoutStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
   const films = filmStory(life);
