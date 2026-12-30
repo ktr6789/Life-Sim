@@ -7,6 +7,7 @@ import { contacts, known, city, parentLabel } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
+import { festivalStories } from "./finance";
 import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
 import { specialityStories } from "./speciality";
@@ -17,6 +18,7 @@ import { degreeStory } from "./university";
 import { classStory } from "./secondary";
 import { children } from "./relationships/parenting";
 import { grandchildStories } from "./relationships/grandchildren";
+import { leapMemories } from "./relationships/siblingLeap";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
 import { petStories } from "./pets";
@@ -137,6 +139,7 @@ export function storyDetails(life: Life) {
       "You stayed in temporary accommodation while you got back on your feet.",
     );
   if (weekend) work.push(weekend);
+  work.push(...festivalStories(life));
   work.push(...classroomStories(life));
   work.push(...patientStories(life));
   work.push(...assignmentStories(life), ...specialityStories(life));
@@ -225,7 +228,11 @@ export function storyDetails(life: Life) {
   const classmate = classStory(life);
   if (classmate) people.push(classmate);
   const sibling = siblingStory(life);
-  if (sibling) people.push(sibling);
+  if (sibling)
+    people.push({
+      ...sibling,
+      memories: [...sibling.memories, ...leapMemories(life)],
+    });
   for (const child of children(life)) {
     if (child.age < 0) continue;
     const memories = [];

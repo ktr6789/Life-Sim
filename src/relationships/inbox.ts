@@ -16,6 +16,8 @@ import {
   weddingReply,
   weddingYear,
 } from "./friendWedding";
+import { offerChoice, offerMail, offerReply, offerYear } from "./partnerOffer";
+import { leapChoice, leapMail, leapReply, leapYear } from "./siblingLeap";
 
 function sender(s: Life) {
   const parents = familyParents(s);
@@ -25,7 +27,13 @@ function sender(s: Life) {
 export function inbox(s: Life) {
   const options: Record<string, string> = {};
   if (s.age < 18 || s.age >= s.end || s.choice) return options;
-  Object.assign(options, promiseMail(s), weddingMail(s));
+  Object.assign(
+    options,
+    promiseMail(s),
+    weddingMail(s),
+    leapMail(s),
+    offerMail(s),
+  );
   function add(id: string, label: string) {
     if (!s.memories.includes(id) && !s.memories.includes(id + ":no"))
       options[id] = label;
@@ -48,7 +56,11 @@ export function inbox(s: Life) {
 export function readMessage(s: Life, id: string): Choice | null {
   const title = inbox(s)[id];
   if (!title) return null;
-  const promise = promiseChoice(s, id) ?? weddingChoice(s, id);
+  const promise =
+    promiseChoice(s, id) ??
+    weddingChoice(s, id) ??
+    leapChoice(s, id) ??
+    offerChoice(s, id);
   if (promise) return promise;
   const friend = s.people.friend.name;
   let text: string;
@@ -98,6 +110,14 @@ export function reply(s: Life, id: string, answer: string) {
     weddingReply(s, id, answer);
     return true;
   }
+  if (offerMail(s)[id]) {
+    offerReply(s, answer);
+    return true;
+  }
+  if (leapMail(s)[id]) {
+    leapReply(s, answer);
+    return true;
+  }
   if (answer === "reply:no") {
     s.memories.push(id + ":no");
     s.log.push({
@@ -143,6 +163,8 @@ export function reply(s: Life, id: string, answer: string) {
 export function inboxFollowUp(s: Life) {
   promiseYear(s);
   weddingYear(s);
+  leapYear(s);
+  offerYear(s);
   if (s.memories.includes("mail:pay") && !s.memories.includes("mail:matched")) {
     const parent = sender(s);
     s.cash += 400;

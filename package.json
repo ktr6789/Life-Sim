@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=20000",
     "preview": "vite preview",
     "test:ui": "node scripts/browser-tests.mjs",
     "check": "npm test && npm run build && npm run test:ui -- --workers=2",

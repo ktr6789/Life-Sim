@@ -45,6 +45,14 @@ const jobs: Record<
     mentor: "You helped a field assistant run their first shoreline survey.",
     reply: "Your trainee sent a photo of the seagrass returning.",
   },
+  finance: {
+    offer: "Your old firm needs practice accounts for new staff.",
+    paid: "You wrote a set of accounts for an imaginary circus. The elephants ate most of the budget.",
+    mentor:
+      "You helped a trainee analyst explain a theatre budget to the cast.",
+    reply:
+      "Your trainee sent you a programme. The cast gave the accounts team a credit.",
+  },
   education: {
     offer: "The college wants help with a new adult literacy course.",
     paid: "You returned to college to write a reading course built around local bus timetables.",
