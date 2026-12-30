@@ -10,6 +10,8 @@ From 18, open **Emotional wellbeing** in your profile or Activities. Stress can 
 
 In **Settings → Challenges**, choose a goal and budget, or paste a code such as `Y1-game-20-42-tight` for a game release by 20 with no starting cash. Choose a deadline for adult goals. School runs start at birth and end the challenge year at 18. **Start challenge branch** keeps your original life in Checkpoints and branches. Your profile tracks progress. The deadline includes the whole year, and you can continue afterwards. Quiet-year skips pause during the challenge.
 
+Every new life has its own mix of optional stories, such as a neighbour with a cuckoo clock or a partner’s job offer far away. Stories your last life left out are more likely to turn up in the next. The mix is set when a life begins, so reloading never changes it. School, promotions, homes and anything you start yourself are always there. Lives saved before this change and challenge runs include every story.
+
 Open **Activities** and type a label or topic such as “loan”, “band” or “council”. Search includes shortcuts from School, Work and Assets. Choose **Show unavailable activities** for age and training hints. Clear your search to see activity progress and groups again.
 
 Open **Settings → Achievements** to see badges and the age at which each was first recorded. They stay on this device across branches and new lives. A downloaded backup contains one life and leaves the wider collection on the device. Switch to sandbox records to see practice runs. Badges are cosmetic.

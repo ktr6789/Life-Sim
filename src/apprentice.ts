@@ -1,3 +1,4 @@
+import { leftOut } from "./storyMix";
 import type { Choice, Life } from "./life";
 import {
   clamp,
@@ -200,6 +201,7 @@ function introduction(s: Life): Choice {
 }
 
 export function apprenticeOffer(s: Life): Choice | null {
+  if (leftOut(s, "apprentice")) return null;
   if (!supervisor(s) || !canSchedule(s)) return null;
   const a = s.apprentice;
   if (

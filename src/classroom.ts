@@ -1,3 +1,4 @@
+import { leftOut } from "./storyMix";
 import type { Choice, Life } from "./life";
 import { clamp, spendEnergy, withinEnergy } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
@@ -83,6 +84,7 @@ export function classroomSummary(s: Life) {
 }
 
 export function classroomOffer(s: Life): Choice | null {
+  if (leftOut(s, "classroom")) return null;
   if (!teacher(s) || !canSchedule(s)) return null;
   const entry = s.classroom;
   if (entry) {

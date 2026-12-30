@@ -1,3 +1,4 @@
+import { leftOut } from "../storyMix";
 import type { Choice, Life } from "../life";
 import { children, childInfo, type ChildId } from "./parenting";
 import { withinEnergy, spendEnergy } from "./shared";
@@ -19,6 +20,7 @@ export function validTeenagers(s: Life) {
 }
 
 export function teenActions(s: Life, c: Child): Record<string, string> {
+  if (leftOut(s, "teenager")) return {};
   if (s.choice || s.age >= s.end || c.age !== 15 || reply(s, c.id)) return {};
   return {
     [prefix(c.id)]:
@@ -144,7 +146,7 @@ export function teenMemories(s: Life, c: Child) {
 }
 
 export function teenNews(s: Life) {
-  if (s.age >= s.end) return "";
+  if (s.age >= s.end || leftOut(s, "teenager")) return "";
   return children(s)
     .map((c) => {
       if (c.age === 15 && !reply(s, c.id))

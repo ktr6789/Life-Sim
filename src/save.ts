@@ -6,6 +6,7 @@ import { validPets } from "./pets";
 import { validBusiness } from "./business";
 import { validProperty } from "./property";
 import { validNeighbour } from "./neighbours";
+import { mixStories, validMix } from "./storyMix";
 import { validPortfolio } from "./invest";
 import { validBasketball } from "./basketball";
 import { validFootball } from "./football";
@@ -121,6 +122,7 @@ function valid(s: Life | null): s is Life {
     validBusiness(s) &&
     validProperty(s) &&
     validNeighbour(s) &&
+    validMix(s) &&
     validPortfolio(s) &&
     validBasketball(s) &&
     validFootball(s) &&
@@ -262,7 +264,7 @@ export async function resume(): Promise<{ slot: Slot; message: string }> {
   return db.transaction("rw", slots, async () => {
     const row = await slots.get(1);
     if (!row) {
-      const current = start(42, "Arun Das");
+      const current = mixStories(start(42, "Arun Das"));
       const initial = {
         id: 1,
         revision: 1,

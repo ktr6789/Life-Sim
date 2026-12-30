@@ -1,3 +1,4 @@
+import { leftOut } from "../storyMix";
 import type { Choice, Life } from "../life";
 import { clamp, money, spendEnergy } from "./shared";
 import { siblingInfo } from "./siblings";
@@ -71,6 +72,7 @@ const settled = (s: Life) => record(s, ["forgive", "repay"]);
 const opens = (s: Life) => 34 + (s.seed % 5);
 
 export function leapMail(s: Life) {
+  if (leftOut(s, "siblingPlan")) return {};
   const options: Record<string, string> = {};
   const b = siblingInfo(s);
   if (!b || b.age < 25) return options;

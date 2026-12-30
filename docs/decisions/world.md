@@ -36,3 +36,9 @@
 | D114 | Adapt event frequency and prominence to the character's circumstances, with optional frequency controls. | Allow quiet years, occasional absurd humour and rare extraordinary moments. Keep supernatural explanations unconfirmed in standard play. |
 | D115 | Find meaningful connections in existing facts. Track long-running stories, deadlines, promises and significant memories. | Offer contextual choices, known costs and discoverable causes. NPCs can interpret the same event differently. Preserve secrets and objective history. |
 | D116 | Encourage variety through different starts, choices, NPCs, evolving worlds and rare discoveries. | Use cooldowns, one-time events and a local record of seen content. Novelty must preserve causal outcomes and standard replay. |
+
+## Confirmed on 31 December 2026
+
+| ID | Decision | Design consequence |
+| --- | --- | --- |
+| D137 | Each life includes its own random mix of optional stories. No life should guarantee them all. | Set the mix when a life begins and save it. Favour stories the last life left out. Keep core systems and anything the player starts available. |
