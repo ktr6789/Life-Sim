@@ -1,3 +1,4 @@
+import { luck } from "./luck";
 import type { Life, Choice } from "./life";
 import { city, money, clamp } from "./relationships/shared";
 
@@ -314,15 +315,8 @@ export function filmAction(s: Life, id: string, subject?: Subject) {
   }
   return true;
 }
-// Mixes the seed and age so one year's result says nothing about the next.
-function juryRoll(s: Life) {
-  let x = Math.imul(s.seed + 1, 73856093) ^ Math.imul(s.age, 19349663);
-  x = Math.imul(x ^ (x >>> 15), 2246822519);
-  x = Math.imul(x ^ (x >>> 13), 3266489917);
-  return ((x ^ (x >>> 16)) >>> 0) % 100;
-}
 function juryReply(s: Life, f: Studio, cut: Cut) {
-  const roll = juryRoll(s);
+  const roll = luck(s, 5);
   const result =
     roll < winChance(cut.quality)
       ? "won"
