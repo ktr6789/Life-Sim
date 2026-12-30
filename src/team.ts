@@ -11,6 +11,7 @@ const teams: Record<string, [string, string, string]> = {
   ],
   tech: ["Vik", "Greta", "a test that caught a checkout bug before launch"],
   trade: ["Beth", "Denis", "a colour chart for keeping the parts van stocked"],
+  finance: ["Bea", "Anton", "a travel budget for a touring puppet show"],
   education: ["Omar", "Robin", "an evening class for learners who work shifts"],
   radio: ["Pia", "Luis", "a call-in show that reunited two old neighbours"],
   boats: ["Ren", "Tessa", "a folding seat for a tiny fishing boat"],
