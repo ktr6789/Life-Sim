@@ -3,7 +3,10 @@ import { monthlyPayment } from "./loans";
 import { changeHome } from "./neighbours";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
-import { money, city, rentIn } from "./relationships/shared";
+import { homeIncome } from "./homeLife";
+import { memoryOfDebt, refused } from "./lifestyle/state";
+import { ownerBills } from "./lifestyle/wages";
+import { money, rentIn } from "./relationships/shared";
 
 const flat = "Wattle Street flat";
 const value = 300000;
@@ -48,8 +51,9 @@ export function validProperty(s: Life) {
         debt % annualPrincipal === 0;
 }
 
-export function ownershipCost(debt: number) {
-  return upkeep + monthlyPayment(debt, principal, 0.004);
+const bills = (s: Life) => (s.living ? ownerBills : upkeep);
+export function ownershipCost(s: Life, debt: number) {
+  return bills(s) + monthlyPayment(debt, principal, 0.004);
 }
 export function equity(s: Life) {
   return s.mortgage === undefined ? 0 : value - s.mortgage;
@@ -65,7 +69,7 @@ export function advanceLoan(s: Life) {
     });
 }
 
-function saleProceeds(s: Life) {
+export function saleProceeds(s: Life) {
   return equity(s) - fees - (s.inspection === "pending" ? repair : 0);
 }
 
@@ -88,16 +92,22 @@ export function propertyPlan(s: Life, otherCosts: number, gap = 0): Choice {
   let text: string;
   const debt = s.mortgage;
   if (debt === undefined) {
-    const need = ownershipCost(loan) + otherCosts;
+    const need = ownershipCost(s, loan) + otherCosts;
     const reason = s.used.includes("move")
       ? "You already moved this year."
       : s.energy < 20
         ? "Moving takes 20 energy."
         : s.cash < deposit
           ? "Save " + money(deposit - s.cash) + " more for the deposit."
-          : income(s) + rentalIncome(s) < need
-            ? "You need " + money(need) + " monthly income to cover your costs."
-            : "";
+          : refused(s)
+            ? "The bank remembers your bankruptcy. Ask again at " +
+              (s.living!.broke! + memoryOfDebt) +
+              "."
+            : income(s) + homeIncome(s, need) + rentalIncome(s) < need
+              ? "You need " +
+                money(need) +
+                " monthly income to cover your costs."
+              : "";
     let report: string;
     if (s.memories.includes("unit:sold")) {
       report = "You know this flat. No further balcony repairs are due.";
@@ -125,8 +135,11 @@ export function propertyPlan(s: Life, otherCosts: number, gap = 0): Choice {
     if (!reason && s.inspection !== "leak")
       options["unit:buy"] = "Buy and move in · $60,000 · 20 energy";
     text =
-      "A $300,000 flat with a $60,000 deposit. Borrow $240,000 over 20 years at 4.8% per year. Each month pay $1,000 principal, interest on the balance and $1,000 living costs. First year average " +
-      money(ownershipCost(loan)) +
+      "A $300,000 flat with a $60,000 deposit. Borrow $240,000 over 20 years at 4.8% per year. Each month pay $1,000 principal, interest on the balance and " +
+      money(bills(s)) +
+      (s.living ? " in bills." : " living costs.") +
+      " First year average " +
+      money(ownershipCost(s, loan)) +
       "/month. " +
       report +
       (reason ? " " + reason : "");
@@ -148,15 +161,15 @@ export function propertyPlan(s: Life, otherCosts: number, gap = 0): Choice {
           " · " +
           debt / annualPrincipal +
           " years left. Monthly average " +
-          money(ownershipCost(debt)) +
+          money(ownershipCost(s, debt)) +
           " includes " +
-          money(ownershipCost(debt) - principal - upkeep) +
+          money(ownershipCost(s, debt) - principal - bills(s)) +
           " interest. "
         : "Owned outright. ") +
       "Selling pays off the loan and costs " +
       money(fees) +
       ". You move into a " +
-      money(rentIn(city(s), "studio")) +
+      money(rentIn(s, "studio")) +
       "/month studio.";
     if (debt && s.cash >= debt)
       options["unit:repay"] = "Pay off mortgage · " + money(debt);

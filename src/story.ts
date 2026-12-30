@@ -1,4 +1,6 @@
+import { lifestyleStories } from "./lifestyle";
 import { rivalStory } from "./business";
+import { empireStory } from "./empire/state";
 import { partnerStories } from "./cofounder";
 import { productStories } from "./product";
 import { careerPath, money, type Life } from "./life";
@@ -46,13 +48,24 @@ import { channelStory } from "./social";
 import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
+import { crimeStories } from "./crime";
+import { birthStories } from "./birthright/state";
+import { dropoutStories, home as homeLabel } from "./dropout/state";
+import { habitStories } from "./habits";
+import { politicsStories } from "./politics";
+import { homeStories } from "./homeLife";
+import { serviceStories } from "./service";
+import { lateStories } from "./lateLife";
+import { raisedGuests, raisedMemories, raisingStories } from "./raising";
+import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
   const work = [
+    ...homeStories(life),
     careerPath(life).join(" → "),
-    life.home +
+    homeLabel(life) +
       " · " +
       (life.cash < 0
         ? money(-life.cash) + " owed"
@@ -105,6 +118,9 @@ export function storyDetails(life: Life) {
     );
   work.push(...recoveryStory(life));
   if (record) work.push(record);
+  work.push(...serviceStories(life));
+  work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
+  work.push(...dropoutStories(life), ...birthStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
   const films = filmStory(life);
@@ -121,7 +137,7 @@ export function storyDetails(life: Life) {
   const channel = channelStory(life);
   if (channel) work.push(channel);
   work.push(...musicStory(life));
-  work.push(...civicStories(life));
+  work.push(...civicStories(life), ...politicsStories(life));
   if (sport) work.push(sport);
   const boxed = boxingStory(life);
   if (boxed) work.push(boxed);
@@ -146,6 +162,7 @@ export function storyDetails(life: Life) {
     );
   if (life.memories.includes("unit:sold"))
     work.push("You sold your Wattle Street flat and returned to renting.");
+  work.push(...lifestyleStories(life));
   if (life.memories.includes("housing:temporary"))
     work.push(
       "You stayed in temporary accommodation while you got back on your feet.",
@@ -161,6 +178,7 @@ export function storyDetails(life: Life) {
   work.push(...assignmentStories(life), ...specialityStories(life));
   work.push(...apprenticeStories(life));
   work.push(...oldProgramStories(life));
+  work.push(...empireStory(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +
@@ -207,6 +225,7 @@ export function storyDetails(life: Life) {
   if (letter) work.push(letter);
   const estate = estateStory(life);
   if (estate) work.push(estate);
+  work.push(...raisingStories(life), ...lateStories(life));
 
   const people: {
     id: string;
@@ -223,7 +242,9 @@ export function storyDetails(life: Life) {
         id,
         title: parent ? role + " · " + name : name,
         detail: parent
-          ? "You lost " + role + " at " + life.people[id].lostAt + "."
+          ? life.age >= life.end && life.people[id].lostAt > life.age
+            ? role + " outlived you."
+            : "You lost " + role + " at " + life.people[id].lostAt + "."
           : id === "friend"
             ? "You met during your school years."
             : introductionStory(life.connections?.active ?? "original"),
@@ -258,6 +279,7 @@ export function storyDetails(life: Life) {
     if (child.stories) memories.push("You shared stories as they grew up.");
     if (child.projects) memories.push("You built things together.");
     memories.push(...teenMemories(life, child));
+    memories.push(...raisedMemories(life, child.id));
     if (child.age >= 18) memories.push("At 18 they chose " + child.path + ".");
     if (child.id === "child" && life.memories.includes("promise:kit:kept"))
       memories.push("You helped pay for their first equipment.");
@@ -271,11 +293,13 @@ export function storyDetails(life: Life) {
       detail:
         child.adoptedAt !== null
           ? `You adopted ${child.name} at age ${child.adoptedAt}${child.solo ? "" : " with " + coParent(life).name}.`
-          : `You welcomed ${child.name} at ${child.born} with ${coParent(life).name}.`,
+          : child.solo
+            ? `You welcomed ${child.name} at ${child.born} on your own.`
+            : `You welcomed ${child.name} at ${child.born} with ${coParent(life).name}.`,
       memories,
     });
   }
-  people.push(...grandchildStories(life));
+  people.push(...raisedGuests(life), ...grandchildStories(life));
   return {
     name: life.name,
     lifespan:

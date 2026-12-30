@@ -132,7 +132,7 @@ test("a player can cancel or confirm a breakup offline and keep in touch", async
   await button("Decide").press("Enter");
   await expect(button("Close")).toBeFocused();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("won't be able to date again");
+  await expect(dialog).toContainText("you can’t ask them out again");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -266,11 +266,11 @@ test("plan an offline wedding, move together and see the cost of divorce", async
     /Spouse/,
     "Discuss divorce (0 energy)",
   );
-  await expect(page.getByRole("dialog")).toContainText("$3,000");
+  await expect(page.getByRole("dialog")).toContainText("$1,800");
   await button("Confirm divorce").press("Enter");
   await expect(page.getByRole("main")).toContainText("finalised the divorce");
   await choose("Assets");
-  await expect(page.getByRole("dialog")).toContainText("Studio · $3,000");
+  await expect(page.getByRole("dialog")).toContainText("Studio · $1,800");
   await choose("Close", "People", /Former spouse/);
   await page.getByText("Shared memories", { exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("You divorced.");

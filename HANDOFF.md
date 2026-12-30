@@ -71,15 +71,33 @@ The latest batch gives each life its own mix of stories and adds four more.
 - **A school reunion.** From 43 to 50 the school friend writes, and the evening recalls what you did at school. [Reunion](src/relationships/reunion.ts) · [Tests](tests/reunion.test.ts)
 - **The two o’clock slot.** Radio producers take an overnight show with one loyal listener. [Night show](src/nightShow.ts) · [Tests](tests/nightShow.test.ts)
 
+The first batch under D138 builds a whole path.
+
+- **A life of crime.** **Activities → Street life** runs from shoplifting to leading a crew, with odds, police interest, trials, real prison years, parole, betrayal and ways out. Which situations arrive differs between lives. Use `arises` for new ones. [Crime](src/crime/index.ts) · [Tests](tests/crime.test.ts)
+
+- **Affairs and addiction.** **A night out** covers affairs, discovery, open relationships and leaving for someone else. Partners cheat or leave for their own reasons. **Gambling** and compulsive sex can take hold, and gambling debt leads to the crime boss. [Affairs](src/relationships/affair.ts) · [Habits](src/habits.ts) · [Tests](tests/messy.test.ts)
+- **Politics.** **Activities → Politics** runs from a branch meeting to prime minister, with parties, elections, laws, scandals from the player’s real history, emergency powers and life after office. A devoted lifelong politician becomes prime minister in roughly half of lives. The older council and independent parliament routes still work, and joining a party keeps a seat already won. [Politics](src/politics/index.ts) · [Tests](tests/politics.test.ts)
+- **Messy families.** Flings, affairs and relationships can lead to a pregnancy, with doubt about the father. Divorce splits money, home and childcare. Exes come back, marry your friend or sleep on your sofa. Drink and drugs join gambling as habits. [Pregnancy](src/relationships/pregnancy.ts) · [Divorce](src/relationships/divorce.ts) · [Exes](src/relationships/exes.ts) · [Tests](tests/familyTies.test.ts)
+- **Crime, part two.** Anyone can be a victim or witness, tracked in `s.shadow` so it never makes them an offender. Players can escape and live on the run, commit crimes at work or blow the whistle, and bring adult children into the crew or leave it to an heir. `away(s)` means in prison or on the run. [Victims](src/crime/victim.ts) · [On the run](src/crime/run.ts) · [Office](src/crime/office.ts) · [Family](src/crime/family.ts) · [Tests](tests/crimeTwo.test.ts)
+- **Business empire.** **Work → Business empire** starts, buys or spins off a firm, then hires, borrows, takes investors, buys rivals and lists. Most firms fail. About 8% of devoted owners reach $10 million. Tideway is unchanged. [Empire](src/empire/index.ts) · [Tests](tests/empire.test.ts) · [Balance script](scripts/empire-balance.ts)
+- **A life at home.** At 18, or from **Work → Stay at home instead**, players can run a house as a full life, with money terms, skills, neighbours, sidelines, benefits, a later return to work and events that differ between lives. Winning office ends a spell at home. [Home life](src/homeLife/index.ts) · [Tests](tests/homeLife.test.ts)
+- **Dropping out.** From 24, **Activities → Dropping out** offers life without a home, on the road, in a commune or on a bush block. Regular rent and work stop, debts carry on, and each path has its own way back. A firm must be sold or closed first. [Dropping out](src/dropout/index.ts) · [Tests](tests/dropout.test.ts)
+- **Life in uniform.** **Work → Join a uniformed service** covers police, army, fire and ambulance, with training, six ranks, postings with stated risks, special units, corruption, command decisions, injury, death on duty and life afterwards. Dropping out, keeping house, winning office or running ends the service. [Service](src/service/index.ts) · [Tests](tests/service.test.ts)
+- **Born into it.** About 3% of random lives start in old money, royalty, debt or a famous family, and players can pick one when they start a life. Choices run from childhood to the will. Each family has 16 seeded scenes besides the main decisions, and a life sees about 10 to 15. [Birthright](src/birthright/index.ts) · [Tests](tests/birthright.test.ts)
+- **Pacing.** `vary` in [wording](src/wording.ts) picks the line a life has gone longest without, and `lately` checks the recent journal. Use both for anything that repeats. `packed` holds back open invitations in years already full of office, uniform, crime or a firm. [Tests](tests/oneLife.test.ts)
+- **The last third.** From 60, **Activities → Growing old** covers what kind of old person to be, one last big idea, wills as leverage, carers, care homes, memory loss and an ending the player shapes. The funeral and obituary draw on what the life really did. Add a line in `src/lateLife/funeral.ts` for each new path. [Late life](src/lateLife/index.ts) · [Tests](tests/lateLife.test.ts)
+- **Money that matters.** New lives carry `s.living`, with tax, lower starting pay, slower promotions and **Assets → How you live**, from Scraping by to Extravagant. Lives without the field keep the old rules exactly. Tune with [the balance script](scripts/money-balance.ts). In 100 lives of each kind, median net worth at 65 is about $45,000 for a passive café worker, $675,000 for an ordinary worker and $1.2 million for a driven professional. [Lifestyle](src/lifestyle/index.ts) · [Tests](tests/lifestyle.test.ts)
+- **Raising them.** Choose what kind of parent to be, and find out who each child becomes. Children have a seeded nature and a saved history in `s.raising`, which later life, crime, the obituary and continuing as a child all read. Fostered children and stepchildren are guests there, so they cost nothing and inherit nothing. [Raising](src/raising/index.ts) · [Tests](tests/raising.test.ts)
+- **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
+- **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
 **Direction from the owner, 31 December 2026 (D138).** Recent batches drifted into small, cosy one-off stories. Build whole paths instead. Read [the vision](AGENTS.md#know-the-vision-first) first.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. A life of crime, from petty theft to running a crew, with police, betrayal, prison and going straight. See [justice](docs/design/justice.md).
-2. Affairs, compulsive behaviour, gambling and partners who cheat or leave for their own reasons. See [relationships](docs/design/relationships.md).
-3. Political parties, scandals and national leadership. See [public life](docs/design/public-life.md).
+1. Whatever is still missing from [the design](docs/design/play.md). A love life, a working life and the player’s own childhood are being built now.
 
 ## Where to look
 

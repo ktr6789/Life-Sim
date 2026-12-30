@@ -6,10 +6,17 @@ import { challengeSummary } from "./challenges";
 import { Achievements } from "./AchievementShelf";
 import { badges } from "./achievements";
 import { businessEquity, ownership } from "./business";
+import { empireWorth } from "./empire/state";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
-import { income, workSummary } from "./workload";
+import { away, inside, onRun } from "./crime";
+import { home as homeLabel } from "./dropout/state";
+import { lawIncome, officeTitle, serving } from "./politics";
+import { atHome, homeIncome, homeSummary } from "./homeLife";
+import { pension, serviceSummary } from "./service";
+import { grossPay, income, workSummary } from "./workload";
+import { jobless, promotionAdvice } from "./lifestyle";
 import {
   Settings,
   BriefcaseBusiness,
@@ -58,6 +65,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { neighbourSummary } from "./neighbours";
+import { families } from "./birthright/state";
 import { mixStories } from "./storyMix";
 import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
@@ -239,7 +247,11 @@ function actionPreview(s: Life, id: string) {
   return balance === null ? null : balanceLabel(balance);
 }
 
+const taxPaid = (s: Life) => (s.living ? grossPay(s) - income(s) : 0);
+
 function WorkOutlook({ life }: { life: Life }) {
+  if (life.dropout)
+    return <p>Open Dropping out in Activities to return to town.</p>;
   if (life.age >= retirementAge) {
     const story = retirementStory(life);
     return (
@@ -252,6 +264,7 @@ function WorkOutlook({ life }: { life: Life }) {
       </>
     );
   }
+  if (atHome(life)) return <p>{homeSummary(life)}</p>;
   const search = jobSearch(life);
   if (search)
     return (
@@ -264,6 +277,13 @@ function WorkOutlook({ life }: { life: Life }) {
           Applying takes 20 energy. A year without work costs{" "}
           {money(12 * livingExpenses(life))} in living expenses.
         </p>
+      </section>
+    );
+  const uniform = serviceSummary(life);
+  if (uniform)
+    return (
+      <section className="contact-update">
+        <p>{uniform}</p>
       </section>
     );
   const role = nextRole(life);
@@ -284,11 +304,13 @@ function WorkOutlook({ life }: { life: Life }) {
             {life.sandbox && life.sandbox.promotion !== "normal"
               ? "Sandbox · Next review will " +
                 (life.sandbox.promotion === "pass" ? "succeed." : "fail.")
-              : role.gap > 0
-                ? `You need ${role.gap} more skill ${role.gap === 1 ? "point" : "points"} for a chance at promotion.`
-                : life.skill >= role.target
-                  ? "Your skills meet the target for promotion."
-                  : `You have a chance. Reach ${role.target} skills to be sure.`}
+              : life.living
+                ? promotionAdvice(life)
+                : role.gap > 0
+                  ? `You need ${role.gap} more skill ${role.gap === 1 ? "point" : "points"} for a chance at promotion.`
+                  : life.skill >= role.target
+                    ? "Your skills meet the target for promotion."
+                    : `You have a chance. Reach ${role.target} skills to be sure.`}
           </p>
         </>
       )}
@@ -395,6 +417,26 @@ function App() {
             id === "music" ||
             id.startsWith("song:") ||
             id === "incident" ||
+            id === "crime" ||
+            id.startsWith("birth:") ||
+            id.startsWith("life:") ||
+            id === "drift" ||
+            id.startsWith("drift:") ||
+            id === "prison" ||
+            id.startsWith("crime:") ||
+            id === "late" ||
+            id === "kids" ||
+            id.startsWith("kid:") ||
+            id.startsWith("late:") ||
+            id === "service" ||
+            id.startsWith("svc:") ||
+            id === "night" ||
+            id === "substances" ||
+            id === "gamble" ||
+            id === "habit" ||
+            id === "athome" ||
+            id.startsWith("hearth:") ||
+            id.startsWith("love:") ||
             id === "rebuild" ||
             id === "clinic" ||
             id === "news" ||
@@ -417,6 +459,8 @@ function App() {
             id.startsWith("case:") ||
             id.startsWith("film:") ||
             id.startsWith("civic:") ||
+            id === "politics" ||
+            id.startsWith("pol:") ||
             id.startsWith("kick:") ||
             id === "invest" ||
             id.startsWith("trade:") ||
@@ -451,6 +495,7 @@ function App() {
             id === "oldProgram" ||
             id === "assignment" ||
             id === "business" ||
+            id === "empire" ||
             id.startsWith("firm:") ||
             id === "weekend") &&
             next.choice
@@ -475,11 +520,12 @@ function App() {
     id.startsWith("mail:"),
   ).length;
   const careCost = monthlyCareCost(s);
+  const monthlyIncome = income(s) + homeIncome(s, livingExpenses(s));
   const pet = companion(s);
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
-  const news = c || ended ? null : familyNotice(s);
+  const news = c || ended || away(s) ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
   const nextDoor = neighbourSummary(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
@@ -575,12 +621,19 @@ function App() {
               {s.name}
             </strong>
             <small>
-              {s.age} · {city(s)} · {ended ? "Deceased" : s.job}
+              {s.age} · {city(s)} ·{" "}
+              {ended
+                ? "Deceased"
+                : inside(s)
+                  ? "In prison"
+                  : onRun(s)
+                    ? "On the run"
+                    : (officeTitle(s) ?? s.job)}
             </small>
           </span>
         </button>
         <button className="balance" onClick={() => open("Assets")}>
-          {money(s.cash)}
+          {money(onRun(s) ? s.crime!.stash : s.cash)}
         </button>
       </section>
       {message && !panel && <aside role="alert">{message}</aside>}
@@ -644,6 +697,22 @@ function App() {
               retirement.
             </small>
           </div>
+        )}
+        {options.prison && (
+          <section className="decision">
+            <strong>In prison until {s.crime!.inside!.until}</strong>
+            <button ref={nextDecision} onClick={() => play("prison")}>
+              Prison life <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
+        {options["crime:run"] && (
+          <section className="decision">
+            <strong>On the run as {s.crime!.run!.name}</strong>
+            <button ref={nextDecision} onClick={() => play("crime:run")}>
+              Life on the run <ArrowRight size={17} />
+            </button>
+          </section>
         )}
         {milestone && (
           <section className="decision">
@@ -749,18 +818,6 @@ function App() {
           )}
           {panel === "Settings" && (
             <>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={s.nsfw}
-                  onChange={() => play("toggle")}
-                />{" "}
-                NSFW content
-              </label>
-              <p>
-                Show consensual adult sex and private journal entries. Switching
-                this off hides past details and cancels open intimacy choices.
-              </p>
               <p>Saved automatically in this browser.</p>
               <small>Version {import.meta.env.VITE_VERSION}</small>
               {updates.settings}
@@ -790,6 +847,14 @@ function App() {
               <button className="row" onClick={() => open("New life")}>
                 New life <ArrowRight />
               </button>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={s.nsfw}
+                  onChange={() => play("toggle")}
+                />{" "}
+                NSFW content
+              </label>
             </>
           )}
           {panel === "Sandbox" && !ended && (
@@ -844,6 +909,7 @@ function App() {
                           : "steady",
                       ),
                       s.missing,
+                      String(form.get("birthright")),
                     ),
                     form.has("keepStory"),
                   );
@@ -870,6 +936,18 @@ function App() {
               <label>
                 Your name
                 <input name="name" maxLength={30} required pattern=".*\S.*" />
+              </label>
+              <label>
+                Family background
+                <select name="birthright" defaultValue="random">
+                  <option value="random">Random (usually ordinary)</option>
+                  <option value="ordinary">Ordinary</option>
+                  {Object.entries(families).map(([id, label]) => (
+                    <option key={id} value={id}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 Siblings
@@ -1010,12 +1088,31 @@ function App() {
               ) : (
                 <>
                   <p>
-                    {s.home} · {money(cost(s))} monthly costs
+                    {homeLabel(s)} · {money(cost(s))} monthly costs
                   </p>
                   {careCost > 0 && (
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
-                  <p>Income · {money(income(s))} per month</p>
+                  <p>Income · {money(monthlyIncome)} per month</p>
+                  {taxPaid(s) > 0 && (
+                    <p>Tax already taken out · {money(taxPaid(s))} per month</p>
+                  )}
+                  {jobless(s) > 0 && (
+                    <p>
+                      Support while you look for work · {money(jobless(s))} per
+                      month
+                    </p>
+                  )}
+                  {options["life:style"] && buttons(["life:style"])}
+                  {pension(s) > 0 && (
+                    <p>Service pension · {money(pension(s))} per month</p>
+                  )}
+                  {lawIncome(s, income(s)) !== 0 && (
+                    <p>
+                      Laws you passed · {money(lawIncome(s, income(s)))} per
+                      month
+                    </p>
+                  )}
                   {!!s.rentals?.units.length && (
                     <p>
                       Net rental income · {money(rentalIncome(s))} per month
@@ -1046,7 +1143,7 @@ function App() {
                       {support.energy} energy next birthday
                     </p>
                   )}
-                  {(s.pay > 0 || jobSearch(s)) && (
+                  {(s.pay > 0 || jobSearch(s) || serving(s) || atHome(s)) && (
                     <p className="contact-update">
                       {balanceLabel(monthlyBalance(s))}
                       <br />
@@ -1077,8 +1174,14 @@ function App() {
                   )}
                   {options.transport && buttons(["transport"])}
                   <p>Net worth · {money(netWorth(s))}</p>
+                  {!!s.crime?.stash && (
+                    <p>Hidden money · {money(s.crime.stash)}</p>
+                  )}
                   {s.bank && <p>{bankSummary(s.bank)}</p>}
                   {options.bank && buttons(["bank"])}
+                  {s.empire && (
+                    <p>Company stake and luxuries · {money(empireWorth(s))}</p>
+                  )}
                   {s.business && (
                     <p>
                       Business assets · {money(businessEquity(s.business))}
@@ -1134,11 +1237,12 @@ function App() {
             ))}
           {panel === "Work" && (
             <>
-              <strong>{s.job}</strong>
+              <strong>{officeTitle(s) ?? s.job}</strong>
               <p>
-                {money(income(s))} per month · Skills {s.skill}/100
+                {money(monthlyIncome)} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {options.athome && buttons(["athome"])}
               {menuStories(s).map((line) => (
                 <p key={line}>{line}</p>
               ))}
@@ -1151,11 +1255,14 @@ function App() {
               {speciality && <p>{speciality}</p>}
               {apprentice && <p>{apprentice}</p>}
               {program && <p>{program}</p>}
-              {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
+              {s.workload && !s.dropout && s.age < retirementAge && (
+                <p>{workSummary(s)}</p>
+              )}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "service",
                   "menu",
                   "festival",
                   "nightShow",
@@ -1182,6 +1289,7 @@ function App() {
                 <>
                   <p>Weekend business · Free to review</p>
                   {buttons(["business"])}
+                  {buttons(["empire"])}
                 </>
               )}
             </>

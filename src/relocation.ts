@@ -1,3 +1,4 @@
+import { homeIncome } from "./homeLife";
 import type { Life, Choice } from "./life";
 import {
   city,
@@ -10,7 +11,9 @@ import { changeHome } from "./neighbours";
 import { retirementAge } from "./retirementWork";
 import { children } from "./relationships/parenting";
 import { seated } from "./parliament";
+import { movePolitics, serving } from "./politics/state";
 import { inOffice } from "./publicLife";
+import { wage } from "./lifestyle/wages";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
 
@@ -35,7 +38,7 @@ function adjustment(s: Life, place: string) {
         : -200;
 }
 export function localPay(s: Life, base: number) {
-  return base + adjustment(s, city(s));
+  return wage(s, base) + adjustment(s, city(s));
 }
 function offer(s: Life, overseas: boolean) {
   const place = overseas
@@ -49,7 +52,7 @@ function offer(s: Life, overseas: boolean) {
     s.age >= retirementAge || !s.pay
       ? s.pay
       : s.pay - adjustment(s, city(s)) + adjustment(s, place);
-  return { place, home, pay, rent: rentIn(place, home), movingCost };
+  return { place, home, pay, rent: rentIn(s, home, place), movingCost };
 }
 export function relocation(
   s: Life,
@@ -95,14 +98,16 @@ export function relocation(
     options[overseas ? "city:settle" : "city:go"] =
       "Move to " + place + " · " + money(movingCost) + " · 20 energy";
   options["city:back"] = "Stay in " + city(s);
-  const balance = income(s, pay) + rentalIncome(s) - rent - otherCosts;
+  const earned =
+    income(s, pay) + homeIncome(s, rent + otherCosts) + rentalIncome(s);
+  const balance = earned - rent - otherCosts;
   const dependents = children(s).filter((c) => c.monthly);
   return {
     title: "A move to " + place,
     text:
       status +
       "Monthly income " +
-      money(income(s, pay) + rentalIncome(s)) +
+      money(earned) +
       ". " +
       (home === "together"
         ? "Share a studio with " + s.people.peer.name
@@ -125,7 +130,7 @@ export function relocation(
           " will need time to settle in (−5 mood). "
         : "") +
       (s.business ? "Tideway will need new local clients. " : "") +
-      (seated(s)
+      (seated(s) || serving(s)
         ? "Moving ends your parliamentary term. "
         : inOffice(s)
           ? "Moving ends your council term. "
@@ -200,6 +205,7 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
     s.mood = clamp(s.mood - 5);
   }
   s.log.push({ age: s.age, text });
+  movePolitics(s);
   changeHome(s);
   return true;
 }

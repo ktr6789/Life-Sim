@@ -63,6 +63,8 @@ Local news rotates regional hiring conditions, event shifts, volunteering and cl
 
 Public life gives adult players one local sponsorship opportunity after gaining recognition. Independent council candidates can lose, try again after four years, or win and allocate a grant. Leaving the city ends a term. Completing a funded council term unlocks parliament, where a deciding vote can lower tuition or fund a pension supplement. Authors can publish memoirs, mysteries and fantasy, negotiate screen rights and adapt their work. Short films offer private screenings, cinema licensing and online releases with followers and delayed income. Adult holidays include travel companions, transport, accommodation and a choice of activity. Solo artists and duos can self-release or sign with a label, collect royalties and tour. Dayline lets teenagers share privately. Adults can grow a public channel around their interests and work, earn ad revenue and tips, and hire an editor.
 
+Politics is a whole path. Players join, leave or found a party, win a seat, run a department, lead the party and govern. Laws reach the player’s own life two years later and can be repealed. Scandals come from the life actually lived. Crises, leadership votes, emergency powers and life after office differ between lives. Local branches of government, appointed advisers with their own careers, voter groups by region and royalty remain planned.
+
 ## Everyday health
 
 Emotional wellbeing tracks adult stress from long hours, debt arrears and bereavement. Players can seek support from friends and partners or choose immediate and scheduled counselling.
@@ -72,6 +74,8 @@ Adult routines, an acquired wrist condition, care costs, family support and work
 ## First M5 system
 
 The community fundraiser offers an honest route, a confirmed theft and delayed discovery. The hearing can lead to dismissal, community work or a short sentence. A review, visits, study and re-employment keep the same life playable. Court orders and release unlock paid placements, voluntary mediation, access projects and later mentoring.
+
+Street life is a whole criminal path. It runs from shoplifting to leading a crew, with police, trials, long sentences, parole, betrayal and ways out. **Planned next.** Escapes and life on the run, corruption while in office, being a victim or witness, and children who inherit a crew.
 
 ## Proposed sports sequence within and beyond M4
 

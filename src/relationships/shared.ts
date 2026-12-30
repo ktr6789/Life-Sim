@@ -1,4 +1,5 @@
 import type { Choice, Life } from "../life";
+import { rentNow } from "../lifestyle/wages";
 export const contacts = ["mum", "dad", "friend", "peer"] as const;
 export type Contact = (typeof contacts)[number];
 export type Household = "both" | "mum" | "dad" | "random";
@@ -31,7 +32,12 @@ export function city(s: Life) {
     return "Wellington";
   return s.memories.includes("city:newcastle") ? "Newcastle" : "Sydney";
 }
-export function rentIn(place: string, home: keyof typeof livingCosts) {
+export function rentIn(
+  s: Life,
+  home: keyof typeof livingCosts,
+  place: string = city(s),
+) {
+  if (s.living) return rentNow(place, home);
   if (place === "Wellington") {
     if (home === "studio") return 2600;
     if (home === "together") return 1450;
@@ -112,7 +118,9 @@ export function createPeople(seed: number): People {
 
 export function known(s: Life, id: Contact) {
   if (id === "friend") return s.age >= 5;
-  if (id === "peer") return s.age >= 19;
+  // A partner who died stays in the story and out of your contacts.
+  if (id === "peer")
+    return s.age >= 19 && !s.memories.some((k) => k.startsWith("peer:lost:"));
   return familyParents(s).includes(id);
 }
 export const money = (n: number) => "$" + n.toLocaleString("en-AU");
