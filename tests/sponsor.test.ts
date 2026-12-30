@@ -48,7 +48,7 @@ it("the offer leaves the year's post available", () => {
 
 it("hiding the advert pays double and is found out half the time", () => {
   let exposed = 0;
-  for (let seed = 0; seed < 100; seed++) {
+  for (let seed = 0; seed < 500; seed++) {
     const s = creator(800, seed);
     const hidden = feed(s, "offer", "hide");
     expect(hidden.cash).toBe(s.cash + 1600);
@@ -60,7 +60,7 @@ it("hiding the advert pays double and is found out half the time", () => {
     const later = act({ ...next, choice: null }, "age");
     expect(later.channel!.followers).toBe(next.channel!.followers);
   }
-  expect(exposed).toBe(50);
+  expect(Math.abs(exposed / 5 - 50)).toBeLessThan(7);
 });
 
 function caught() {

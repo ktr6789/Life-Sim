@@ -1,3 +1,4 @@
+import { luck } from "./luck";
 import type { Choice, Life } from "./life";
 import { city, clamp, money } from "./relationships/shared";
 
@@ -155,7 +156,7 @@ function settleDeal(s: Life, c: Channel, key: string) {
 function settleSecret(s: Life, c: Channel) {
   const d = c.deal;
   if (d?.stage !== "hidden" || d.age >= s.age) return;
-  if ((Math.abs(s.seed) * 37 + s.age * 59) % 100 >= exposure) {
+  if (luck(s, 4) >= exposure) {
     d.stage = "open";
     return;
   }
