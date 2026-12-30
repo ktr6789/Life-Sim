@@ -6,6 +6,7 @@ import { contacts, known, city, parentLabel } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
+import { classroomStories } from "./classroom";
 import { specialityStories } from "./speciality";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
@@ -134,6 +135,7 @@ export function storyDetails(life: Life) {
       "You stayed in temporary accommodation while you got back on your feet.",
     );
   if (weekend) work.push(weekend);
+  work.push(...classroomStories(life));
   work.push(...assignmentStories(life), ...specialityStories(life));
   if (life.business)
     work.push(
