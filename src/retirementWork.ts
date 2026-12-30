@@ -20,6 +20,13 @@ const jobs: Record<
     mentor: "You taught a planner to lead a neighbourhood walk.",
     reply: "A former trainee sent you a photo of the reopened footpath.",
   },
+  law: {
+    offer: "Your old firm wants its forms in plain English.",
+    paid: "You cut a nine-page form down to one. Nobody could remember what the other eight were for.",
+    mentor: "You helped a new solicitor prepare for their first hearing.",
+    reply:
+      "The solicitor you mentored won a case and sent you the parking ticket they got that day.",
+  },
   radio: {
     offer: "The station wants to digitise its archives.",
     paid: "You restored the sound of the station’s first broadcast.",

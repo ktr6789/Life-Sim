@@ -16,6 +16,12 @@ export const careers: Record<string, [string, number][]> = {
     ["Planning manager", 7900],
     ["Planning director", 9600],
   ],
+  law: [
+    ["Junior solicitor", 5200],
+    ["Solicitor", 6700],
+    ["Senior solicitor", 8300],
+    ["Legal director", 9900],
+  ],
   radio: [
     ["Radio assistant", 3600],
     ["Radio producer", 4600],
@@ -59,6 +65,9 @@ export const careers: Record<string, [string, number][]> = {
     ["Area manager", 6700],
   ],
 };
+
+// These careers need a university degree instead of part-time college.
+export const graduateTracks = ["nursing", "planning", "law"] as const;
 
 export type Course = {
   track: string;
@@ -148,8 +157,7 @@ export function coursePlan(s: Life): Choice {
       "Offers show local starting pay. Finish before retirement at 65.";
     for (const track of Object.keys(careers))
       if (
-        track !== "planning" &&
-        track !== "nursing" &&
+        !graduateTracks.some((t) => t === track) &&
         track !== s.track &&
         s.cash >= fee &&
         s.energy >= 20
