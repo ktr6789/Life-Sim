@@ -2,6 +2,7 @@ import type { Life, Choice } from "./life";
 import { clamp, money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
 import { rentalIncome } from "./rentals";
+import { payslip, takeHome } from "./lifestyle/wages";
 import { officePay, serving } from "./politics/state";
 
 const weeks = [30, 40, 50] as const;
@@ -35,16 +36,25 @@ export function income(
   base?: number,
   hours = s.workload?.hours ?? 40,
 ) {
+  const own = base === undefined;
   if (base === undefined) {
     const office = officePay(s);
-    if (office !== undefined) return office;
+    if (office !== undefined) return takeHome(s, office);
     base = s.pay;
   }
   if (s.age >= retirementAge) return base;
+  return takeHome(s, beforeTax(s, base, hours, own));
+}
+function beforeTax(s: Life, base: number, hours: number, own: boolean) {
   const percent =
     hours === 30 ? 75 : hours === 40 ? 100 : s.workload?.burned ? 110 : 125;
-  return Math.round((base * percent) / 100);
+  return payslip(s, Math.round((base * percent) / 100), own);
 }
+export const grossPay = (s: Life) =>
+  officePay(s) ??
+  (s.age >= retirementAge
+    ? s.pay
+    : beforeTax(s, s.pay, s.workload?.hours ?? 40, true));
 export function workSummary(s: Life) {
   const w = s.workload;
   if (!w) return "";
@@ -60,7 +70,7 @@ export function schedulePlan(s: Life, costs: number): Choice {
   const current = s.workload?.hours ?? 40;
   for (const h of weeks) {
     if (h === current) continue;
-    const pay = income(s, s.pay, h);
+    const pay = income(s, undefined, h);
     const net = pay + rentalIncome(s) - costs;
     options["hours:" + h] =
       h +

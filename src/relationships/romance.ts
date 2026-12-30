@@ -38,7 +38,7 @@ export function endRelationship(s: Life, text: string, agreement?: string) {
   rememberEx(s, agreement);
   if (currentHousing(s) === "together") {
     s.home = "Studio";
-    text += ` You kept the studio. Living alone costs ${money(rentIn(city(s), "studio"))} a month before child expenses.`;
+    text += ` You kept the studio. Living alone costs ${money(rentIn(s, "studio"))} a month before child expenses.`;
   }
   if (married(s)) {
     s.memories.push("peer:divorce");
@@ -167,7 +167,7 @@ export function interactRomance(s: Life, command: string): boolean {
       text:
         `You and ${s.people.peer.name} can stay friends, but you can’t ask them out again. If you get back together, it’ll be because they ask.` +
         (currentHousing(s) === "together"
-          ? ` You’ll keep the studio at ${money(rentIn(city(s), "studio"))} a month before child expenses.`
+          ? ` You’ll keep the studio at ${money(rentIn(s, "studio"))} a month before child expenses.`
           : "") +
         (agreement?.text ?? ""),
       options: {

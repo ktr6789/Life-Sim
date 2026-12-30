@@ -22,8 +22,9 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
-  Home: ["athome", "birth:family"],
   Online: ["gossip"],
+  Home: ["kids", "athome", "birth:family"],
+  "Later years": ["late"],
   "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
@@ -33,6 +34,7 @@ function takenUp(s: Life) {
   const mine: Record<string, unknown> = {
     politics: party !== "none" || s.politics?.role,
     publicLife: s.civic || s.parliament,
+    kids: Object.keys(s.raising?.kids ?? {}).length,
     crime: s.crime?.jobs && s.crime.left === undefined,
     "crime:office": s.crime?.scheme,
     ambition: activeAmbition(s),
@@ -79,6 +81,8 @@ const shortcuts = {
 };
 const keywords: Record<string, string> = {
   "birth:family": "family trust inheritance royal debt famous parent crown",
+  kids: "children child parent parenting raise bring up foster stepchild family estranged school teenager strict spoil",
+  late: "old age elderly care home carer will inheritance funeral obituary letters heist runaway confession last words dementia",
   drift:
     "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
   "play:book": "read story",
@@ -147,6 +151,7 @@ const keywords: Record<string, string> = {
 // Hints are descriptive only. The simulation supplies every playable button.
 const later: Record<string, [string, number]> = {
   drift: ["Dropping out", 24],
+  late: ["Growing old", 60],
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
   night: ["A night out", 19],

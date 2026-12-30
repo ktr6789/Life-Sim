@@ -1,3 +1,5 @@
+import { episode, resolve } from "./scenes";
+import { annual } from "./annual";
 import type { Life, Choice } from "../life";
 import { away, begin as record, shift as heat } from "../crime/state";
 import { serving, shift, soil } from "../politics/state";
@@ -70,16 +72,21 @@ const canWork = (s: Life) =>
 export function birthYear(s: Life) {
   const b = s.birthright;
   if (!b || s.age >= s.end) return;
+  // Keep first-edition menus intact until the next birthday.
+  b.history ??= {};
+  annual(s, b, due(s, b));
   if (b.kind === "hard" && b.status === "open" && !due(s, b) && s.age >= 6) {
     if (yearRoll(s, "rent-risk") < (truth(s) ? 0.32 : 0.15)) {
-      b.balance = Math.min(18000, b.balance + 900);
+      b.balance = Math.min(120000, b.balance + 4800);
       if (s.age < 18) {
+        s.mood = clamp(s.mood - 9);
+        s.skill = clamp(s.skill - 3);
         s.people.friend.closeness = clamp(s.people.friend.closeness - 4);
         note(
           s,
           "The bet lost. Another van, another address. Your friend kept sending postcards to the tyre shop.",
         );
-      } else note(s, "The family borrowed another $900 after a bad tip.");
+      } else note(s, "The family borrowed another $4,800 after a bad tip.");
     }
     if (s.age >= 19 && b.decision === "yes") {
       const pay = Math.min(b.balance, 600, Math.max(0, s.cash));
@@ -130,10 +137,10 @@ export function birthYear(s: Life) {
       "A paper printed your street number. For a week the doorbell went off at breakfast.",
     );
   }
-  if (b.status === "house" && s.age % 4 === 0) {
-    if (s.cash >= 1800) {
-      s.cash -= 1800;
-      note(s, "Grebe Hall needed another $1,800 in roof repairs.");
+  if (b.status === "house" && s.age % 3 === 0) {
+    if (s.cash >= 1350000) {
+      s.cash -= 1350000;
+      note(s, "Grebe Hall needed another $1,350,000 in roof repairs.");
     } else {
       b.status = "lost";
       note(
@@ -175,7 +182,7 @@ function plan(s: Life, b: Birthright, add: Option) {
       else b.child = true;
       change(10);
       s.skill = clamp(s.skill + 3);
-      if (b.kind === "hard") b.balance -= 600;
+      if (b.kind === "hard") b.balance = Math.max(1, b.balance - 600);
       note(
         s,
         {
@@ -221,7 +228,15 @@ function plan(s: Life, b: Birthright, add: Option) {
     if (b.kind === "old" && (b.status === "open" || b.status === "cut")) {
       const win = b.status === "open" && trusted >= (truth(s) ? 65 : 40);
       if (win)
-        add("keep", "Keep the house · $1,800 upkeep every fourth year", () =>
+        add("liquidate", "Sell immediately · $26 million", () => {
+          s.cash += 26000000;
+          settle(
+            "sold",
+            "The hotel group kept the name and demolished the house.",
+          );
+        });
+      if (win)
+        add("keep", "Keep the house · $1,350,000 upkeep every third year", () =>
           settle(
             "house",
             "The front key still worked. Kit had changed all the others.",
@@ -237,6 +252,14 @@ function plan(s: Life, b: Birthright, add: Option) {
             );
           else settle("lost", "Kit had a witness. You had a bill for $3,500.");
         });
+      if (!win && s.cash < 3500)
+        add("object", "Read your objection into the record", () => {
+          s.skill = clamp(s.skill + 5);
+          settle(
+            "lost",
+            "Kit got the house. The minutes ran to nineteen pages.",
+          );
+        });
       add("yield", "Let Kit have it", () =>
         settle("lost", "Kit got the house. You took the piano stool."),
       );
@@ -249,19 +272,32 @@ function plan(s: Life, b: Birthright, add: Option) {
       );
     }
     if (b.kind === "royal" && b.status === "open") {
-      if (trusted >= 45 && !serving(s) && !s.dropout)
+      if (
+        ((trusted >= 45 && b.history?.spare?.[1] !== 0) ||
+          (b.history?.coup?.[1] === 1 && b.standing >= 45)) &&
+        !serving(s) &&
+        !s.dropout
+      )
         add("crown", "Accept the crown", () =>
           settle(
             "crown",
             "You swore the oath on the ferry. The palace was being rewired.",
           ),
         );
+      add("spokesperson", "Stand aside and campaign for a republic", () => {
+        if (s.politics) shift(s.politics, { voice: 15 });
+        s.people.friend.trust = clamp(s.people.friend.trust + 10);
+        settle(
+          "left",
+          "You gave your first speech as a citizen. Ivo sent a polite note asking you to stop.",
+        );
+      });
       add("pass", "Stand aside", () =>
         settle("left", "Your cousin took the oath. You took the next ferry."),
       );
       return (
         pre +
-        "Orra needs a new sovereign. The council requires standing, regular duties and no foreign office."
+        "Orra needs a new sovereign. The council requires standing and no foreign office. A promise to stand aside binds you unless you seize the council."
       );
     }
     if (b.kind === "hard" && b.status === "open") {
@@ -273,6 +309,20 @@ function plan(s: Life, b: Birthright, add: Option) {
             "The bank released the guarantor. Your aunt slept through the night.",
           );
         });
+      if (s.cash < b.balance)
+        add(
+          "guarantee",
+          "Take the remaining " +
+            money(b.balance) +
+            " out of savings and credit",
+          () => {
+            s.cash -= b.balance;
+            settle(
+              "clear",
+              "Dot kept the van. The next statement had your name at the top.",
+            );
+          },
+        );
       add("write", "Let the lender claim the van", () =>
         settle("written", "The van went at auction. The bank closed the file."),
       );
@@ -291,15 +341,23 @@ function plan(s: Life, b: Birthright, add: Option) {
       add("seal", "Seal the tapes", () =>
         settle("private", "You put the last broadcast back in its tin."),
       );
-      add("auction", "Auction the tapes · $7,500", () => {
-        s.cash += 7500;
-        settle("sold", "A collector bought the tapes for $7,500.");
+      add("auction", "Auction the tapes · $2,500,000", () => {
+        s.cash += 2500000;
+        settle("sold", "A collector bought the tapes for $2,500,000.");
       });
       return (
         pre +
         "The station sent back forty years of recordings. The library checks for previous leaks."
       );
     }
+    add("sendphoto", "Send the photograph to a friend", () => {
+      b.settled = true;
+      s.people.friend.trust = clamp(s.people.friend.trust + 8);
+      note(
+        s,
+        "Your friend spotted you straight away. You were the one looking out of the frame.",
+      );
+    });
     add("remember", "Take the family photograph", () => {
       b.settled = true;
       s.mood = clamp(s.mood + 3);
@@ -341,6 +399,13 @@ function plan(s: Life, b: Birthright, add: Option) {
         return "Grebe Hall billed its tenants twice for the same roof. Kit wants the ledger gone.";
       case "royal": {
         const match = available(s)[0];
+        add("delay", "Cancel the announcement quietly", () => {
+          decide(
+            false,
+            "You left the engagement notice undated. Ivo booked the church for a jumble sale.",
+          );
+          s.skill = clamp(s.skill + 4);
+        });
         if (!s.dating && match)
           add("match", "Agree to court " + match.name, () => {
             decide(true, "You agreed to the palace introduction.");
@@ -450,6 +515,13 @@ function plan(s: Life, b: Birthright, add: Option) {
         });
         return "Orra’s ferry crews are on strike. The palace wants you to announce a splendid year for shipping.";
       case "hard":
+        add("organise", "Help find another driver", () => {
+          answer(
+            4,
+            "Dot split the route. The new driver brought a gearbox from home.",
+          );
+          s.skill = clamp(s.skill + 3);
+        });
         if (s.cash >= 1800)
           add("repair", "Pay $1,800 to save the van", () => {
             s.cash -= 1800;
@@ -465,7 +537,7 @@ function plan(s: Life, b: Birthright, add: Option) {
           });
         add("decline", "Leave the repair bill at home", () => {
           answer(-10, "The van sat on bricks for a month.");
-          b.balance = Math.min(18000, b.balance + 1800);
+          b.balance = Math.min(120000, b.balance + 1800);
         });
         return (
           p.name +
@@ -478,11 +550,8 @@ function plan(s: Life, b: Birthright, add: Option) {
             "You played the uncut tape. The station withdrew the story.",
           );
           if (together) {
-            s.cash -= Math.min(2000, Math.max(0, s.cash));
-            note(
-              s,
-              "The editor clawed back what was left of the advance, up to $2,000.",
-            );
+            s.cash -= Math.min(200000, Math.max(0, s.cash));
+            note(s, "The editor sent a bill for damages of up to $200,000.");
           }
         });
         add("ignore", "Leave the headline alone", () => {
@@ -493,7 +562,7 @@ function plan(s: Life, b: Birthright, add: Option) {
           s.mood = clamp(s.mood - 6);
         });
         return together
-          ? "The editor changed one word in your interview. A correction may cost $2,000."
+          ? "The editor changed one word in your interview. A correction may cost $200,000."
           : "The station put words in your parent’s mouth. The original tape could prove it.";
     }
   }
@@ -505,23 +574,23 @@ function plan(s: Life, b: Birthright, add: Option) {
   switch (b.kind) {
     case "old":
       if (b.status === "house") {
-        add("sell", "Sell your interest · $24,000", () => {
-          s.cash += 24000;
+        add("sell", "Sell your interest · $26,000,000", () => {
+          s.cash += 26000000;
           close(
             "sold",
-            "Kit bought your share for $24,000. The roof leaked that afternoon.",
+            "Kit bought your share for $26,000,000. The roof leaked that afternoon.",
           );
         });
         if (work)
-          add("tour", "Run house tours · $950", () =>
+          add("tour", "Run house tours · $195,000", () =>
             publicWork(
-              950,
+              195000,
               "You showed visitors the draught where a window used to be.",
             ),
           );
         return (
           info +
-          "Grebe Hall costs $1,800 every fourth year. Miss a levy and Kit takes over."
+          "Grebe Hall costs $1,350,000 every third year. Miss a levy and Kit takes over."
         );
       }
       if (b.status === "cut" && s.energy >= 20)
@@ -538,7 +607,7 @@ function plan(s: Life, b: Birthright, add: Option) {
             );
         });
       if (b.status === "open" && b.balance) {
-        const draw = Math.min(b.balance, 3000);
+        const draw = Math.min(b.balance, b.history ? 270000 : 3000);
         if (work)
           add("trust", "Work for the trust · " + money(draw), () => {
             b.balance -= draw;
@@ -561,16 +630,17 @@ function plan(s: Life, b: Birthright, add: Option) {
         " in trust. " +
         (b.status === "cut"
           ? "Kit has frozen your share."
-          : "The trustees expect loyalty. Kit expects the house.")
+          : "The $90,000 yearly allowance needs 40 standing, 40 parent trust and a fixed address. Prison can cost you the lot.")
       );
     case "royal":
       if (work)
         add(
           "duty",
-          "Open the ferry season · " + money(b.status === "crown" ? 1400 : 650),
+          "Open the ferry season · " +
+            money(b.status === "crown" ? 950000 : 165000),
           () =>
             publicWork(
-              b.status === "crown" ? 1400 : 650,
+              b.status === "crown" ? 950000 : 165000,
               "You cut the ribbon. The ferry took it with it.",
             ),
         );
@@ -583,10 +653,10 @@ function plan(s: Life, b: Birthright, add: Option) {
       return (
         info +
         (b.status === "crown" ? "Sovereign" : "Heir") +
-        " of Orra. Neglect, prison or foreign office can mean exile."
+        " of Orra. Before succession the $180,000 allowance needs 50 standing, a fixed address and no foreign office. Prison or foreign office can mean exile."
       );
     case "hard": {
-      const amount = Math.min(1200, b.balance);
+      const amount = Math.min(12000, b.balance);
       if (s.cash >= amount)
         add("pay", "Pay down " + money(amount), () => {
           s.cash -= amount;
@@ -612,9 +682,9 @@ function plan(s: Life, b: Birthright, add: Option) {
           note(s, "You restarted payments.");
         });
       if (work)
-        add("van", "Work the van route · split $800", () => {
-          publicWork(400, "You delivered bread before dawn.");
-          b.balance = Math.max(0, b.balance - 400);
+        add("van", "Work the van route · split $8,000", () => {
+          publicWork(4000, "You delivered bread before dawn.");
+          b.balance = Math.max(0, b.balance - 4000);
           if (!b.balance) close("clear", "The last delivery cleared the debt.");
         });
       add("leave", "Get out · lose family trust", () => {
@@ -638,7 +708,7 @@ function plan(s: Life, b: Birthright, add: Option) {
         add(
           "name",
           b.status === "archive"
-            ? "Curate a screening · $850"
+            ? "Curate a screening · $85,000"
             : "Use the name for a speaking job",
           () => {
             if (
@@ -647,7 +717,7 @@ function plan(s: Life, b: Birthright, add: Option) {
                 (truth(s) ? 0.35 : 0.8) + (b.decision === "yes" ? -0.2 : 0)
             )
               publicWork(
-                b.status === "archive" ? 850 : 1200,
+                b.status === "archive" ? 85000 : 175000,
                 "You spoke for ten minutes. The questions were all about the news.",
               );
             else {
@@ -661,9 +731,9 @@ function plan(s: Life, b: Birthright, add: Option) {
           },
         );
       if (work)
-        add("quiet", "Take anonymous editing work · $450", () => {
+        add("quiet", "Take anonymous editing work · $14,000", () => {
           s.skill = clamp(s.skill + 3);
-          publicWork(450, "You cut a minute of dead air.");
+          publicWork(14000, "You cut a minute of dead air.");
           b.standing = clamp(b.standing - 14);
         });
       add("privacy", "Withdraw from public life and seal the tapes", () =>
@@ -671,11 +741,11 @@ function plan(s: Life, b: Birthright, add: Option) {
       );
       return (
         info +
-        "A booking pays $1,200 if the producer says yes. High visibility brings photographers."
+        "A booking pays $175,000 if the producer says yes. High visibility brings photographers."
       );
   }
 }
-function event(s: Life, b: Birthright) {
+function milestone(s: Life, b: Birthright) {
   if (s.age < 18) return s.age >= 14 ? !b.teen : s.age >= 8 && !b.child;
   return (
     due(s, b) ||
@@ -685,6 +755,9 @@ function event(s: Life, b: Birthright) {
       b.decision === "pending" &&
       s.age >= 21)
   );
+}
+function event(s: Life, b: Birthright) {
+  return milestone(s, b) || !!episode(s, b);
 }
 export function birthLabel(s: Life) {
   const b = s.birthright;
@@ -701,10 +774,18 @@ function build(s: Life) {
   const b = s.birthright!;
   const options: Record<string, string> = {},
     effects = new Map<string, () => void>();
-  const text = plan(s, b, (id, label, apply) => {
+  const add: Option = (id, label, apply) => {
     options["birth:" + id] = label;
     effects.set("birth:" + id, apply);
-  });
+  };
+  const scene = !milestone(s, b) && episode(s, b);
+  if (scene)
+    scene.answers.forEach((answer, i) =>
+      add(scene.id + ":" + i, answer[0], () =>
+        resolve(s, b, scene.id, i, answer),
+      ),
+    );
+  const text = scene ? scene.text : plan(s, b, add);
   if (!event(s, b)) options["birth:back"] = "Leave it this year";
   return { choice: { title: families[b.kind], text, options }, effects };
 }

@@ -3,9 +3,12 @@ import type { Life, start } from "./life";
 import { inheritCrime } from "./crime";
 import { careers } from "./careers";
 import { beneficiaryId } from "./laterLife";
+import { lateShare, lateWidowed } from "./lateLife";
+import { homePension } from "./homeLife";
 import { coParent } from "./relationships/connections";
 import { changeHome } from "./neighbours";
 import { inheritName } from "./politics";
+import { heirTrack, inheritUpbringing } from "./raising";
 import { mixStories } from "./storyMix";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
@@ -38,9 +41,15 @@ export function successor(s: Life) {
   if (s.age !== s.end) return null;
   const bequest = beneficiaryId(s);
   const adults = children(s).filter((c) => c.age >= 18);
-  const child = adults.find((c) => "will:" + c.id === bequest) ?? adults[0];
+  const child =
+    adults.find((c) => "will:" + c.id === bequest) ??
+    adults.find((c) => lateShare(s, bequest, c.id)) ??
+    adults[0];
   if (!child) return null;
-  const inheritance = bequest === "will:" + child.id ? Math.max(0, s.cash) : 0;
+  const inheritance =
+    bequest === "will:" + child.id
+      ? Math.max(0, s.cash)
+      : lateShare(s, bequest, child.id);
   return { ...child, inheritance };
 }
 export function continueChild(parent: Life, create: typeof start): Life {
@@ -76,11 +85,11 @@ export function continueChild(parent: Life, create: typeof start): Life {
     );
   s.home = "Studio";
   changeHome(s);
-  s.track = child.field;
+  s.track = heirTrack(parent, child.id) ?? child.field;
   s.rank = Math.min(2, Math.floor((child.age - 18) / 10));
   const [role, pay] = careers[s.track][s.rank];
   s.job = s.age >= retirementAge ? "Retired" : role;
-  s.pay = s.age >= retirementAge ? 3100 : localPay(s, pay);
+  s.pay = s.age >= retirementAge ? homePension(s) : localPay(s, pay);
   s.skill = Math.min(
     90,
     10 + s.rank * 20 + 3 * (child.stories + child.projects),
@@ -93,11 +102,11 @@ export function continueChild(parent: Life, create: typeof start): Life {
   s.people.mum.lostAt = s.age;
   if (!child.solo) {
     s.people.dad.name = coParent(parent).name;
-    s.people.dad.lostAt = parent.homeLife?.seen.includes(
-      "widowed:" + coParent(parent).name,
-    )
-      ? s.age
-      : s.age + 2 + (seed % 7);
+    s.people.dad.lostAt =
+      lateWidowed(parent) ||
+      parent.homeLife?.seen.includes("widowed:" + coParent(parent).name)
+        ? s.age
+        : s.age + 2 + (seed % 7);
   }
   const memory =
     child.stories > child.projects
@@ -141,5 +150,6 @@ export function continueChild(parent: Life, create: typeof start): Life {
       : []),
   ];
   inheritCrime(parent, s, child.id);
+  inheritUpbringing(parent, s, child.id);
   return inheritHouse(parent, s, beneficiaryId(parent));
 }

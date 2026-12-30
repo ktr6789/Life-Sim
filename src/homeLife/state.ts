@@ -1,5 +1,7 @@
 import { away } from "../crime/state";
+import { careers } from "../careers";
 import type { Life } from "../life";
+import { statePension, takeHome, wage } from "../lifestyle/wages";
 import { serving } from "../politics/state";
 import { establishedCouple } from "../relationships/commitment";
 import { children } from "../relationships/parenting";
@@ -190,8 +192,11 @@ export function earner(s: Life) {
   );
 }
 export const partnerId = (s: Life) => s.connections?.active ?? "original";
-const salary = (s: Life) =>
-  5200 + Math.floor(roll(s.seed, "earner:" + partnerId(s)) * 36) * 100;
+function salary(s: Life) {
+  const pay =
+    5200 + Math.floor(roll(s.seed, "earner:" + partnerId(s)) * 36) * 100;
+  return takeHome(s, wage(s, pay));
+}
 export function partnerPay(s: Life) {
   if (!earner(s)) return 0;
   const them = s.homeLife?.them;
@@ -214,7 +219,8 @@ export const savings = (s: Life) => s.cash + (s.bank?.balance ?? 0);
 export function benefitRate(s: Life) {
   if (savings(s) > benefitLimit || partnerPay(s) > 0) return 0;
   // A small pension on your own comes with help towards rent.
-  if (s.age >= retirementAge) return !earner(s) && s.pay < 3100 ? 450 : 0;
+  if (s.age >= retirementAge)
+    return !earner(s) && s.pay < (s.living ? 2300 : 3100) ? 450 : 0;
   const less = Math.round(sideIncome(s) / 2);
   return Math.max(0, 1250 + 450 * minors(s).length - less);
 }
@@ -247,8 +253,12 @@ export function homeIncome(s: Life, costs: number) {
     sideIncome(s)
   );
 }
-export const homePension = (s: Life) =>
-  Math.max(2150, 3100 - 45 * (s.homeLife?.gap ?? 0));
+export function homePension(s: Life) {
+  const gap = s.homeLife?.gap ?? 0;
+  if (!s.living) return Math.max(2150, 3100 - 45 * gap);
+  const last = s.homeLife?.never ? 0 : (careers[s.track]?.[s.rank]?.[1] ?? 0);
+  return statePension(wage(s, last), gap);
+}
 
 export const note = (s: Life, text: string) => s.log.push({ age: s.age, text });
 export function gain(h: HomeLife, key: Skill, by: number) {
