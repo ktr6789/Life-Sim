@@ -33,6 +33,7 @@ import { validFestival } from "./finance";
 import { validClassroom } from "./classroom";
 import { validPatient } from "./patient";
 import { validSpecialities } from "./speciality";
+import { validApprentice } from "./apprentice";
 import { careers, validCareer } from "./careers";
 import { start, type Life } from "./life";
 import { contacts, createPeople } from "./relationships/shared";
@@ -145,6 +146,7 @@ function valid(s: Life | null): s is Life {
     validClassroom(s) &&
     validPatient(s) &&
     validSpecialities(s) &&
+    validApprentice(s) &&
     (s.sandbox === undefined ||
       (s.sandbox && outcomes.includes(s.sandbox.promotion))) &&
     contacts.every((id) => {
