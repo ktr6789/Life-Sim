@@ -328,6 +328,8 @@ export function perform(s: Life, id: string, page?: number) {
     s.energy -= tour ? 40 : 20;
     s.cash += pay - cost;
     s.used.push("music:live");
+    if (duo && !s.memories.includes("music:duoStage"))
+      s.memories.push("music:duoStage");
     note(
       (tour
         ? "You played four venues. At the last stop, the crowd kept singing after the lights came up."

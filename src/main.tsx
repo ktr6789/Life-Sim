@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { ChallengeLibrary } from "./ChallengeLibrary";
+import { challengeSummary } from "./challenges";
 import { Achievements } from "./AchievementShelf";
 import { badges } from "./achievements";
 import { businessEquity } from "./business";
@@ -557,7 +559,7 @@ function App() {
             <button ref={nextDecision} onClick={() => play("startSchool")}>
               Start school at 5 <ArrowRight size={17} />
             </button>
-            {s.age === 0 && (
+            {s.age === 0 && !s.challenge && (
               <button onClick={() => play("skipSchool")}>Skip to 18</button>
             )}
           </section>
@@ -721,6 +723,9 @@ function App() {
               <button className="row" onClick={() => open("Backups")}>
                 Backups <ArrowRight />
               </button>
+              <button className="row" onClick={() => open("Challenges")}>
+                Challenges <ArrowRight />
+              </button>
               <button className="row" onClick={() => open("Achievements")}>
                 Achievements <ArrowRight />
               </button>
@@ -743,6 +748,9 @@ function App() {
             <Checkpoints slot={slot} opened={openedPath} />
           )}
           {panel === "Finished lives" && <FinishedLives />}
+          {panel === "Challenges" && (
+            <ChallengeLibrary slot={slot} opened={openedPath} />
+          )}
           {panel === "Achievements" && (
             <Achievements records={slot.unlocks} sandbox={!!s.sandbox} />
           )}
@@ -895,6 +903,11 @@ function App() {
               <p>
                 Fitness {s.fitness} · Mood {s.mood} · Skills {s.skill}
               </p>
+              {s.challenge && (
+                <button className="row" onClick={() => open("Challenges")}>
+                  {challengeSummary(s)}
+                </button>
+              )}
               <p>Energy {s.energy} / 100</p>
               {s.age >= 5 && (
                 <>

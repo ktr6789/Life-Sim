@@ -200,6 +200,10 @@
     ["@backups", "covers", "src/achievements.ts#collect"],
     ["@life-story", "covers", "src/achievements.ts#badges"],
     ["@life-story", "covers", "src/AchievementShelf.tsx#Achievements"],
+    ["@backups", "covers", "src/challenges.ts#parseCode"],
+    ["@backups", "covers", "src/challenges.ts#createRun"],
+    ["@backups", "covers", "src/challenges.ts#checkRun"],
+    ["@backups", "covers", "src/ChallengeLibrary.tsx#ChallengeLibrary"],
     ["@backups", "covers", "src/save.ts#commit"],
     [
       "@github-pages",

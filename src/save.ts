@@ -1,3 +1,4 @@
+import { validChallenge, createRun } from "./challenges";
 import { collect, type Unlock } from "./achievements";
 import Dexie from "dexie";
 import { sandboxCopy, outcomes } from "./sandbox";
@@ -111,6 +112,7 @@ function valid(s: Life | null): s is Life {
     validFootball(s) &&
     validCivic(s) &&
     validStudio(s) &&
+    validChallenge(s) &&
     validMind(s) &&
     validBank(s) &&
     validPersonality(s) &&
@@ -367,21 +369,29 @@ async function saveBranch(row: Slot) {
 
 export async function openPath(
   slot: Slot,
-  id: number | "sandbox",
+  id: number | "sandbox" | { challenge: string },
   label?: string,
 ) {
   return db.transaction("rw", slots, paths, async () => {
     const row = await active(slot);
     const path =
-      id === "sandbox"
+      typeof id === "object"
         ? {
             kind: "checkpoint" as const,
             version,
             id: 0,
-            label: "Sandbox",
-            current: sandboxCopy(row.current),
+            label: "Challenge",
+            current: createRun(id.challenge, start),
           }
-        : await paths.get(id);
+        : id === "sandbox"
+          ? {
+              kind: "checkpoint" as const,
+              version,
+              id: 0,
+              label: "Sandbox",
+              current: sandboxCopy(row.current),
+            }
+          : await paths.get(id);
     if (!path || !readablePath(path) || row.branch?.id === id)
       throw Error("This saved life is unavailable. Reopen the list.");
     if (row.branch) await saveBranch(row);

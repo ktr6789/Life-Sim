@@ -13,6 +13,13 @@ type Award = {
 export type Unlock = { id: string; age: number; sandbox: boolean };
 const collection: Award[] = [
   {
+    id: "challenge",
+    title: "Against the clock",
+    tier: "Rare",
+    goal: "Complete a challenge by its deadline.",
+    earned: (s) => s.challenge?.won !== undefined,
+  },
+  {
     id: "chalk",
     title: "Under the fig tree",
     goal: "Draw a map or race track on your first day at school.",

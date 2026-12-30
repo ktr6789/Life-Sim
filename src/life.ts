@@ -221,6 +221,7 @@ import {
   supportAction,
   wellbeingYear,
 } from "./wellbeing";
+import { type Challenge, checkRun } from "./challenges";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
 import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
 import { canTravel, planTrip, finishTrip } from "./travel";
@@ -297,6 +298,7 @@ export type Life = {
   football?: Football;
   civic?: Civic;
   studio?: Studio;
+  challenge?: Challenge;
   mind?: Mind;
   bank?: Bank;
   personality?: Personality;
@@ -941,6 +943,9 @@ function advance(s: Life, housingConfirmed = false) {
 }
 export function canSkipYears(s: Life) {
   return (
+    (!s.challenge ||
+      s.challenge.won !== undefined ||
+      s.memories.includes("challenge:expired")) &&
     !studyDue(s) &&
     !vacancy(s) &&
     !degreeDue(s) &&
@@ -963,6 +968,12 @@ export function canSkipYears(s: Life) {
 }
 
 export function act(prev: Life, id: string): Life {
+  if (prev.challenge && id === "skipSchool") return prev;
+  const next = applyAction(prev, id);
+  if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
+  return next;
+}
+function applyAction(prev: Life, id: string): Life {
   if (id === "continueChild") return continueChild(prev, start);
   if (id === "skipSchool" && prev.age === 0) {
     const next = start(
