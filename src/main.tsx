@@ -45,6 +45,7 @@ import { menuStories } from "./menu";
 import { festivalSummary } from "./finance";
 import { classroomSummary } from "./classroom";
 import { patientSummary } from "./patient";
+import { cornerSummary } from "./planning";
 import { specialitySummary } from "./speciality";
 import { apprenticeSummary } from "./apprentice";
 import { Checkpoints } from "./Checkpoints";
@@ -434,6 +435,7 @@ function App() {
             id === "menu" ||
             id === "classroom" ||
             id === "patient" ||
+            id === "corner" ||
             id === "speciality" ||
             id === "apprentice" ||
             id === "assignment" ||
@@ -516,6 +518,7 @@ function App() {
   const festival = festivalSummary(s);
   const classroom = classroomSummary(s);
   const patient = patientSummary(s);
+  const corner = cornerSummary(s);
   const speciality = specialitySummary(s);
   const apprentice = apprenticeSummary(s);
   const history = new Map<string, JournalYear>();
@@ -1122,6 +1125,7 @@ function App() {
               {festival && <p>{festival}</p>}
               {classroom && <p>{classroom}</p>}
               {patient && <p>{patient}</p>}
+              {corner && <p>{corner}</p>}
               {speciality && <p>{speciality}</p>}
               {apprentice && <p>{apprentice}</p>}
               {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
@@ -1133,6 +1137,7 @@ function App() {
                   "festival",
                   "classroom",
                   "patient",
+                  "corner",
                   "speciality",
                   "apprentice",
                   "assignment",
