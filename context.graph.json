@@ -220,6 +220,8 @@
     ["@careers", "covers", "src/university.ts#attend"],
     ["@careers", "covers", "src/university.ts#tuitionYear"],
     ["@careers", "covers", "src/careers.ts#study"],
+    ["@careers", "covers", "src/clinic.ts#clinicPlan"],
+    ["@careers", "covers", "src/clinic.ts#runClinic"],
     ["@careers", "covers", "src/careers.ts#careers"],
     ["@careers", "covers", "src/life.ts#jobSearch"],
     ["@careers", "covers", "src/life.ts#nextRole"],

@@ -381,6 +381,7 @@ function App() {
             id.startsWith("song:") ||
             id === "incident" ||
             id === "rebuild" ||
+            id === "clinic" ||
             id === "news" ||
             id.startsWith("news:") ||
             id === "mind" ||

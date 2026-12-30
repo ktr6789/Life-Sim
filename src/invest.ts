@@ -8,6 +8,7 @@ export function branchClosure(seed: number, age: number) {
 export const employers: Record<string, string> = {
   nursing: "Evergreen Health",
   planning: "Linden Planning",
+  law: "Lantern Legal",
   food: "Sunroom Cafés",
   tech: "Cloudline Software",
   trade: "Beacon Electrical",

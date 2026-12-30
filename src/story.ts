@@ -7,6 +7,7 @@ import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
+import { clinicStory } from "./clinic";
 import { degreeStory } from "./university";
 import { classStory } from "./secondary";
 import { children } from "./relationships/parenting";
@@ -66,6 +67,8 @@ export function storyDetails(life: Life) {
     );
   const record = caseStory(life);
   work.push(...degreeStory(life));
+  const clinic = clinicStory(life);
+  if (clinic) work.push(clinic);
   if (life.rentals)
     work.push(
       "You bought " +

@@ -1,7 +1,8 @@
 import { enacted } from "./parliament";
+import { hasBursary, spendBursary } from "./clinic";
 import type { Life, Choice } from "./life";
 import { clamp, money } from "./relationships/shared";
-import { changeCareer, offer } from "./careers";
+import { changeCareer, graduateTracks, offer } from "./careers";
 import { retirementAge } from "./retirementWork";
 
 const programmes = {
@@ -23,6 +24,16 @@ const programmes = {
       "You mapped the walk from the station to the nearest school.",
       "You interviewed shopkeepers about the proposed bus lane.",
       "You presented a new town square design at a public meeting.",
+    ],
+  },
+  law: {
+    name: "Law",
+    campus: "Quayside Law School",
+    fee: 3600,
+    units: [
+      "You learned to find the one sentence that mattered in a forty-page lease.",
+      "You argued a practice case about a runaway shopping trolley. The trolley won.",
+      "You sat beside a duty solicitor for a week and carried the heavier folders.",
     ],
   },
 };
@@ -74,12 +85,17 @@ export function tuitionYear(s: Life) {
     delete s.degree;
   }
 }
-const mark = (s: Life, track: Field) =>
-  track === "planning" ? (s.report?.trade ?? 0) : (s.report?.food ?? 0);
+function mark(s: Life, track: Field) {
+  const r = s.report;
+  if (!r) return 0;
+  if (track === "law") return Math.round((r.tech + r.trade + r.food) / 3);
+  return track === "planning" ? r.trade : r.food;
+}
 function fee(s: Life, track: Field) {
   return (
     programmes[track].fee * (mark(s, track) >= 80 ? 0.5 : 1) -
-    (enacted(s, "tuition") ? 600 : 0)
+    (enacted(s, "tuition") ? 600 : 0) -
+    (track === "law" && hasBursary(s) ? 600 : 0)
   );
 }
 function eligible(s: Life, track: Field) {
@@ -105,10 +121,7 @@ export function universityOption(s: Life) {
     (!s.rank && (s.track === "tech" || s.track === "trade"))
   )
     return;
-  if (
-    !s.memories.includes("degree:nursing") ||
-    !s.memories.includes("degree:planning")
-  )
+  if (graduateTracks.some((track) => !s.memories.includes("degree:" + track)))
     return "Compare degrees";
 }
 const back = { "uni:back": "Back to life" };
@@ -117,13 +130,13 @@ export function degreePlan(s: Life, selection?: Field): Choice {
   const track = d?.track ?? selection;
   const options: Record<string, string> = {};
   if (!track) {
-    for (const key of ["nursing", "planning"] as const)
+    for (const key of graduateTracks)
       if (eligible(s, key))
         options["uni:" + key] =
           programmes[key].name + " · " + money(fee(s, key)) + " per year";
     return {
       title: "Part-time university",
-      text: "Three study years alongside work. Grove University offers open entry to nursing. Hillside Institute requires 70 in design and technology or 40 skills for urban planning. A school mark of 80 in hospitality or design halves the matching fees. Finish before retirement at 65.",
+      text: "Three study years alongside work. Grove University offers open entry to nursing. Hillside Institute requires 70 in design and technology or 40 skills for urban planning. Quayside Law School requires a school average of 70 or 40 skills. A school mark of 80 in hospitality or design halves the matching fees, and an average of 80 halves law fees. Finish before retirement at 65.",
       options: { ...options, ...back },
     };
   }
@@ -136,6 +149,10 @@ export function degreePlan(s: Life, selection?: Field): Choice {
     " of 3 years complete. Graduate role · " +
     offer(s, track) +
     ". ";
+  if (track === "law")
+    text +=
+      "Law students can take a case at the community legal clinic in Activities each year. " +
+      (hasBursary(s) ? "Your clinic bursary is included below. " : "");
   if (d?.credits === 3) {
     text +=
       "You earned the degree. Keep your current work or accept the new role.";
@@ -197,8 +214,9 @@ export function attend(
     !Object.hasOwn(degreePlan(s, selection).options, id)
   )
     return false;
-  if (id === "uni:nursing" || id === "uni:planning") {
-    s.choice = degreePlan(s, id === "uni:nursing" ? "nursing" : "planning");
+  const chosen = graduateTracks.find((track) => id === "uni:" + track);
+  if (chosen) {
+    s.choice = degreePlan(s, chosen);
     return true;
   }
   const d = s.degree;
@@ -224,6 +242,7 @@ export function attend(
   const cost = fee(s, track);
   if (id === "uni:borrow") s.tuitionDebt = (s.tuitionDebt ?? 0) + cost;
   else s.cash -= cost;
+  if (track === "law") spendBursary(s);
   s.energy -= 20;
   s.used.push("uni:studied");
   s.skill = clamp(s.skill + 8);
@@ -250,7 +269,7 @@ export function attend(
   return true;
 }
 export function degreeStory(s: Life) {
-  return (["nursing", "planning"] as const)
+  return graduateTracks
     .filter((k) => s.memories.includes("degree:" + k))
     .map((k) => programmes[k].name + " degree · " + programmes[k].campus + ".");
 }

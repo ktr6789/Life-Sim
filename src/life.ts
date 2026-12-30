@@ -220,6 +220,7 @@ import {
 } from "./property";
 import { parliamentYear, pendingVote, type Parliament } from "./parliament";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
+import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
@@ -1083,6 +1084,7 @@ function applyAction(prev: Life, id: string): Life {
       return perform(s, id, prev.choice.musicPage) ? s : prev;
     if (id.startsWith("civic:"))
       return civicAction(s, id, prev.choice.campaign) ? s : prev;
+    if (id.startsWith("clinic:")) return runClinic(s, id) ? s : prev;
     if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
     if (id.startsWith("city:"))
@@ -1473,6 +1475,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = id === "university" ? degreePlan(s) : debtPlan(s);
       return s;
     }
+    if (id === "clinic") {
+      s.choice = clinicPlan(s);
+      return s;
+    }
     if (id === "news") {
       s.choice = bulletin(s);
       return s;
@@ -1760,6 +1766,7 @@ export function actions(s: Life) {
   if (s.age >= 18) options.news = "Local news";
   if (s.age >= 18) options.mind = "Emotional wellbeing";
   if (s.age >= 18) options.health = "Health and routines";
+  if (canVisitClinic(s)) options.clinic = "Community legal clinic";
   if (rebuilding(s)) options.rebuild = "Rebuilding after court";
   if (caseAvailable(s))
     options.incident = s.incident

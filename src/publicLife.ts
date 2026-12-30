@@ -1,4 +1,5 @@
 import type { Choice, Life } from "./life";
+import { hearingsWon } from "./clinic";
 import { city, clamp } from "./relationships/shared";
 import {
   nationalWait,
@@ -65,6 +66,7 @@ function profile(s: Life) {
       : 0) +
     Math.floor((s.channel?.followers ?? 0) / 300) +
     (s.basketball?.titles ?? 0) +
+    Math.min(3, hearingsWon(s)) +
     (s.football?.seasons ?? 0) +
     (s.music?.catalogue.length ? 1 + Math.floor(s.music.fans / 500) : 0) +
     (s.football?.nationalSeasons ?? 0) * 2 +

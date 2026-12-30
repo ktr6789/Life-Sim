@@ -16,6 +16,7 @@ const teams: Record<string, [string, string, string]> = {
   boats: ["Ren", "Tessa", "a folding seat for a tiny fishing boat"],
   marine: ["Hugo", "Selma", "a map of the bay’s disappearing seagrass"],
   planning: ["Nadia", "Bo", "a walking route linking three isolated parks"],
+  law: ["Marta", "Col", "a one-page guide to signing a first lease"],
   nursing: ["Adele", "Fin", "a picture guide to the new ward"],
 };
 function key(s: Life, stage: string) {
