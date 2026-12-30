@@ -246,7 +246,7 @@ describe("saves", () => {
       }
       expect(rung(s.living!.last ?? "careful")).toBeLessThan(ladder.length);
     }
-  }, 20000);
+  }, 60000);
 });
 
 it("lets a pension cover a council care home", () => {

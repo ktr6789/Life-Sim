@@ -425,6 +425,8 @@ function App() {
             id === "prison" ||
             id.startsWith("crime:") ||
             id === "late" ||
+            id === "kids" ||
+            id.startsWith("kid:") ||
             id.startsWith("late:") ||
             id === "service" ||
             id.startsWith("svc:") ||
