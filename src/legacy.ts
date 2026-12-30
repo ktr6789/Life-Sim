@@ -8,6 +8,7 @@ import { homePension } from "./homeLife";
 import { coParent } from "./relationships/connections";
 import { changeHome } from "./neighbours";
 import { inheritName } from "./politics";
+import { heirTrack, inheritUpbringing } from "./raising";
 import { mixStories } from "./storyMix";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
@@ -84,7 +85,7 @@ export function continueChild(parent: Life, create: typeof start): Life {
     );
   s.home = "Studio";
   changeHome(s);
-  s.track = child.field;
+  s.track = heirTrack(parent, child.id) ?? child.field;
   s.rank = Math.min(2, Math.floor((child.age - 18) / 10));
   const [role, pay] = careers[s.track][s.rank];
   s.job = s.age >= retirementAge ? "Retired" : role;
@@ -149,5 +150,6 @@ export function continueChild(parent: Life, create: typeof start): Life {
       : []),
   ];
   inheritCrime(parent, s, child.id);
+  inheritUpbringing(parent, s, child.id);
   return inheritHouse(parent, s, beneficiaryId(parent));
 }

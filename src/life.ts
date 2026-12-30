@@ -294,6 +294,14 @@ import {
   type Late,
 } from "./lateLife";
 import {
+  raisingAction,
+  raisingBirthday,
+  raisingLabel,
+  raisingPlan,
+  raisingYear,
+  type Raising,
+} from "./raising";
+import {
   loveAction,
   loveBirthday,
   loveYear,
@@ -510,6 +518,7 @@ export type Life = {
   living?: Living;
   dropout?: Dropout;
   late?: Late;
+  raising?: Raising;
   sandbox?: Sandbox;
   pets?: Pet[];
   business?: Business;
@@ -1100,6 +1109,7 @@ function advance(s: Life, housingConfirmed = false) {
   dropoutYear(s);
   serviceYear(s);
   birthYear(s);
+  raisingYear(s);
   lateYear(s);
   lifestyleYear(s, style);
   s.used = [];
@@ -1312,6 +1322,7 @@ function advance(s: Life, housingConfirmed = false) {
       loveBirthday(s) ??
       exBirthday(s) ??
       habitBirthday(s) ??
+      raisingBirthday(s) ??
       homeBirthday(s) ??
       lateBirthday(s) ??
       laterBirthday(s) ??
@@ -1478,6 +1489,7 @@ function applyAction(prev: Life, id: string): Life {
         ? s
         : prev;
     if (id.startsWith("late:")) return lateAction(s, id) ? s : prev;
+    if (id.startsWith("kid:")) return raisingAction(s, id) ? s : prev;
     if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
@@ -1864,6 +1876,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "late") {
       s.choice = latePlan(s);
+      return s;
+    }
+    if (id === "kids") {
+      s.choice = raisingPlan(s);
       return s;
     }
     if (id.startsWith("play:")) {
@@ -2340,6 +2356,8 @@ function available(s: Life) {
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));
+  const brood = raisingLabel(s);
+  if (brood) options.kids = brood;
   for (const child of children(s))
     Object.assign(options, teenActions(s, child));
   Object.assign(
