@@ -17,7 +17,7 @@ export function streetLife(s: Life): Choice {
   const c = s.crime;
   const { boss, crew, mate, police } = cast(s);
   const lines: string[] = [];
-  if (!c)
+  if (!c || (!c.jobs && !c.rank))
     lines.push(
       s.age < 18
         ? "You know someone who’d pay for stolen headphones. Getting caught means the police and your family."

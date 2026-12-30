@@ -132,7 +132,7 @@ test("a player can cancel or confirm a breakup offline and keep in touch", async
   await button("Decide").press("Enter");
   await expect(button("Close")).toBeFocused();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("won't be able to date again");
+  await expect(dialog).toContainText("you can’t ask them out again");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );

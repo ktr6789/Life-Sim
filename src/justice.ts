@@ -1,6 +1,7 @@
 import type { Life, Choice } from "./life";
 import { clamp, familyParents, money } from "./relationships/shared";
 import { seated } from "./parliament";
+import { leaveOffice } from "./politics/state";
 import { inOffice } from "./publicLife";
 
 const amount = 4800;
@@ -200,6 +201,7 @@ export function resolveCase(s: Life, id: string, confirm: boolean) {
     case "case:serve":
       if (seated(s) && s.parliament) s.parliament.resigned = true;
       if (inOffice(s) && s.civic) s.civic.resigned = true;
+      leaveOffice(s);
       loseJob(s);
       c.stage = "contact";
       note("You entered custody. Your employer filled your role.");

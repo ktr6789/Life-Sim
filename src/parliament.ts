@@ -16,7 +16,7 @@ export type Parliament = {
   resigned?: boolean;
 };
 const back = { "civic:back": "Back to life" };
-const nation = (place: string) =>
+export const nation = (place: string) =>
   place === "Wellington" ? "New Zealand" : "Australia";
 function law(s: Life, reform: Reform) {
   return "law:" + nation(city(s)) + ":" + reform;
@@ -77,6 +77,7 @@ function completed(s: Life) {
 export function nationalOption(s: Life) {
   return (
     (!s.civic || s.age >= s.civic.age + 4) &&
+    !s.politics?.role &&
     completed(s) &&
     !nationalWait(s) &&
     outstanding(s).length &&
