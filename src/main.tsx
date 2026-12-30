@@ -41,6 +41,7 @@ import {
   start,
   type Life,
 } from "./life";
+import { menuStories } from "./menu";
 import { festivalSummary } from "./finance";
 import { classroomSummary } from "./classroom";
 import { patientSummary } from "./patient";
@@ -429,6 +430,7 @@ function App() {
             id === "groupDinner" ||
             id === "team" ||
             id === "festival" ||
+            id === "menu" ||
             id === "classroom" ||
             id === "patient" ||
             id === "speciality" ||
@@ -1111,6 +1113,9 @@ function App() {
                 {money(income(s))} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {menuStories(s).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
               {festival && <p>{festival}</p>}
               {classroom && <p>{classroom}</p>}
               {patient && <p>{patient}</p>}
@@ -1120,6 +1125,7 @@ function App() {
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "menu",
                   "festival",
                   "classroom",
                   "patient",
