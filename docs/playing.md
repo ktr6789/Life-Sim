@@ -86,6 +86,8 @@ In some lives your workplace closes at 44. Transfer at the same pay or take six 
 
 If savings and pay cannot cover the next year, **Age +1** and **Skip quiet years** pause before charging you. Return to your budget to look for work, move to an affordable home, take a temporary room at $650 a month or stay and carry the gap as arrears. Confirming housing advances one year without spending energy. Emergency support covers any remaining shortfall in a temporary room, including child expenses. Existing debts remain. Renew for another year if no regular home is affordable.
 
+Once you can set weekly hours, choose **Work → Workplace team** once a year for 20 energy. Share credit on a project to ask for mentoring next year. Taking the $600 bonus for yourself means you’ll need to correct the record first. A mentor lowers the promotion target in that career by five points and can recommend you for other jobs. Return to coach new hires for skill and mood.
+
 After earning a promotion, open **Work → Lead an assignment**. Spend 20 energy to earn $600 or teach a colleague for up to 10 skill points. You can decide later for free. Each assignment stays available until you complete it, move up again or retire. Check Life story to see how it went.
 
 From 18, **Activities → Visit the animal shelter** offers one companion at a time outside temporary housing. Adoption takes 20 energy. A cat costs $120 plus $80 a month, a dog $220 plus $140 a month. Assets includes routine care. In People, spend 20 energy once a year to play or invite someone along. You can also confirm a new home for your pet without spending energy. After rehoming or a loss, the shelter reopens next birthday.

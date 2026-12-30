@@ -7,6 +7,7 @@ import { retirementAge } from "./retirementWork";
 import { employers } from "./invest";
 import { localPay } from "./relocation";
 import { outlook } from "./news";
+import { mentorReference } from "./team";
 import { income } from "./workload";
 export function reference(s: Life) {
   if (
@@ -15,6 +16,8 @@ export function reference(s: Life) {
     s.memories.includes("repair:placement")
   )
     return "The workshop supervisor";
+  const mentor = mentorReference(s);
+  if (mentor) return mentor;
   return s.people.friend.trust >= 45
     ? s.people.friend.name
     : (closeSibling(s) ?? classReference(s));

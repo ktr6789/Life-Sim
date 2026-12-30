@@ -211,6 +211,7 @@ import {
   ownershipCost,
   propertyPlan,
 } from "./property";
+import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
 import {
@@ -443,7 +444,7 @@ export function start(
 export { careerPath };
 export { retirementAge };
 const reviewBonus = 10;
-const reviewTarget = (s: Life) => (s.rank + 1) * 20;
+const reviewTarget = (s: Life) => (s.rank + 1) * 20 - (mentored(s) ? 5 : 0);
 
 export function jobSearch(s: Life) {
   if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
@@ -1136,6 +1137,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
+    if (id.startsWith("team:")) return finishTeam(s, id) ? s : prev;
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
@@ -1574,6 +1576,10 @@ function applyAction(prev: Life, id: string): Life {
       };
       return s;
     }
+    if (id === "team") {
+      s.choice = teamPlan(s);
+      return s;
+    }
     if (id === "assignment") {
       s.choice = assignmentOffer(s, retirementAge);
       return s;
@@ -1718,6 +1724,7 @@ export function actions(s: Life) {
   const course = studyOption(s);
   if (course) options.retrain = course;
   if (canBrowse(s)) options.jobs = "Local job board";
+  if (hasTeam(s)) options.team = "Workplace team";
   if (canSchedule(s)) options.hours = "Weekly hours";
   const university = universityOption(s);
   if (university) options.university = university;

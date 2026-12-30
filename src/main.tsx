@@ -416,6 +416,7 @@ function App() {
             id.startsWith("away:") ||
             id === "trip" ||
             id === "groupDinner" ||
+            id === "team" ||
             id === "assignment" ||
             id === "business" ||
             id.startsWith("firm:") ||
@@ -1088,6 +1089,7 @@ function App() {
                 buttons([
                   "apply",
                   "assignment",
+                  "team",
                   "practice",
                   "jobs",
                   "retrain",

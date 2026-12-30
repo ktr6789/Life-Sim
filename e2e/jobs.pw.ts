@@ -31,3 +31,32 @@ test("resume a radio interview offline and sign for a shorter week", async ({
   await expect(dialog).toContainText("$2,700 per month");
   await expect(button("Local job board")).toHaveCount(0);
 });
+test("share credit and ask for a workplace reference offline", async ({
+  page,
+  context,
+}) => {
+  const { click, button } = await at24(page, context);
+  const dialog = page.getByRole("dialog");
+  await click("Work", "Workplace team");
+  await expect(button("Share credit with Inez")).toBeVisible();
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Decide").press("Enter");
+  await expect(button("Close")).toBeFocused();
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button("Share credit with Inez").press("Enter");
+  await expect(page.getByRole("main")).toContainText("You named Inez first");
+  await click(
+    "Age +1",
+    "Decide",
+    "Keep the weekend free",
+    "Work",
+    "Workplace team",
+    "Ask Inez for mentoring",
+  );
+  await expect(page.getByRole("main")).toContainText("Keep my number");
+  await click("Work", "Local job board", /Radio assistant/);
+  await expect(dialog).toContainText("Reference from Inez");
+});
