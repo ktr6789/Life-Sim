@@ -63,6 +63,8 @@ Public life gives adult players one local sponsorship opportunity after gaining 
 
 ## Everyday health
 
+Emotional wellbeing tracks adult stress from long hours, debt arrears and bereavement. Players can seek support from friends and partners or choose immediate and scheduled counselling.
+
 Adult routines, an acquired wrist condition, care costs, family support and workplace adjustments are playable. Working hours change income and energy. Persistent overtime can lead to burnout, with warnings and recovery through shorter weeks. Broader conditions and long-term disability support remain planned.
 
 ## First M5 system

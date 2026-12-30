@@ -215,6 +215,12 @@ import {
 } from "./property";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
+import {
+  type Mind,
+  supportMenu,
+  supportAction,
+  wellbeingYear,
+} from "./wellbeing";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
 import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
 import { canTravel, planTrip, finishTrip } from "./travel";
@@ -291,6 +297,7 @@ export type Life = {
   football?: Football;
   civic?: Civic;
   studio?: Studio;
+  mind?: Mind;
   bank?: Bank;
   personality?: Personality;
   channel?: Channel;
@@ -764,6 +771,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
   healthYear(s);
+  wellbeingYear(s);
   s.used = [];
   if (s.age === s.end) {
     note(s, "You died peacefully in " + city(s) + " at " + s.age + ".");
@@ -937,6 +945,8 @@ export function canSkipYears(s: Life) {
     !vacancy(s) &&
     !degreeDue(s) &&
     s.workload?.hours !== 50 &&
+    !s.mind?.struggling &&
+    !s.mind?.waiting &&
     !needsCare(s) &&
     !caseDue(s) &&
     !s.memories.includes("repair:waiting") &&
@@ -1024,6 +1034,7 @@ export function act(prev: Life, id: string): Life {
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
       return attend(s, id, prev.choice.degreeTrack, appoint) ? s : prev;
+    if (id.startsWith("mind:")) return supportAction(s, id) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
@@ -1416,6 +1427,10 @@ export function act(prev: Life, id: string): Life {
       s.choice = id === "university" ? degreePlan(s) : debtPlan(s);
       return s;
     }
+    if (id === "mind") {
+      s.choice = supportMenu(s);
+      return s;
+    }
     if (id === "health") {
       s.choice = healthPlan(s);
       return s;
@@ -1676,6 +1691,7 @@ export function actions(s: Life) {
   if (university) options.university = university;
   if (s.tuitionDebt && s.cash >= s.tuitionDebt)
     options.repayTuition = "Clear tuition debt";
+  if (s.age >= 18) options.mind = "Emotional wellbeing";
   if (s.age >= 18) options.health = "Health and routines";
   if (rebuilding(s)) options.rebuild = "Rebuilding after court";
   if (caseAvailable(s))

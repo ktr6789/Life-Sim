@@ -43,6 +43,7 @@ import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
+import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
 import { holdings } from "./invest";
 import { vehicleCost } from "./vehicle";
@@ -374,6 +375,7 @@ function App() {
             id.startsWith("song:") ||
             id === "incident" ||
             id === "rebuild" ||
+            id === "mind" ||
             id === "health" ||
             id === "transport" ||
             id === "retrain" ||
@@ -897,6 +899,8 @@ function App() {
               )}
               {s.age >= 18 && <p>{healthSummary(s)}</p>}
               {options.health && buttons(["health"])}
+              {s.age >= 18 && <p>{mindSummary(s)}</p>}
+              {options.mind && buttons(["mind"])}
             </>
           )}
           {panel === "Assets" && (
@@ -1109,6 +1113,7 @@ function App() {
               "incident",
               "rebuild",
               "health",
+              "mind",
             ])}
           {panel === "Activities" && s.football && <p>{footballStory(s)}</p>}
           {panel === "Activities" &&
