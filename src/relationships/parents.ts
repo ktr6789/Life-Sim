@@ -1,4 +1,5 @@
 import { availableExtras } from "../familyBudget";
+import { careWindow } from "./parentCare";
 import type { Life } from "../life";
 import { clamp, familyParents, parentLabel } from "./shared";
 
@@ -420,6 +421,13 @@ export function familyRequest(s: Life): Life["choice"] {
 export function familyBirthday(s: Life) {
   for (const id of familyParents(s)) {
     const parent = s.people[id];
+    if (parent.lostAt - s.age === careWindow)
+      s.log.push({
+        age: s.age,
+        text:
+          parentReference(s, id) +
+          " asked for help with errands. You can plan support in People.",
+      });
     if (s.age !== parent.lostAt) continue;
     s.mood = clamp(s.mood - 12);
     const who = parentReference(s, id);

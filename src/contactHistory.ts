@@ -1,4 +1,5 @@
 import { housingOutlook, type Life } from "./life";
+import { careStories } from "./relationships/parentCare";
 import { postcards } from "./travel";
 import { datingStart, isEx, partnerTime } from "./relationships/romance";
 import { coParent } from "./relationships/connections";
@@ -130,7 +131,7 @@ const peerStories: Record<string, string> = {
 
 export function sharedMemories(s: Life, id: Contact) {
   if (id === "mum" || id === "dad") {
-    const stories = [];
+    const stories = careStories(s, id);
     if (s.memories.includes(id + ":matched"))
       stories.push("Your first $200 in savings was matched.");
     if (s.memories.includes(id + ":boats"))

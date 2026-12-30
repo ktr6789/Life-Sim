@@ -226,6 +226,7 @@ import {
   applyForRole,
   reference,
 } from "./jobs";
+import { arrangements, arrange } from "./relationships/parentCare";
 import { type Challenge, checkRun } from "./challenges";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
 import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
@@ -1044,6 +1045,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
       return attend(s, id, prev.choice.degreeTrack, appoint) ? s : prev;
+    if (id.startsWith("family:")) return arrange(s, id) ? s : prev;
     if (id.startsWith("hire:"))
       return applyForRole(s, id, prev.choice.application, appoint) ? s : prev;
     if (id.startsWith("mind:")) return supportAction(s, id) ? s : prev;
@@ -1425,6 +1427,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "rentals") {
       s.choice = rentPlan(s);
+      return s;
+    }
+    if (id === "mum:arrange" || id === "dad:arrange") {
+      s.choice = arrangements(s, id === "mum:arrange" ? "mum" : "dad");
       return s;
     }
     if (id === "jobs") {

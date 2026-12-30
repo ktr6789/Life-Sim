@@ -3,6 +3,7 @@ import { canPlanFamily } from "./relationships/parenting";
 import { commitmentOptions } from "./relationships/commitment";
 import { known, type Contact } from "./relationships/shared";
 import { friendOptions, interactFriend } from "./relationships/friendship";
+import { parentTask } from "./relationships/parentCare";
 import { parentOptions, interactParent } from "./relationships/parents";
 import { peerOptions, interactPeer } from "./relationships/peer";
 import { romanceOptions, interactRomance } from "./relationships/romance";
@@ -17,8 +18,12 @@ export function socialOptions(s: Life, id: Contact): Record<string, string> {
       ...commitmentOptions(s),
       ...(canPlanFamily(s) ? { family: "Talk about starting a family" } : {}),
     };
-  else if (s.energy < 20) return {};
+  else if (s.energy < 20) options = {};
   else options = id === "friend" ? friendOptions(s) : parentOptions(s, id);
+  if (id === "mum" || id === "dad") {
+    const task = parentTask(s, id);
+    if (task) options[id + ":arrange"] = task;
+  }
   for (const key of s.used) delete options[key];
   return options;
 }

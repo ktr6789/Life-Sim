@@ -40,6 +40,7 @@ function storyHint(life: Life, id: Contact) {
     ])
       if (options[key] && !life.memories.includes(key)) return options[key];
   } else if (options[id + ":recipe"]) return "Recipe tin available";
+  else if (options[id + ":arrange"]) return options[id + ":arrange"];
   return null;
 }
 

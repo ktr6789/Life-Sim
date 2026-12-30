@@ -300,6 +300,16 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await page.reload();
   await button("Decide").click();
   await choose("Coach the new organisers", /referee/);
+  await button("People").click();
+  await page.getByRole("button", { name: /Dad/ }).click();
+  await button("Plan help at home").click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "groceries and appointments",
+  );
+  await page.reload();
+  await button("Decide").press("Enter");
+  await expect(button("Close")).toBeFocused();
+  await choose("Visit each week · 20 energy", /shopping every week/);
   await choose("Skip quiet years", /You retired/);
   await button("Work").click();
   await expect(page.getByRole("dialog")).toContainText(
@@ -353,7 +363,12 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(people).not.toContainText("Recipe tin available");
   await dad.press("Enter");
   await expect(button("Open the family recipe tin")).toHaveCount(0);
-  await button("Close").click();
+  await button("Remember and settle the estate").press("Enter");
+  await expect(people).toContainText("shopping lists");
+  await choose(
+    "Donate your share to the neighbourhood kitchen",
+    /in memory of Dad/,
+  );
   await choose("Skip quiet years", /The time capsule/);
   await expect(page.getByRole("main")).toContainText("message from Kit");
   await button("Decide").click();
@@ -414,6 +429,8 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(story).toContainText("Studio");
   await expect(story).toContainText("edited recordings at the reunion");
   await expect(story).toContainText("family recipe tin");
+  await expect(story).toContainText("1 year of support at home");
+  await expect(story).toContainText("inheritance to the neighbourhood kitchen");
   await expect(story).toContainText("paper boat rematch");
   await expect(story).toContainText("Last Bus to Bronte");
   await expect(story).toContainText("spare key over breakfast");
