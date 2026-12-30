@@ -72,7 +72,10 @@ import {
   introductions,
   switchContact,
 } from "./relationships/connections";
-import { continueChild, type Lineage } from "./legacy";
+import { continueChild, successor, type Lineage } from "./legacy";
+import { empirePlan, empireAction } from "./empire";
+import { empireWorth, type Empire } from "./empire/state";
+import { empireYear, settleEstate, familyFirm } from "./empire/year";
 import {
   delivery,
   deliver,
@@ -430,6 +433,7 @@ export type Life = {
   sandbox?: Sandbox;
   pets?: Pet[];
   business?: Business;
+  empire?: Empire;
   mortgage?: number;
   inspection?: "sound" | "leak" | "credit" | "pending";
   rentals?: Rentals;
@@ -766,6 +770,7 @@ export function netWorth(s: Life) {
     (s.books?.due ?? 0) +
     (s.studio?.due ?? 0) +
     (s.business ? businessEquity(s.business) : 0) +
+    empireWorth(s) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
 }
@@ -884,6 +889,10 @@ function advance(s: Life, housingConfirmed = false) {
     s.choice = casePlan(s);
     return;
   }
+  if (!away(s) && s.empire?.firm?.issue) {
+    s.choice = empirePlan(s);
+    return;
+  }
   // Nobody runs a one-person cleaning round from prison.
   const trading = !away(s) || s.business?.staffed || s.business?.managed;
   if (trading && payrollRisk(s)) {
@@ -924,6 +933,7 @@ function advance(s: Life, housingConfirmed = false) {
   workloadYear(s);
   rentYear(s);
   if (trading) tradeYear(s);
+  empireYear(s);
   crimeYear(s);
   loveYear(s);
   exYear(s);
@@ -949,6 +959,7 @@ function advance(s: Life, housingConfirmed = false) {
   wellbeingYear(s);
   s.used = [];
   if (s.age === s.end) {
+    settleEstate(s);
     note(
       s,
       s.memories.includes("fatal:drink")
@@ -1158,6 +1169,7 @@ export function canSkipYears(s: Life) {
     !pendingVote(s) &&
     !pendingBudget(s) &&
     !s.business &&
+    !s.empire?.firm &&
     !jobSearch(s) &&
     !s.choice &&
     !s.memories.includes("peer:promise") &&
@@ -1175,7 +1187,8 @@ export function act(prev: Life, id: string): Life {
   return next;
 }
 function applyAction(prev: Life, id: string): Life {
-  if (id === "continueChild") return continueChild(prev, start);
+  if (id === "continueChild")
+    return familyFirm(prev, continueChild(prev, start), successor(prev)?.id);
   if (id === "skipSchool" && prev.age === 0) {
     const next = start(
       prev.seed,
@@ -1287,6 +1300,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("unit:"))
       return changeProperty(s, id, otherExpenses(s), prev.choice) ? s : prev;
     if (id.startsWith("wall:")) return neighbourAction(s, id) ? s : prev;
+    if (id.startsWith("corp:")) return empireAction(s, id) ? s : prev;
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
     if (id.startsWith("grand:")) return visitGrandchild(s, id) ? s : prev;
@@ -1782,6 +1796,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = neighbourOffer(s);
       return s;
     }
+    if (id === "empire") {
+      s.choice = empirePlan(s);
+      return s;
+    }
     if (id === "business") {
       s.choice = businessPlan(s);
       return s;
@@ -2125,6 +2143,7 @@ export function actions(s: Life) {
   if (neighbour) options.neighbour = neighbour.title;
   if (s.age >= 18)
     options.business = s.business ? "Manage Tideway" : "Start a business";
+  if (s.age >= 18) options.empire = "Business empire";
   if (s.age < 5 || s.energy < 20) return options;
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";
