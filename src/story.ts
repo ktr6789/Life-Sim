@@ -1,3 +1,4 @@
+import { lifestyleStories } from "./lifestyle";
 import { rivalStory } from "./business";
 import { empireStory } from "./empire/state";
 import { partnerStories } from "./cofounder";
@@ -48,11 +49,14 @@ import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
+import { birthStories } from "./birthright/state";
 import { dropoutStories, home as homeLabel } from "./dropout/state";
 import { habitStories } from "./habits";
 import { politicsStories } from "./politics";
 import { homeStories } from "./homeLife";
 import { serviceStories } from "./service";
+import { lateStories } from "./lateLife";
+import { raisedGuests, raisedMemories, raisingStories } from "./raising";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -118,7 +122,7 @@ export function storyDetails(life: Life) {
   if (record) work.push(record);
   work.push(...serviceStories(life));
   work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
-  work.push(...dropoutStories(life));
+  work.push(...dropoutStories(life), ...birthStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
   const films = filmStory(life);
@@ -158,6 +162,7 @@ export function storyDetails(life: Life) {
     );
   if (life.memories.includes("unit:sold"))
     work.push("You sold your Wattle Street flat and returned to renting.");
+  work.push(...lifestyleStories(life));
   if (life.memories.includes("housing:temporary"))
     work.push(
       "You stayed in temporary accommodation while you got back on your feet.",
@@ -220,6 +225,7 @@ export function storyDetails(life: Life) {
   if (letter) work.push(letter);
   const estate = estateStory(life);
   if (estate) work.push(estate);
+  work.push(...raisingStories(life), ...lateStories(life));
 
   const people: {
     id: string;
@@ -273,6 +279,7 @@ export function storyDetails(life: Life) {
     if (child.stories) memories.push("You shared stories as they grew up.");
     if (child.projects) memories.push("You built things together.");
     memories.push(...teenMemories(life, child));
+    memories.push(...raisedMemories(life, child.id));
     if (child.age >= 18) memories.push("At 18 they chose " + child.path + ".");
     if (child.id === "child" && life.memories.includes("promise:kit:kept"))
       memories.push("You helped pay for their first equipment.");
@@ -292,7 +299,7 @@ export function storyDetails(life: Life) {
       memories,
     });
   }
-  people.push(...grandchildStories(life));
+  people.push(...raisedGuests(life), ...grandchildStories(life));
   return {
     name: life.name,
     lifespan:

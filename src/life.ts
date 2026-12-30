@@ -1,4 +1,12 @@
 import {
+  birthLabel,
+  birthPlan,
+  birthYear,
+  birthBirthday,
+  birthAction,
+} from "./birthright";
+import type { Birthright } from "./birthright/state";
+import {
   type Dropout,
   dropoutAction,
   dropoutOptions,
@@ -32,6 +40,8 @@ import {
   reflect,
   interests,
 } from "./personality";
+import { leftOut, yearRoll } from "./storyMix";
+import { vary } from "./wording";
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
@@ -83,6 +93,20 @@ import {
   introductions,
   switchContact,
 } from "./relationships/connections";
+import {
+  jobless,
+  lifestyle,
+  lifestyleAction,
+  lifestyleBirthday,
+  lifestyleCost,
+  lifestyleLabel,
+  lifestylePlan,
+  lifestyleYear,
+  promotion,
+  spending,
+  trackRole,
+  type Living,
+} from "./lifestyle";
 import { continueChild, successor, type Lineage } from "./legacy";
 import { canLoft, loftPlan, loftYear, runLoft, type Loft } from "./loft";
 import { empirePlan, empireAction } from "./empire";
@@ -256,6 +280,28 @@ import {
   serviceYear,
   type Service,
 } from "./service";
+import {
+  funeral,
+  lateAction,
+  lateBirthday,
+  lateCost,
+  lateDeath,
+  lateOptions,
+  latePlan,
+  lateReview,
+  lateYear,
+  placeCost,
+  reconcileLate,
+  type Late,
+} from "./lateLife";
+import {
+  raisingAction,
+  raisingBirthday,
+  raisingLabel,
+  raisingPlan,
+  raisingYear,
+  type Raising,
+} from "./raising";
 import {
   loveAction,
   loveBirthday,
@@ -468,7 +514,12 @@ export type Choice = {
   options: Record<string, string>;
 };
 export type Life = {
+  birthright?: Birthright;
+  // Spending, tax and slower careers. Lives begun before those rules don’t have it.
+  living?: Living;
   dropout?: Dropout;
+  late?: Late;
+  raising?: Raising;
   sandbox?: Sandbox;
   pets?: Pet[];
   loft?: Loft;
@@ -668,7 +719,14 @@ export function jobSearch(s: Life) {
         ? `${referrer} can recommend you for the opening.`
         : "You meet the hiring requirements."
       : "You need 40 skill or a friend with 45 trust this year. Next year the opening is guaranteed.";
-  return { ready, referral, referrer, guidance, title, pay: localPay(s, pay) };
+  return {
+    ready,
+    referral,
+    referrer,
+    guidance,
+    title,
+    pay: s.living ? income(s, localPay(s, pay)) : localPay(s, pay),
+  };
 }
 
 export function nextRole(s: Life) {
@@ -696,10 +754,12 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
   s.age < 18
     ? 0
     : housing === "owned"
-      ? ownershipCost(s.mortgage ?? 0)
-      : away(s) || s.dropout
-        ? 0
-        : rentIn(city(s), housing);
+      ? ownershipCost(s, s.mortgage ?? 0) + placeCost(s)
+      : s.late?.place
+        ? placeCost(s)
+        : away(s) || s.dropout
+          ? 0
+          : rentIn(s, housing);
 
 const otherExpenses = (s: Life) =>
   repayment(s) +
@@ -707,17 +767,33 @@ const otherExpenses = (s: Life) =>
   healthCost(s) +
   careCost(s) +
   (supportPlan(s)?.cost ?? 0) +
+  lateCost(s) +
   (companion(s)?.monthly ?? 0);
 
+// What a month leaves after spending an amount on food, clothes and fun.
+const left = (s: Life, housing?: Housing) => (spent: number) => {
+  const costs = cost(s, housing) + otherExpenses(s) + spent;
+  return (
+    (away(s) ? 0 : income(s) + lawIncome(s, income(s)) + jobless(s)) +
+    homeIncome(s, costs) +
+    pension(s) +
+    rentalIncome(s) -
+    costs
+  );
+};
+export const spendingNow = (s: Life, housing?: Housing) =>
+  lifestyleCost(s, left(s, housing));
+// A lender assumes you’d cut back if you haven’t picked a level.
+const leanSpending = (s: Life) =>
+  Math.min(spendingNow(s), s.living?.style ? Infinity : spending(s, "careful"));
+const commitments = (s: Life) => otherExpenses(s) + leanSpending(s);
+const affordable = (s: Life) => left(s)(leanSpending(s));
+
 export const livingExpenses = (s: Life, housing?: Housing) =>
-  cost(s, housing) + otherExpenses(s);
+  cost(s, housing) + otherExpenses(s) + spendingNow(s, housing);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  (away(s) ? 0 : income(s) + lawIncome(s, income(s))) +
-  homeIncome(s, livingExpenses(s, housing)) +
-  pension(s) +
-  rentalIncome(s) -
-  livingExpenses(s, housing);
+  left(s, housing)(spendingNow(s, housing));
 
 export function housingPreview(s: Life, action: string) {
   if (
@@ -748,7 +824,7 @@ function housingOptions(s: Life) {
   )
     options.together = `Share a studio with ${s.people.peer.name} · ${money(cost(s, "together"))}/mo`;
   if (city(s) === "Sydney" && current !== "share" && canShare(s))
-    options.share = `Move in with ${s.people.friend.name} · ${money(livingCosts.share)}/mo`;
+    options.share = `Move in with ${s.people.friend.name} · ${money(cost(s, "share"))}/mo`;
   if (current !== "studio")
     options.studio = `Rent a studio · ${money(cost(s, "studio"))}/mo`;
   const familyAvailable = familyParents(s).some(
@@ -758,7 +834,7 @@ function housingOptions(s: Life) {
     city(s) === "Sydney" &&
     (s.age === 23 || (current !== "stay" && familyAvailable))
   )
-    options.stay = `Move with family · ${money(livingCosts.stay)}/mo`;
+    options.stay = `Move with family · ${money(cost(s, "stay"))}/mo`;
   return options;
 }
 
@@ -778,10 +854,18 @@ export function housingReview(s: Life): Choice | null {
   if (s.age < 18 || s.age >= s.end || away(s)) return null;
   const gap = shortfall(s);
   if (s.dropout) return gap ? reviewOptions(s, gap) : null;
+  if (s.late?.place) return lateReview(s, gap);
   const renewing = currentHousing(s) === "temporary";
   if (!gap && !renewing) return null;
-  if (s.mortgage !== undefined) return propertyPlan(s, otherExpenses(s), gap);
-  const options: Record<string, string> = {};
+  const trim: Record<string, string> =
+    s.living?.style && s.living.style !== "scrape"
+      ? { "life:trim": "Cut back to what I can afford" }
+      : {};
+  if (s.mortgage !== undefined) {
+    const plan = propertyPlan(s, commitments(s), gap);
+    return { ...plan, options: { ...trim, ...plan.options } };
+  }
+  const options: Record<string, string> = { ...(gap ? trim : {}) };
   const homes = housingOptions(s);
   for (const key of Object.keys(homes) as Housing[]) {
     if (!shortfall(s, key)) options[key] = homes[key]!;
@@ -791,7 +875,7 @@ export function housingReview(s: Life): Choice | null {
     options.temporary =
       (renewing ? "Renew" : "Take") +
       " a temporary room · " +
-      money(livingCosts.temporary) +
+      money(cost(s, "temporary")) +
       "/mo" +
       (help ? " · " + money(help) + " in emergency support" : "");
   }
@@ -879,11 +963,17 @@ function movingOut(s: Life): Choice {
 function note(s: Life, text: string) {
   s.log.push({ age: s.age, text });
 }
+// Quiet years share one line. Busy ones share a line every five years.
 function recordSavings(s: Life, amount: number) {
-  const last = s.log.at(-1);
+  if (!amount) return;
+  let at = s.log.length - 1;
+  while (at >= 0 && s.log[at].saved === undefined) at--;
+  const last = s.log[at];
   const previous =
-    last?.saved !== undefined && last.age === s.age - 1
-      ? s.log.pop()
+    last?.age === s.age - 1 &&
+    (at === s.log.length - 1 || s.age % 5 !== 1) &&
+    last.saved! < 0 === amount < 0
+      ? s.log.splice(at, 1)[0]
       : undefined;
   const saved = (previous?.saved ?? 0) + amount;
   s.log.push({
@@ -931,6 +1021,7 @@ function appoint(s: Life) {
   }
   s.job = job;
   s.pay = localPay(s, pay);
+  trackRole(s);
   note(
     s,
     (job === "Engineering student"
@@ -969,6 +1060,7 @@ function advance(s: Life, housingConfirmed = false) {
     schoolResults(s);
     s.age++;
     siblingYear(s);
+    birthYear(s);
     s.used = [];
     if (s.age === 18) {
       payGraduation(s);
@@ -980,10 +1072,11 @@ function advance(s: Life, housingConfirmed = false) {
     }
     const year = schoolYear(s);
     note(s, year.text);
-    s.choice = year.choice ?? marketCheckIn(s);
+    s.choice = year.choice ?? marketCheckIn(s) ?? birthBirthday(s);
     return;
   }
   const net = monthlyBalance(s);
+  const style = lifestyle(s, left(s));
   s.cash += 12 * net;
   s.age++;
   const afterBank = bankYear(s, 12 * net);
@@ -1018,6 +1111,10 @@ function advance(s: Life, housingConfirmed = false) {
   wellbeingYear(s);
   dropoutYear(s);
   serviceYear(s);
+  birthYear(s);
+  raisingYear(s);
+  lateYear(s);
+  lifestyleYear(s, style);
   s.used = [];
   if (fallen(s)) return;
   if (s.age === s.end) {
@@ -1029,8 +1126,10 @@ function advance(s: Life, housingConfirmed = false) {
         : s.memories.includes("fatal:drugs")
           ? "You died from an overdose at " + s.age + "."
           : (crimeDeath(s) ??
+            lateDeath(s) ??
             "You died peacefully in " + city(s) + " at " + s.age + "."),
     );
+    funeral(s);
     return;
   }
   if (
@@ -1057,8 +1156,16 @@ function advance(s: Life, housingConfirmed = false) {
     s.pay = homePension(s);
     note(
       s,
-      settled ??
-        "You retired. Your monthly retirement income is " + money(s.pay) + ".",
+      onRun(s)
+        ? "Your pension started. It went into an account you can’t touch."
+        : inside(s)
+          ? "You turned 65 inside. The pension starts when you get out. Someone in the kitchen put a candle in a bread roll."
+          : serving(s)
+            ? "Your old job stopped holding your place and sent a clock. The pension starts when you leave parliament."
+            : (settled ??
+              "You retired. Your monthly retirement income is " +
+                money(s.pay) +
+                "."),
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
@@ -1089,7 +1196,7 @@ function advance(s: Life, housingConfirmed = false) {
       "You helped a neighbour move into the flat next door.",
       "You caught up with an old schoolmate on the ferry.",
     ];
-    note(s, lines[(s.age + s.seed) % lines.length]);
+    note(s, vary(s, lines));
   }
   festivalYear(s);
   nightShowYear(s);
@@ -1107,7 +1214,7 @@ function advance(s: Life, housingConfirmed = false) {
   const milestone = childMilestone(s);
   if (milestone) note(s, milestone);
   const teen = teenNews(s);
-  if (teen) note(s, teen);
+  if (teen && !away(s)) note(s, teen);
   grandchildYear(s);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
@@ -1139,7 +1246,7 @@ function advance(s: Life, housingConfirmed = false) {
         }
       : movingOut(s);
   }
-  if (s.age === 25) {
+  if (s.age === 25 && !leftOut(s, "schoolFair")) {
     const event = s.memories.includes("fairRun")
       ? "relay"
       : s.memories.includes("fairFood")
@@ -1154,7 +1261,7 @@ function advance(s: Life, housingConfirmed = false) {
       },
     };
   }
-  if (s.age === 30)
+  if (s.age === 30 && !leftOut(s, "gamesNight"))
     s.choice = {
       title: "One more play",
       text: s.memories.includes("fairGame")
@@ -1171,7 +1278,7 @@ function advance(s: Life, housingConfirmed = false) {
         advise: "Send them your old plans",
       },
     };
-  if (s.age === 70)
+  if (s.age === 70 && !leftOut(s, "timeCapsule"))
     s.choice = {
       title: "The time capsule",
       text: s.memories.includes("mentor")
@@ -1182,7 +1289,7 @@ function advance(s: Life, housingConfirmed = false) {
         letter: "Write to the next class instead",
       },
     };
-  if (s.age === 73) s.choice = magazineRequest(s);
+  if (s.age === 73 && !leftOut(s, "timeCapsule")) s.choice = magazineRequest(s);
   if (s.age === 75) {
     const story = magazineOutcome(s);
     if (story) note(s, story);
@@ -1193,7 +1300,8 @@ function advance(s: Life, housingConfirmed = false) {
     !jobSearch(s) &&
     !atHome(s) &&
     !s.dropout &&
-    !isBranch(s.track)
+    !isBranch(s.track) &&
+    !serving(s)
   ) {
     s.choice = {
       title: "The last shift",
@@ -1206,26 +1314,41 @@ function advance(s: Life, housingConfirmed = false) {
   }
   if (!s.choice && caseDue(s)) s.choice = casePlan(s);
   s.choice = crimeBirthday(s);
+  const wait = packed(s);
   if (!s.choice && !away(s))
     s.choice =
+      // The last scenes can’t wait for another year.
+      (s.age >= s.end - 2 ? lateBirthday(s) : null) ??
+      birthBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
       loveBirthday(s) ??
       exBirthday(s) ??
       habitBirthday(s) ??
+      raisingBirthday(s) ??
       homeBirthday(s) ??
+      lateBirthday(s) ??
       laterBirthday(s) ??
       familyRequest(s) ??
       writingRequest(s) ??
       partnerCheckIn(s) ??
-      returnInvitation(s) ??
-      dinnerInvitation(s) ??
-      activityInvitation(s) ??
+      (wait
+        ? null
+        : (returnInvitation(s) ??
+          dinnerInvitation(s) ??
+          activityInvitation(s))) ??
       reviewOffer(s) ??
       playerFeedback(s) ??
-      wrongedBirthday(s) ??
-      notice(s);
+      lifestyleBirthday(s) ??
+      (wait ? null : (wrongedBirthday(s) ?? notice(s)));
 }
+// A seat, a uniform, a crew or a company fills the year. Invitations that keep wait for a gap about half the time.
+const packed = (s: Life) =>
+  (serving(s) ||
+    (isBranch(s.track) && s.pay > 0) ||
+    (s.crime?.rank ?? 0) > 0 ||
+    (!!s.empire?.firm && !s.empire.firm.heir)) &&
+  yearRoll(s, "packed") < 0.5;
 export function canSkipYears(s: Life) {
   if (away(s)) return !s.choice && s.age < s.end - 1;
   return (
@@ -1260,6 +1383,7 @@ export function act(prev: Life, id: string): Life {
   if (prev.challenge && id === "skipSchool") return prev;
   const next = applyAction(prev, id);
   if (next !== prev && next.dropout) reconcile(next);
+  if (next !== prev && next.late) reconcileLate(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
 }
@@ -1286,6 +1410,8 @@ function applyAction(prev: Life, id: string): Life {
       fitness: prev.fitness,
       skill: prev.skill,
       ...(prev.sibling ? { sibling: prev.sibling } : {}),
+      ...(prev.birthright ? { birthright: prev.birthright } : {}),
+      ...(prev.living ? { living: prev.living } : {}),
       ...(prev.missing ? { missing: prev.missing } : {}),
       people: prev.people,
       mood: prev.mood,
@@ -1329,10 +1455,13 @@ function applyAction(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (id.startsWith("birth:")) return birthAction(s, id) ? s : prev;
+    if (id.startsWith("life:"))
+      return lifestyleAction(s, id, left(s)) ? s : prev;
     if (id.startsWith("drift:"))
       return dropoutAction(s, id, appoint) ? s : prev;
     if (id.startsWith("car:"))
-      return garageAction(s, id, monthlyBalance(s)) ? s : prev;
+      return garageAction(s, id, affordable(s)) ? s : prev;
     if (id.startsWith("sib:")) return siblingTime(s, id) ? s : prev;
     if (id.startsWith("meet:")) return introductions(s, id) ? s : prev;
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
@@ -1363,6 +1492,8 @@ function applyAction(prev: Life, id: string): Life {
       return homeAction(s, id, { costs: livingExpenses(s), appoint })
         ? s
         : prev;
+    if (id.startsWith("late:")) return lateAction(s, id) ? s : prev;
+    if (id.startsWith("kid:")) return raisingAction(s, id) ? s : prev;
     if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
@@ -1380,10 +1511,10 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
     if (id.startsWith("city:"))
-      return changeCity(s, id, otherExpenses(s)) ? s : prev;
+      return changeCity(s, id, commitments(s)) ? s : prev;
     if (id.startsWith("trade:")) return trade(s, id) ? s : prev;
     if (id.startsWith("unit:"))
-      return changeProperty(s, id, otherExpenses(s), prev.choice) ? s : prev;
+      return changeProperty(s, id, commitments(s), prev.choice) ? s : prev;
     if (id.startsWith("wall:")) return neighbourAction(s, id) ? s : prev;
     if (id.startsWith("corp:")) return empireAction(s, id) ? s : prev;
     if (id.startsWith("firm:"))
@@ -1735,8 +1866,24 @@ function applyAction(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "birth:family") {
+      s.choice = birthPlan(s);
+      return s;
+    }
+    if (id === "life:style") {
+      s.choice = lifestylePlan(s, left(s));
+      return s;
+    }
     if (id === "drift") {
       s.choice = dropoutPlan(s);
+      return s;
+    }
+    if (id === "late") {
+      s.choice = latePlan(s);
+      return s;
+    }
+    if (id === "kids") {
+      s.choice = raisingPlan(s);
       return s;
     }
     if (id.startsWith("play:")) {
@@ -1753,7 +1900,7 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id.startsWith("switch:")) return switchContact(s, id) ? s : prev;
     if (id === "transport") {
-      s.choice = garage(s, monthlyBalance(s));
+      s.choice = garage(s, affordable(s));
       return s;
     }
     if (id === "loft") {
@@ -1882,7 +2029,7 @@ function applyAction(prev: Life, id: string): Life {
       return s;
     }
     if (id === "relocate") {
-      s.choice = relocation(s, otherExpenses(s));
+      s.choice = relocation(s, commitments(s));
       return s;
     }
     if (id === "invest") {
@@ -1890,7 +2037,7 @@ function applyAction(prev: Life, id: string): Life {
       return s;
     }
     if (id === "property") {
-      s.choice = propertyPlan(s, otherExpenses(s));
+      s.choice = propertyPlan(s, commitments(s));
       return s;
     }
     if (id === "neighbour") {
@@ -2055,7 +2202,20 @@ function applyAction(prev: Life, id: string): Life {
     switch (id) {
       case "study":
         s.skill = trainedSkill(s.skill, id);
-        note(s, "You stayed after class until the tricky bits made sense.");
+        note(
+          s,
+          vary(
+            s,
+            [
+              "You stayed after class until the tricky bits made sense.",
+              "You did the extra worksheet. There was another worksheet on the back.",
+              "You read ahead by torchlight and fell asleep on chapter four.",
+              "You explained your homework to the kettle. Halfway through you found the mistake.",
+              "You asked one more question after the bell. Your teacher sat back down.",
+            ],
+            0,
+          ),
+        );
         break;
       case "ask":
         if (s.people.peer.closeness < 40 + (s.seed % 3) * 10)
@@ -2091,23 +2251,43 @@ function applyAction(prev: Life, id: string): Life {
       }
       case "practice":
         s.skill = trainedSkill(s.skill, id);
-        note(s, "You took a short course. Your work skills improved.");
+        note(
+          s,
+          vary(
+            s,
+            [
+              "You took a short course. Your work skills improved.",
+              "You spent six Tuesday nights in a classroom with bad coffee. It helped at work.",
+              "You finished an online course on the train. The certificate spelled your name right.",
+              "You asked the best person at work to show you how they do it. They were flattered and slow.",
+              "You took a weekend workshop and used one thing from it every day after.",
+            ],
+            0,
+          ),
+        );
         break;
       case "raise": {
         const outcome = s.sandbox?.promotion ?? "normal";
         if (s.sandbox) s.sandbox.promotion = "normal";
-        if (
-          outcome === "pass" ||
-          (outcome === "normal" &&
-            s.skill + ((s.seed + s.age) % (reviewBonus + 1)) >= reviewTarget(s))
-        ) {
+        const review = promotion(s);
+        const ready = review
+          ? yearRoll(s, "life:review") * 100 < review.odds
+          : s.skill + ((s.seed + s.age) % (reviewBonus + 1)) >= reviewTarget(s);
+        if (outcome === "pass" || (outcome === "normal" && ready)) {
           s.rank++;
           s.memories = s.memories.filter((key) => key !== "review:pending");
           appoint(s);
         } else {
           note(
             s,
-            "Your manager suggested more training before the next promotion review.",
+            review
+              ? vary(s, [
+                  "Your manager said you were “very nearly there” and moved a stapler.",
+                  "The job went to someone from outside. You were asked to show them where things are.",
+                  "They thanked you for asking and gave you a bigger lanyard.",
+                  "Your manager said the timing wasn’t right and looked at a clock to prove it.",
+                ])
+              : "Your manager suggested more training before the next promotion review.",
           );
           if (
             s.age < 64 &&
@@ -2144,17 +2324,48 @@ export function display(entry: Life["log"][number], nsfw: boolean) {
     ? "You kept part of this year to yourself."
     : "You spent a quiet evening together.";
 }
+// Offers that come with the day job, or make no sense to anyone holding a seat.
+const dayJob = [
+  "jobs",
+  "retrain",
+  "menu",
+  "festival",
+  "nightShow",
+  "classroom",
+  "patient",
+  "corner",
+  "houseboat",
+  "speciality",
+  "apprentice",
+  "oldProgram",
+  "team",
+  "weekend",
+  "deliver",
+  "returnWork",
+  "friend:interview",
+];
 export function actions(s: Life) {
+  const options = available(s);
+  if (serving(s)) for (const id of dayJob) delete options[id];
+  return options;
+}
+function available(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
   if (inside(s)) return prisonActions(s);
   if (onRun(s)) return runActions(s);
+  const family = birthLabel(s);
+  if (family) options["birth:family"] = family;
+  const living = lifestyleLabel(s, left(s));
+  if (living) options["life:style"] = living;
   Object.assign(options, crimeActions(s));
   if (s.age >= 19) options.night = "A night out";
   Object.assign(options, habitActions(s), homeActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));
+  const brood = raisingLabel(s);
+  if (brood) options.kids = brood;
   for (const child of children(s))
     Object.assign(options, teenActions(s, child));
   Object.assign(
@@ -2248,7 +2459,8 @@ export function actions(s: Life) {
   if (s.age >= 18)
     options.business = s.business ? "Manage Tideway" : "Start a business";
   if (s.age >= 18) options.empire = "Business empire";
-  if (s.age < 5 || s.energy < 20) return dropoutOptions(s, options);
+  if (s.age < 5 || s.energy < 20)
+    return lateOptions(s, dropoutOptions(s, options));
   if (s.age > 23 && Object.keys(housingOptions(s)).length)
     options.move = "Compare homes";
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
@@ -2262,7 +2474,12 @@ export function actions(s: Life) {
       options.assignment = "Lead an assignment";
     if (s.skill < 100) options.practice = "Take a course";
     const role = nextRole(s);
-    if (role && !role.qualifyAt) options.raise = "Ask for a promotion";
+    if (
+      role &&
+      !role.qualifyAt &&
+      (s.sandbox || (promotion(s)?.canAsk ?? true))
+    )
+      options.raise = "Ask for a promotion";
   }
   options.run = "Go running";
   if (canRace(s)) options.fiveK = "Join the community 5K";
@@ -2272,5 +2489,5 @@ export function actions(s: Life) {
   if (s.age >= 18)
     options.game = `Work on your game (${Math.min(projectSteps, s.project + 1)}/${projectSteps})`;
   for (const key of s.used) delete options[key];
-  return dropoutOptions(s, options);
+  return lateOptions(s, dropoutOptions(s, options));
 }

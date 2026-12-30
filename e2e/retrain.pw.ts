@@ -30,5 +30,5 @@ test("finish a placement offline and accept a saved teaching offer", async ({
   await page.reload();
   await click("Work");
   await expect(dialog).toContainText("Programme teacher");
-  await expect(dialog).toContainText("$4,400");
+  await expect(dialog).toContainText("$4,051");
 });

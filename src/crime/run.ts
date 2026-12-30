@@ -1,5 +1,6 @@
 import { loseJob } from "../justice";
 import type { Choice, Life } from "../life";
+import { vary } from "../wording";
 import { changeHome } from "../neighbours";
 import { seated } from "../parliament";
 import { leaveOffice } from "../politics/state";
@@ -247,11 +248,14 @@ const names = [
   "Pat Rowan",
   "Terry Quill",
 ];
-const aliases = (s: Life) =>
-  [0, 1, 2].map(
-    (i) =>
-      names[(s.seed + i + 3 * (s.crime!.runs?.length ?? 0)) % names.length],
+// Nobody goes into hiding under their own first name.
+const aliases = (s: Life) => {
+  const own = s.name.trim().split(" ")[0].toLowerCase();
+  const list = names.filter((n) => n.split(" ")[0].toLowerCase() !== own);
+  return [0, 1, 2].map(
+    (i) => list[(s.seed + i + 3 * (s.crime!.runs?.length ?? 0)) % list.length],
   );
+};
 function flee(
   s: Life,
   kind: Offence,
@@ -735,7 +739,11 @@ export function runAction(s: Life, id: string): boolean {
       s.mood = clamp(s.mood - 3);
       note(
         s,
-        "You bought food at odd hours and got to know the ceiling. Nobody asked where you were from.",
+        vary(s, [
+          "You bought food at odd hours and got to know the ceiling. Nobody asked where you were from.",
+          "You had the curtains shut from June to September. You learned the neighbours by their footsteps.",
+          "You did nothing memorable for a year, on purpose.",
+        ]),
       );
       return true;
     case "move":
@@ -743,7 +751,11 @@ export function runAction(s: Life, id: string): boolean {
       r.hunt = clamp(r.hunt - 30);
       note(
         s,
-        `You packed before dawn and started again three hundred kilometres away. ${r.name} had moved for work, if anyone asked.`,
+        vary(s, [
+          `You packed before dawn and started again three hundred kilometres away. ${r.name} had moved for work, if anyone asked.`,
+          "You left the key under the mat and a week’s rent on the table. The next town had a better bakery.",
+          "You moved again. Everything you own fits in one bag and you’ve stopped unpacking it.",
+        ]),
       );
       return true;
     case "meet": {
@@ -754,8 +766,16 @@ export function runAction(s: Life, id: string): boolean {
       note(
         s,
         r.base === "abroad"
-          ? `You rang ${who.name} from a payphone by the docks. Most of it was about the weather.`
-          : `You met ${who.name} at a motorway service station. You shared a tray of chips and sat facing the door.`,
+          ? vary(s, [
+              `You rang ${who.name} from a payphone by the docks. Most of it was about the weather.`,
+              `You rang ${who.name} on a borrowed phone. The line dropped before either of you said goodbye.`,
+              `You sent ${who.name} a postcard with no name on it. They’d know the handwriting.`,
+            ])
+          : vary(s, [
+              `You met ${who.name} at a motorway service station. You shared a tray of chips and sat facing the door.`,
+              `You and ${who.name} sat in the back row of an afternoon film. Neither of you could say what it was about.`,
+              `You met ${who.name} at a garden centre two hours from anywhere. You left separately, with a fern each.`,
+            ]),
       );
       return true;
     }
@@ -776,7 +796,12 @@ export function runYear(s: Life) {
     s.mood = clamp(s.mood - 8);
     note(
       s,
-      "The money ran out in winter. You slept in a car, then in the doorway where the car had been.",
+      vary(s, [
+        "The money ran out in winter. You slept in a car, then in the doorway where the car had been.",
+        "You ran out of money again. A church gave you soup and didn’t ask for a name.",
+        "You spent the cold months in a railway waiting room, dressed as somebody with a train to catch.",
+        "There was no money. You ate what the market left behind and got good at pears.",
+      ]),
     );
   }
   r.hunt = clamp(r.hunt - (r.papers ? 12 : 8));
@@ -822,10 +847,7 @@ export function runBirthday(s: Life): Choice | null {
         "crime:run:give": "Stop running and give yourself up",
       },
     };
-  if (s.age === retirementAge) {
-    note(s, "Your pension started. It went into an account you can’t touch.");
-    return null;
-  }
+  if (s.age === retirementAge) return null;
   if (fresh("tell"))
     return {
       title: "Someone should know you’re alive",
@@ -866,8 +888,11 @@ export function runBirthday(s: Life): Choice | null {
     `You’ve been ${r.name} long enough to have a favourite chair.`,
     "A police car stopped outside. The officer wanted directions, and you gave them.",
     "You celebrated your birthday two months early, on the date you’d told people.",
+    "Someone asked where you grew up. You described a street from a television programme.",
+    "You read your home town’s news on a library computer, then cleared the screen.",
+    "You had a tooth out and paid in cash. The dentist said you must be brave. You said you were busy.",
   ];
-  note(s, quiet[(s.seed + s.age) % quiet.length]);
+  note(s, vary(s, quiet));
   return null;
 }
 

@@ -1,4 +1,5 @@
 import type { Life, Choice } from "./life";
+import { refused } from "./lifestyle/state";
 import { money } from "./relationships/shared";
 
 const offers = {
@@ -81,7 +82,7 @@ export function bankPlan(s: Life): Choice {
     options["bank:auto"] = b.auto
       ? "Stop automatic saving"
       : "Save automatically to target";
-    if (!b.debt && !s.used.includes("bank:borrow"))
+    if (!b.debt && !s.used.includes("bank:borrow") && !refused(s))
       options["bank:borrow"] =
         "Borrow " +
         money(loan) +

@@ -2,6 +2,8 @@ import { loseJob } from "../justice";
 import type { Choice, Life } from "../life";
 import { clamp, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
+import { serving } from "../politics/state";
+import { vary } from "../wording";
 import { roll, yearRoll } from "../storyMix";
 import { arrest } from "./law";
 import { shadow } from "./shadow";
@@ -133,6 +135,7 @@ const working = (s: Life) =>
   s.pay > 0 &&
   s.rank > 0 &&
   !away(s) &&
+  !serving(s) &&
   Object.hasOwn(trades, s.track);
 const rates = { skim: [0.06, 0.15], bills: [0.15, 0.35] };
 const yields = (s: Life, kind: Scheme["kind"], bold: boolean) =>
@@ -227,8 +230,17 @@ export function officeYear(s: Life) {
   note(
     s,
     x.kind === "skim"
-      ? `You took ${money(amount)} from work this year. You also got a card for never being late.`
-      : `Your imaginary suppliers were paid ${money(amount)}. You gave one of them a logo.`,
+      ? vary(s, [
+          `You took ${money(amount)} from work this year. You also got a card for never being late.`,
+          `You took ${money(amount)} from work this year and signed the fraud awareness form.`,
+          `Another ${money(amount)} left the accounts. You’ve started volunteering to lock up.`,
+        ])
+      : vary(s, [
+          `Your imaginary suppliers were paid ${money(amount)}. You gave one of them a logo.`,
+          `Your imaginary suppliers were paid ${money(amount)}. One of them won Supplier of the Year.`,
+          `Your imaginary suppliers were paid ${money(amount)}. You sent yourself a Christmas hamper from them.`,
+          `Your imaginary suppliers were paid ${money(amount)}. Finance asked if they could pay by card.`,
+        ]),
   );
 }
 const holds = (s: Life) =>
@@ -462,8 +474,24 @@ export function officeAction(s: Life, id: string): boolean {
       note(
         s,
         won
-          ? `You bought on Monday and the news came out on Wednesday. You made ${money(change)}.`
-          : `The deal you’d overheard fell through. You lost ${money(-change)} on a conversation in a lift.`,
+          ? vary(
+              s,
+              [
+                `You bought on Monday and the news came out on Wednesday. You made ${money(change)}.`,
+                `You read a contract upside down across a desk and called your broker from the stairs. You made ${money(change)}.`,
+                `The announcement was at nine. You’d been ready since the previous Thursday. You made ${money(change)}.`,
+                `You acted surprised in the meeting. You made ${money(change)} by the end of it.`,
+              ],
+              0,
+            )
+          : vary(
+              s,
+              [
+                `The deal you’d overheard fell through. You lost ${money(-change)} on a conversation in a lift.`,
+                `They postponed the announcement for a year. You lost ${money(-change)} and couldn’t complain to anyone.`,
+              ],
+              0,
+            ),
       );
       return true;
     }

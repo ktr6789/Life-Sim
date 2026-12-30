@@ -10,8 +10,16 @@ export const trades = {
     price: 8000,
     risk: 41,
     margin: 7000,
-    win: "The queue for dumplings reached the bottle shop.",
-    loss: "You tipped a week’s soup down the sink.",
+    win: [
+      "The queue for dumplings reached the bottle shop.",
+      "A critic called the soup “upsettingly good”.",
+      "A wedding party of ninety ate everything, including the garnish.",
+    ],
+    loss: [
+      "You tipped a week’s soup down the sink.",
+      "Roadworks closed the street for five months.",
+      "The good chef left and took the good recipe.",
+    ],
     harm: "Three diners went to hospital after the oyster special.",
     project: "Fit a second kitchen",
   },
@@ -21,8 +29,16 @@ export const trades = {
     price: 16000,
     risk: 53,
     margin: 14000,
-    win: "A chain of depots bought your dispatch app.",
-    loss: "A free update from a competitor cost you half your subscribers.",
+    win: [
+      "A chain of depots bought your dispatch app.",
+      "A hospital moved its whole roster onto your software.",
+      "A bug turned out to be the feature everyone wanted.",
+    ],
+    loss: [
+      "A free update from a competitor cost you half your subscribers.",
+      "The servers went down on the busiest Monday of the year.",
+      "Your biggest client built their own version. It was yours with a new hat.",
+    ],
     harm: "Your routing app sent a truck under a low bridge. The driver broke an arm.",
     project: "Build an offline edition",
   },
@@ -32,8 +48,16 @@ export const trades = {
     price: 12000,
     risk: 45,
     margin: 9500,
-    win: "You won the tender for six terraces.",
-    loss: "The developer went broke before the final payment.",
+    win: [
+      "You won the tender for six terraces.",
+      "A school hall came in a week early. The council checked the date twice.",
+      "You finished a row of townhouses before the rain came.",
+    ],
+    loss: [
+      "The developer went broke before the final payment.",
+      "It rained for eleven weeks and the slab never dried.",
+      "The timber price doubled the day after you signed.",
+    ],
     harm: "A balcony rail gave way. A tenant is learning to walk again.",
     project: "Buy a prefabrication shed",
   },
@@ -43,8 +67,16 @@ export const trades = {
     price: 4000,
     risk: 39,
     margin: 6200,
-    win: "The neighbours bought every fan in stock.",
-    loss: "The new warehouse across the road beat every price.",
+    win: [
+      "The neighbours bought every fan in stock.",
+      "A storm sold a year of tarpaulins in one afternoon.",
+      "A television show made everyone build a bench.",
+    ],
+    loss: [
+      "The new warehouse across the road beat every price.",
+      "You ordered four hundred left-handed gates.",
+      "Nobody bought a heater. It was a lovely winter.",
+    ],
     harm: "Two customers fell when the new ladders folded.",
     project: "Start a tool hire counter",
   },
@@ -54,8 +86,16 @@ export const trades = {
     price: 5000,
     risk: 36,
     margin: 6000,
-    win: "You signed the whole airport concourse.",
-    loss: "A hotel brought cleaning back in house.",
+    win: [
+      "You signed the whole airport concourse.",
+      "A school sent back a thank-you card with two hundred names on it.",
+      "A stadium wanted you after every match.",
+    ],
+    loss: [
+      "A hotel brought cleaning back in house.",
+      "The van was stolen with every machine in it.",
+      "A client went under owing you for the whole winter.",
+    ],
     harm: "Your floor polish sent two porters to hospital.",
     project: "Bid for hospital work",
   },
@@ -190,6 +230,11 @@ export function validEmpire(s: Life) {
         (childInfo(s, f.asked)?.age ?? 0) >= 18))
   );
 }
+// Each child's party clashes with work once. After that you know the date.
+export const partyChild = (s: Life) =>
+  childrenAtHome(s).find(
+    (c) => !s.empire?.history.some((t) => t.includes(c.name + "’s birthday")),
+  );
 export function childrenAtHome(s: Life) {
   if (
     !Array.isArray(s.memories) ||
@@ -222,11 +267,17 @@ export function record(s: Life, text: string) {
 }
 export function empireStory(s: Life) {
   const f = s.empire?.firm;
+  const failures = (s.empire?.history ?? []).filter((t) =>
+    t.includes("filed for bankruptcy"),
+  ).length;
   return [
     // Routine moves stay in the journal so a long career still reads as a story.
-    ...(s.empire?.history ?? []).filter(
-      (t) => !/^You (opened site|put another|put \$)/.test(t),
+    ...new Set(
+      (s.empire?.history ?? []).filter(
+        (t) => !/^You (opened site|put another|put \$|paid the crew)/.test(t),
+      ),
     ),
+    ...(failures > 1 ? [`${failures} of your companies went bankrupt.`] : []),
     ...(f
       ? [
           f.heir

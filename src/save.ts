@@ -24,12 +24,16 @@ import { validMusic } from "./music";
 import { validLoft } from "./loft";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
+import { validLiving } from "./lifestyle/state";
+import { validBirthright } from "./birthright/state";
 import { validDropout } from "./dropout/state";
 import { validExes } from "./relationships/exes";
 import { validHabits } from "./habits";
 import { validPolitics } from "./politics";
 import { validHome } from "./homeLife";
 import { validService } from "./service";
+import { validLate } from "./lateLife";
+import { validRaising } from "./raising";
 import { validLovers } from "./relationships/affair";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
@@ -155,10 +159,13 @@ function valid(s: Life | null): s is Life {
     validCrime(s) &&
     validLovers(s) &&
     validHabits(s) &&
+    validBirthright(s) &&
+    validLiving(s) &&
     validDropout(s) &&
     validPolitics(s) &&
     validHome(s) &&
     validService(s) &&
+    validLate(s) &&
     validWellness(s) &&
     validReport(s) &&
     validLineage(s) &&
@@ -198,6 +205,7 @@ function valid(s: Life | null): s is Life {
     Array.isArray(s.memories) &&
     s.memories.every((id) => typeof id === "string") &&
     validTeenagers(s) &&
+    validRaising(s) &&
     validMoney(s) &&
     Array.isArray(s.log) &&
     s.log.length > 0 &&
