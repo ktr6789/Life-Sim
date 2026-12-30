@@ -154,3 +154,10 @@ it("resumes a decision and rejects impossible accounts", async () => {
       JSON.stringify(change),
     ).rejects.toThrow();
 });
+
+it("an account loses readers while its writer is on the run", () => {
+  const s = writer();
+  s.crime = { run: {} } as Life["crime"];
+  expect(year(s).gossip).toMatchObject({ readers: 800 });
+  expect(year(s).gossip!.outed).toBeUndefined();
+});

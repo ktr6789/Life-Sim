@@ -1,4 +1,4 @@
-import { inside } from "./crime";
+import { away } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
@@ -263,7 +263,7 @@ export function gossipYear(s: Life) {
     return;
   }
   s.cash += income(g);
-  if (exposed(g) || inside(s)) {
+  if (exposed(g) || away(s)) {
     grow(g, -g.readers * 0.2);
     return;
   }
