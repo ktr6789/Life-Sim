@@ -1,5 +1,13 @@
 import type { Life } from "../life";
-import { clamp, currentHousing, city, rentIn, money } from "./shared";
+import {
+  clamp,
+  currentHousing,
+  city,
+  rentIn,
+  money,
+  spendEnergy,
+  withinEnergy,
+} from "./shared";
 import { closeToPeer, peerActivities } from "./peer";
 export const eligible = (s: Life) => s.nsfw && s.age >= 19 && s.dating;
 function datingInterest(s: Life) {
@@ -84,7 +92,7 @@ export function partnerYear(s: Life) {
 
 export function partnerCheckIn(s: Life): Life["choice"] {
   if (!s.dating || !s.memories.includes("peer:apart3")) return null;
-  return {
+  const checkIn = {
     title: "Two separate lives",
     text: `${s.people.peer.name} puts down the phone. "I miss us. Can we make time for each other? If another year goes by like this, I can't stay."`,
     options: {
@@ -93,12 +101,14 @@ export function partnerCheckIn(s: Life): Life["choice"] {
       "peer:discussSplit": "Discuss ending the relationship",
     },
   };
+  return withinEnergy(s, checkIn, "peer:ritual", 20, "A weekly breakfast");
 }
 const closedToDating = (s: Life) =>
   isEx(s) || s.memories.includes("peer:friendsOnly");
 
 export function dinnerInvitation(s: Life): Life["choice"] {
-  if (!closeToPeer(s)) return null;
+  // Saying no here is final, so a tired year waits for the next birthday.
+  if (!closeToPeer(s) || s.energy < 20) return null;
   if (!s.dating && s.memories.includes("peer:wait") && !closedToDating(s))
     return {
       title: "Dinner for two",
@@ -137,7 +147,7 @@ export function interactRomance(s: Life, command: string): boolean {
       );
       return true;
     }
-    s.energy -= 20;
+    spendEnergy(s, 20);
     s.people.peer.closeness = clamp(s.people.peer.closeness + 8);
     note(
       `You and ${s.people.peer.name} set aside Sunday mornings. Even in busy years, there's time for toast and a second cup of tea.`,
@@ -183,7 +193,7 @@ export function interactRomance(s: Life, command: string): boolean {
     const peer = s.people.peer;
     if (command === "peer:acceptDate") {
       s.used.push("date");
-      s.energy -= 20;
+      spendEnergy(s, 20);
     }
     const interest = s.dating ? "interested" : datingInterest(s);
     if (interest === "wait") {

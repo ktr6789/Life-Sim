@@ -1,4 +1,4 @@
-import type { Life } from "../life";
+import type { Choice, Life } from "../life";
 export const contacts = ["mum", "dad", "friend", "peer"] as const;
 export type Contact = (typeof contacts)[number];
 export type Household = "both" | "mum" | "dad" | "random";
@@ -54,6 +54,29 @@ type Person = { name: string; closeness: number; trust: number };
 type Parent = Person & { strict: boolean; lostAt: number };
 export type People = { mum: Parent; dad: Parent; friend: Person; peer: Person };
 export const clamp = (n: number) => Math.min(100, Math.max(0, n));
+
+// A choice saved before energy checks existed can still cost more than is left.
+export function spendEnergy(s: Life, cost: number) {
+  s.energy = Math.max(0, s.energy - cost);
+}
+
+// Hides an option you're too tired for and says why.
+export function withinEnergy(
+  s: Life,
+  choice: Choice,
+  id: string,
+  cost: number,
+  task: string,
+): Choice {
+  if (s.energy >= cost) return choice;
+  const options = { ...choice.options };
+  delete options[id];
+  return {
+    ...choice,
+    text: `${choice.text} ${task} takes ${cost} energy. You have ${s.energy} left.`,
+    options,
+  };
+}
 
 export function createPeople(seed: number): People {
   const parent = (name: string, strict: boolean, lostAt: number): Parent => ({

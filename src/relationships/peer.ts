@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { clamp } from "./shared";
+import { clamp, spendEnergy } from "./shared";
 export const peerActivities = {
   "peer:trivia": "Team up for trivia",
   "peer:coast": "Walk the coastal track",
@@ -73,7 +73,8 @@ function repeatOuting(s: Life, activity: string) {
 }
 
 export function activityInvitation(s: Life): Life["choice"] {
-  if (!closeToPeer(s) || s.memories.includes("peer:invited")) return null;
+  if (!closeToPeer(s) || s.energy < 20 || s.memories.includes("peer:invited"))
+    return null;
   const activity = firstPeerActivity(s);
   if (!activity) return null;
   const trivia = activity === "peer:trivia";
@@ -139,7 +140,7 @@ export function interactPeer(s: Life, command: string): boolean {
         first === "peer:trivia" ? "peer:triviaWin" : "peer:calf",
       );
       s.used.push(first);
-      s.energy -= 20;
+      spendEnergy(s, 20);
     }
     peer.trust = clamp(peer.trust + 6);
     peer.closeness = clamp(peer.closeness + 10);

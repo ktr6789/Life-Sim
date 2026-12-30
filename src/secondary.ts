@@ -111,7 +111,7 @@ export function classPlan(s: Life): Choice | null {
       name +
       " to design " +
       c.project +
-      ". The interschool showcase opens at 14. Share credit and practise to win together. ";
+      ". The interschool showcase opens at 14. Share credit and practise to win together.";
     if (!has("share") && !has("compete")) {
       options["class:share"] = "Share the project with " + name;
       options["class:compete"] = "Compete for the lead · +5 skills";
