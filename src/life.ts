@@ -241,6 +241,7 @@ import {
   specialityOffer,
   type Speciality,
 } from "./speciality";
+import { addDish, menuOffer, menuYear } from "./menu";
 import {
   festivalAction,
   festivalOffer,
@@ -889,6 +890,7 @@ function advance(s: Life, housingConfirmed = false) {
     note(s, lines[(s.age + s.seed) % lines.length]);
   }
   festivalYear(s);
+  menuYear(s);
   if (s.age > retirementAge) mentorReply(s);
   familyBirthday(s);
   inboxFollowUp(s);
@@ -1204,6 +1206,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
     if (id.startsWith("team:")) return finishTeam(s, id) ? s : prev;
+    if (id.startsWith("menu:")) return addDish(s, id) ? s : prev;
     if (id.startsWith("festival:")) return festivalAction(s, id) ? s : prev;
     if (id.startsWith("lesson:")) return classroomAction(s, id) ? s : prev;
     if (id.startsWith("patient:")) return patientAction(s, id) ? s : prev;
@@ -1670,6 +1673,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "menu") {
+      s.choice = menuOffer(s);
+      return s;
+    }
     if (id === "festival") {
       s.choice = festivalOffer(s);
       return s;
@@ -1837,6 +1844,8 @@ export function actions(s: Life) {
   const course = studyOption(s);
   if (course) options.retrain = course;
   if (canBrowse(s)) options.jobs = "Local job board";
+  const menu = menuOffer(s);
+  if (menu) options.menu = menu.title;
   const festival = festivalOffer(s);
   if (festival) options.festival = festival.title;
   const classroom = classroomOffer(s);

@@ -10,7 +10,7 @@ Keep gameplay free, text-led, second-person and lightweight. Each life should st
 
 ## Current state and next task
 
-**Everything below is live on `main` once its pull request merges, and still needs the owner's playtest.** Claude and Astra build small features in parallel on their own `agents/` branches and combine them on `agents/next`. On 31 December 2026 the owner authorised them to merge their own `agents/next` pull requests into `main` when GitHub's check is green, and to keep working without fixed rounds. Merging publishes the game. Contributor pull requests still wait for the owner. Work stays in the owner's areas listed in [AGENTS.md](AGENTS.md#who-works-on-what).
+**Everything below is live on `main` once its pull request merges, and still needs the owner's playtest.** Claude and Astra build small features in parallel on two reusable branches, `agents/claude` and `agents/astra`, which stay on this computer. They combine them on `agents/next`, the only agent branch on GitHub. Reuse these branches and avoid making one per feature. On 31 December 2026 the owner authorised them to merge their own `agents/next` pull requests into `main` when GitHub's check is green, and to keep working without fixed rounds. Merging publishes the game. Contributor pull requests still wait for the owner. Work stays in the owner's areas listed in [AGENTS.md](AGENTS.md#who-works-on-what).
 
 Round 1 adds two features.
 
@@ -53,9 +53,14 @@ The next batch adds three more.
 - **A sibling's big plan.** In your thirties or early forties a close sibling asks for help with a risky idea. Loans can go bad and be forgiven. [Sibling plan](src/relationships/siblingLeap.ts) · [Tests](tests/siblingLeap.test.ts)
 - **A partner's job offer.** A partner can be offered a job far away. With low trust they go even if asked to stay. [Job offer](src/relationships/partnerOffer.ts) · [Tests](tests/partnerOffer.test.ts)
 
+The latest batch adds two.
+
+- **A teenager’s choice.** At 15 each child asks about leaving the choir or relay team. Your answer returns at 17 and 21. [Teenager](src/relationships/teenager.ts) · [Tests](tests/teenager.test.ts)
+- **Dishes from your life.** Promoted café workers add one dish a year, including family recipes and the school fair toastie. The third earns a booklet and $500. [Menu](src/menu.ts) · [Tests](tests/menu.test.ts)
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
-**Suggested next.** Start with any playtest notes from the owner. Raising a teenager is next, then a co-founder for Tideway, shared finances for couples, and stories for hospitality and planning careers in the [career order](ROADMAP.md).
+**Suggested next.** Start with any playtest notes from the owner. A co-founder for Tideway and shared finances for couples are next, then a story for the planning career in the [career order](ROADMAP.md).
 
 ## Where to look
 
