@@ -28,9 +28,26 @@ test("resume a football match offline and finish the same contract", async ({
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await button("Decide").press("Enter");
   await expect(dialog).toContainText("Glass Bay");
-  await button(/Finish season/).press("Enter");
+  for (let match = 3; match <= 6; match++) {
+    await button("Play a balanced match").press("Enter");
+    await expect(dialog).toHaveAccessibleName(
+      new RegExp("Match " + match + " of 6"),
+    );
+  }
+  await expect(dialog).toContainText("89th minute");
+  const chance = await dialog.innerText();
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Decide").press("Enter");
+  expect(await dialog.innerText()).toBe(chance);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button(/Shoot for the near post/).press("Enter");
   await expect(dialog).toHaveAccessibleName("Season complete");
+  await expect(dialog).toContainText("You aimed for the near post");
   await expect(dialog).toContainText("Coast League standings");
+  await expect(dialog).toContainText("Rivergate derby");
   await expect(dialog).toContainText("National League offer");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
