@@ -17,6 +17,7 @@ export const storyOdds = {
   patient: 0.8,
   corner: 0.8,
   apprentice: 0.8,
+  oldProgram: 0.8,
 };
 export type Story = keyof typeof storyOdds;
 const stories = Object.keys(storyOdds) as Story[];
