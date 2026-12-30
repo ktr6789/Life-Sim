@@ -1,6 +1,6 @@
 # Years Between handoff
 
-**30 December 2026 · M0 playable prototype**
+**31 December 2026 · M0 playable prototype**
 
 ## Resume
 
@@ -10,7 +10,7 @@ Keep gameplay free, text-led, second-person and lightweight. Each life should st
 
 ## Current state and next task
 
-**On `agents/next`, awaiting owner playtest. `main` is what players see.** An autonomous loop merges two small features per round here. Each has its own branch, `agents/rN-claude` or `agents/rN-astra`. One open pull request leads to `main`, and only the owner merges it.
+**Rounds 1 to 5 were merged to `main` at the owner's request and still need the owner's playtest.** Claude and Astra built two small features per round on `agents/rN-claude` and `agents/rN-astra`, combined on `agents/next`. The loop has stopped. Merging to `main` publishes the game, so get the owner's approval each time.
 
 Round 1 adds two features.
 
@@ -32,9 +32,14 @@ Round 4 adds two more.
 - **A friend's wedding.** The school friend marries in their thirties and invites a trusted player through the inbox. Speeches use shared history. Guests can become a godparent. [Wedding](src/relationships/friendWedding.ts) · [Tests](tests/friendWedding.test.ts)
 - **A rival cleaner.** After two trading years, Bristle Bay bids once for one of Tideway's contracts. Pay for a service visit or hold steady. [Business](src/business.ts) · [Tests](tests/business.test.ts)
 
-**Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page. Reloading straight after a click has twice failed on GitHub Actions while passing locally.
+Round 5 adds a feature and a set of fixes.
 
-**Suggested next.** Deepen technology and trades with a speciality, the first step in the [career order](ROADMAP.md). Play long random lives to look for broken saves and dead ends.
+- **Career specialities.** From the second rank, technology and trades workers can choose one speciality and complete one job for skills and mood. [Speciality](src/speciality.ts) · [Tests](tests/speciality.test.ts)
+- **Energy stays above zero.** Birthday options that cost more energy than the player has are hidden with a reason. Invitations that can wait return another year. Random lives exposed the bug. [Helper](src/relationships/shared.ts) · [Tests](tests/tiredChoices.test.ts)
+
+**Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
+
+**Suggested next.** Start with the owner's playtest notes from [PR 1](https://github.com/ktr6789/Life-Sim/pull/1). Then add a second job to each speciality or give education careers the same choice, following the [career order](ROADMAP.md).
 
 ## Where to look
 
