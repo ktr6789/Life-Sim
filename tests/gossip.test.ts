@@ -79,6 +79,12 @@ it("is found out as often as the menu says, and a lie costs a friend", () => {
 });
 
 it("owning up costs half the readers and a claim for each person hurt", async () => {
+  expect(menu(writer({ outed: 30, harm: 2 })).options["anon:own"]).toBe(
+    "Put your name on every post · pay $5,000 in claims",
+  );
+  expect(menu(writer({ outed: 30 })).options["anon:own"]).toBe(
+    "Put your name on every post",
+  );
   const s = post(writer({ outed: 30, harm: 2 }), "own");
   expect(s.cash).toBe(0);
   expect(s.gossip).toMatchObject({ named: true, readers: 500, heat: 0 });

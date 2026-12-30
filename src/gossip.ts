@@ -83,7 +83,8 @@ export function gossipPlan(s: Life): Choice {
     text.push(
       `Your name is out. ${g.harm ? "Someone you wrote about is standing across the road." : "The baker served you last and said nothing."} You can put your name on it, or take it all down.`,
     );
-    options["anon:own"] = "Put your name on every post";
+    options["anon:own"] =
+      `Put your name on every post${g.harm ? ` · pay ${money(claim * g.harm)} in claims` : ""}`;
     options["anon:delete"] = "Delete everything";
     return { title, text: text.join(" "), options: { ...options, ...back } };
   }
