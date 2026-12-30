@@ -1,3 +1,4 @@
+import { terraceYear as pass } from "../src/terrace";
 import { expect, it } from "vitest";
 import { act, actions, start, type Life } from "../src/life";
 import { exportBackup, readBackup } from "../src/save";
@@ -153,4 +154,54 @@ it("results do not reach someone on the run", () => {
   s.crime = { run: {} } as Life["crime"];
   expect(year(s).terrace!.division).toBe(3);
   expect(text(year(s))).not.toContain("went up to");
+});
+
+it("whoever is closest to you has a say, and can say no", async () => {
+  const home = (trust: number, seed = 42): Life => {
+    const s = fan({}, seed);
+    s.dating = true;
+    s.people.peer = { ...s.people.peer, trust, closeness: 50 };
+    return s;
+  };
+  const next = (s: Life, years = 1) => {
+    const after = structuredClone({ ...s, choice: null, age: s.age + years });
+    pass(after);
+    return after;
+  };
+  const partner = home(50).people.peer.name;
+  expect(menu(home(50)).text).toContain(partner);
+  const came = go(home(100), "tie:along");
+  expect(came.terrace!.tie).toMatchObject({ who: "peer", answer: "along" });
+  expect(go(home(0), "tie:along").terrace!.tie!.answer).toBe("refused");
+  expect(menu(came).options["fan:tie:along"]).toBeUndefined();
+  expect(
+    menu({ ...came, age: came.age + 6 }).options["fan:tie:along"],
+  ).toBeDefined();
+  const time = next(go(home(50), "tie:time"));
+  const alone = next(go(home(50), "tie:alone"));
+  expect(time.people.peer.closeness).toBe(53);
+  expect(alone.people.peer).toMatchObject({ trust: 45, closeness: 46 });
+  expect(alone.energy - time.energy).toBe(10);
+  await expect(restore(came)).resolves.toBeTruthy();
+  const bad = structuredClone(came);
+  bad.terrace!.tie!.age = 99;
+  await expect(restore(bad)).rejects.toThrow();
+  const single: Life = { ...home(50), dating: false };
+  expect(menu(single).options["fan:tie:time"]).toContain(
+    single.people.friend.name,
+  );
+});
+
+it("time away costs you at work unless you cut your hours", () => {
+  const s = fan();
+  const after = (hours: 30 | 40) => {
+    const at: Life = {
+      ...s,
+      skill: 50,
+      workload: { hours, strain: 0, burned: false },
+    };
+    return go(at, "away").skill;
+  };
+  expect(after(40)).toBe(47);
+  expect(after(30)).toBe(50);
 });

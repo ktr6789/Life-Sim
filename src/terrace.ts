@@ -2,8 +2,20 @@ import { away } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
+import {
+  answerTie,
+  missWork,
+  workCost,
+  tieMenu,
+  tieYear,
+  validTie,
+  type Tie,
+  type Voice,
+} from "./ties";
 
 export type Terrace = {
+  // How the person closest to you took it.
+  tie?: Tie;
   since: number;
   // The year of the latest season you followed. Zero means none yet.
   acted: number;
@@ -54,6 +66,7 @@ export function validTerrace(s: Life) {
   const year = (n: unknown, from = t.since) => whole(n, from, s.age);
   const doomed = t.vance?.choice === "lost" || t.vance?.choice === "let";
   return (
+    validTie(s, t.tie, t.since) &&
     (t.acted === 0 || year(t.acted)) &&
     whole(t.seasons, 0, s.age - t.since + 1) &&
     whole(t.division, 1, bottom) &&
@@ -88,6 +101,17 @@ const relegation = (t: Terrace) =>
   t.division < bottom ? 25 - 2 * t.club + (t.division <= 2 ? 10 : 0) : 0;
 const count = (n: number) => `${n} ${n === 1 ? "season" : "seasons"}`;
 
+const busy = (t: Terrace) => t.gone === undefined && !dead(t) && t.seasons >= 3;
+const voice: Voice = {
+  id: "fan",
+  asks: (n) =>
+    `${n} says you’ve missed three weddings for Marrow Town, and they lost during all of them.`,
+  invite: (n) => `Ask ${n} to come to a match`,
+  came: (n) =>
+    `${n} came to one match and now shouts things you had to look up.`,
+  refused: (n) =>
+    `${n} watched for ninety minutes, thanked you and asked if it was always like that.`,
+};
 export function terracePlan(s: Life): Choice {
   const t = s.terrace;
   const options: Record<string, string> = {};
@@ -126,6 +150,9 @@ export function terracePlan(s: Life): Choice {
       options["fan:vance:march"] = `March on the ground · ${march} energy`;
     options["fan:vance:let"] = "Give Vance a chance";
   }
+  const home = tieMenu(s, t.tie, busy(t), voice);
+  text.push(...home.text);
+  Object.assign(options, home.options);
   if (t.seasons >= cliveAfter && !t.clive) {
     text.push(
       "The man in the next seat hasn’t come for three weeks. You have shared his flask for ten seasons and never asked his name. It says Clive on the flask.",
@@ -143,7 +170,7 @@ export function terracePlan(s: Life): Choice {
           `${label}${c.cost ? ` · ${money(c.cost)}` : ""} · ${c.energy} energy`;
     };
     add("season", "Go to every home game");
-    add("away", "Go home and away");
+    add("away", "Go home and away" + workCost(s));
     add("bucket", "Shake a bucket to raise money for the club");
   }
   return { title, text: text.join(" "), options: { ...options, ...back } };
@@ -171,6 +198,10 @@ export function followTerrace(s: Life, id: string) {
     return true;
   }
   const t = s.terrace!;
+  if (action === "tie") {
+    t.tie = answerTie(s, key, voice);
+    return true;
+  }
   if (action === "again") {
     s.cash -= rebirth;
     s.energy -= restart;
@@ -224,6 +255,7 @@ export function followTerrace(s: Life, id: string) {
   } else {
     const c = costs[action as keyof typeof costs];
     s.cash -= c.cost;
+    if (action === "away") missWork(s);
     s.energy -= c.energy;
     t.acted = s.age;
     t.seasons++;
@@ -255,6 +287,7 @@ export function followTerrace(s: Life, id: string) {
 export function terraceYear(s: Life) {
   const t = s.terrace;
   if (!t || t.gone !== undefined) return;
+  tieYear(s, t.tie, busy(t));
   const note = (text: string) => s.log.push({ age: s.age, text });
   const mood = (by: number) => (s.mood = clamp(s.mood + by));
   if (t.clive && s.age === t.clive.age + cliveWait) {
