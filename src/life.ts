@@ -1,3 +1,5 @@
+import { exYear, exBirthday, exAction, type Ex } from "./relationships/exes";
+import { babyAction } from "./relationships/pregnancy";
 import {
   type Composer,
   type Channel,
@@ -198,6 +200,7 @@ import {
 } from "./crime";
 import {
   gamblingPlan,
+  substancePlan,
   habitAction,
   habitActions,
   habitBirthday,
@@ -254,6 +257,17 @@ import {
   propertyPlan,
 } from "./property";
 import { parliamentYear, pendingVote, type Parliament } from "./parliament";
+import {
+  canEnter,
+  lawIncome,
+  politicsAction,
+  politicsBirthday,
+  politicsLabel,
+  politicsPlan,
+  politicsYear,
+  serving,
+  type Politics,
+} from "./politics";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -422,6 +436,7 @@ export type Life = {
   football?: Football;
   parliament?: Parliament;
   civic?: Civic;
+  politics?: Politics;
   books?: Books;
   studio?: Studio;
   challenge?: Challenge;
@@ -448,6 +463,7 @@ export type Life = {
   crime?: Crime;
   lovers?: Lovers;
   habits?: Habits;
+  exes?: Ex[];
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -578,7 +594,8 @@ const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20 - (mentored(s) ? 5 : 0);
 
 export function jobSearch(s: Life) {
-  if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
+  if (serving(s) || s.job !== "Unemployed" || !careers[s.track]?.[s.rank])
+    return null;
   const [title, pay] = careers[s.track][s.rank];
   const referrer = reference(s);
   const referral = !!referrer;
@@ -597,7 +614,7 @@ export function jobSearch(s: Life) {
 }
 
 export function nextRole(s: Life) {
-  if (jobSearch(s)) return null;
+  if (jobSearch(s) || serving(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge) return null;
   const [title, pay] = next;
@@ -637,7 +654,9 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
   cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  (inside(s) ? 0 : income(s)) + rentalIncome(s) - livingExpenses(s, housing);
+  (inside(s) ? 0 : income(s) + lawIncome(s, income(s))) +
+  rentalIncome(s) -
+  livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
   if (
@@ -901,6 +920,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (trading) tradeYear(s);
   crimeYear(s);
   loveYear(s);
+  exYear(s);
   habitYear(s);
   mediationReply(s);
   vehicleYear(s);
@@ -919,15 +939,20 @@ function advance(s: Life, housingConfirmed = false) {
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
   parliamentYear(s);
+  politicsYear(s);
   healthYear(s);
   wellbeingYear(s);
   s.used = [];
   if (s.age === s.end) {
     note(
       s,
-      inside(s)
-        ? "You died in prison at " + s.age + "."
-        : "You died peacefully in " + city(s) + " at " + s.age + ".",
+      s.memories.includes("fatal:drink")
+        ? "You died from alcohol poisoning at " + s.age + "."
+        : s.memories.includes("fatal:drugs")
+          ? "You died from an overdose at " + s.age + "."
+          : inside(s)
+            ? "You died in prison at " + s.age + "."
+            : "You died peacefully in " + city(s) + " at " + s.age + ".",
     );
     return;
   }
@@ -1096,7 +1121,9 @@ function advance(s: Life, housingConfirmed = false) {
   s.choice = crimeBirthday(s);
   if (!s.choice && !inside(s))
     s.choice =
+      politicsBirthday(s) ??
       loveBirthday(s) ??
+      exBirthday(s) ??
       habitBirthday(s) ??
       laterBirthday(s) ??
       familyRequest(s) ??
@@ -1230,6 +1257,9 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
     if (id.startsWith("crime:")) return crimeAction(s, id) ? s : prev;
+    if (id.startsWith("baby:"))
+      return babyAction(s, id, prev.choice) ? s : prev;
+    if (id.startsWith("ex:")) return exAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
@@ -1243,6 +1273,7 @@ function applyAction(prev: Life, id: string): Life {
       return perform(s, id, prev.choice.musicPage) ? s : prev;
     if (id.startsWith("civic:"))
       return civicAction(s, id, prev.choice.campaign) ? s : prev;
+    if (id.startsWith("pol:")) return politicsAction(s, id) ? s : prev;
     if (id.startsWith("clinic:")) return runClinic(s, id) ? s : prev;
     if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
@@ -1674,6 +1705,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = rebuilding(s);
       return s;
     }
+    if (id === "substances") {
+      s.choice = substancePlan(s);
+      return s;
+    }
     if (id === "night" || id === "gamble" || id === "habit") {
       s.choice =
         id === "night"
@@ -1713,6 +1748,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "publicLife") {
       s.choice = civicPlan(s);
+      return s;
+    }
+    if (id === "politics") {
+      s.choice = politicsPlan(s);
       return s;
     }
     if (id === "basketball") {
@@ -2069,6 +2108,7 @@ export function actions(s: Life) {
       : pendingBudget(s)
         ? "Public life · Council grant"
         : "Public life";
+  if (canEnter(s)) options.politics = politicsLabel(s);
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
   if (s.age >= 24) options.relocate = "Compare cities";
@@ -2091,7 +2131,7 @@ export function actions(s: Life) {
     const offer = weekendOffer(s);
     if (offer) options.weekend = offer.title;
     if (jobSearch(s)) options.apply = "Apply for work";
-    else if (assignmentOffer(s, retirementAge))
+    else if (!serving(s) && assignmentOffer(s, retirementAge))
       options.assignment = "Lead an assignment";
     if (s.skill < 100) options.practice = "Take a course";
     const role = nextRole(s);

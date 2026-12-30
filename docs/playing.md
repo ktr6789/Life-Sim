@@ -46,11 +46,17 @@ Fund a project and finish the council term to unlock **Run for parliament** in t
 
 A tuition reform reduces each study year’s fee by $600 after scholarships. A pension reform pays $1,200 each birthday after 65. Each law stays in effect in the country where it passed. Once both pass, national campaigns there end.
 
+From 18, **Activities → Politics** runs from a branch meeting to leading the country. Join one of four parties, or build a public name by marching and sit as an independent. Knock on doors, give speeches and raise money to earn a place on the ballot. Elections come every three years and show your odds before you choose a campaign. Once in parliament you take an office salary in place of your job, which waits for you. Your party may offer you a department, and leaders fall often enough to leave a gap.
+
+Ministers can pass one law a year in their department. A prime minister can pass any. Most laws take two years to change anything, including your own rent, pay and health, and a new government can scrap them. High office costs energy and time at home. Reporters can only find things you really did, such as an affair, a conviction, a gambling debt or an envelope you kept. A leader who takes too much power will find it hard to give back. Moving or prison ends your seat.
+
 From 24 to 59, **Activities → Community fundraiser** lets you hand over the hall funds or consider taking them. Theft needs confirmation. You can return the full amount before your next birthday. A report opens a fictional court case. A hearing can lead to a sentence review and six months in custody. Visits, letters and a workshop or work placement play out within the year. After release, use **Work → Apply for work**. Skill or a referral can help immediately, and another opening comes next year.
 
 After a community order or release, **Activities → Rebuilding after court** offers a $900 furniture placement with a job reference. You can also ask a facilitator to contact the hall. The committee replies next birthday and may decline. You can work on access at another venue instead. After two years, a placement, meeting or access project qualifies you for mentor training and a one-off $1,200 role. Each step takes 20 energy.
 
 **Activities → A night out** opens at 19. Dance with your friend, start seeing someone behind your partner’s back or ask about an open relationship. Some partners agree and some never will. Each secret meeting raises the risk of being found out. You can confess, deny it, end the affair or leave for the other person, who becomes your partner. Partners can also cheat, or leave for their own reasons. A weekly tradition together prevents that. With **NSFW content** on, adults can go home with someone. Repeating it can become an addiction that costs energy, trust and sometimes your job.
+
+**Activities → A night out** can lead to an unplanned pregnancy. Children join your family in People. Discuss divorce there to divide savings, settle the flat and decide who has the children on school nights. Old partners can turn up years later. **Drink and drugs** in Activities shows when a habit could cost you your job or your life, and where to get help.
 
 **Activities → Gambling** opens at 18 and shows the odds. Each bet makes the next one easier. Once it has hold of you, it takes some of your savings every year. If the money runs out you owe a crime boss, who will come to collect. A free group or a paid clinic helps over several years. Old habits can call again.
 

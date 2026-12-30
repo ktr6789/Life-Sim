@@ -65,7 +65,7 @@ export function advanceLoan(s: Life) {
     });
 }
 
-function saleProceeds(s: Life) {
+export function saleProceeds(s: Life) {
   return equity(s) - fees - (s.inspection === "pending" ? repair : 0);
 }
 

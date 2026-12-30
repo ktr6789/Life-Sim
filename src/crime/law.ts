@@ -2,6 +2,7 @@ import type { Choice, Life } from "../life";
 import { loseJob } from "../justice";
 import { changeHome } from "../neighbours";
 import { seated } from "../parliament";
+import { leaveOffice } from "../politics/state";
 import { inOffice } from "../publicLife";
 import { retirementAge } from "../retirementWork";
 import { endRelationship } from "../relationships/romance";
@@ -99,6 +100,7 @@ function imprison(s: Life, kind: Offence, served: number) {
   delete c.out;
   if (seated(s) && s.parliament) s.parliament.resigned = true;
   if (inOffice(s) && s.civic) s.civic.resigned = true;
+  leaveOffice(s);
   if (s.pay && s.age < retirementAge) loseJob(s);
   if (s.course) delete s.course;
   if (s.degree) s.degree.paused = true;
