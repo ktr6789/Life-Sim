@@ -47,6 +47,7 @@ import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
 import { habitStories } from "./habits";
+import { serviceStories } from "./service";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -107,6 +108,7 @@ export function storyDetails(life: Life) {
     );
   work.push(...recoveryStory(life));
   if (record) work.push(record);
+  work.push(...serviceStories(life));
   work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
@@ -224,7 +226,9 @@ export function storyDetails(life: Life) {
         id,
         title: parent ? role + " · " + name : name,
         detail: parent
-          ? "You lost " + role + " at " + life.people[id].lostAt + "."
+          ? life.age >= life.end && life.people[id].lostAt > life.age
+            ? role + " outlived you."
+            : "You lost " + role + " at " + life.people[id].lostAt + "."
           : id === "friend"
             ? "You met during your school years."
             : introductionStory(life.connections?.active ?? "original"),

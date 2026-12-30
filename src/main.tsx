@@ -10,6 +10,7 @@ import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
 import { inside } from "./crime";
+import { pension, serviceSummary } from "./service";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -267,6 +268,13 @@ function WorkOutlook({ life }: { life: Life }) {
         </p>
       </section>
     );
+  const uniform = serviceSummary(life);
+  if (uniform)
+    return (
+      <section className="contact-update">
+        <p>{uniform}</p>
+      </section>
+    );
   const role = nextRole(life);
   if (!role) return <p>You reached the top role in this career.</p>;
   const reviewed = life.used.includes("raise");
@@ -399,6 +407,8 @@ function App() {
             id === "crime" ||
             id === "prison" ||
             id.startsWith("crime:") ||
+            id === "service" ||
+            id.startsWith("svc:") ||
             id === "night" ||
             id === "gamble" ||
             id === "habit" ||
@@ -1027,6 +1037,9 @@ function App() {
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(income(s))} per month</p>
+                  {pension(s) > 0 && (
+                    <p>Service pension · {money(pension(s))} per month</p>
+                  )}
                   {!!s.rentals?.units.length && (
                     <p>
                       Net rental income · {money(rentalIncome(s))} per month
@@ -1170,6 +1183,7 @@ function App() {
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "service",
                   "menu",
                   "festival",
                   "nightShow",

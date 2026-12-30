@@ -70,10 +70,51 @@ export const careers: Record<string, [string, number][]> = {
     ["Café manager", 5200],
     ["Area manager", 6700],
   ],
+  // Uniformed careers start with a year of training. See service/.
+  police: [
+    ["Police recruit", 3300],
+    ["Constable", 5000],
+    ["Sergeant", 6200],
+    ["Inspector", 7600],
+    ["Superintendent", 9300],
+    ["Police commissioner", 13500],
+  ],
+  army: [
+    ["Army recruit", 3100],
+    ["Private", 4300],
+    ["Sergeant", 5700],
+    ["Captain", 7300],
+    ["Colonel", 9600],
+    ["General", 13000],
+  ],
+  fire: [
+    ["Recruit firefighter", 3300],
+    ["Firefighter", 5000],
+    ["Station officer", 6300],
+    ["District officer", 7500],
+    ["Assistant chief", 9100],
+    ["Chief fire officer", 12500],
+  ],
+  ambulance: [
+    ["Student paramedic", 3200],
+    ["Paramedic", 5000],
+    ["Senior paramedic", 6000],
+    ["Area manager", 7300],
+    ["Operations director", 9000],
+    ["Chief of ambulance", 12000],
+  ],
+  security: [
+    ["Security guard", 3700],
+    ["Security supervisor", 4800],
+    ["Head of security", 6700],
+    ["Security director", 8800],
+  ],
 };
 
 // These careers need a university degree instead of part-time college.
 export const graduateTracks = ["nursing", "planning", "law"] as const;
+// Recruitment and life after the uniform open these, never part-time college.
+const ownEntry = ["police", "army", "fire", "ambulance", "security"];
 
 export type Course = {
   track: string;
@@ -87,7 +128,12 @@ const entry = (track: string) =>
 function currentJob(s: Life): PastJob {
   return {
     track: s.track,
-    from: s.pastJobs?.length ? entry(s.track) : 0,
+    from:
+      s.track === "security"
+        ? (s.service?.door ?? 0)
+        : s.pastJobs?.length
+          ? entry(s.track)
+          : 0,
     rank: s.rank,
   };
 }
@@ -164,6 +210,7 @@ export function coursePlan(s: Life): Choice {
     for (const track of Object.keys(careers))
       if (
         !graduateTracks.some((t) => t === track) &&
+        !ownEntry.includes(track) &&
         track !== s.track &&
         s.cash >= fee &&
         s.energy >= 20

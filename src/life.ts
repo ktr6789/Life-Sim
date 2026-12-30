@@ -206,6 +206,18 @@ import {
   type Habits,
 } from "./habits";
 import {
+  fallen,
+  isBranch,
+  pension,
+  serviceAction,
+  serviceBirthday,
+  serviceDue,
+  serviceOption,
+  servicePlan,
+  serviceYear,
+  type Service,
+} from "./service";
+import {
   loveAction,
   loveBirthday,
   loveYear,
@@ -447,6 +459,7 @@ export type Life = {
   crime?: Crime;
   lovers?: Lovers;
   habits?: Habits;
+  service?: Service;
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -576,7 +589,12 @@ const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20 - (mentored(s) ? 5 : 0);
 
 export function jobSearch(s: Life) {
-  if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
+  if (
+    s.job !== "Unemployed" ||
+    !careers[s.track]?.[s.rank] ||
+    isBranch(s.track)
+  )
+    return null;
   const [title, pay] = careers[s.track][s.rank];
   const referrer = reference(s);
   const referral = !!referrer;
@@ -597,7 +615,7 @@ export function jobSearch(s: Life) {
 export function nextRole(s: Life) {
   if (jobSearch(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
-  if (!next || s.age >= retirementAge) return null;
+  if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
   const [title, pay] = next;
   const target = reviewTarget(s);
   return {
@@ -635,7 +653,10 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
   cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  (inside(s) ? 0 : income(s)) + rentalIncome(s) - livingExpenses(s, housing);
+  (inside(s) ? 0 : income(s)) +
+  pension(s) +
+  rentalIncome(s) -
+  livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
   if (
@@ -918,7 +939,9 @@ function advance(s: Life, housingConfirmed = false) {
   parliamentYear(s);
   healthYear(s);
   wellbeingYear(s);
+  serviceYear(s);
   s.used = [];
+  if (fallen(s)) return;
   if (s.age === s.end) {
     note(
       s,
@@ -1079,7 +1102,12 @@ function advance(s: Life, housingConfirmed = false) {
     const story = magazineOutcome(s);
     if (story) note(s, story);
   }
-  if (branchClosure(s.seed, s.age) && !s.choice && !jobSearch(s)) {
+  if (
+    branchClosure(s.seed, s.age) &&
+    !s.choice &&
+    !jobSearch(s) &&
+    !isBranch(s.track)
+  ) {
     s.choice = {
       title: "The last shift",
       text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year of living expenses costs ${money(12 * livingExpenses(s))}.`,
@@ -1093,6 +1121,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.choice = crimeBirthday(s);
   if (!s.choice && !inside(s))
     s.choice =
+      serviceBirthday(s) ??
       loveBirthday(s) ??
       habitBirthday(s) ??
       laterBirthday(s) ??
@@ -1124,6 +1153,7 @@ export function canSkipYears(s: Life) {
     !pendingBudget(s) &&
     !s.business &&
     !jobSearch(s) &&
+    !serviceDue(s) &&
     !s.choice &&
     !s.memories.includes("peer:promise") &&
     !duePromises(s).length &&
@@ -1228,6 +1258,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("crime:")) return crimeAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
+    if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
@@ -1635,7 +1666,7 @@ function applyAction(prev: Life, id: string): Life {
       return s;
     }
     if (id === "hours") {
-      s.choice = schedulePlan(s, livingExpenses(s));
+      s.choice = schedulePlan(s, livingExpenses(s) - pension(s));
       return s;
     }
     if (id === "retrain") {
@@ -1677,6 +1708,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "crime" || id === "prison") {
       s.choice = id === "crime" ? streetLife(s) : prisonPlan(s);
+      return s;
+    }
+    if (id === "service") {
+      s.choice = servicePlan(s);
       return s;
     }
     if (id === "incident") {
@@ -2008,6 +2043,8 @@ export function actions(s: Life) {
     options.subjects = "Choose subjects · free";
   const course = studyOption(s);
   if (course) options.retrain = course;
+  const uniform = serviceOption(s);
+  if (uniform) options.service = uniform;
   if (canBrowse(s)) options.jobs = "Local job board";
   const menu = menuOffer(s);
   if (menu) options.menu = menu.title;

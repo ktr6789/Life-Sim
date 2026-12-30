@@ -17,6 +17,12 @@ export const employers: Record<string, string> = {
   radio: "Morning Tides Radio",
   boats: "Heron Boatworks",
   marine: "Breakwater Research",
+  // Nobody sells shares in the police, so these trade the firm that makes the boots.
+  police: "Tillerman Boots",
+  army: "Tillerman Boots",
+  fire: "Tillerman Boots",
+  ambulance: "Tillerman Boots",
+  security: "Brightwatch Security",
 };
 export type Portfolio = {
   issuer?: string;
