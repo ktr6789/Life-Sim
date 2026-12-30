@@ -72,7 +72,7 @@ export function validHabits(s: Life) {
   );
 }
 const note = (s: Life, text: string) => s.log.push({ age: s.age, text });
-function habit(s: Life, kind: Kind): Habit {
+export function habit(s: Life, kind: Kind): Habit {
   const h = (s.habits ??= { seen: [] });
   return (h[kind] ??= { urge: 0, hooked: false, owed: 0, lost: 0 });
 }
