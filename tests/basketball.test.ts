@@ -1,4 +1,6 @@
 import { act, actions, start, type Life } from "../src/life";
+import { exportBackup, readBackup } from "../src/save";
+import { children } from "../src/relationships/parenting";
 import { storySnapshot } from "../src/story";
 import { expect, it } from "vitest";
 function step(s: Life, ...ids: string[]) {
@@ -68,4 +70,112 @@ it("awards a junior winner a single study grant at graduation and permits a late
     act(practice, "basketball").choice?.options["hoop:practice"],
   ).toBeUndefined();
   expect(act(practice, "basketball").choice?.options["hoop:open"]).toBeTruthy();
+});
+
+async function resume(s: Life) {
+  return readBackup(new File([await exportBackup(s)], "basketball.json"));
+}
+function veteran() {
+  const s = step(
+    adult(),
+    "basketball",
+    "hoop:open",
+    "hoop:simulate",
+    "hoop:back",
+  );
+  s.age = 30;
+  s.energy = 100;
+  return s;
+}
+it("requires a cup, age 30 and 15 energy, even after retirement", async () => {
+  const rookie = adult();
+  rookie.age = 30;
+  expect(
+    step(rookie, "basketball").choice?.options["hoop:coach"],
+  ).toBeUndefined();
+  const s = await resume(veteran());
+  s.age = 29;
+  expect(step(s, "basketball").choice?.options["hoop:coach"]).toBeUndefined();
+  s.age = 66;
+  s.job = "Retired";
+  s.energy = 14;
+  expect(actions(s).basketball).toBeUndefined();
+  s.energy++;
+  expect(actions(s).basketball).toBeTruthy();
+  const plan = await resume(step(s, "basketball", "hoop:coach"));
+  const done = await resume(step(plan, "hoop:share", "hoop:back"));
+  expect(done.energy).toBe(0);
+  expect(done.cash).toBe(s.cash);
+  expect(done.log.at(-1)?.text).toContain("junior 3x3");
+  expect(storySnapshot(done).text).toContain("Junior seasons coached 1");
+});
+it("keeps coaching independent of cup results and limits both strategies together", async () => {
+  const s = veteran();
+  const played = step(
+    s,
+    "basketball",
+    "hoop:open",
+    "hoop:simulate",
+    "hoop:back",
+  );
+  expect(actions(played).basketball).toBeTruthy();
+  const plan = await resume(step(played, "basketball", "hoop:coach"));
+  const fair = step(plan, "hoop:share", "hoop:back");
+  const win = step(plan, "hoop:win", "hoop:back");
+  expect(fair.basketball?.coaching?.titles).toBe(0);
+  expect(win.basketball?.coaching?.titles).toBe(1);
+  expect(fair.mood).toBeGreaterThan(win.mood);
+  expect(win).toEqual(step(await resume(plan), "hoop:win", "hoop:back"));
+  expect(win.cash).toBe(played.cash);
+  expect(win.basketball).toMatchObject(played.basketball!);
+  expect(actions(await resume(win)).basketball).toBeUndefined();
+  const coached = step(
+    s,
+    "basketball",
+    "hoop:coach",
+    "hoop:share",
+    "hoop:back",
+  );
+  const menu = step(await resume(coached), "basketball");
+  expect(menu.choice?.options["hoop:coach"]).toBeUndefined();
+  expect(menu.choice?.options["hoop:open"]).toBeTruthy();
+  expect(step(menu, "hoop:win")).toEqual(menu);
+  const later = step(coached, "age", "basketball", "hoop:coach", "hoop:win");
+  expect(later.basketball?.coaching?.seasons).toBe(2);
+});
+it("invites either teen or both to record a match report", async () => {
+  const s = veteran();
+  s.age = 42;
+  s.memories.push("child:arrival:25", "second:arrival:30");
+  const plan = await resume(step(s, "basketball", "hoop:coach"));
+  for (const [who, counts] of [
+    ["child", [1, 0]],
+    ["second", [0, 1]],
+    ["both", [1, 1]],
+  ] as const) {
+    const result = await resume(step(plan, "hoop:share:" + who));
+    expect(children(result).map((c) => c.stories)).toEqual(counts);
+  }
+  s.age++;
+  expect(
+    step(s, "basketball", "hoop:coach").choice?.options["hoop:win:child"],
+  ).toBeUndefined();
+  s.age -= 2;
+  expect(
+    step(s, "basketball", "hoop:coach").choice?.options["hoop:win:second"],
+  ).toBeUndefined();
+});
+it("rejects impossible coaching records in backups", async () => {
+  const s = veteran();
+  for (const coaching of [
+    null,
+    {},
+    { age: 31, seasons: 1, titles: 0 },
+    { age: 30, seasons: 2, titles: 0 },
+    { age: 30, seasons: 1, titles: 2 },
+    { age: 30, seasons: 1, titles: 0.5 },
+  ]) {
+    Object.assign(s.basketball!, { coaching });
+    await expect(resume(s)).rejects.toThrow(/damaged/);
+  }
 });

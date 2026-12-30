@@ -1,7 +1,9 @@
 import type { Choice, Life } from "./life";
 import { city, money, clamp } from "./relationships/shared";
+import { children } from "./relationships/parenting";
 
 export type Basketball = {
+  coaching?: { age: number; seasons: number; titles: number };
   practice?: number;
   drills: number;
   age: number;
@@ -37,6 +39,7 @@ const back = { "hoop:back": "Back to life" };
 export function validBasketball(s: Life) {
   const b = s.basketball;
   if (b === undefined) return true;
+  const c = b?.coaching;
   return (
     !!b &&
     s.age >= 12 &&
@@ -54,6 +57,16 @@ export function validBasketball(s: Life) {
       (Number.isInteger(b.practice) &&
         b.practice >= 12 &&
         b.practice <= s.age)) &&
+    (c === undefined ||
+      (!!c &&
+        b.cups > 0 &&
+        [c.age, c.seasons, c.titles].every(
+          (n) => Number.isSafeInteger(n) && n >= 0,
+        ) &&
+        c.age <= s.age &&
+        c.seasons >= 1 &&
+        c.seasons <= c.age - coachAge + 1 &&
+        c.titles <= c.seasons)) &&
     b.age <= s.age &&
     (b.age === 0 ? b.cups === 0 : b.age >= 12) &&
     b.titles <= b.cups &&
@@ -68,7 +81,21 @@ export function validBasketball(s: Life) {
     )
   );
 }
+const coachAge = 30;
+const coachCost = 15;
+function canCoach(s: Life) {
+  const b = s.basketball;
+  return (
+    s.age >= coachAge &&
+    s.energy >= coachCost &&
+    !!b &&
+    b.cups > 0 &&
+    b.coaching?.age !== s.age &&
+    !active(s, b)
+  );
+}
 export function canHoop(s: Life) {
+  if (canCoach(s)) return true;
   return (
     s.age >= 12 &&
     s.basketball?.age !== s.age &&
@@ -91,6 +118,12 @@ export function courtRecord(s: Life) {
     b.assists +
     " · Prize money " +
     money(b.earnings) +
+    (b.coaching
+      ? " · Junior seasons coached " +
+        b.coaching.seasons +
+        " · Team titles " +
+        b.coaching.titles
+      : "") +
     "."
   );
 }
@@ -119,13 +152,15 @@ export function cupPlan(s: Life): Choice {
         "hoop:simulate": "Simulate remaining games",
       },
     };
+  const options: Record<string, string> = {};
+  if (canCoach(s))
+    options["hoop:coach"] = "Coach a junior team · " + coachCost + " energy";
   if (b.age === s.age)
     return {
       title: "Cup results",
       text: b.games.map((g) => g.text).join(" ") + " " + courtRecord(s),
-      options: back,
+      options: { ...options, ...back },
     };
-  const options: Record<string, string> = {};
   if (b.practice !== s.age && s.energy >= 20)
     options["hoop:practice"] =
       "Practise with " + s.people.friend.name + " · 20 energy";
@@ -145,6 +180,65 @@ export function cupPlan(s: Life): Choice {
         : "A city title pays $300. Practise and win two games across your career for a tougher Coast Tour invitation worth $1,800 to the winners. ") +
       courtRecord(s),
     options: { ...options, ...back },
+  };
+}
+function juniors(s: Life) {
+  return children(s).filter((c) => c.age >= 12 && c.age < 18);
+}
+const shareChance = 35,
+  winChance = 65;
+function coachingPlan(s: Life): Choice {
+  const teens = juniors(s);
+  const options: Record<string, string> = {};
+  function add(suffix: string, label: string) {
+    options["hoop:share" + suffix] = "Share court time" + label;
+    options["hoop:win" + suffix] = "Play to win" + label;
+  }
+  add("", "");
+  for (const teen of teens) add(":" + teen.id, " · Invite " + teen.name);
+  if (teens.length === 2) add(":both", " · Invite both");
+  return {
+    title: "Junior 3x3",
+    text:
+      `The local club needs a coach for one season. Sharing minutes lifts your mood more and gives the team a ${shareChance}% chance of the title. Keeping your strongest three on court raises that chance to ${winChance}%.` +
+      (teens.length
+        ? " Invite your teen to play and record a match report together. It counts as a shared story."
+        : ""),
+    options: { ...options, ...back },
+  };
+}
+function coach(s: Life, b: Basketball, id: string) {
+  const [, strategy, who] = id.split(":");
+  const fair = strategy === "share";
+  const won =
+    (s.seed * 13 + s.age * 37) % 100 < (fair ? shareChance : winChance);
+  const record = (b.coaching ??= { age: s.age, seasons: 0, titles: 0 });
+  record.age = s.age;
+  record.seasons++;
+  if (won) record.titles++;
+  s.energy -= coachCost;
+  s.mood = clamp(s.mood + (fair ? 8 : 2));
+  const team = juniors(s).filter((c) => who === "both" || who === c.id);
+  for (const c of team)
+    s.memories.push(c.id + ":stories:" + c.age + ":basketball");
+  const text =
+    "You coached the local junior 3x3 team. " +
+    (fair
+      ? "You split the minutes evenly. By finals day everyone had scored. "
+      : "You kept your best three on court. The substitutes called out screens from the bench. ") +
+    (won
+      ? "A last-second layup won the title."
+      : "The last shot rolled off the rim. Your team finished second.") +
+    (team.length
+      ? " You and " +
+        team.map((c) => c.name).join(" and ") +
+        " recorded a match report on the walk home."
+      : "");
+  s.log.push({ age: s.age, text });
+  s.choice = {
+    title: "Junior 3x3 results",
+    text: text + " " + courtRecord(s),
+    options: back,
   };
 }
 function possession(s: Life, b: Basketball, play: string) {
@@ -189,7 +283,18 @@ function possession(s: Life, b: Basketball, play: string) {
   }
 }
 export function playCup(s: Life, id: string) {
-  if (s.age < 12 || !Object.hasOwn(cupPlan(s).options, id)) return false;
+  if (s.age < 12) return false;
+  if (canCoach(s)) {
+    if (id === "hoop:coach") {
+      s.choice = coachingPlan(s);
+      return true;
+    }
+    if (id !== "hoop:back" && Object.hasOwn(coachingPlan(s).options, id)) {
+      coach(s, s.basketball!, id);
+      return true;
+    }
+  }
+  if (!Object.hasOwn(cupPlan(s).options, id)) return false;
   if (id === "hoop:back") return true;
   const b = (s.basketball ??= structuredClone(fresh));
   const note = (text: string) => s.log.push({ age: s.age, text });
