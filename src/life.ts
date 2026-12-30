@@ -140,6 +140,7 @@ import {
 } from "./relationships/inbox";
 import {
   childActions,
+  children,
   adoptionActions,
   adoptionPlans,
   finishAdoption,
@@ -229,6 +230,12 @@ import {
   grandchildYear,
   visitGrandchild,
 } from "./relationships/grandchildren";
+import {
+  teenActions,
+  teenNews,
+  teenPlan,
+  teenReply,
+} from "./relationships/teenager";
 import {
   specialityAction,
   specialityOffer,
@@ -889,6 +896,8 @@ function advance(s: Life, housingConfirmed = false) {
   petBirthday(s);
   const milestone = childMilestone(s);
   if (milestone) note(s, milestone);
+  const teen = teenNews(s);
+  if (teen) note(s, teen);
   grandchildYear(s);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
@@ -1073,6 +1082,7 @@ function applyAction(prev: Life, id: string): Life {
       canSkipYears(s) &&
       !anniversary(s) &&
       !childMilestone(s) &&
+      !teenNews(s) &&
       !grandchildNews(s) &&
       !familyNotice(s) &&
       !petLoss(s)
@@ -1128,6 +1138,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
     if (id.startsWith("grand:")) return visitGrandchild(s, id) ? s : prev;
+    if (id.startsWith("teen:")) return teenReply(s, id) ? s : prev;
     if (id.startsWith("adopt:")) return finishAdoption(s, id) ? s : prev;
     if (id.startsWith("pet:")) return finishPet(s, id) ? s : prev;
     if (id.startsWith("aim:")) return finishAmbition(s, id) ? s : prev;
@@ -1615,6 +1626,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = familyPlans(s, id);
       return s;
     }
+    if (id === "teen:child" || id === "teen:second") {
+      s.choice = teenPlan(s, id === "teen:second" ? "second" : "child");
+      return s;
+    }
     if (id === "grand:child" || id === "grand:second") {
       s.choice = grandchildPlan(s, id === "grand:second" ? "second" : "child");
       return s;
@@ -1797,6 +1812,8 @@ export function actions(s: Life) {
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));
+  for (const child of children(s))
+    Object.assign(options, teenActions(s, child));
   Object.assign(
     options,
     grandchildActions(s, "child"),
