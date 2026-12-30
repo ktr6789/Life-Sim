@@ -1,6 +1,9 @@
 import { availableExtras } from "../familyBudget";
 import { careWindow } from "./parentCare";
 import type { Life } from "../life";
+import { vary } from "../wording";
+import { away } from "../crime/state";
+import { leftOut } from "../storyMix";
 import {
   clamp,
   familyParents,
@@ -38,7 +41,17 @@ function familyLunch(s: Life, id: "mum" | "dad", who: string) {
       return story;
     }
   }
-  return `You had lunch with ${who} and left with enough leftovers for a week.`;
+  return vary(
+    s,
+    [
+      `You had lunch with ${who} and left with enough leftovers for a week.`,
+      `${who} was in the garden when you got there. Lunch was at three.`,
+      `You fixed ${who}’s phone over lunch. It had been on silent since spring.`,
+      `${who} told you a story you’d heard before. This time it had a different ending.`,
+      `You did the crossword with ${who}. You weren’t allowed to hold the pen.`,
+    ],
+    0,
+  );
 }
 
 function adviceStory(s: Life, id: "mum" | "dad", who: string) {
@@ -56,9 +69,14 @@ function adviceStory(s: Life, id: "mum" | "dad", who: string) {
       ? `${who} lined up the kitchen chairs like you used to after school. “Convince them you deserve a raise.” By the third try you’d stopped saying sorry.`
       : `${who} turned the kitchen chairs into an interview panel. “That one looks familiar,” you said. “Same one who always puts a hand up at the end.”`;
   }
-  return s.people[id].strict
-    ? `${who} talked you through asking for a raise. You practised until you stopped apologising for asking.`
-    : `${who} told you about a terrible first job and taught you how to spot a bad offer.`;
+  return vary(s, [
+    s.people[id].strict
+      ? `${who} talked you through asking for a raise. You practised until you stopped apologising for asking.`
+      : `${who} told you about a terrible first job and taught you how to spot a bad offer.`,
+    `You asked ${who} about work. The advice was good and it took an hour to arrive.`,
+    `${who} read your work email aloud in the voice of the person who’d get it. You rewrote it.`,
+    `“Write it down, sleep on it, then send half of it,” said ${who}. You did.`,
+  ]);
 }
 
 function parentReference(s: Life, key: string) {
@@ -314,7 +332,11 @@ export function interactParent(s: Life, command: string): boolean {
     case "repair":
       person.trust = Math.min(60, person.trust + 12);
       note(
-        `You apologised to ${who} and agreed to check in next time. It helped, but trust takes time.`,
+        vary(s, [
+          `You apologised to ${who} and agreed to check in next time. It helped, but trust takes time.`,
+          `You said sorry to ${who} again. They were washing up. They handed you a tea towel.`,
+          `You turned up when you’d told ${who} you would. They noticed, and said so.`,
+        ]),
       );
       return true;
   }
@@ -405,7 +427,7 @@ export function familyRequest(s: Life): Life["choice"] {
     };
     return withinEnergy(s, deadline, id + ":finish", 40, "Finishing the edit");
   }
-  if (s.age !== 38) return null;
+  if (s.age !== 38 || leftOut(s, "shoebox")) return null;
   const living = familyParents(s).filter(
     (key) => s.people[key].lostAt > s.age + 2,
   );
@@ -434,14 +456,18 @@ export function familyBirthday(s: Life) {
         age: s.age,
         text:
           parentReference(s, id) +
-          " asked for help with errands. You can plan support in People.",
+          (away(s)
+            ? " needs a hand with the errands now. You heard about it from somebody else."
+            : " asked for help with errands. You can plan support in People."),
       });
     if (s.age !== parent.lostAt) continue;
     s.mood = clamp(s.mood - 12);
     const who = parentReference(s, id);
     s.log.push({
       age: s.age,
-      text: `${who} passed away. ${parent.closeness >= 80 ? "You kept reaching for the phone to share little bits of your day." : "The family gathered to sort through old photographs."}`,
+      text: away(s)
+        ? `${who} passed away. You weren’t there.`
+        : `${who} passed away. ${parent.closeness >= 80 ? "You kept reaching for the phone to share little bits of your day." : "The family gathered to sort through old photographs."}`,
     });
   }
 }

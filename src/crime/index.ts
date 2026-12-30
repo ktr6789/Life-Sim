@@ -1,14 +1,92 @@
 import type { Choice, Life } from "../life";
 import { money } from "../relationships/shared";
-import { crewAction, crewBirthday, crewOptions } from "./crew";
+import {
+  crewAction,
+  crewBirthday,
+  crewOptions,
+  crimeYear as crewYear,
+} from "./crew";
+import {
+  heirBirthday,
+  kinAction,
+  kinBirthday,
+  kinLines,
+  kinStories,
+  kinYear,
+  validKin,
+} from "./family";
 import { doJob, jobOptions, jobPlan, nextJob } from "./jobs";
 import { answerCharge, investigation } from "./law";
+import {
+  officeAction,
+  officeBirthday,
+  officeOption,
+  officePlan,
+  officeStories,
+  officeYear,
+  validScheme,
+  workBirthday,
+} from "./office";
 import { goHome, prisonAction, prisonBirthday } from "./prison";
-import { cast, inside, offences, rackets } from "./state";
+import {
+  runAction,
+  runActions,
+  runBirthday,
+  runPlan,
+  runStories,
+  runYear,
+  validRun,
+} from "./run";
+import { validShadow } from "./shadow";
+import {
+  cast,
+  inside,
+  offences,
+  onRun,
+  rackets,
+  validCrime as validRecord,
+} from "./state";
+import { wrongAction, wrongBirthday, wrongStories } from "./victim";
 
-export { inside, validCrime, recentRecord, type Crime } from "./state";
-export { crimeYear } from "./crew";
+export { away, inside, onRun, recentRecord, type Crime } from "./state";
+export type { Shadow } from "./shadow";
+export { inheritCrime } from "./family";
+export { runActions };
 export { prisonActions, prisonPlan } from "./prison";
+
+export const validCrime = (s: Life) =>
+  validRecord(s) &&
+  validRun(s) &&
+  validScheme(s) &&
+  validKin(s) &&
+  validShadow(s);
+
+export function crimeActions(s: Life): Record<string, string> {
+  return {
+    ...(canOffend(s) ? { crime: "Street life" } : {}),
+    ...officeOption(s),
+  };
+}
+export const crimeMenu = (s: Life, id: string) =>
+  id === "crime:run" ? runPlan(s) : officePlan(s);
+export function crimeYear(s: Life) {
+  officeYear(s);
+  kinYear(s);
+  runYear(s);
+  crewYear(s);
+}
+export function crimeDeath(s: Life) {
+  const r = s.crime?.run;
+  return inside(s)
+    ? "You died in prison at " + s.age + "."
+    : r
+      ? `You died at ${s.age} as ${r.name}. The name on the grave was somebody else’s idea.`
+      : null;
+}
+// Things other people do to you, and what your workplace asks of you. A life saved before
+// the story mix existed keeps the years it was promised, unless it already has one of these.
+export const wrongedBirthday = (s: Life) =>
+  s.missing || s.shadow ? (workBirthday(s) ?? wrongBirthday(s)) : null;
 
 export function canOffend(s: Life) {
   return s.age >= 14 && s.age < s.end && !inside(s);
@@ -17,7 +95,7 @@ export function streetLife(s: Life): Choice {
   const c = s.crime;
   const { boss, crew, mate, police } = cast(s);
   const lines: string[] = [];
-  if (!c)
+  if (!c || (!c.jobs && !c.rank))
     lines.push(
       s.age < 18
         ? "You know someone who’d pay for stolen headphones. Getting caught means the police and your family."
@@ -29,6 +107,8 @@ export function streetLife(s: Life): Choice {
     else if (c.rank === 2) lines.push(`You’re second in charge to ${boss}.`);
     else if (c.rank === 1) lines.push(`You work for ${boss} and ${crew}.`);
     else lines.push("You work alone.");
+    if (c.run) lines.push(`You’re on the run as ${c.run.name}.`);
+    lines.push(...kinLines(s));
     lines.push(
       c.heat >= 60
         ? `${police} has your photo on the wall.`
@@ -73,6 +153,10 @@ export function streetLife(s: Life): Choice {
 export function crimeAction(s: Life, id: string): boolean {
   if (id === "crime:back") return true;
   const [, verb, arg = "", style = ""] = id.split(":");
+  if (verb === "run") return runAction(s, id);
+  if (verb === "off" || verb === "work") return officeAction(s, id);
+  if (verb === "kin" || verb === "heir") return kinAction(s, id);
+  if (verb === "vic") return wrongAction(s, arg);
   if (verb === "law") return answerCharge(s, id);
   if (verb === "in") return prisonAction(s, id);
   if (verb === "out") return goHome(s, id);
@@ -85,28 +169,44 @@ export function crimeAction(s: Life, id: string): boolean {
   return crewAction(s, id);
 }
 
-// Inside, prison replaces every other birthday decision.
+// Inside or on the run, that life replaces every other birthday decision.
 export function crimeBirthday(s: Life): Choice | null {
   if (inside(s)) return prisonBirthday(s);
+  if (onRun(s)) return runBirthday(s);
   if (s.choice || s.age < 18) return s.choice;
-  return investigation(s) ?? crewBirthday(s);
+  return (
+    investigation(s) ??
+    heirBirthday(s) ??
+    officeBirthday(s) ??
+    kinBirthday(s) ??
+    crewBirthday(s)
+  );
 }
 
 export function crimeStories(s: Life) {
+  return [
+    ...ownStories(s),
+    ...runStories(s),
+    ...kinStories(s),
+    ...officeStories(s),
+    ...wrongStories(s),
+  ];
+}
+function ownStories(s: Life) {
   const c = s.crime;
   if (!c) return [];
   const { boss, crew, rival } = cast(s);
   const lines: string[] = [];
   if (c.seen.includes("tempted") && c.jobs === 1)
     lines.push("You drove a car one night and never asked what was in it.");
-  else if (c.jobs >= 3 || c.earned >= 10000)
+  else if (c.earned && (c.jobs >= 3 || c.earned >= 10000))
     lines.push(`You made ${money(c.earned)} from crime.`);
   else if (c.jobs) lines.push("You broke the law and mostly got away with it.");
   if (c.seen.includes("teen"))
     lines.push("The police cautioned you as a teenager.");
-  if (c.seen.includes("boss"))
+  if (c.seen.includes("boss") && !c.seen.includes("heir"))
     lines.push(`You ran ${crew} after ${boss} died.`);
-  else if (c.rank || c.seen.includes("fall"))
+  else if ((c.rank && c.rank < 3) || c.seen.includes("fall"))
     lines.push(`You worked for ${boss} and ${crew}.`);
   if (c.seen.includes("killing"))
     lines.push(

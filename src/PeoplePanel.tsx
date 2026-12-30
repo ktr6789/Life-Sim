@@ -184,9 +184,11 @@ export function PeoplePanel({ life, buttons }: Props) {
                     ? "Sole parent"
                     : life.dating && coParent(life) === life.people.peer
                       ? "Raising together"
-                      : child.primary
-                        ? "Weekdays with you"
-                        : "Equal care"}{" "}
+                      : child.maintenance
+                        ? "Weekends and maintenance"
+                        : child.primary
+                          ? "Weekdays with you"
+                          : "Equal care"}{" "}
                   · ${child.monthly} a month
                 </p>
               )}

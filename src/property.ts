@@ -3,6 +3,7 @@ import { monthlyPayment } from "./loans";
 import { changeHome } from "./neighbours";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
+import { homeIncome } from "./homeLife";
 import { money, city, rentIn } from "./relationships/shared";
 
 const flat = "Wattle Street flat";
@@ -65,7 +66,7 @@ export function advanceLoan(s: Life) {
     });
 }
 
-function saleProceeds(s: Life) {
+export function saleProceeds(s: Life) {
   return equity(s) - fees - (s.inspection === "pending" ? repair : 0);
 }
 
@@ -95,7 +96,7 @@ export function propertyPlan(s: Life, otherCosts: number, gap = 0): Choice {
         ? "Moving takes 20 energy."
         : s.cash < deposit
           ? "Save " + money(deposit - s.cash) + " more for the deposit."
-          : income(s) + rentalIncome(s) < need
+          : income(s) + homeIncome(s, need) + rentalIncome(s) < need
             ? "You need " + money(need) + " monthly income to cover your costs."
             : "";
     let report: string;

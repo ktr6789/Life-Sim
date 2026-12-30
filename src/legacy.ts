@@ -1,8 +1,11 @@
+import { inheritHouse } from "./birthright/state";
 import type { Life, start } from "./life";
+import { inheritCrime } from "./crime";
 import { careers } from "./careers";
 import { beneficiaryId } from "./laterLife";
 import { coParent } from "./relationships/connections";
 import { changeHome } from "./neighbours";
+import { inheritName } from "./politics";
 import { mixStories } from "./storyMix";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
@@ -90,7 +93,11 @@ export function continueChild(parent: Life, create: typeof start): Life {
   s.people.mum.lostAt = s.age;
   if (!child.solo) {
     s.people.dad.name = coParent(parent).name;
-    s.people.dad.lostAt = s.age + 2 + (seed % 7);
+    s.people.dad.lostAt = parent.homeLife?.seen.includes(
+      "widowed:" + coParent(parent).name,
+    )
+      ? s.age
+      : s.age + 2 + (seed % 7);
   }
   const memory =
     child.stories > child.projects
@@ -104,6 +111,7 @@ export function continueChild(parent: Life, create: typeof start): Life {
     inheritance: child.inheritance,
     memory,
   };
+  inheritName(parent, s);
   s.log = [
     { age: 18, text: "You chose " + child.path + "." },
     {
@@ -132,5 +140,6 @@ export function continueChild(parent: Life, create: typeof start): Life {
         ]
       : []),
   ];
-  return s;
+  inheritCrime(parent, s, child.id);
+  return inheritHouse(parent, s, beneficiaryId(parent));
 }

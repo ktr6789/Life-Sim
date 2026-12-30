@@ -1,6 +1,7 @@
 import {
   begin as beginCrime,
   cast,
+  away,
   inside,
   remember,
   shift,
@@ -10,9 +11,11 @@ import type { Choice, Life } from "./life";
 import { endRelationship } from "./relationships/romance";
 import { clamp, familyParents, money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
-import { yearRoll } from "./storyMix";
+import { children } from "./relationships/parenting";
+import { roll, yearRoll } from "./storyMix";
+import { lately, vary } from "./wording";
 
-const kinds = ["gambling", "sex"] as const;
+const kinds = ["gambling", "sex", "drink", "drugs"] as const;
 type Kind = (typeof kinds)[number];
 export type Habit = {
   // 60 and over means it has hold of you. Below 20 with help counts as recovery.
@@ -32,6 +35,10 @@ export function validHabits(s: Life) {
   if (h === undefined) return true;
   return (
     !!h &&
+    !Array.isArray(h) &&
+    Object.keys(h).every(
+      (k) => k === "seen" || kinds.some((kind) => kind === k),
+    ) &&
     s.age >= 18 &&
     Array.isArray(h.seen) &&
     h.seen.length <= 100 &&
@@ -41,6 +48,16 @@ export function validHabits(s: Life) {
       return (
         x === undefined ||
         (!!x &&
+          !Array.isArray(x) &&
+          ((k !== "drink" && k !== "drugs") ||
+            (x.owed === 0 &&
+              x.lost >= 0 &&
+              !(x.hooked && x.clean !== undefined) &&
+              Object.keys(x).every((key) =>
+                ["urge", "hooked", "help", "clean", "owed", "lost"].includes(
+                  key,
+                ),
+              ))) &&
           Number.isInteger(x.urge) &&
           x.urge >= 0 &&
           x.urge <= 100 &&
@@ -71,11 +88,13 @@ function feed(s: Life, kind: Kind, by: number) {
     x.hooked = true;
     note(
       s,
-      kind === "gambling"
-        ? "You left a birthday dinner to check a score and didn’t go back in. It’s stopped being fun and you haven’t stopped."
-        : s.nsfw
-          ? "You cancelled on a friend to meet a stranger, then did it again the next night. You don’t remember choosing to."
-          : "You keep cancelling on people and can’t say why. It’s stopped feeling like a choice.",
+      kind === "drink" || kind === "drugs"
+        ? "You started arranging the week around it. Then you stopped making other plans."
+        : kind === "gambling"
+          ? "You left a birthday dinner to check a score and didn’t go back in. It’s stopped being fun and you haven’t stopped."
+          : s.nsfw
+            ? "You cancelled on a friend to meet a stranger, then did it again the next night. You don’t remember choosing to."
+            : "You keep cancelling on people and can’t say why. It’s stopped feeling like a choice.",
     );
   }
 }
@@ -138,6 +157,106 @@ function helpOptions(s: Life, kind: Kind) {
       `Go to a clinic · ${money(clinicFee)} · works faster`;
   return options;
 }
+const substances = {
+  drink: { price: 60, urge: 25, risk: 4, label: "Drink" },
+  drugs: { price: 180, urge: 35, risk: 8, label: "Drugs" },
+};
+type Substance = keyof typeof substances;
+function danger(kind: Substance) {
+  return `Without help, ${kind === "drink" ? "drinking" : "drug use"} now carries ${kind === "drink" ? "a 4" : "an 8"}% chance of death each year. Get help in Drink and drugs.`;
+}
+export function substancePlan(s: Life): Choice {
+  const options: Record<string, string> = {};
+  const lines = [
+    "At 60 pull you lose control. Each untreated habit costs up to $1,200 a year and can cost you your job (15% a year) or your life. Help stops both risks. Going back ends treatment.",
+  ];
+  for (const kind of ["drink", "drugs"] as const) {
+    const { price, urge, label, risk } = substances[kind];
+    const x = s.habits?.[kind];
+    const by = x?.clean !== undefined ? 60 : urge;
+    lines.push(
+      `${label} · ${x?.urge ?? 0}/100 pull · ${risk}% annual death risk once dependent.${x?.help ? " In treatment." : x?.clean !== undefined ? " In recovery." : ""}`,
+    );
+    const id = "habit:use:" + kind;
+    if (
+      s.age >= 18 &&
+      !inside(s) &&
+      s.energy >= 10 &&
+      s.cash >= price &&
+      !s.used.includes(id)
+    )
+      options[id] =
+        `${kind === "drink" ? "Go drinking" : "Take drugs at a party"} · ${money(price)} · 10 energy · +${by} pull`;
+    for (const [id, action] of Object.entries(helpOptions(s, kind)))
+      options[id] = label + " · " + action;
+  }
+  return {
+    title: "Drink and drugs",
+    text: lines.join(" "),
+    options: { ...options, "habit:back": "Go home" },
+  };
+}
+function substanceYear(s: Life, kind: Substance, x: Habit) {
+  const cost = Math.min(1200, Math.max(0, Math.floor(s.cash)));
+  s.cash -= cost;
+  x.lost += cost;
+  s.energy = clamp(s.energy - 20);
+  s.fitness = clamp(s.fitness - 12);
+  x.urge = clamp(x.urge + 8);
+  if (yearRoll(s, "fatal:" + kind) * 100 < substances[kind].risk) {
+    s.end = s.age;
+    s.memories.push("fatal:" + kind);
+    return;
+  }
+  if (s.pay && s.age < retirementAge && yearRoll(s, "late:" + kind) < 0.15) {
+    loseJob(s);
+    note(s, "You missed another shift. Your manager asked for the keys back.");
+  }
+  const parent = familyParents(s).find((p) => s.people[p].lostAt > s.age);
+  if (parent) {
+    const p = s.people[parent];
+    p.trust = clamp(p.trust - 8);
+    if (
+      roll(s.seed, "worry:" + kind) < 0.8 &&
+      yearRoll(s, "call:" + kind) < 0.35 &&
+      !lately(s, p.name + " ", 1)
+    ) {
+      const lines = [
+        `${p.name} rang every hospital in town before you answered your phone.`,
+        `${p.name} came round with soup and stood outside until you opened the door.`,
+        `${p.name} has started asking other people how you are.`,
+      ];
+      const line = vary(s, lines);
+      if (!lately(s, line, 6)) note(s, line);
+    }
+  }
+  const child = children(s).find((c) => c.age >= 3 && c.age < 18);
+  if (child && !s.used.includes(child.id)) {
+    if (!s.memories.includes(child.id + ":missed"))
+      s.memories.push(child.id + ":missed");
+    const line = vary(s, [
+      `${child.name} waited by the window in a coat. You missed your day together.`,
+      `You forgot to pick ${child.name} up. The school secretary waited with them and gave them a biscuit.`,
+      `${child.name} told a friend you travel for work.`,
+    ]);
+    if (!lately(s, line, 6)) note(s, line);
+  }
+  if (s.dating) {
+    const peer = s.people.peer;
+    peer.trust = clamp(peer.trust - 14);
+    if (peer.trust < 25 && yearRoll(s, "leave:" + kind) < 0.5)
+      endRelationship(
+        s,
+        `${peer.name} left. “I can’t keep ringing in sick for you.”`,
+      );
+  }
+  note(
+    s,
+    lately(s, danger(kind), 5)
+      ? `${kind === "drink" ? "Drinking" : "Drugs"} cost you ${money(cost)} this year.`
+      : `You spent ${money(cost)}. ${danger(kind)}`,
+  );
+}
 export function habitPlan(s: Life): Choice {
   return {
     title: s.nsfw ? "A habit you can’t shake" : "Private habits",
@@ -150,6 +269,7 @@ export function habitPlan(s: Life): Choice {
 export function habitActions(s: Life) {
   const options: Record<string, string> = {};
   if (s.age < 18) return options;
+  options.substances = "Drink and drugs";
   options.gamble = "Gambling";
   if (Object.keys(helpOptions(s, "sex")).length)
     options.habit = s.nsfw ? "Get help with sex addiction" : "Get private help";
@@ -159,6 +279,39 @@ export function habitActions(s: Life) {
 export function habitAction(s: Life, id: string): boolean {
   if (id === "habit:back") return true;
   const [, verb, arg = "", way = ""] = id.split(":");
+  if (
+    verb === "use" &&
+    (arg === "drink" || arg === "drugs") &&
+    Object.hasOwn(substancePlan(s).options, id)
+  ) {
+    const x = habit(s, arg);
+    const { price, urge } = substances[arg];
+    s.cash -= price;
+    x.lost += price;
+    s.energy -= 10;
+    s.used.push(id);
+    s.mood = clamp(s.mood + (x.hooked ? -4 : 10));
+    note(
+      s,
+      x.hooked
+        ? "You went home early. You’d stopped looking forward to the company."
+        : arg === "drink"
+          ? vary(s, [
+              "You won the pub quiz by one point. You made a speech from a chair.",
+              "You closed the pub with four strangers. One of them has your umbrella.",
+              "You told a stranger the whole story of your life and got the ending wrong.",
+            ])
+          : vary(s, [
+              "For an hour you were the funniest person at the party. Someone filmed the second hour.",
+              "You loved everyone in the room until about five. The birds were very loud.",
+              "You reorganised a stranger’s bookshelf at four in the morning. They thanked you.",
+            ]),
+    );
+    delete x.help;
+    feed(s, arg, x.clean !== undefined ? 60 : urge);
+    if (x.hooked) note(s, danger(arg));
+    return true;
+  }
   if (verb === "ev") return answer(s, arg);
   if (verb === "help") {
     if (!Object.hasOwn(helpOptions(s, arg as Kind), id)) return false;
@@ -191,7 +344,11 @@ export function habitAction(s: Life, id: string): boolean {
       s,
       all
         ? `The ball stopped on your colour. You had ${money(won)}. You threw up in a plant.`
-        : `You won ${money(won)}. A stranger hugged you.`,
+        : vary(s, [
+            `You won ${money(won)}. A stranger hugged you.`,
+            `You won ${money(won)} and told everyone it was a system.`,
+            `You won ${money(won)}. You remembered it for years and forgot the nights on either side.`,
+          ]),
     );
     feed(s, "gambling", b.urge + 6);
   } else {
@@ -200,8 +357,17 @@ export function habitAction(s: Life, id: string): boolean {
     note(
       s,
       all
-        ? `You lost ${money(b.stake)} in the time it takes a ball to stop. You asked the croupier what day it was.`
-        : `You lost ${money(b.stake)} and stayed to watch other people lose theirs.`,
+        ? vary(s, [
+            `You lost ${money(b.stake)} in the time it takes a ball to stop. You asked the croupier what day it was.`,
+            `You put down ${money(b.stake)} and watched all of it go. Somebody’s phone was playing a jingle.`,
+            `You lost ${money(b.stake)} and walked home, because of the bus fare.`,
+          ])
+        : vary(s, [
+            `You lost ${money(b.stake)} and stayed to watch other people lose theirs.`,
+            `You lost ${money(b.stake)}. The free sandwiches worked out at rather a lot each.`,
+            `You lost ${money(b.stake)} on a horse called Certain Thing.`,
+            `You lost ${money(b.stake)}. You’d been up at nine o’clock and mentioned it twice on the way home.`,
+          ]),
     );
     feed(s, "gambling", b.urge);
   }
@@ -214,9 +380,12 @@ export function habitYear(s: Life) {
   for (const kind of kinds) {
     const x = h[kind];
     if (!x) continue;
-    if (inside(s)) x.urge = clamp(x.urge - 10);
+    // Savings are frozen on the run, so there’s nothing to bet with.
+    if (inside(s) || (kind === "gambling" && away(s)))
+      x.urge = clamp(x.urge - 10);
     else if (x.hooked && !x.help) relapse(s, kind, x);
     else x.urge = clamp(x.urge - (x.help === "clinic" ? 22 : x.help ? 13 : 6));
+    if (s.age === s.end) return;
     if (x.hooked && x.help && x.urge < 20) {
       x.hooked = false;
       delete x.help;
@@ -236,6 +405,10 @@ export function habitYear(s: Life) {
 }
 function relapse(s: Life, kind: Kind, x: Habit) {
   s.mood = clamp(s.mood - 6);
+  if (kind === "drink" || kind === "drugs") {
+    substanceYear(s, kind, x);
+    return;
+  }
   if (kind === "sex") {
     s.energy = Math.max(0, s.energy - 15);
     if (s.dating && s.lovers && !s.lovers.open)
@@ -256,7 +429,15 @@ function relapse(s: Life, kind: Kind, x: Habit) {
   if (loss >= 1000) {
     s.cash -= loss;
     x.lost += loss;
-    note(s, `Over the year ${money(loss)} went, a bit at a time.`);
+    note(
+      s,
+      vary(s, [
+        `Over the year ${money(loss)} went, a bit at a time.`,
+        `You lost ${money(loss)} this year. You’ve stopped opening the statements.`,
+        `${money(loss)} went on nights you’d told people you were working.`,
+        `You were up twice this year and down ${money(loss)} by the end of it.`,
+      ]),
+    );
   } else if (x.owed < 60000) {
     x.owed += 8000;
     x.lost += 8000;
@@ -268,11 +449,11 @@ function relapse(s: Life, kind: Kind, x: Habit) {
 }
 export function habitBirthday(s: Life): Choice | null {
   const h = s.habits;
-  if (!h || s.age < 18) return null;
+  if (!h || s.age < 18 || s.age >= s.end || inside(s)) return null;
   const { boss } = cast(s);
   const peer = s.people.peer;
   const once = (key: string) => {
-    if (h.seen.includes(key)) return false;
+    if (h.seen.length >= 100 || h.seen.includes(key)) return false;
     h.seen.push(key);
     return true;
   };
@@ -313,7 +494,35 @@ export function habitBirthday(s: Life): Choice | null {
         "habit:ev:quiet": "Get treated and tell no one",
       },
     };
-  const back = kinds.find((k) => h[k]?.clean !== undefined);
+  for (const kind of ["drink", "drugs"] as const) {
+    const clean = h[kind]?.clean;
+    if (
+      clean === undefined ||
+      clean >= s.age ||
+      roll(s.seed, "habit:invite:" + kind) >= 0.75 ||
+      yearRoll(s, "habit:invite:" + kind) >= 0.18
+    )
+      continue;
+    const id = "habit:use:" + kind;
+    const label = substancePlan(s).options[id];
+    if (label && once("invite:" + kind + ":" + clean))
+      return {
+        title: "Just this once",
+        text:
+          (kind === "drink"
+            ? "You’re back at the pub where you won the quiz. Your old team has saved you a chair."
+            : "A friend sends you a photo of the party. You recognise the sofa.") +
+          " Going back means immediate dependence. " +
+          danger(kind),
+        options: {
+          [id]: label,
+          "habit:ev:resist": "Ring someone from the group",
+        },
+      };
+  }
+  const back = kinds.find(
+    (k) => (k === "gambling" || k === "sex") && h[k]?.clean !== undefined,
+  );
   if (
     back &&
     s.age > h[back]!.clean! &&
@@ -460,9 +669,13 @@ export function habitStories(s: Life) {
     const name =
       kind === "gambling"
         ? "gambling addiction"
-        : s.nsfw
-          ? "sex addiction"
-          : "a private addiction";
+        : kind === "drink"
+          ? "alcohol dependence"
+          : kind === "drugs"
+            ? "drug dependence"
+            : s.nsfw
+              ? "sex addiction"
+              : "a private addiction";
     lines.push(
       x.clean !== undefined
         ? `You recovered from ${name} at ${x.clean}.`

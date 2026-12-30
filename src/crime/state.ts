@@ -1,15 +1,24 @@
 import type { Life } from "../life";
 import { clamp } from "../relationships/shared";
 import { roll, yearRoll } from "../storyMix";
+import type { Run } from "./run";
+import type { Scheme } from "./office";
+import type { Kin } from "./family";
 
 // Years are the usual sentence after a trial. Records add to them and guilty pleas shorten them.
 export const offences = {
   theft: { charge: "theft", years: 1 },
+  escape: { charge: "escaping from prison", years: 2 },
+  assault: { charge: "assault", years: 2 },
+  insider: { charge: "insider trading", years: 3 },
+  secrets: { charge: "selling secrets", years: 3 },
   burglary: { charge: "burglary", years: 2 },
   fraud: { charge: "fraud", years: 3 },
   supply: { charge: "supplying drugs", years: 4 },
   robbery: { charge: "armed robbery", years: 7 },
   racket: { charge: "running a criminal group", years: 9 },
+  corruption: { charge: "corruption", years: 4 },
+  tyranny: { charge: "abuse of power", years: 12 },
   killing: { charge: "murder", years: 20 },
 };
 export type Offence = keyof typeof offences;
@@ -62,8 +71,19 @@ export type Crime = {
   seen: string[];
   mate: (typeof mates)[number];
   last?: number;
-  case?: { kind: Offence; evidence: number };
-  inside?: { from: number; until: number; kind: Offence; conduct: number };
+  // Held means nobody will grant bail a second time.
+  case?: { kind: Offence; evidence: number; held?: boolean };
+  inside?: {
+    from: number;
+    until: number;
+    kind: Offence;
+    conduct: number;
+    plan?: { help: "alone" | "cell" | "crew"; ready: number };
+  };
+  run?: Run;
+  runs?: { from: number; until: number; name: string }[];
+  scheme?: Scheme;
+  kin?: Kin[];
   out?: number;
   left?: number;
 };
@@ -138,6 +158,16 @@ export function begin(s: Life): Crime {
   });
 }
 export const inside = (s: Life) => !!s.crime?.inside;
+export const onRun = (s: Life) => !!s.crime?.run;
+// Neither prison nor a false name comes with a payslip, a lease or a quiet birthday at home.
+export const away = (s: Life) => inside(s) || onRun(s);
+// Clean money first runs out last. Crime pays its own bills from the hidden kind.
+export const funds = (s: Life) => Math.max(0, s.cash) + (s.crime?.stash ?? 0);
+export function spend(s: Life, amount: number) {
+  const hidden = Math.min(s.crime?.stash ?? 0, amount);
+  if (s.crime) s.crime.stash -= hidden;
+  s.cash -= amount - hidden;
+}
 // Boards and employers that work with children or money ask for a clean decade.
 export function recentRecord(s: Life) {
   return !!s.crime?.record.some((r) => s.age - r.age < 10);
@@ -161,6 +191,8 @@ export const cast = (s: Life) => ({
     7,
   ),
   cell: pick(["Moss", "Fitz", "Bailey"], s.seed, 11),
+  // An heir deals with the people their parent knew.
+  ...s.shadow?.house?.cast,
 });
 
 // Counting jobs lets two jobs in one year go differently.

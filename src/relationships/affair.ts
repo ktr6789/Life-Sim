@@ -1,3 +1,4 @@
+import { warning, surprise } from "./pregnancy";
 import { inside } from "../crime/state";
 import type { Choice, Life } from "../life";
 import { roll, yearRoll } from "../storyMix";
@@ -5,6 +6,7 @@ import { fedByFling } from "../habits";
 import { available, becomePartner } from "./connections";
 import { endRelationship, married } from "./romance";
 import { clamp } from "./shared";
+import { vary } from "../wording";
 
 export type Lovers = {
   affair?: { id: string; name: string; since: number; bond: number };
@@ -54,14 +56,20 @@ export function nightPlan(s: Life): Choice {
     if (!s.used.includes("love:dance"))
       options["love:dance"] =
         `Go dancing with ${s.people.friend.name} · ${effort} energy`;
+    if (s.dating && !s.used.includes("love:away"))
+      options["love:away"] =
+        `Spend the weekend with ${peer} · ${effort} energy` +
+        warning(s, "partner");
     if (s.nsfw && !s.used.includes("love:fling"))
       options["love:fling"] =
-        `Go home with someone${free ? "" : " · cheating on " + peer} · ${effort} energy`;
+        `Go home with someone${free ? "" : " · cheating on " + peer} · ${effort} energy` +
+        warning(s, "fling");
     if (s.dating && !a && available(s).length)
       options["love:start"] =
         `Text ${available(s)[0].name}, the one who keeps smiling at you · ${effort} energy`;
     if (a && !s.used.includes("love:meet"))
-      options["love:meet"] = `Meet ${a.name} · ${effort} energy`;
+      options["love:meet"] =
+        `Meet ${a.name} · ${effort} energy` + warning(s, "affair");
   }
   if (a) {
     options["love:leave"] = s.dating
@@ -97,13 +105,31 @@ export function loveAction(s: Life, id: string): boolean {
     s.used.push(id);
   };
   switch (id) {
+    case "love:away":
+      spend();
+      peer.closeness = clamp(peer.closeness + 5);
+      note(
+        s,
+        vary(s, [
+          `You and ${peer.name} took the last ferry home on Sunday. You had the whole deck to yourselves.`,
+          `You and ${peer.name} booked a cabin with a hot tub. The hot tub had a frog in it. You let the frog have it.`,
+          `You and ${peer.name} drove until the radio lost the station, then found somewhere to stay.`,
+        ]),
+      );
+      surprise(s, "partner");
+      return true;
     case "love:dance":
       spend();
       s.mood = clamp(s.mood + 6);
       s.people.friend.trust = clamp(s.people.friend.trust + 3);
       note(
         s,
-        `You danced with ${s.people.friend.name} until the lights came up and showed what the floor was like.`,
+        vary(s, [
+          `You danced with ${s.people.friend.name} until the lights came up and showed what the floor was like.`,
+          `You and ${s.people.friend.name} missed the last ferry and split a kebab on the wharf.`,
+          `${s.people.friend.name} requested the same song four times. The DJ gave in on the fifth.`,
+          `You and ${s.people.friend.name} got as far as the first bar, found two seats and stayed there.`,
+        ]),
       );
       return true;
     case "love:fling": {
@@ -117,8 +143,10 @@ export function loveAction(s: Life, id: string): boolean {
         "You spent the night with a stranger who had a very old dog. You think about the dog sometimes.",
         "You went home with someone who was leaving the country at noon. It suited you both.",
         "You left before they woke up, then had to go back for your shoes.",
+        "You went home with someone who turned out to live across the road. You take the back lane now.",
+        "You both fell asleep during the film you’d put on as an excuse.",
       ];
-      const text = nights[(s.seed + l.flings) % nights.length];
+      const text = vary(s, nights);
       if (s.dating && !l.open) {
         l.risk = clamp(l.risk + 18);
         s.log.push({
@@ -127,6 +155,7 @@ export function loveAction(s: Life, id: string): boolean {
           private: "solo",
         });
       } else s.log.push({ age: s.age, text, private: "solo" });
+      surprise(s, "fling");
       return true;
     }
     case "love:start": {
@@ -140,7 +169,18 @@ export function loveAction(s: Life, id: string): boolean {
         s,
         l.open
           ? `You started seeing ${name}. ${peer.name} asked what they were like and listened to the answer.`
-          : `You met ${name} two suburbs from anyone you know. You took your ring hand off the table.`,
+          : vary(
+              s,
+              [
+                `You met ${name} two suburbs from anyone you know. ` +
+                  (married(s)
+                    ? "You took your ring hand off the table."
+                    : "You turned your phone over on the table."),
+                `${name} asked if you were seeing anyone. You asked for the menu.`,
+                `You told ${peer.name} you were working late. ${name} had already ordered for you.`,
+              ],
+              0,
+            ),
       );
       return true;
     }
@@ -151,12 +191,23 @@ export function loveAction(s: Life, id: string): boolean {
       a.bond = clamp(a.bond + 15);
       s.mood = clamp(s.mood + 5);
       if (s.dating && !l.open) l.risk = clamp(l.risk + 14);
-      const lines = [
-        `You and ${a.name} spent an afternoon in a hotel by the airport and talked about anywhere else.`,
-        `${a.name} cooked for you. There was a second toothbrush in the bathroom.`,
-        `You and ${a.name} drove to a beach nobody you know goes to. You saw your old maths teacher.`,
-      ];
-      note(s, lines[(s.seed + s.age) % lines.length]);
+      // Nobody left to hide from means no airport hotels.
+      const lines =
+        s.dating && !l.open
+          ? [
+              `You and ${a.name} spent an afternoon in a hotel by the airport and talked about anywhere else.`,
+              `${a.name} cooked for you. There was a second toothbrush in the bathroom.`,
+              `You and ${a.name} drove to a beach nobody you know goes to. You saw your old maths teacher.`,
+              `You saved ${a.name} in your phone as the dentist. You have a lot of appointments.`,
+              `${a.name} asked what you were doing at Christmas. You both looked at the window.`,
+            ]
+          : [
+              `${a.name} cooked for you. There was a second toothbrush in the bathroom.`,
+              `You and ${a.name} spent a wet Sunday on the sofa with the wrong end of a crossword.`,
+              `You met some of ${a.name}’s friends. They’d plainly been briefed.`,
+            ];
+      note(s, vary(s, lines));
+      surprise(s, "affair");
       return true;
     }
     case "love:stop":
@@ -275,7 +326,7 @@ function answer(s: Life, id: string): boolean {
           title: `${peer.name} doesn’t deny it`,
           text: `“Since March.” It’s someone from work. ${peer.name} is crying, and you notice you’re the one holding the tissues.`,
           options: {
-            "love:ev:forgive": "Try to stay together",
+            "love:ev:forgive": "Try to stay together" + warning(s, "wronged"),
             "love:ev:out": married(s) ? "Ask for a divorce" : "Tell them to go",
           },
         };
@@ -295,6 +346,7 @@ function answer(s: Life, id: string): boolean {
         s,
         `You let ${peer.name} stay. Some days you forget. Some days they come home ten minutes late.`,
       );
+      surprise(s, "wronged");
       return true;
     case "out":
       l.seen.push("wronged");

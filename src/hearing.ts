@@ -1,3 +1,4 @@
+import { away } from "./crime/state";
 import type { Life } from "./life";
 import { city, money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
@@ -128,7 +129,11 @@ export function hearingYear(s: Life) {
     w.hearing = { assessed: false };
     s.log.push({
       age: s.age,
-      text: "At dinner you caught the punchline but missed the rest of the story. Open Health and routines to arrange a hearing assessment.",
+      text:
+        "At dinner you caught the punchline but missed the rest of the story." +
+        (away(s)
+          ? ""
+          : " Open Health and routines to arrange a hearing assessment."),
     });
   }
   const h = s.wellness?.hearing;

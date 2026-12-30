@@ -1,3 +1,4 @@
+import { lately } from "./wording";
 import type { Life, Choice } from "./life";
 import { money } from "./relationships/shared";
 
@@ -17,6 +18,12 @@ export const employers: Record<string, string> = {
   radio: "Morning Tides Radio",
   boats: "Heron Boatworks",
   marine: "Breakwater Research",
+  // Nobody sells shares in the police, so these trade the firm that makes the boots.
+  police: "Tillerman Boots",
+  army: "Tillerman Boots",
+  fire: "Tillerman Boots",
+  ambulance: "Tillerman Boots",
+  security: "Brightwatch Security",
 };
 export type Portfolio = {
   issuer?: string;
@@ -185,6 +192,8 @@ export function investYear(s: Life, surplus: number) {
   p.fund += units;
   p.paid += paid;
   s.cash -= paid;
+  // The plan runs every year. The journal only checks in on it now and then.
+  if (lately(s, "of this year’s surplus", 5)) return paid;
   s.log.push({
     age: s.age,
     text:

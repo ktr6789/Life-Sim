@@ -1,6 +1,7 @@
 import type { Choice, Life } from "../life";
 import { loseJob } from "../justice";
 import { clamp, money } from "../relationships/shared";
+import { vary } from "../wording";
 import { arrest } from "./law";
 import {
   begin,
@@ -40,6 +41,8 @@ const jobs = {
       "You walked out with three pairs of headphones and said thank you to the guard.",
       "You took the headphones. The kid on the till got the blame for the count.",
       "You got greedy and took a coffee machine as well. You carried it out like a baby.",
+      "You held the door for a woman with a pram on your way out. The bag beeped and she apologised.",
+      "You paid for a sandwich and nothing else. The sandwich was the expensive part.",
     ],
     lost: "A guard followed you round two aisles. You bought chewing gum and left.",
     caught:
@@ -58,6 +61,8 @@ const jobs = {
       "You delivered the car before sunrise. There was a child seat in the back. The buyer threw it in a skip.",
       "You left the car where you were told and walked four kilometres home, grinning.",
       "The tank was empty. You bought petrol for a car you were stealing.",
+      "The radio came on at full volume and you didn’t know how to stop it. You drove nine suburbs with a choir.",
+      "There was a birthday cake on the passenger seat. You left it on the owner’s wall.",
     ],
     lost: "The alarm went off and every light in the street came on. You ran.",
     caught:
@@ -263,7 +268,7 @@ export function doJob(s: Life, id: string, style: string) {
   const t = terms(s, id as JobId, style as Style);
   const c = begin(s);
   const result = chance(s, "job:" + id) * 100;
-  const text = job.won[(s.seed + (s.crime?.jobs ?? 0)) % job.won.length];
+  const text = vary(s, job.won);
   s.energy -= effort;
   s.used.push("crime:job:" + id);
   c.last = s.age;
@@ -278,8 +283,9 @@ export function doJob(s: Life, id: string, style: string) {
       loyalty: 2,
     });
     remember(c, job.kind, s.age);
+    if (c.run) c.run.hunt = Math.min(100, c.run.hunt + 10);
     // Pocket change goes straight in your pocket. Bigger sums need cleaning.
-    if (job.pay < 1000) s.cash += t.pay;
+    if (job.pay < 1000 && !c.run) s.cash += t.pay;
     else c.stash += t.pay;
     note(s, `${text} Your share was ${money(t.pay)}.`);
     return true;

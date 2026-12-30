@@ -10,6 +10,7 @@ import { outlook } from "./news";
 import { mentorReference } from "./team";
 import { income } from "./workload";
 import { recentRecord } from "./crime/state";
+import { serving } from "./politics/state";
 export function reference(s: Life) {
   if (
     s.incident?.releaseAge &&
@@ -85,6 +86,7 @@ export function canBrowse(s: Life) {
   return (
     s.age >= 24 &&
     s.age < retirementAge &&
+    !serving(s) &&
     !!s.track &&
     !s.course &&
     !s.degree &&

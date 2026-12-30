@@ -5,14 +5,17 @@ import { parseCode } from "./challenges";
 import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
 import { awaitingFestival } from "./film";
+import { activeAmbition } from "./ambitions";
 
 const groups = {
   "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
   Sports: ["fiveK", "run", "football", "basketball"],
   "Creative projects": ["game", "film", "books", "music", "social"],
   Community: [
+    "drift",
     "news",
     "publicLife",
+    "politics",
     "incident",
     "rebuild",
     "clinic",
@@ -20,12 +23,34 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
-  "After dark": ["night", "gamble", "habit"],
-  Crime: ["crime", "prison"],
+  Home: ["athome", "birth:family"],
+  "After dark": ["night", "substances", "gamble", "habit"],
+  Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
+// Things you've already taken up. They come first once there are any.
+function takenUp(s: Life) {
+  const party = s.politics?.party ?? "none";
+  const mine: Record<string, unknown> = {
+    politics: party !== "none" || s.politics?.role,
+    publicLife: s.civic || s.parliament,
+    crime: s.crime?.jobs && s.crime.left === undefined,
+    "crime:office": s.crime?.scheme,
+    ambition: activeAmbition(s),
+    film: s.studio,
+    books: s.books,
+    music: s.music,
+    social: s.channel,
+    game: s.project,
+    football: s.football,
+    basketball: s.basketball,
+    habit: s.habits,
+  };
+  return Object.keys(mine).filter((id) => mine[id]);
+}
 const shortcuts = {
   School: ["extras", "schools", "classmates", "subjects", "study"],
   Work: [
+    "service",
     "practice",
     "hours",
     "assignment",
@@ -33,6 +58,7 @@ const shortcuts = {
     "weekend",
     "returnWork",
     "business",
+    "empire",
     "jobs",
     "retrain",
     "university",
@@ -52,6 +78,9 @@ const shortcuts = {
   ],
 };
 const keywords: Record<string, string> = {
+  "birth:family": "family trust inheritance royal debt famous parent crown",
+  drift:
+    "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
   "play:book": "read story",
   "play:ball": "sport",
   "play:group": "playgroup school",
@@ -72,13 +101,20 @@ const keywords: Record<string, string> = {
   news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
+  politics:
+    "election party minister prime minister parliament leader government law march protest vote scandal",
   incident: "volunteer justice",
+  athome:
+    "homemaker housewife househusband stay parent quit resign house garden cooking committee sideline allowance benefits",
   rebuild: "court mentor",
   crime:
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
   night: "bar party cheat affair fling hookup open relationship dancing",
+  substances: "drink drugs alcohol addiction help recovery",
   gamble: "casino bet poker cards races addiction",
   habit: "sex addiction support recovery",
+  "crime:office": "work fraud skim invoices insider secrets whistleblow boss",
+  "crime:run": "fugitive hide escape false name surrender",
   prison: "jail custody sentence visit parole",
   clinic: "law lawyer solicitor volunteer case hearing",
   mind: "stress counselling support grief",
@@ -89,7 +125,11 @@ const keywords: Record<string, string> = {
   classmates: "project referral",
   hours: "burnout overtime schedule",
   business: "company Tideway cleaning",
+  empire:
+    "business founder restaurant startup building shop franchise investors yacht",
   practice: "training skills",
+  service:
+    "police army military soldier detective fire firefighter ambulance paramedic uniform rescue deployment pension",
   team: "workplace colleagues mentors coworkers supervisor reference",
   jobs: "hiring application employment interviews vacancies bonus",
   retrain: "college career change finance budget analyst",
@@ -105,9 +145,12 @@ const keywords: Record<string, string> = {
 };
 // Hints are descriptive only. The simulation supplies every playable button.
 const later: Record<string, [string, number]> = {
+  drift: ["Dropping out", 24],
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
   night: ["A night out", 19],
+  substances: ["Drink and drugs", 18],
+  service: ["Join a uniformed service", 18],
   gamble: ["Gambling", 18],
   extras: ["Family extras", 6],
   schools: ["Compare high schools", 10],
@@ -120,6 +163,7 @@ const later: Record<string, [string, number]> = {
   books: ["Book publishing", 18],
   film: ["Short films", 18],
   publicLife: ["Public life", 18],
+  politics: ["Politics", 18],
   holiday: ["Plan a holiday", 18],
   health: ["Health and routines", 18],
   mind: ["Emotional wellbeing", 18],
@@ -203,6 +247,7 @@ export function ActivityFinder({
           .toLowerCase()
           .includes(word),
       );
+  const mine = term ? [] : takenUp(s).filter((id) => options[id]);
   const sections = Object.entries(
     term
       ? {
@@ -210,11 +255,16 @@ export function ActivityFinder({
           ...shortcuts,
           "Early years": ["play:book", "play:ball", "play:group"],
         }
-      : groups,
+      : { ...(mine.length ? { "In your life now": mine } : {}), ...groups },
   )
     .map(([group, keys]) => ({
       group,
-      ids: keys.filter((k) => options[k] && match(k, options[k], group)),
+      ids: keys.filter(
+        (k) =>
+          options[k] &&
+          (keys === mine || !mine.includes(k)) &&
+          match(k, options[k], group),
+      ),
     }))
     .filter((row) => row.ids.length);
   const locked = show

@@ -1,8 +1,10 @@
 import type { Choice, Life } from "../life";
+import { vary } from "../wording";
 import { changeHome } from "../neighbours";
 import { children } from "../relationships/parenting";
 import { endRelationship } from "../relationships/romance";
 import { city, clamp, familyParents, money } from "../relationships/shared";
+import { escapeOptions, wayOut } from "./run";
 import { arises, cast, chance, goStraight, note, shift } from "./state";
 
 const left = (s: Life) => s.crime!.inside!.until - s.age;
@@ -29,6 +31,7 @@ export function prisonPlan(s: Life): Choice | null {
   }
   if (!s.used.includes("in:contact"))
     options["crime:in:home"] = "Write home and book a visit";
+  Object.assign(options, escapeOptions(s));
   const conduct = c.inside.conduct;
   return {
     title: "Prison life",
@@ -66,16 +69,38 @@ export function prisonAction(s: Life, id: string) {
         behave(s, 10);
         note(
           s,
-          "You took classes in a room with no window. The teacher marked your work as if it mattered.",
+          vary(s, [
+            "You took classes in a room with no window. The teacher marked your work as if it mattered.",
+            "You passed an exam at a desk bolted to the floor. They posted the certificate to your last address.",
+            "You helped the man at the next desk write to his daughter. It took both of you a month.",
+          ]),
         );
       } else if (id.endsWith("work")) {
         s.cash += 900;
         behave(s, 10);
-        note(s, "You folded sheets for a dollar an hour and saved most of it.");
+        note(
+          s,
+          vary(
+            s,
+            [
+              "You folded sheets for a dollar an hour and saved most of it.",
+              "You ran the big dryer all year. It was the only warm room in the building.",
+              "You found a love letter in a pillowcase and folded it back in.",
+            ],
+            0,
+          ),
+        );
       } else if (id.endsWith("gym")) {
         s.fitness = clamp(s.fitness + 12);
         s.mood = clamp(s.mood + 4);
-        note(s, "You trained every day. It used up an hour.");
+        note(
+          s,
+          vary(s, [
+            "You trained every day. It used up an hour.",
+            "You did press-ups until the officer on nights started counting for you.",
+            "You walked the yard until you knew it in steps. It’s two hundred and six.",
+          ]),
+        );
       } else {
         shift(c, { respect: 8, loyalty: 6 });
         behave(s, -12);
@@ -269,13 +294,17 @@ export function prisonBirthday(s: Life): Choice | null {
         "crime:in:refuse": "Refuse",
       },
     };
+  if (left(s) >= 3 && once("door", 0.45)) return wayOut(s);
   const quiet = [
     "A bird nested in the exercise yard. Forty men went quiet for it.",
     "You learned to sleep with the light on.",
     "Someone your age died on the landing below. His cell was full again by Monday.",
     "You started a book with the last page missing and argued about the ending for weeks.",
+    "The heating broke in July. Everyone wore everything they had.",
+    "A new arrival asked how long you’d been in. You had to work it out.",
+    "You won a chess tournament. The prize was a better pillow.",
   ];
-  note(s, quiet[(s.seed + s.age) % quiet.length]);
+  note(s, vary(s, quiet));
   return null;
 }
 
@@ -289,7 +318,16 @@ function release(s: Life): Choice {
   const served = s.age - i.from;
   note(
     s,
-    `You walked out after ${span(served)}. The gate was smaller than you remembered.`,
+    `You walked out after ${span(served)}. ` +
+      vary(
+        s,
+        [
+          "The gate was smaller than you remembered.",
+          "The bus stop had moved. Nobody inside had mentioned it.",
+          "The officer said “see you”, then apologised.",
+        ],
+        0,
+      ),
   );
   const options: Record<string, string> = {};
   const family = living(s).find((id) => s.people[id].trust >= 35);
