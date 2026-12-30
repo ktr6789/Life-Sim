@@ -1,3 +1,5 @@
+import { rememberEx } from "./exes";
+import { settle, terms } from "./divorce";
 import { closeMoney } from "./sharedMoney";
 import type { Life } from "../life";
 import {
@@ -31,7 +33,8 @@ export function married(s: Life) {
 }
 const distance = ["peer:apart1", "peer:apart2", "peer:apart3"];
 
-export function endRelationship(s: Life, text: string) {
+export function endRelationship(s: Life, text: string, agreement?: string) {
+  rememberEx(s, agreement);
   if (currentHousing(s) === "together") {
     s.home = "Studio";
     text += ` You kept the studio. Living alone costs ${money(rentIn(city(s), "studio"))} a month before child expenses.`;
@@ -157,17 +160,22 @@ export function interactRomance(s: Life, command: string): boolean {
     return true;
   }
   if (command === "peer:breakup" || command === "peer:discussSplit") {
+    const agreement = married(s) ? terms(s) : null;
     s.choice = {
       title: married(s) ? "End the marriage?" : "End the relationship?",
       text:
-        `You and ${s.people.peer.name} can stay friends, but you won't be able to date again as a couple. You can meet other people.` +
+        `You and ${s.people.peer.name} can stay friends. You can meet other people.` +
         (currentHousing(s) === "together"
           ? ` You’ll keep the studio at ${money(rentIn(city(s), "studio"))} a month before child expenses.`
-          : ""),
+          : "") +
+        (agreement?.text ?? ""),
       options: {
+        ...agreement?.options,
         [command === "peer:discussSplit" ? "peer:resume" : "peer:cancel"]:
           "Stay together",
-        "peer:end": married(s) ? "Confirm divorce" : "Confirm breakup",
+        ...(agreement && !agreement.agreed
+          ? {}
+          : { "peer:end": agreement ? "Confirm divorce" : "Confirm breakup" }),
       },
     };
     return true;
@@ -175,6 +183,22 @@ export function interactRomance(s: Life, command: string): boolean {
   if (command === "peer:cancel") return true;
   if (command === "peer:resume") {
     s.choice = partnerCheckIn(s);
+    return true;
+  }
+  if (
+    s.dating &&
+    married(s) &&
+    [
+      "peer:court",
+      "peer:divide",
+      "peer:buyout",
+      "peer:sofa",
+      "peer:weekends",
+    ].includes(command)
+  ) {
+    const result = settle(s, command);
+    if (!result) return false;
+    endRelationship(s, result, command);
     return true;
   }
   if (command === "peer:end") {

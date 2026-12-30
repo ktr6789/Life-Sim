@@ -1,3 +1,5 @@
+import { exYear, exBirthday, exAction, type Ex } from "./relationships/exes";
+import { babyAction } from "./relationships/pregnancy";
 import {
   type Composer,
   type Channel,
@@ -198,6 +200,7 @@ import {
 } from "./crime";
 import {
   gamblingPlan,
+  substancePlan,
   habitAction,
   habitActions,
   habitBirthday,
@@ -447,6 +450,7 @@ export type Life = {
   crime?: Crime;
   lovers?: Lovers;
   habits?: Habits;
+  exes?: Ex[];
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -899,6 +903,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (trading) tradeYear(s);
   crimeYear(s);
   loveYear(s);
+  exYear(s);
   habitYear(s);
   mediationReply(s);
   vehicleYear(s);
@@ -922,9 +927,13 @@ function advance(s: Life, housingConfirmed = false) {
   if (s.age === s.end) {
     note(
       s,
-      inside(s)
-        ? "You died in prison at " + s.age + "."
-        : "You died peacefully in " + city(s) + " at " + s.age + ".",
+      s.memories.includes("fatal:drink")
+        ? "You died from alcohol poisoning at " + s.age + "."
+        : s.memories.includes("fatal:drugs")
+          ? "You died from an overdose at " + s.age + "."
+          : inside(s)
+            ? "You died in prison at " + s.age + "."
+            : "You died peacefully in " + city(s) + " at " + s.age + ".",
     );
     return;
   }
@@ -1094,6 +1103,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (!s.choice && !inside(s))
     s.choice =
       loveBirthday(s) ??
+      exBirthday(s) ??
       habitBirthday(s) ??
       laterBirthday(s) ??
       familyRequest(s) ??
@@ -1226,6 +1236,9 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
     if (id.startsWith("crime:")) return crimeAction(s, id) ? s : prev;
+    if (id.startsWith("baby:"))
+      return babyAction(s, id, prev.choice) ? s : prev;
+    if (id.startsWith("ex:")) return exAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
@@ -1664,6 +1677,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "rebuild") {
       s.choice = rebuilding(s);
+      return s;
+    }
+    if (id === "substances") {
+      s.choice = substancePlan(s);
       return s;
     }
     if (id === "night" || id === "gamble" || id === "habit") {

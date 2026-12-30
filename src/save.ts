@@ -22,6 +22,7 @@ import { validChannel } from "./social";
 import { validMusic } from "./music";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
+import { validExes } from "./relationships/exes";
 import { validHabits } from "./habits";
 import { validLovers } from "./relationships/affair";
 import { validWellness } from "./health";
@@ -153,6 +154,7 @@ function valid(s: Life | null): s is Life {
     validWorkload(s) &&
     validRentals(s) &&
     validConnections(s) &&
+    validExes(s) &&
     validVehicle(s) &&
     validSibling(s) &&
     validCareer(s) &&

@@ -272,7 +272,9 @@ export function storyDetails(life: Life) {
       detail:
         child.adoptedAt !== null
           ? `You adopted ${child.name} at age ${child.adoptedAt}${child.solo ? "" : " with " + coParent(life).name}.`
-          : `You welcomed ${child.name} at ${child.born} with ${coParent(life).name}.`,
+          : child.solo
+            ? `You welcomed ${child.name} at ${child.born} on your own.`
+            : `You welcomed ${child.name} at ${child.born} with ${coParent(life).name}.`,
       memories,
     });
   }
