@@ -1,5 +1,14 @@
 import type { Choice, Life } from "./life";
 import { city, clamp } from "./relationships/shared";
+import {
+  nationalWait,
+  nationalOption,
+  nationalStatus,
+  nationalPlan,
+  nationalAction,
+  nationalStory,
+  pendingVote,
+} from "./parliament";
 export type Policy = "pitch" | "library";
 export type Civic = {
   age: number;
@@ -90,7 +99,7 @@ export function civicStories(s: Life) {
   for (const project of ["pitch", "library"] as const)
     if (s.memories.includes("civic:built:" + project))
       lines.push("You secured " + projects[project] + ".");
-  return lines;
+  return [...lines, ...nationalStory(s)];
 }
 const back = { "civic:back": "Back to life" };
 function priority(s: Life): Policy {
@@ -98,6 +107,7 @@ function priority(s: Life): Policy {
 }
 export function civicPlan(s: Life, stage?: Choice["campaign"]): Choice {
   const options: Record<string, string> = {};
+  if (stage === "national" || pendingVote(s)) return nationalPlan(s);
   if (stage === "run" || pendingBudget(s)) {
     const running = stage === "run";
     return {
@@ -142,10 +152,12 @@ export function civicPlan(s: Life, stage?: Choice["campaign"]): Choice {
     city(s) !== "Wellington" || s.memories.includes("city:citizen");
   if (
     citizen &&
+    !nationalWait(s) &&
     wait <= 0 &&
     (s.energy >= 40 || (s.energy >= 20 && s.cash >= 500))
   )
     options["civic:run"] = "Run for council";
+  if (nationalOption(s)) options["civic:national"] = "Run for parliament";
   const deal =
     recognition > 0 &&
     !s.memories.includes("civic:ad") &&
@@ -160,11 +172,14 @@ export function civicPlan(s: Life, stage?: Choice["campaign"]): Choice {
       "Local recognition " +
       recognition +
       "/10. " +
+      nationalStatus(s) +
       (!citizen
         ? "Take dual citizenship in Compare cities to run for council. "
-        : wait > 0
-          ? "Next campaign at " + (c!.age + 4) + ". "
-          : "An independent campaign takes 40 energy or $500 and 20 energy. ") +
+        : nationalWait(s)
+          ? ""
+          : wait > 0
+            ? "Next campaign at " + (c!.age + 4) + ". "
+            : "An independent campaign takes 40 energy or $500 and 20 energy. ") +
       (inOffice(s) && c?.project
         ? "Your council funded " + projects[c.project] + ". "
         : "") +
@@ -185,6 +200,8 @@ export function civicAction(s: Life, id: string, stage?: Choice["campaign"]) {
   if (id === "civic:back") return true;
   const action = id.slice(6);
   const log = (text: string) => s.log.push({ age: s.age, text });
+  if (action === "national" || stage === "national" || pendingVote(s))
+    return nationalAction(s, id, profile(s));
   if (action === "run") s.choice = civicPlan(s, "run");
   else if (action === "ad" || action === "kits") {
     s.energy -= 20;
@@ -207,7 +224,7 @@ export function civicAction(s: Life, id: string, stage?: Choice["campaign"]) {
       log("You voted to fund " + projects[action] + ".");
     } else return false;
   } else if (stage === "pitch" || stage === "library") {
-    if (s.civic && s.age < s.civic.age + 4) return false;
+    if (nationalWait(s) || (s.civic && s.age < s.civic.age + 4)) return false;
     const forum = action === "forum";
     s.energy -= forum ? 20 : 40;
     if (forum) s.cash -= 500;

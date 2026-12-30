@@ -211,6 +211,7 @@ import {
   ownershipCost,
   propertyPlan,
 } from "./property";
+import { parliamentYear, pendingVote, type Parliament } from "./parliament";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
 import { assignmentOffer, finishAssignment } from "./assignments";
@@ -292,7 +293,7 @@ export type Choice = {
   rentalPage?: number;
   degreeTrack?: Degree["track"];
   subject?: Subject;
-  campaign?: "run" | Policy;
+  campaign?: "run" | "national" | Policy;
   message?: string;
   title: string;
   text: string;
@@ -306,6 +307,7 @@ export type Life = {
   rentals?: Rentals;
   portfolio?: Portfolio;
   football?: Football;
+  parliament?: Parliament;
   civic?: Civic;
   books?: Books;
   studio?: Studio;
@@ -778,6 +780,7 @@ function advance(s: Life, housingConfirmed = false) {
   partnerYear(s);
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
+  parliamentYear(s);
   healthYear(s);
   wellbeingYear(s);
   s.used = [];
@@ -961,6 +964,7 @@ export function canSkipYears(s: Life) {
     !needsCare(s) &&
     !caseDue(s) &&
     !s.memories.includes("repair:waiting") &&
+    !pendingVote(s) &&
     !pendingBudget(s) &&
     !s.business &&
     !jobSearch(s) &&
@@ -1755,9 +1759,11 @@ export function actions(s: Life) {
   if (s.age >= 13) options.social = "Social media";
   if (s.age >= 18) options.music = "Music career";
   if (s.age >= 18)
-    options.publicLife = pendingBudget(s)
-      ? "Public life · Council grant"
-      : "Public life";
+    options.publicLife = pendingVote(s)
+      ? "Public life · Parliament vote"
+      : pendingBudget(s)
+        ? "Public life · Council grant"
+        : "Public life";
   if (canSign(s)) options.football = "Play local football";
   if (s.age >= 24) options.relocate = "Compare cities";
   if (s.age >= 24) options.rentals = "Rental properties";

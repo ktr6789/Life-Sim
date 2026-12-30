@@ -1,3 +1,4 @@
+import { enacted } from "./parliament";
 import type { Life, Choice } from "./life";
 import { clamp, money } from "./relationships/shared";
 import { changeCareer, offer } from "./careers";
@@ -76,7 +77,10 @@ export function tuitionYear(s: Life) {
 const mark = (s: Life, track: Field) =>
   track === "planning" ? (s.report?.trade ?? 0) : (s.report?.food ?? 0);
 function fee(s: Life, track: Field) {
-  return programmes[track].fee * (mark(s, track) >= 80 ? 0.5 : 1);
+  return (
+    programmes[track].fee * (mark(s, track) >= 80 ? 0.5 : 1) -
+    (enacted(s, "tuition") ? 600 : 0)
+  );
 }
 function eligible(s: Life, track: Field) {
   return (

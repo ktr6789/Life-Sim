@@ -8,6 +8,7 @@ import {
 } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
 import { children } from "./relationships/parenting";
+import { seated } from "./parliament";
 import { inOffice } from "./publicLife";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
@@ -123,7 +124,11 @@ export function relocation(
           " will need time to settle in (−5 mood). "
         : "") +
       (s.business ? "Tideway will need new local clients. " : "") +
-      (inOffice(s) ? "Moving ends your council term. " : "") +
+      (seated(s)
+        ? "Moving ends your parliamentary term. "
+        : inOffice(s)
+          ? "Moving ends your council term. "
+          : "") +
       reason,
     options,
   };
@@ -155,6 +160,7 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
     return true;
   }
   const { place, home, pay, movingCost } = offer(s, overseas);
+  if (seated(s) && s.parliament) s.parliament.resigned = true;
   if (inOffice(s) && s.civic) s.civic.resigned = true;
   s.cash -= movingCost;
   s.energy -= 20;

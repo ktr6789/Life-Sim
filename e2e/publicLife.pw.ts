@@ -39,3 +39,61 @@ test("resume an independent campaign and keep playing after election night", asy
   await button("Public life").click();
   await expect(dialog).toContainText("Next campaign at 22");
 });
+test("finish a council term and return to a parliamentary vote offline", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  async function click(...names: (string | RegExp)[]) {
+    for (const name of names) await button(name).click();
+  }
+  await click(
+    "Skip to 18",
+    "Choose your path",
+    "Work at the café",
+    "Age +1",
+    "Activities",
+    "Public life",
+    "Run for council",
+    "Pledge library classes",
+    /Hire a hall/,
+    "Back to life",
+    "Activities",
+    /Public life · Council grant/,
+    /Fund classes/,
+    "Age +1",
+    "Decide",
+    "Help look for another place",
+    "Age +1",
+    "Age +1",
+    "Age +1",
+    "Decide",
+    /Move with family/,
+    "Activities",
+    "Public life",
+    "Run for parliament",
+    /Join Common Ground/,
+    "Back to life",
+    "Activities",
+    /Public life · Parliament vote/,
+  );
+  await expect(button(/Pass a .*cut/)).toBeVisible();
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Decide").press("Enter");
+  await expect(button("Close")).toBeFocused();
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await button(/Pass a .*cut/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("annual university fees");
+});

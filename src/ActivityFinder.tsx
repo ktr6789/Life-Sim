@@ -65,7 +65,8 @@ const keywords: Record<string, string> = {
   social: "Dayline followers livestream post creator photo",
   music: "tour band song live royalties recording duo",
   news: "local dispatch hiring economy events shift volunteer regional competition",
-  publicLife: "politics election mayor council sponsor advert",
+  publicLife:
+    "politics election mayor council sponsor advert party parliament pension reform",
   incident: "volunteer justice",
   rebuild: "court mentor",
   mind: "stress counselling support grief",

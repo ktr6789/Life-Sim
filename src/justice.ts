@@ -1,5 +1,6 @@
 import type { Life, Choice } from "./life";
 import { clamp, familyParents, money } from "./relationships/shared";
+import { seated } from "./parliament";
 import { inOffice } from "./publicLife";
 
 const amount = 4800;
@@ -99,7 +100,7 @@ export function casePlan(s: Life, confirm = false): Choice | null {
         text:
           "The court accepted the treasurer’s records and convicted you. The hall received restitution. " +
           (c.appealed ? "The sentence was upheld. " : "") +
-          "Custody ends your job and any council term. Your property and savings stay with you.",
+          "Custody ends your job and any elected term. Your property and savings stay with you.",
         options: { ...options, "case:serve": "Begin the sentence" },
       };
     case "contact":
@@ -197,6 +198,7 @@ export function resolveCase(s: Life, id: string, confirm: boolean) {
       }
       break;
     case "case:serve":
+      if (seated(s) && s.parliament) s.parliament.resigned = true;
       if (inOffice(s) && s.civic) s.civic.resigned = true;
       loseJob(s);
       c.stage = "contact";
