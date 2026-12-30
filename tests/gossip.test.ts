@@ -161,3 +161,34 @@ it("an account loses readers while its writer is on the run", () => {
   expect(year(s).gossip).toMatchObject({ readers: 800 });
   expect(year(s).gossip!.outed).toBeUndefined();
 });
+
+it("a partner takes it better when they already knew", async () => {
+  const seed = seeds(200).find(
+    (n) => year(writer({ heat: 5 }, n)).gossip!.outed !== undefined,
+  )!;
+  const s = writer({ heat: 4 }, seed);
+  s.dating = true;
+  s.people.peer = { ...s.people.peer, trust: 50, closeness: 50 };
+  const { name } = s.people.peer;
+  const told = post(s, "tell");
+  expect(told.gossip).toMatchObject({ told: name, heat: 5 });
+  expect(menu(told).options["anon:tell"]).toBeUndefined();
+  await expect(restore(told)).resolves.toBeTruthy();
+  expect(year(told).people.peer.closeness).toBeGreaterThan(50);
+  const secret = structuredClone(s);
+  secret.gossip!.heat = 5;
+  const after = year(secret);
+  expect(after.people.peer).toMatchObject({ trust: 35, closeness: 40 });
+  expect(text(after)).toContain(name);
+  expect(menu({ ...s, dating: false }).options["anon:tell"]).toBeUndefined();
+});
+
+it("being named for a false rumour follows you to work", () => {
+  const seed = seeds(200).find(
+    (n) => year(writer({ heat: 5 }, n)).gossip!.outed !== undefined,
+  )!;
+  const named = (harm: number) =>
+    year({ ...writer({ heat: 5, harm }, seed), skill: 50 });
+  expect(named(1).skill).toBe(45);
+  expect(named(0).skill).toBe(50);
+});

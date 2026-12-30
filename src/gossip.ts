@@ -1,7 +1,8 @@
 import { away } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
-import { clamp, money } from "./relationships/shared";
+import { clamp, known, money } from "./relationships/shared";
+import { canSchedule } from "./workload";
 
 export type Gossip = {
   since: number;
@@ -19,6 +20,8 @@ export type Gossip = {
   outed?: number;
   named?: true;
   ended?: { age: number; why: "deleted" | "sold" };
+  // The partner who knows it’s you.
+  told?: string;
 };
 const fromAge = 18,
   maxReaders = 60000,
@@ -52,6 +55,8 @@ export function validGossip(s: Life) {
       (!!g.friend &&
         year(g.friend.age) &&
         typeof g.friend.honest === "boolean")) &&
+    (g.told === undefined ||
+      (typeof g.told === "string" && !!g.told && g.told.length <= 80)) &&
     (g.outed === undefined || year(g.outed)) &&
     (g.named === undefined || (g.named === true && g.outed !== undefined)) &&
     (g.ended === undefined ||
@@ -65,6 +70,9 @@ const exposed = (g: Gossip) => g.outed !== undefined && !g.named;
 const income = (g: Gossip) => Math.round(g.readers / 200) * 10;
 const price = (g: Gossip) => Math.round(g.readers / 50) * 10;
 const chanceOut = (g: Gossip) => (g.outed === undefined ? g.heat * risk : 0);
+
+const partner = (s: Life) =>
+  s.dating && known(s, "peer") ? s.people.peer : undefined;
 
 export function gossipPlan(s: Life): Choice {
   const g = s.gossip;
@@ -111,6 +119,14 @@ export function gossipPlan(s: Life): Choice {
     options["anon:friend:yes"] = `Tell ${friend} the truth`;
     options["anon:friend:no"] = "Laugh and say no";
   }
+  const love = partner(s);
+  if (love && !g.named && g.told !== love.name) {
+    text.push(
+      `${love.name} doesn’t know, and has started quoting your posts to you in bed.`,
+    );
+    options["anon:tell"] =
+      `Tell ${love.name} it’s you · one more person who could let it slip`;
+  }
   if (g.acted === s.age) text.push("You have said enough for one year.");
   else {
     if (s.energy >= energy.kind)
@@ -151,6 +167,16 @@ export function postGossip(s: Life, id: string) {
     return true;
   }
   const g = s.gossip!;
+  if (action === "tell") {
+    const love = partner(s)!;
+    g.told = love.name;
+    love.trust = clamp(love.trust + 5);
+    warm(g, 1);
+    note(
+      `You told ${love.name} about the account. There was a long silence, and then a request to be left out of it.`,
+    );
+    return true;
+  }
   if (action === "crane") {
     const took = key === "take";
     g.crane = { age: s.age, took };
@@ -270,6 +296,24 @@ export function gossipYear(s: Life) {
   if (luck(s, 77) >= chanceOut(g)) return;
   g.outed = s.age;
   mood(-8);
+  // Employers read it too.
+  if (g.harm && canSchedule(s)) {
+    s.skill = clamp(s.skill - 5);
+    note(
+      "Work moved your desk next to the printer. Nobody finishes a sentence near you.",
+    );
+  }
+  const love = partner(s);
+  if (love) {
+    const knew = g.told === love.name;
+    love.closeness = clamp(love.closeness + (knew ? 4 : -10));
+    if (!knew) love.trust = clamp(love.trust - 15);
+    note(
+      knew
+        ? `${love.name} walked into the bakery with you and stared at everyone until you were served.`
+        : `${love.name} found out from the photo, read all of it in one night and asked what else there was.`,
+    );
+  }
   const friend = s.people.friend;
   const lied = g.friend && !g.friend.honest;
   if (lied) {
