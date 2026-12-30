@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { inside } from "../crime/state";
+import { away } from "../crime/state";
 import { roll, yearRoll } from "../storyMix";
 import { childInfo } from "./parenting";
 import { coParent } from "./connections";
@@ -13,7 +13,7 @@ function room(s: Life) {
     s.age >= 19 &&
     s.age < 46 &&
     s.age + 1 < s.end &&
-    !inside(s) &&
+    !away(s) &&
     !s.memories.some((k) => k.startsWith("adopt:since:")) &&
     (!first || (first.age >= 2 && !childInfo(s, "second")))
   );

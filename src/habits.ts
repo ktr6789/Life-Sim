@@ -1,6 +1,7 @@
 import {
   begin as beginCrime,
   cast,
+  away,
   inside,
   remember,
   shift,
@@ -345,7 +346,9 @@ export function habitYear(s: Life) {
   for (const kind of kinds) {
     const x = h[kind];
     if (!x) continue;
-    if (inside(s)) x.urge = clamp(x.urge - 10);
+    // Savings are frozen on the run, so there’s nothing to bet with.
+    if (inside(s) || (kind === "gambling" && away(s)))
+      x.urge = clamp(x.urge - 10);
     else if (x.hooked && !x.help) relapse(s, kind, x);
     else x.urge = clamp(x.urge - (x.help === "clinic" ? 22 : x.help ? 13 : 6));
     if (s.age === s.end) return;
