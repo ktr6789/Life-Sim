@@ -184,15 +184,13 @@ it("requires opt-in and mutual agreement, and hides past entries when off", () =
 it("reaches retirement and death without blocking on previous decisions", () => {
   for (let seed = 0; seed < 50; seed++) {
     let s = start(seed, "Jay");
-    for (let n = 0; n < 120 && s.age < s.end; n++)
-      s = act(
-        s,
-        s.choice
-          ? Object.keys(s.choice.options)[
-              seed % Object.keys(s.choice.options).length
-            ]
-          : "age",
+    for (let n = 0; n < 200 && s.age < s.end; n++) {
+      // These two return to the same year on purpose, so neither can be the only answer.
+      const options = Object.keys(s.choice?.options ?? {}).filter(
+        (id) => id !== "reviewBudget" && id !== "drift:budget",
       );
+      s = act(s, s.choice ? options[seed % options.length] : "age");
+    }
     expect(s.age).toBe(s.end);
     expect(s.job).toBe("Retired");
   }

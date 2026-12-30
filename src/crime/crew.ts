@@ -4,16 +4,19 @@ import { endRelationship } from "../relationships/romance";
 import { clamp, money } from "../relationships/shared";
 import { leftOut } from "../storyMix";
 import { arrest } from "./law";
+import { kinOptions } from "./family";
 import {
   arises,
   begin,
   cast,
   chance,
+  funds,
   goStraight,
   note,
   rackets,
   remember,
   shift,
+  spend as pay,
   type Racket,
 } from "./state";
 
@@ -24,19 +27,10 @@ const bonus = 15000;
 const bribe = 30000;
 const amends = 5000;
 
-// Clean money first, then the hidden kind. Crew business doesn't ask for receipts.
-const funds = (s: Life) => Math.max(0, s.cash) + s.crime!.stash;
-function pay(s: Life, amount: number) {
-  const c = s.crime!;
-  const hidden = Math.min(c.stash, amount);
-  c.stash -= hidden;
-  s.cash -= amount - hidden;
-}
-
 export function crewOptions(s: Life) {
   const c = s.crime;
   const options: Record<string, string> = {};
-  if (!c || s.age < 18) return options;
+  if (!c || s.age < 18 || c.run) return options;
   if (c.stash > 0) options["crime:money"] = "Deal with the hidden money";
   if (c.rank === 3) {
     for (const [id, r] of Object.entries(rackets))
@@ -48,6 +42,7 @@ export function crewOptions(s: Life) {
     if (funds(s) >= bribe && c.heat >= 20 && !s.used.includes("crime:bribe"))
       options["crime:bribe"] = `Pay off a police sergeant · ${money(bribe)}`;
   }
+  Object.assign(options, kinOptions(s));
   if (c.left === undefined) options["crime:leave"] = "Get out of this life";
   else if (c.record.length && s.cash >= amends && !c.seen.includes("amends"))
     options["crime:amends"] = `Try to make amends · ${money(amends)}`;
@@ -599,7 +594,7 @@ export function crewAction(s: Life, id: string): boolean {
   const c = s.crime;
   const [, verb, arg = ""] = id.split(":");
   if (verb === "ev") return event(s, arg);
-  if (!c || c.inside) return false;
+  if (!c || c.inside || c.run) return false;
   if (verb === "wash") return wash(s, arg);
   if (verb === "quit") {
     if (!Object.hasOwn(leavePlan(s)?.options ?? {}, id)) return false;
@@ -667,7 +662,7 @@ export function crimeYear(s: Life) {
   const c = s.crime;
   if (!c) return;
   if (c.rackets.length) {
-    const absent = !!c.inside;
+    const absent = !!c.inside || !!c.run;
     const income = c.rackets.reduce((sum, r) => sum + rackets[r].income, 0);
     const take = Math.round(income * (absent ? 0.4 : 0.8 + c.loyalty / 250));
     c.stash += take;

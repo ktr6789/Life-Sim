@@ -112,7 +112,9 @@ export function createPeople(seed: number): People {
 
 export function known(s: Life, id: Contact) {
   if (id === "friend") return s.age >= 5;
-  if (id === "peer") return s.age >= 19;
+  // A partner who died stays in the story and out of your contacts.
+  if (id === "peer")
+    return s.age >= 19 && !s.memories.some((k) => k.startsWith("peer:lost:"));
   return familyParents(s).includes(id);
 }
 export const money = (n: number) => "$" + n.toLocaleString("en-AU");

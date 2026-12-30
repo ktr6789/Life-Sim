@@ -1,9 +1,10 @@
-import { inside } from "../crime/state";
+import { away } from "../crime/state";
 import type { Choice, Life } from "../life";
 import { nation, seated } from "../parliament";
 import { profile } from "../publicLife";
 import { city, clamp, money } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
+import { vary } from "../wording";
 import { contest, contestPlan, runCampaign, watchElection } from "./elections";
 import { answerPolitics } from "./events";
 import { laws, lawPlan, lawYear, openLaws, passLaw, repeal } from "./laws";
@@ -52,7 +53,7 @@ const citizen = (s: Life) =>
   city(s) !== "Wellington" || s.memories.includes("city:citizen");
 
 export const canEnter = (s: Life) =>
-  s.age >= 18 && s.age < s.end && !!s.track && !inside(s);
+  s.age >= 18 && s.age < s.end && !!s.track && !away(s);
 export const politicsLabel = (s: Life) => {
   const title = officeTitle(s);
   return title ? "Politics · " + title : "Politics";
@@ -286,7 +287,13 @@ export function politicsAction(s: Life, id: string): boolean {
           s,
           p.party === "none"
             ? "You put your name down for the next election. The form asks for your party. You wrote “no thanks”."
-            : `The panel asked you eleven questions and nodded at nine. You’re the candidate for ${city(s)}.`,
+            : p.results.length
+              ? vary(s, [
+                  `The panel asked if you were sure. You’re the candidate for ${city(s)} again.`,
+                  `Nobody else put their name down. You’re the candidate for ${city(s)}. They’ve still got the posters.`,
+                  `You’re the candidate for ${city(s)} once more. The branch has started calling it your seat, kindly.`,
+                ])
+              : `The panel asked you eleven questions and nodded at nine. You’re the candidate for ${city(s)}.`,
         );
       return true;
     case "withdraw":
@@ -412,7 +419,10 @@ function work(s: Life, id: string): boolean {
   s.used.push("pol:" + id);
   if (id !== "donate" && id !== "leak") s.energy -= effort;
   const line = (key: string) =>
-    lines[key][(s.seed + s.age) % lines[key].length].replace("RIVAL", rival);
+    vary(
+      s,
+      lines[key].map((text) => text.replace("RIVAL", rival)),
+    );
   switch (id) {
     case "march":
       gain(p, "voice", 8);
@@ -479,7 +489,7 @@ function work(s: Life, id: string): boolean {
 export function politicsYear(s: Life) {
   const p = s.politics;
   if (!p || s.age >= s.end) return;
-  if (inside(s)) delete p.candidate;
+  if (away(s)) delete p.candidate;
   lawYear(s);
   const swing = (tag: string, by: number) =>
     (yearRoll(s, "pol:" + tag) * 2 - 1) * by;
@@ -509,7 +519,7 @@ export function politicsYear(s: Life) {
   }
   if (primeMinister(s)) p.years++;
   if (s.age >= p.next && !p.role && !p.candidate) {
-    if (p.left === undefined && p.party !== "none" && !inside(s))
+    if (p.left === undefined && p.party !== "none" && !away(s))
       watchElection(s);
     else {
       p.next = s.age + 3;

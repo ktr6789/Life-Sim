@@ -78,6 +78,13 @@ The first batch under D138 builds a whole path.
 - **Affairs and addiction.** **A night out** covers affairs, discovery, open relationships and leaving for someone else. Partners cheat or leave for their own reasons. **Gambling** and compulsive sex can take hold, and gambling debt leads to the crime boss. [Affairs](src/relationships/affair.ts) · [Habits](src/habits.ts) · [Tests](tests/messy.test.ts)
 - **Politics.** **Activities → Politics** runs from a branch meeting to prime minister, with parties, elections, laws, scandals from the player’s real history, emergency powers and life after office. A devoted lifelong politician becomes prime minister in roughly half of lives. The older council and independent parliament routes still work, and joining a party keeps a seat already won. [Politics](src/politics/index.ts) · [Tests](tests/politics.test.ts)
 - **Messy families.** Flings, affairs and relationships can lead to a pregnancy, with doubt about the father. Divorce splits money, home and childcare. Exes come back, marry your friend or sleep on your sofa. Drink and drugs join gambling as habits. [Pregnancy](src/relationships/pregnancy.ts) · [Divorce](src/relationships/divorce.ts) · [Exes](src/relationships/exes.ts) · [Tests](tests/familyTies.test.ts)
+- **Crime, part two.** Anyone can be a victim or witness, tracked in `s.shadow` so it never makes them an offender. Players can escape and live on the run, commit crimes at work or blow the whistle, and bring adult children into the crew or leave it to an heir. `away(s)` means in prison or on the run. [Victims](src/crime/victim.ts) · [On the run](src/crime/run.ts) · [Office](src/crime/office.ts) · [Family](src/crime/family.ts) · [Tests](tests/crimeTwo.test.ts)
+- **Business empire.** **Work → Business empire** starts, buys or spins off a firm, then hires, borrows, takes investors, buys rivals and lists. Most firms fail. About 8% of devoted owners reach $10 million. Tideway is unchanged. [Empire](src/empire/index.ts) · [Tests](tests/empire.test.ts) · [Balance script](scripts/empire-balance.ts)
+- **A life at home.** At 18, or from **Work → Stay at home instead**, players can run a house as a full life, with money terms, skills, neighbours, sidelines, benefits, a later return to work and events that differ between lives. Winning office ends a spell at home. [Home life](src/homeLife/index.ts) · [Tests](tests/homeLife.test.ts)
+- **Dropping out.** From 24, **Activities → Dropping out** offers life without a home, on the road, in a commune or on a bush block. Regular rent and work stop, debts carry on, and each path has its own way back. A firm must be sold or closed first. [Dropping out](src/dropout/index.ts) · [Tests](tests/dropout.test.ts)
+- **Life in uniform.** **Work → Join a uniformed service** covers police, army, fire and ambulance, with training, six ranks, postings with stated risks, special units, corruption, command decisions, injury, death on duty and life afterwards. Dropping out, keeping house, winning office or running ends the service. [Service](src/service/index.ts) · [Tests](tests/service.test.ts)
+- **Born into it.** About 3% of random lives start in old money, royalty, debt or a famous family, and players can pick one when they start a life. Choices run from childhood to the will. A second part with more scenes and larger sums is being built. [Birthright](src/birthright/index.ts) · [Tests](tests/birthright.test.ts)
+- **Pacing.** `vary` in [wording](src/wording.ts) picks the line a life has gone longest without, and `lately` checks the recent journal. Use both for anything that repeats. `packed` holds back open invitations in years already full of office, uniform, crime or a firm. [Tests](tests/oneLife.test.ts)
 - **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
 
@@ -87,7 +94,7 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. More crime from the [roadmap](ROADMAP.md#first-m5-system), such as escapes and corruption.
+1. Whatever is still missing from [the design](docs/design/play.md). Life after 60, more of Born into it and a rebalanced economy are being built now. In 12 lives of each kind, an ordinary worker ended with a median of $3.4 million, which is far too easy.
 
 ## Where to look
 

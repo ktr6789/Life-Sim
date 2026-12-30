@@ -1,4 +1,5 @@
 import { rivalStory } from "./business";
+import { empireStory } from "./empire/state";
 import { partnerStories } from "./cofounder";
 import { productStories } from "./product";
 import { careerPath, money, type Life } from "./life";
@@ -47,16 +48,21 @@ import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
+import { birthStories } from "./birthright/state";
+import { dropoutStories, home as homeLabel } from "./dropout/state";
 import { habitStories } from "./habits";
 import { politicsStories } from "./politics";
+import { homeStories } from "./homeLife";
+import { serviceStories } from "./service";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
   const work = [
+    ...homeStories(life),
     careerPath(life).join(" → "),
-    life.home +
+    homeLabel(life) +
       " · " +
       (life.cash < 0
         ? money(-life.cash) + " owed"
@@ -109,7 +115,9 @@ export function storyDetails(life: Life) {
     );
   work.push(...recoveryStory(life));
   if (record) work.push(record);
+  work.push(...serviceStories(life));
   work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
+  work.push(...dropoutStories(life), ...birthStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
   const films = filmStory(life);
@@ -166,6 +174,7 @@ export function storyDetails(life: Life) {
   work.push(...assignmentStories(life), ...specialityStories(life));
   work.push(...apprenticeStories(life));
   work.push(...oldProgramStories(life));
+  work.push(...empireStory(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +
@@ -228,7 +237,9 @@ export function storyDetails(life: Life) {
         id,
         title: parent ? role + " · " + name : name,
         detail: parent
-          ? "You lost " + role + " at " + life.people[id].lostAt + "."
+          ? life.age >= life.end && life.people[id].lostAt > life.age
+            ? role + " outlived you."
+            : "You lost " + role + " at " + life.people[id].lostAt + "."
           : id === "friend"
             ? "You met during your school years."
             : introductionStory(life.connections?.active ?? "original"),

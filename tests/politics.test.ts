@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { act, actions, monthlyBalance, start, type Life } from "../src/life";
+import { chargeSheet } from "../src/crime/law";
 import { begin as beginCrime } from "../src/crime/state";
 import { electionPlan } from "../src/politics/elections";
 import { scandalPlan, skeletons } from "../src/politics/scandal";
@@ -177,6 +178,22 @@ describe("office", () => {
     expect(jailed.politics!.role).toBe(0);
     expect(jailed.politics!.since).toBeUndefined();
   });
+});
+
+it("ends a career in office when you run from a hearing", () => {
+  const s = prime();
+  s.cash = 200000;
+  Object.assign(beginCrime(s), { case: { kind: "corruption", evidence: 90 } });
+  s.choice = chargeSheet(s);
+  const gone = pick(
+    s,
+    "crime:run:bail",
+    "crime:run:to:coast",
+    "crime:run:as:1",
+  );
+  expect(gone.crime!.run).toBeTruthy();
+  expect(gone.politics!.role).toBe(0);
+  expect(income(gone)).toBe(gone.pay);
 });
 
 describe("scandals", () => {
