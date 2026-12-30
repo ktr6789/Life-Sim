@@ -84,6 +84,10 @@ Open **Assets → Transport** from age 18. A licence costs $400 and 20 energy. B
 
 From 18, open **Work → Business empire** to start a company or buy two failing hardware shops. After two years managing Tideway, you can launch a separate franchise. Make one major decision a year. Check the loss estimate before borrowing or expanding. Hire a team, buy rivals and take a profitable chain public from twelve sites. Investors can vote you out. Sell your stake, offer it to an adult child or spend the proceeds on a yacht.
 
+**How you live.** From 18, **Assets → How you live** sets what you spend on food, clothes and fun, from scraping by to extravagant. Leave it alone and it follows your income. Choose a level and it stays until you change it. Each level changes your mood, health and friendships, and which awkward dinners you get invited to. Rent and bills are separate.
+
+Lives started since this update pay tax, and rents and wages are lower. A life already under way keeps its old pay and costs. Promotions take years in the role. **Work** shows how long people usually wait and your chance if you ask now. If you run out of money, open **How you live → What I owe** for a repayment plan. Bankruptcy is there for large debts. Banks remember it for five years.
+
 From 18, use **Assets → Investments** to buy the Harbour Fund or shares in the company tied to your career. A branch closure can hit your job and your shares together. Prices change monthly and trades use the current quote. Automatic purchases put up to $1,200 of each year’s new surplus into whole fund units. Stop them at any time. Sell a holding to turn it back into savings. Net worth also counts home equity, business cash, unpaid invoices and money owed by a friend.
 
 From 24 through 63, choose **Work → Change careers**. Enrol and complete a placement in different years, each costing 20 energy and $1,200. Volunteering at the 5K or completing a public ambition halves tuition. You keep your job until accepting the offer. Offers expire at retirement. You can switch to education, software, electrical work, café work, radio, boatbuilding or marine biology. Employer shares stay with the original company until sold.
@@ -122,7 +126,7 @@ From age 19 while single, open **People → Meet someone new**. Browse four prof
 
 After a year together, choose **People → Partner → Talk about marriage**. Your partner may want more time. A proposal costs 20 energy. Once engaged, plan a free ceremony by the water or a $1,500 party in a community hall. Each ceremony takes another 20 energy and can wait. Couples in older saves with no recorded dating anniversary can make plans from age 20.
 
-From 23, a close partner can share a studio with you for $1,650 a month if you have been together a year and have no outstanding promise to reconnect. Marriage and living together are separate choices. If either of you ends the relationship while sharing a studio, you keep it at $3,000 a month before child expenses. Check **Assets** for other homes.
+From 23, a close partner can share a studio with you for $1,000 a month if you have been together a year and have no outstanding promise to reconnect. Marriage and living together are separate choices. If either of you ends the relationship while sharing a studio, you keep it at $1,800 a month before child expenses. Check **Assets** for other homes.
 
 After a year together, share a studio, get engaged or marry to unlock **People → your partner → Talk about money**. Once per couple, keep money separate and swap homemade surprises for 4 trust, or put $120 each in an ibis jar for two portraits and 8 closeness. Your partner may prefer separate money. Change or stop for free until next birthday. Each person gets their own share back if the jar closes early. Bills stay the same. **Skip quiet years** stops for the result.
 

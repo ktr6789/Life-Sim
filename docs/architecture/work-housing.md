@@ -2,6 +2,7 @@
 
 | Context Graph topic | Entry points | Responsibility |
 | --- | --- | --- |
+| @careers | [lifestyle](../../src/lifestyle/index.ts) | The optional living record marks a life on the newer economy and is set by mixStories. Lives without it keep old pay, rent and promotion rules. wages.ts holds tax and rents, career.ts the years between promotions, state.ts the spending levels and scenes.ts the uninvited moments. styleNow follows income until the player picks a level. |
 | @careers | [news.ts](../../src/news.ts) | The seed, age and city determine a shared hiring outlook and the event fee. A single annual flag prevents double shifts across moves. Personal headlines read public results. |
 | @careers | [team.ts](../../src/team.ts) | Career-specific memories track shared credit, conflict and mentoring. The current mentor changes reviewTarget for guidance and outcomes. The latest mentor can supply a reference across employers. |
 | @careers | [speciality.ts](../../src/speciality.ts) | At rank 2 or higher, employed technology and trade workers can choose one speciality. Optional records use the career’s index in pastJobs, with its length identifying the current career. Promotion and rehire preserve that index. A switch archives the old choice for Life story. validSpecialities checks career order, rank, track and completion. Each job spends energy once for capped skills and mood. |

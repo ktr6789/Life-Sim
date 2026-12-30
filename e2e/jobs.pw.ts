@@ -7,7 +7,7 @@ test("resume a radio interview offline and sign for a shorter week", async ({
   const { click, button } = await at24(page, context);
   const dialog = page.getByRole("dialog");
   await click("Work", "Take a course");
-  await expect(page.getByRole("main")).toContainText("short course");
+  await expect(page.getByRole("main")).toContainText("six Tuesday nights");
   await click(
     "Work",
     "Local job board",
@@ -28,7 +28,7 @@ test("resume a radio interview offline and sign for a shorter week", async ({
   await expect(button(/Arun Das 24 .*Radio assistant/)).toBeVisible();
   await page.reload();
   await click("Work");
-  await expect(dialog).toContainText("$2,700 per month");
+  await expect(dialog).toContainText("$2,185 per month");
   await expect(button("Local job board")).toHaveCount(0);
 });
 test("share credit and ask for a workplace reference offline", async ({

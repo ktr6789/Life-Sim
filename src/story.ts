@@ -1,3 +1,4 @@
+import { lifestyleStories } from "./lifestyle";
 import { rivalStory } from "./business";
 import { empireStory } from "./empire/state";
 import { partnerStories } from "./cofounder";
@@ -156,6 +157,7 @@ export function storyDetails(life: Life) {
     );
   if (life.memories.includes("unit:sold"))
     work.push("You sold your Wattle Street flat and returned to renting.");
+  work.push(...lifestyleStories(life));
   if (life.memories.includes("housing:temporary"))
     work.push(
       "You stayed in temporary accommodation while you got back on your feet.",

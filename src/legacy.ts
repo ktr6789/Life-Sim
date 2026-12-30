@@ -3,6 +3,7 @@ import type { Life, start } from "./life";
 import { inheritCrime } from "./crime";
 import { careers } from "./careers";
 import { beneficiaryId } from "./laterLife";
+import { homePension } from "./homeLife";
 import { coParent } from "./relationships/connections";
 import { changeHome } from "./neighbours";
 import { inheritName } from "./politics";
@@ -80,7 +81,7 @@ export function continueChild(parent: Life, create: typeof start): Life {
   s.rank = Math.min(2, Math.floor((child.age - 18) / 10));
   const [role, pay] = careers[s.track][s.rank];
   s.job = s.age >= retirementAge ? "Retired" : role;
-  s.pay = s.age >= retirementAge ? 3100 : localPay(s, pay);
+  s.pay = s.age >= retirementAge ? homePension(s) : localPay(s, pay);
   s.skill = Math.min(
     90,
     10 + s.rank * 20 + 3 * (child.stories + child.projects),

@@ -162,22 +162,22 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   expect(await housing.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
-  const share = button("Move in with Maya · $1,900/mo");
-  await expect(share).toHaveAccessibleDescription("$3,300 left each month");
-  await expect(button("Rent a studio · $3,000/mo")).toHaveAccessibleDescription(
-    "$2,200 left each month",
+  const share = button("Move in with Maya · $1,000/mo");
+  await expect(share).toHaveAccessibleDescription("$1,280 left each month");
+  await expect(button("Rent a studio · $1,800/mo")).toHaveAccessibleDescription(
+    "$480 left each month",
   );
   await expect(
-    button("Move with family · $950/mo"),
-  ).toHaveAccessibleDescription("$4,250 left each month");
+    button("Move with family · $600/mo"),
+  ).toHaveAccessibleDescription("$1,680 left each month");
   await share.press("Enter");
   await expect(page.getByRole("main")).toContainText("settled into");
   await largeText.evaluate((el) => el.remove());
   await button("Assets").click();
   await expect(page.getByRole("dialog")).toContainText(
-    "$3,300 left each month",
+    "$1,280 left each month",
   );
-  await expect(page.getByRole("dialog")).toContainText("$39,600");
+  await expect(page.getByRole("dialog")).toContainText("$15,360");
   await button("Close").click();
   await button("People").press("Enter");
   await page
@@ -197,11 +197,9 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(share).toHaveCount(0);
   await page.reload();
   await button("Decide").press("Enter");
-  await choose("Rent a studio · $3,000/mo", /Monthly living costs are \$3,000/);
+  await choose("Rent a studio · $1,800/mo", /Monthly living costs are \$3,500/);
   await button("Assets").click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "$2,200 left each month",
-  );
+  await expect(page.getByRole("dialog")).toContainText("$480 left each month");
   await expect(button("Compare homes")).toHaveCount(0);
   await button("Close").click();
   await button("People").click();
@@ -332,7 +330,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await choose("Mentor a newcomer", /apprentice named Kit/);
   await button("Work").click();
   await expect(button("Return to work")).toHaveCount(0);
-  await expect(page.getByRole("dialog")).toContainText("$3,100 per month");
+  await expect(page.getByRole("dialog")).toContainText("$2,740 per month");
   await button("Close").click();
   await button("Activities").click();
   await button("Plan a group dinner").click();
