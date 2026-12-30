@@ -1,4 +1,4 @@
-import { inside } from "./crime";
+import { away, inside } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
@@ -420,9 +420,9 @@ export function actingYear(s: Life) {
     }
   }
   if (a.left !== undefined) return;
-  if (a.series && inside(s)) {
+  if (a.series && away(s)) {
     note(
-      `${kinds[a.series.kind].series} gave your part to someone else while you were in prison. Your character came back from the shops taller.`,
+      `${kinds[a.series.kind].series} gave your part to someone else while you were ${inside(s) ? "in prison" : "on the run"}. Your character came back from the shops taller.`,
     );
     delete a.series;
   }

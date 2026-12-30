@@ -259,3 +259,12 @@ it("resumes an audition and rejects impossible careers", async () => {
       JSON.stringify(change),
     ).rejects.toThrow();
 });
+
+it("a series replaces an actor who goes on the run", () => {
+  const s = actor(inSeries);
+  s.crime = { run: {} } as Life["crime"];
+  actingYear(s);
+  expect(s.acting!.series).toBeUndefined();
+  expect(s.cash).toBe(5000);
+  expect(s.log.at(-1)!.text).toContain("while you were on the run");
+});
