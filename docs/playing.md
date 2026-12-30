@@ -162,6 +162,8 @@ If your child is at least 18, choose **Continue as** at the end of **Life story*
 
 Between 34 and 43, a grown sibling with a bond of 40 or more may write about a big plan. It has an even chance of working. Lend $3,000, spend 40 energy helping or ask a hard question to raise that to two in three. Two years later you hear how it went. If a loan goes bad, forgive it or take $1,000 a year for three years. Find the letter in **People → Inbox**.
 
+From your thirties, a partner of more than a year may be offered a dream job four hours away. Spend $1,500 on fares to back two years apart, spend 40 energy running the home while they commute, or ask them to turn it down. With trust below 50 they go anyway. Find the message in **People → Inbox**. Two years later you see how it left things. A breakup ends the story.
+
 A number on **People** shows how many messages await a reply. Open **Inbox** there to see offers linked to your first pay, unemployment, raising a young child or retirement. Reply later to leave one available while its circumstances last. Decline to close it. Unread invitations do not interrupt a skip. Making a promise stops the next skip at its deadline.
 
 Your school friend marries in their thirties. With at least 35 trust, an invitation arrives in the inbox when you’re between 31 and 34 and stays open for six years. Give a speech for 20 energy, take a $200 gift or decline freely. Going can lead to becoming a godparent two years later.

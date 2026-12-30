@@ -19,7 +19,7 @@
 
 **First relationship pass.** Parents, a school friend and a potential partner have individual menus and trust and closeness scores. From six to seventeen, family resources cover pocket money, extra lessons and graduation deposits. A free library circle gives the same academic benefit for more energy. Early play builds family bonds and carries into the first playground meeting. Childhood includes family permission, pocket money, advice, secrets and apologies. At 38 a parent asks for help recording family stories. A promise brings a deadline at 40 and can change trust and later memories. Partners can raise two children and agree on care separately after separation. Either adult child can continue with their sibling in People. Grown children can have a baby. Grandparents visit, help with childcare and pass on family traditions. Adults can help ageing parents, share errands with a sibling, and keep or donate an inheritance. Child expenses affect housing choices. The game is available on GitHub Pages.
 
-People includes a small inbox for unsolicited offers and favours. Couples can share a studio, marry and divorce. Single adults can filter four additional profiles, exchange messages and start a new relationship while keeping previous contacts and care arrangements.
+People includes a small inbox for unsolicited offers and favours. Couples can share a studio, marry and divorce. A partner can be offered a job far away and decide for themselves if trust is low. Single adults can filter four additional profiles, exchange messages and start a new relationship while keeping previous contacts and care arrangements.
 
 **Remaining work includes** more varied stories and relationship alternatives. The list below describes the whole target.
 
