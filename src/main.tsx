@@ -381,6 +381,8 @@ function App() {
             id === "mind" ||
             id === "health" ||
             id === "transport" ||
+            id === "jobs" ||
+            id.startsWith("hire:") ||
             id === "retrain" ||
             id === "hours" ||
             id === "university" ||
@@ -1085,6 +1087,7 @@ function App() {
                   "apply",
                   "assignment",
                   "practice",
+                  "jobs",
                   "retrain",
                   "hours",
                   "university",

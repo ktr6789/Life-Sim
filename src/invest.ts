@@ -5,7 +5,7 @@ export const closureAge = 44;
 export function branchClosure(seed: number, age: number) {
   return age === closureAge && seed % 4 === 1;
 }
-const employers: Record<string, string> = {
+export const employers: Record<string, string> = {
   nursing: "Evergreen Health",
   planning: "Linden Planning",
   food: "Sunroom Cafés",

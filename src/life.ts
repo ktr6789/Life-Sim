@@ -33,7 +33,6 @@ import {
 import {
   classAction,
   classPlan,
-  classReference,
   comparingSchools,
   schoolPlan,
   schoolProject,
@@ -81,7 +80,6 @@ import {
   siblingActions,
   siblingPlan,
   siblingTime,
-  closeSibling,
   type Sibling,
   type SiblingKind,
 } from "./relationships/siblings";
@@ -221,6 +219,13 @@ import {
   supportAction,
   wellbeingYear,
 } from "./wellbeing";
+import {
+  type Application,
+  listings,
+  canBrowse,
+  applyForRole,
+  reference,
+} from "./jobs";
 import { type Challenge, checkRun } from "./challenges";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
 import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
@@ -274,6 +279,7 @@ import {
 } from "./relationships/friendship";
 
 export type Choice = {
+  application?: Application;
   hobby?: Interest;
   holiday?: Holiday;
   composer?: Composer;
@@ -440,14 +446,7 @@ const reviewTarget = (s: Life) => (s.rank + 1) * 20;
 export function jobSearch(s: Life) {
   if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
   const [title, pay] = careers[s.track][s.rank];
-  const referrer =
-    s.incident?.releaseAge &&
-    !s.memories.includes("hall:rehired") &&
-    s.memories.includes("repair:placement")
-      ? "The workshop supervisor"
-      : s.people.friend.trust >= 45
-        ? s.people.friend.name
-        : (closeSibling(s) ?? classReference(s));
+  const referrer = reference(s);
   const referral = !!referrer;
   const release = s.incident?.releaseAge;
   const lostAt =
@@ -1045,6 +1044,8 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
       return attend(s, id, prev.choice.degreeTrack, appoint) ? s : prev;
+    if (id.startsWith("hire:"))
+      return applyForRole(s, id, prev.choice.application, appoint) ? s : prev;
     if (id.startsWith("mind:")) return supportAction(s, id) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
@@ -1426,6 +1427,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = rentPlan(s);
       return s;
     }
+    if (id === "jobs") {
+      s.choice = listings(s);
+      return s;
+    }
     if (id === "hours") {
       s.choice = schedulePlan(s, livingExpenses(s));
       return s;
@@ -1697,6 +1702,7 @@ export function actions(s: Life) {
     options.subjects = "Choose subjects · free";
   const course = studyOption(s);
   if (course) options.retrain = course;
+  if (canBrowse(s)) options.jobs = "Local job board";
   if (canSchedule(s)) options.hours = "Weekly hours";
   const university = universityOption(s);
   if (university) options.university = university;
