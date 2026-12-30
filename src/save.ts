@@ -9,6 +9,7 @@ import { validNeighbour } from "./neighbours";
 import { mixStories, validMix } from "./storyMix";
 import { validPortfolio } from "./invest";
 import { validBasketball } from "./basketball";
+import { validBoxing } from "./boxing";
 import { validFootball } from "./football";
 import { validParliament } from "./parliament";
 import { validCivic } from "./publicLife";
@@ -126,6 +127,7 @@ function valid(s: Life | null): s is Life {
     validProperty(s) &&
     validNeighbour(s) &&
     validMix(s) &&
+    validBoxing(s) &&
     validPortfolio(s) &&
     validBasketball(s) &&
     validFootball(s) &&
