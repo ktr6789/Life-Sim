@@ -22,8 +22,8 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
-  Online: ["gossip"],
   Home: ["athome", "birth:family"],
+  Online: ["gossip"],
   "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
