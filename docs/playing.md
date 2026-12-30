@@ -32,7 +32,7 @@ At 18, open **Activities → Music career**. Record alone or with a trusted frie
 
 From 18, open **Activities → Book publishing**. Draft a mystery, fantasy or memoir for 40 energy. A memoir draws on a public journal entry from a previous year. Spend 20 energy to revise once for higher sales and 20 to publish. Each title can be published once, with one release per year.
 
-Self-publishing costs $600 and pays $5 a copy next birthday. Orchard Press pays $900 now for print rights and $2 a copy next birthday. Either lets you adapt the book in **Short films**. Selling all rights pays $2,200 immediately and rules out royalties and adaptations. Sales appear in Life story.
+Self-publishing costs $600 and pays $5 a copy next birthday. Orchard Press pays $900 now for print rights and $2 a copy next birthday. Either lets you adapt the book in **Short films**. Selling all rights pays $2,200 immediately and rules out royalties, adaptations and sequels. If you keep the rights to a mystery or fantasy, you can write a sequel and then a finale in later years. Each brings back 40% of the last book’s readers. Sales appear in Life story.
 
 At 18, choose **Activities → Short films**. Film your city or tell a story from your football, business or game history. A phone shoot costs 40 energy. A crew costs $600 and 20 energy. Spend another 20 on release now or keep the cut for a later year. Choose a private screening, an $800 licence or Lantern Reel followers and royalties next birthday. Public releases can attract a sponsor.
 
