@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { clamp, currentHousing } from "./shared";
+import { clamp, currentHousing, spendEnergy, withinEnergy } from "./shared";
 type Outing = {
   id: string;
   label: string;
@@ -352,7 +352,7 @@ export function interactFriend(s: Life, command: string): boolean {
           );
           return true;
         }
-        s.energy -= 20;
+        spendEnergy(s, 20);
         if (action === "visualCue") {
           s.skill = clamp(s.skill + 5);
           note(
@@ -413,7 +413,7 @@ export function interactFriend(s: Life, command: string): boolean {
             `You thanked ${friend.name} and decided to prepare on your own.`,
           );
         } else {
-          s.energy -= 20;
+          spendEnergy(s, 20);
           s.skill = clamp(s.skill + 10);
           friend.closeness = clamp(friend.closeness + 6);
           s.memories.push(command);
@@ -456,7 +456,7 @@ export function interactFriend(s: Life, command: string): boolean {
           );
           return true;
         }
-        s.energy -= 20;
+        spendEnergy(s, 20);
         friend.closeness = clamp(friend.closeness + 5);
         note(
           action === "bookIntro"
@@ -538,7 +538,7 @@ export function interactFriend(s: Life, command: string): boolean {
   return false;
 }
 export function playerFeedback(s: Life): Life["choice"] {
-  if (!s.memories.includes("friend:release")) return null;
+  if (!s.memories.includes("friend:release") || s.energy < 20) return null;
   const options = {
     "friend:visualCue": "Animate the warning bell (20 energy)",
     "friend:playtestCue":
@@ -557,6 +557,7 @@ export function reviewOffer(s: Life): Life["choice"] {
   if (
     !s.memories.includes("review:pending") ||
     s.people.friend.trust < 45 ||
+    s.energy < 20 ||
     s.age >= 65
   )
     return null;
@@ -585,16 +586,18 @@ export function writingRequest(s: Life): Life["choice"] {
           : has("critique")
             ? "I’m doing the talking this time. There’s a seat at the back if you’d like to listen."
             : "I’ve saved you a seat at the library. Can you come?";
-    return {
+    const role = introduce ? "friend:bookIntro" : "friend:bookSeat";
+    const launch = {
       title: "A book launch",
       text: `${name} sends a photo of a stack of books. “My first collection of short stories, Last Bus to Bronte. ${request}”`,
       options: {
-        [introduce ? "friend:bookIntro" : "friend:bookSeat"]: introduce
+        [role]: introduce
           ? `Introduce ${name} (20 energy)`
           : "Take a seat at the reading (20 energy)",
         "friend:bookPass": "Send congratulations from home",
       },
     };
+    return withinEnergy(s, launch, role, 20, "Going");
   }
   if (s.age === 36 && s.memories.includes("friend:attend"))
     return {

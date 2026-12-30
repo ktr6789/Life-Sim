@@ -1,7 +1,13 @@
 import { availableExtras } from "../familyBudget";
 import { careWindow } from "./parentCare";
 import type { Life } from "../life";
-import { clamp, familyParents, parentLabel } from "./shared";
+import {
+  clamp,
+  familyParents,
+  parentLabel,
+  spendEnergy,
+  withinEnergy,
+} from "./shared";
 
 function familyLunch(s: Life, id: "mum" | "dad", who: string) {
   const stories = [
@@ -155,7 +161,7 @@ export function interactParent(s: Life, command: string): boolean {
     s.memories.push(command);
   switch (action) {
     case "rematch":
-      s.energy -= 20;
+      spendEnergy(s, 20);
       s.mood = clamp(s.mood + 5);
       person.closeness = clamp(person.closeness + 5);
       s.memories.push(command);
@@ -181,7 +187,7 @@ export function interactParent(s: Life, command: string): boolean {
       );
       return true;
     case "finish":
-      s.energy -= 40;
+      spendEnergy(s, 40);
       person.trust = clamp(person.trust + 10);
       s.memories.push(command);
       note(
@@ -373,7 +379,7 @@ export function familyRequest(s: Life): Life["choice"] {
       .sort((a, b) => s.people[b].closeness - s.people[a].closeness);
     if (!id) return null;
     const who = parentReference(s, id);
-    return {
+    const race = {
       title: "A paper boat rematch",
       text: `${who} sends a video of rainwater running down the gutter outside your old home. “Remember our paper boats? I’ve got a new folding trick. Free this afternoon?”`,
       options: {
@@ -381,6 +387,7 @@ export function familyRequest(s: Life): Life["choice"] {
         [id + ":passRace"]: "Ask for a photo instead",
       },
     };
+    return withinEnergy(s, race, id + ":rematch", 20, "Racing");
   }
   if (s.age === 40) {
     const id = familyParents(s).find((parent) =>
@@ -388,7 +395,7 @@ export function familyRequest(s: Life): Life["choice"] {
     );
     if (!id) return null;
     const who = parentReference(s, id);
-    return {
+    const deadline = {
       title: "The reunion is tomorrow",
       text: `${who} texts you a photo of the speakers already set up in the hall. "How long will the stories run?" You still have hours of audio to cut down.`,
       options: {
@@ -396,6 +403,7 @@ export function familyRequest(s: Life): Life["choice"] {
         [id + ":cancel"]: "Admit you won't have it ready",
       },
     };
+    return withinEnergy(s, deadline, id + ":finish", 40, "Finishing the edit");
   }
   if (s.age !== 38) return null;
   const living = familyParents(s).filter(

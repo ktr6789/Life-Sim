@@ -34,8 +34,8 @@ export function summary(s: Life) {
     average +
     "%. " +
     keys.map((k) => subjects[k] + " " + r[k] + "%").join(" · ") +
-    ". " +
-    (s.age < 18 && r.focus ? "Focus · " + subjects[r.focus] + "." : "")
+    "." +
+    (s.age < 18 && r.focus ? " Focus · " + subjects[r.focus] + "." : "")
   );
 }
 export function subjectPlan(s: Life): Choice {
