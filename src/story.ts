@@ -13,6 +13,7 @@ import { clinicStory } from "./clinic";
 import { degreeStory } from "./university";
 import { classStory } from "./secondary";
 import { children } from "./relationships/parenting";
+import { grandchildStories } from "./relationships/grandchildren";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
 import { petStories } from "./pets";
@@ -241,6 +242,7 @@ export function storyDetails(life: Life) {
       memories,
     });
   }
+  people.push(...grandchildStories(life));
   return {
     name: life.name,
     lifespan:

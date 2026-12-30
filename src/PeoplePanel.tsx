@@ -11,6 +11,10 @@ import {
   children,
   adoptionActions,
 } from "./relationships/parenting";
+import {
+  grandchildActions,
+  grandchildren,
+} from "./relationships/grandchildren";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
 import { partnerRole } from "./relationships/commitment";
@@ -185,6 +189,18 @@ export function PeoplePanel({ life, buttons }: Props) {
               )}
               {child.age >= 18 && <p>Chose {child.path} at 18.</p>}
               {buttons(Object.keys(family), family)}
+            </section>
+          );
+        })}
+        {grandchildren(life).map((g) => {
+          const visits = grandchildActions(life, g.id);
+          return (
+            <section key={g.id} className="contact-update">
+              <strong>
+                {g.name} · Grandchild · Age {g.age}
+              </strong>
+              <p>{g.parent}’s child</p>
+              {buttons(Object.keys(visits), visits)}
             </section>
           );
         })}

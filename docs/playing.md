@@ -100,6 +100,8 @@ Once your first child is at least two, choose **People → Plan a second child**
 
 From ages 23 to 59, if you have no child or pending arrival, open **People → Explore adoption**. Preparation takes 20 energy and one year. Return to People to review the match, wait or withdraw. Adopting a six-year-old or teenager takes 20 energy. Apply alone for $550 a month in care expenses or confirm with an established partner for $350 a month. A later relationship never adds a co-parent automatically.
 
+Most grown children have a baby of their own between 28 and 33. **Skip quiet years** stops for the news. Open **People → Visit** once a year to spend an afternoon together for 20 energy. Time with your own parents as a child can become a tradition to pass on. While your grandchild is one to four you can look after them on Fridays for 40 energy. Any time before 18 you can put $1,000 in a savings tin once. If you continue as their parent after your life ends, they come with you and keep their name.
+
 When raising a child together, your share of child expenses is $350 per month until age 18. If you separate, you share care equally by default. In **People**, arrange weekdays with you for $550 a month or go back to equal care. You can change the schedule once a year. **Assets** and housing comparisons include these costs.
 
 In some lives your workplace closes at 44. Transfer at the same pay or take six months’ pay and leave. Open **Work → Apply for work** to return at the same rank. In the first year you need 40 skill or 45 trust with your school friend. You can train before applying. Applications cost 20 energy and you get one attempt per year. From the following year you are guaranteed a place. Check Assets before spending a year without pay.

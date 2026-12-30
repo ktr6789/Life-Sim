@@ -223,6 +223,13 @@ import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
 import {
+  grandchildActions,
+  grandchildNews,
+  grandchildPlan,
+  grandchildYear,
+  visitGrandchild,
+} from "./relationships/grandchildren";
+import {
   specialityAction,
   specialityOffer,
   type Speciality,
@@ -870,6 +877,7 @@ function advance(s: Life, housingConfirmed = false) {
   petBirthday(s);
   const milestone = childMilestone(s);
   if (milestone) note(s, milestone);
+  grandchildYear(s);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
   if (s.age === 20 && !s.lineage) {
@@ -1053,6 +1061,7 @@ function applyAction(prev: Life, id: string): Life {
       canSkipYears(s) &&
       !anniversary(s) &&
       !childMilestone(s) &&
+      !grandchildNews(s) &&
       !familyNotice(s) &&
       !petLoss(s)
     );
@@ -1106,6 +1115,7 @@ function applyAction(prev: Life, id: string): Life {
       return changeProperty(s, id, otherExpenses(s), prev.choice) ? s : prev;
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
+    if (id.startsWith("grand:")) return visitGrandchild(s, id) ? s : prev;
     if (id.startsWith("adopt:")) return finishAdoption(s, id) ? s : prev;
     if (id.startsWith("pet:")) return finishPet(s, id) ? s : prev;
     if (id.startsWith("aim:")) return finishAmbition(s, id) ? s : prev;
@@ -1590,6 +1600,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = familyPlans(s, id);
       return s;
     }
+    if (id === "grand:child" || id === "grand:second") {
+      s.choice = grandchildPlan(s, id === "grand:second" ? "second" : "child");
+      return s;
+    }
     if (id === "groupDinner") {
       s.choice = dinnerPlans(s, money);
       return s;
@@ -1756,6 +1770,11 @@ export function actions(s: Life) {
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));
+  Object.assign(
+    options,
+    grandchildActions(s, "child"),
+    grandchildActions(s, "second"),
+  );
   if (comparingSchools(s)) options.schools = "Compare high schools";
   const project = classAction(s);
   if (project) options.classmates = project;
