@@ -43,6 +43,7 @@ test("restore hearing support and switch to free captions offline", async ({
       buffer: Buffer.from(await exportBackup(assessed)),
     });
   await click("Replace and restore");
+  await expect(button(/Jo 60 /)).toBeVisible();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await click(/Jo 60 /, "Health and routines");
@@ -67,5 +68,6 @@ test("restore hearing support and switch to free captions offline", async ({
     /Arrange written briefings/,
     "Assets",
   );
+  await expect(dialog).toHaveAccessibleName("Assets");
   await expect(dialog).not.toContainText("Health and routines · $25");
 });
