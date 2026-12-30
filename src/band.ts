@@ -1,6 +1,16 @@
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
+import {
+  answerTie,
+  missWork,
+  workCost,
+  tieMenu,
+  tieYear,
+  validTie,
+  type Tie,
+  type Voice,
+} from "./ties";
 
 const names = [
   "The Damp Cardigans",
@@ -19,6 +29,8 @@ type Mate = keyof typeof players;
 const mates = Object.keys(players) as Mate[];
 const exits = ["left", "solo", "fired", "died"] as const;
 export type Band = {
+  // How the person closest to you took it.
+  tie?: Tie;
   name: number;
   since: number;
   // The year of the latest gig, rehearsal, album or day off. Zero means none yet.
@@ -64,6 +76,7 @@ export function validBand(s: Life) {
   if (!b || !b.mates || !whole(b.since, fromAge, s.age)) return false;
   const year = (n: unknown) => whole(n, b.since, s.age);
   return (
+    validTie(s, b.tie, b.since) &&
     whole(b.name, 0, names.length - 1) &&
     (b.acted === 0 || year(b.acted)) &&
     whole(b.tight, 0, maxTight) &&
@@ -144,6 +157,18 @@ const canReunite = (s: Life, b: Band) =>
   s.age <= lastShow &&
   willing(b).length > 0;
 
+const busy = (s: Life, b: Band) =>
+  b.split === undefined && s.age >= b.since + 3;
+const voice: Voice = {
+  id: "band",
+  asks: (n) =>
+    `${n} knows all your songs, because you practise them instead of talking.`,
+  invite: (n) => `Ask ${n} to look after the door`,
+  came: (n) =>
+    `${n} runs the door now and has never once let Moss’s cousin in free.`,
+  refused: (n) =>
+    `${n} listened to a whole rehearsal, kindly, and asked not to do that again.`,
+};
 export function bandPlan(s: Life): Choice {
   const b = s.band;
   const options: Record<string, string> = {};
@@ -197,6 +222,9 @@ export function bandPlan(s: Life): Choice {
       .map((id) => `${players[id].name} ${feeling(b.mates[id].mood)}.`)
       .join(" "),
   );
+  const home = tieMenu(s, b.tie, busy(s, b), voice);
+  text.push(...home.text);
+  Object.assign(options, home.options);
   if (inTrouble(s, b)) {
     text.push(
       "Tobe has missed three Thursdays and came to the fourth in one shoe, smelling of last night.",
@@ -230,7 +258,7 @@ export function bandPlan(s: Life): Choice {
         `Play local shows · ${money(localPay(b))} · ${energy.local} energy`;
     if (s.energy >= energy.tour && s.age >= 18 && s.age <= tourUntil)
       options["band:tour"] =
-        `Tour in the van · ${money(tourPay(b))} · ${energy.tour} energy · tempers fray`;
+        `Tour in the van · ${money(tourPay(b))} · ${energy.tour} energy · tempers fray${workCost(s)}`;
     if (s.energy >= energy.album && s.cash >= albumCost) {
       if (b.tight >= albumTight && !(b.hits && !b.credit))
         options["band:album"] =
@@ -308,6 +336,10 @@ export function playBand(s: Life, id: string) {
   }
   const b = s.band!;
   const name = names[b.name];
+  if (action === "tie") {
+    b.tie = answerTie(s, key, voice);
+    return true;
+  }
   if (action === "tobe") {
     b.trouble = { age: s.age, how: key as "talk" | "cover" | "fire" };
     if (key === "fire") {
@@ -399,6 +431,7 @@ export function playBand(s: Life, id: string) {
     } else if (action === "tour") {
       const pay = tourPay(b);
       s.cash += pay;
+      missWork(s);
       grow(b, 200 + 60 * b.tight + b.fans / 10);
       feel(b, -2);
       mood(2);
@@ -436,6 +469,7 @@ export function bandYear(s: Life) {
   const note = (text: string) => s.log.push({ age: s.age, text });
   const mood = (by: number) => (s.mood = clamp(s.mood + by));
   if (b.hits) s.cash += royalty(b);
+  tieYear(s, b.tie, busy(s, b));
   const t = b.trouble;
   if (t && s.age === t.age + wait) {
     const roll = luck(s, 67);
