@@ -43,6 +43,7 @@ import {
 } from "./life";
 import { menuStories } from "./menu";
 import { festivalSummary } from "./finance";
+import { nightShowSummary } from "./nightShow";
 import { classroomSummary } from "./classroom";
 import { patientSummary } from "./patient";
 import { cornerSummary } from "./planning";
@@ -437,6 +438,7 @@ function App() {
             id === "groupDinner" ||
             id === "team" ||
             id === "festival" ||
+            id === "nightShow" ||
             id === "menu" ||
             id === "classroom" ||
             id === "patient" ||
@@ -524,6 +526,7 @@ function App() {
     open("");
   }
   const festival = festivalSummary(s);
+  const nightShow = nightShowSummary(s);
   const classroom = classroomSummary(s);
   const patient = patientSummary(s);
   const corner = cornerSummary(s);
@@ -1138,6 +1141,7 @@ function App() {
                 <p key={line}>{line}</p>
               ))}
               {festival && <p>{festival}</p>}
+              {nightShow && <p>{nightShow}</p>}
               {classroom && <p>{classroom}</p>}
               {patient && <p>{patient}</p>}
               {corner && <p>{corner}</p>}
@@ -1152,6 +1156,7 @@ function App() {
                   "apply",
                   "menu",
                   "festival",
+                  "nightShow",
                   "classroom",
                   "patient",
                   "corner",

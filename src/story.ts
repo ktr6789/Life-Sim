@@ -10,6 +10,7 @@ import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
 import { menuStories } from "./menu";
 import { festivalStories } from "./finance";
+import { nightShowStories } from "./nightShow";
 import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
 import { cornerStories } from "./planning";
@@ -149,6 +150,7 @@ export function storyDetails(life: Life) {
   work.push(...neighbourStories(life));
   if (weekend) work.push(weekend);
   work.push(...festivalStories(life), ...menuStories(life));
+  work.push(...nightShowStories(life));
   work.push(...classroomStories(life));
   work.push(...patientStories(life));
   work.push(...cornerStories(life));
