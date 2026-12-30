@@ -13,6 +13,7 @@ import { children } from "./relationships/parenting";
 import { seated } from "./parliament";
 import { movePolitics, serving } from "./politics/state";
 import { inOffice } from "./publicLife";
+import { wage } from "./lifestyle/wages";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
 
@@ -37,7 +38,7 @@ function adjustment(s: Life, place: string) {
         : -200;
 }
 export function localPay(s: Life, base: number) {
-  return base + adjustment(s, city(s));
+  return wage(s, base) + adjustment(s, city(s));
 }
 function offer(s: Life, overseas: boolean) {
   const place = overseas
@@ -51,7 +52,7 @@ function offer(s: Life, overseas: boolean) {
     s.age >= retirementAge || !s.pay
       ? s.pay
       : s.pay - adjustment(s, city(s)) + adjustment(s, place);
-  return { place, home, pay, rent: rentIn(place, home), movingCost };
+  return { place, home, pay, rent: rentIn(s, home, place), movingCost };
 }
 export function relocation(
   s: Life,

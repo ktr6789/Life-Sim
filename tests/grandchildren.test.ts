@@ -104,8 +104,9 @@ it("continuing as your child brings the grandchild along with their name and age
   const heir = await resume(act(s, "continueChild"));
   expect(childInfo(heir)).toMatchObject({ name: baby.name, age: 14 });
   expect(texts(heir)).toContain(`raising ${baby.name} together`);
+  // $350 for the child, and 15% more on food, clothes and fun.
   expect(monthlyBalance(heir)).toBe(
-    monthlyBalance({ ...heir, memories: [] }) - 350,
+    monthlyBalance({ ...heir, memories: [] }) - 350 - 250,
   );
   expect(actions(heir).child).toContain(baby.name);
   const childless = family({ age: 76, end: 76 });

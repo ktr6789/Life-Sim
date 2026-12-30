@@ -15,7 +15,8 @@ import { home as homeLabel } from "./dropout/state";
 import { lawIncome, officeTitle, serving } from "./politics";
 import { atHome, homeIncome, homeSummary } from "./homeLife";
 import { pension, serviceSummary } from "./service";
-import { income, workSummary } from "./workload";
+import { grossPay, income, workSummary } from "./workload";
+import { jobless, promotionAdvice } from "./lifestyle";
 import {
   Settings,
   BriefcaseBusiness,
@@ -246,6 +247,8 @@ function actionPreview(s: Life, id: string) {
   return balance === null ? null : balanceLabel(balance);
 }
 
+const taxPaid = (s: Life) => (s.living ? grossPay(s) - income(s) : 0);
+
 function WorkOutlook({ life }: { life: Life }) {
   if (life.dropout)
     return <p>Open Dropping out in Activities to return to town.</p>;
@@ -301,11 +304,13 @@ function WorkOutlook({ life }: { life: Life }) {
             {life.sandbox && life.sandbox.promotion !== "normal"
               ? "Sandbox · Next review will " +
                 (life.sandbox.promotion === "pass" ? "succeed." : "fail.")
-              : role.gap > 0
-                ? `You need ${role.gap} more skill ${role.gap === 1 ? "point" : "points"} for a chance at promotion.`
-                : life.skill >= role.target
-                  ? "Your skills meet the target for promotion."
-                  : `You have a chance. Reach ${role.target} skills to be sure.`}
+              : life.living
+                ? promotionAdvice(life)
+                : role.gap > 0
+                  ? `You need ${role.gap} more skill ${role.gap === 1 ? "point" : "points"} for a chance at promotion.`
+                  : life.skill >= role.target
+                    ? "Your skills meet the target for promotion."
+                    : `You have a chance. Reach ${role.target} skills to be sure.`}
           </p>
         </>
       )}
@@ -414,6 +419,7 @@ function App() {
             id === "incident" ||
             id === "crime" ||
             id.startsWith("birth:") ||
+            id.startsWith("life:") ||
             id === "drift" ||
             id.startsWith("drift:") ||
             id === "prison" ||
@@ -1084,6 +1090,16 @@ function App() {
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(monthlyIncome)} per month</p>
+                  {taxPaid(s) > 0 && (
+                    <p>Tax already taken out · {money(taxPaid(s))} per month</p>
+                  )}
+                  {jobless(s) > 0 && (
+                    <p>
+                      Support while you look for work · {money(jobless(s))} per
+                      month
+                    </p>
+                  )}
+                  {options["life:style"] && buttons(["life:style"])}
                   {pension(s) > 0 && (
                     <p>Service pension · {money(pension(s))} per month</p>
                   )}

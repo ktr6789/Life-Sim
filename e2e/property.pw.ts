@@ -4,10 +4,15 @@ test("buy a home from earned savings and resume the mortgage offline", async ({
   page,
   context,
 }) => {
-  const { click, button } = await at24(page, context);
+  const { click, button } = await at24(
+    page,
+    context,
+    80000,
+    "Train as an electrician",
+  );
   await click("Assets", "Buy a flat");
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("$2,938");
+  await expect(dialog).toContainText("$2,688");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -40,7 +45,7 @@ test("move a career to Newcastle and come back after the fair offline", async ({
   const { click, button } = await at24(page, context);
   await click("Assets", "Compare cities");
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("$950 left");
+  await expect(dialog).toContainText("$206 left");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -48,7 +53,7 @@ test("move a career to Newcastle and come back after the fair offline", async ({
   await expect(page.getByRole("main")).toContainText("moved to Newcastle");
   await page.reload();
   await click("Assets");
-  await expect(dialog).toContainText("Studio · $2,250");
+  await expect(dialog).toContainText("Studio · $1,450");
   await click("Close", "Age +1", "Decide");
   await button("Keep the weekend free").click();
   await click("Assets", "Compare cities", /Move to Sydney/);
@@ -69,7 +74,7 @@ test("scout Wellington and resume an overseas move offline", async ({
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await button("Decide").press("Enter");
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("$900 left");
+  await expect(dialog).toContainText("$290 left");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -78,7 +83,7 @@ test("scout Wellington and resume an overseas move offline", async ({
   await page.reload();
   await expect(button(/Arun Das 24 · Wellington/)).toBeVisible();
   await click("Assets");
-  await expect(dialog).toContainText("Studio · $2,600");
+  await expect(dialog).toContainText("Studio · $1,600");
   await click("Compare cities");
   await expect(dialog).toContainText("Years in Wellington · 0");
 });
