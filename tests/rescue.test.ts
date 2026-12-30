@@ -158,3 +158,16 @@ it("resumes a decision and rejects impossible rescues", async () => {
       JSON.stringify(change),
     ).rejects.toThrow();
 });
+
+it("a rescue does not wait for someone on the run", () => {
+  const alone = keeper();
+  alone.crime = { run: {} } as Life["crime"];
+  rescueYear(alone);
+  expect(alone.rescue!.ended!.why).toBe("closed");
+  expect(text(alone)).toContain("while you were on the run");
+  const helped = keeper({ since: 30, wren: { age: 39, answer: "kept" } });
+  helped.crime = { run: {} } as Life["crime"];
+  rescueYear(helped);
+  expect(helped.rescue!.ended!.why).toBe("handed");
+  expect(text(helped)).toContain("while you were on the run");
+});

@@ -1,4 +1,4 @@
-import { inside } from "./crime";
+import { away, inside } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
@@ -287,14 +287,15 @@ export function rescueYear(s: Life) {
   if (!r || r.ended) return;
   const note = (text: string) => s.log.push({ age: s.age, text });
   const mood = (by: number) => (s.mood = clamp(s.mood + by));
-  if (inside(s) || s.age > stopAt) {
+  if (away(s) || s.age > stopAt) {
+    const where = inside(s) ? "in prison" : "on the run";
     const kept = successor(s, r);
     end(s, r, kept ? "handed" : "closed");
     note(
       kept
-        ? `Wren took over the rescue${inside(s) ? " while you were in prison and sent you a photo of the goat" : " when you turned 76 and gave you the good chair"}.`
-        : inside(s)
-          ? "The rescue closed while you were in prison. Someone found places for most of them."
+        ? `Wren took over the rescue${away(s) ? ` while you were ${where} and sent you a photo of the goat` : " when you turned 76 and gave you the good chair"}.`
+        : away(s)
+          ? `The rescue closed while you were ${where}. Someone found places for most of them.`
           : "The rescue closed when you turned 76. The last dog went home with you.",
     );
     return;
