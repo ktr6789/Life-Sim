@@ -17,7 +17,14 @@ Round 1 adds two features.
 - **Law.** A third part-time degree leads to a four-rank legal career. From the first study year, **Activities → Community legal clinic** offers one unpaid case a year. Players choose a certain settlement or a hearing with its odds shown. A student case takes $600 off the next law study year. [Clinic](src/clinic.ts) · [University](src/university.ts) · [Tests](tests/law.test.ts)
 - **Junior 3x3 coaching.** From 30, anyone who has entered a cup can coach once a year, including in retirement. Teenage children can join. [Simulation](src/basketball.ts) · [Tests](tests/basketball.test.ts)
 
-**Suggested next.** Pause quiet-year skips when someone close dies, a limitation listed in [known issues](KNOWN_ISSUES.md). Add an optional building inspection before buying a flat, planned in the [roadmap](ROADMAP.md).
+Round 2 adds two more.
+
+- **Family news.** Quiet-year skips stop when a parent asks for help and when a parent dies. The main screen links straight to the choice. [Rule](src/relationships/parentCare.ts) · [Tests](tests/parentCare.test.ts)
+- **Building inspection.** Before buying the flat, $400 reveals whether the balcony leaks. A credit covers the repair. Buying without a report risks one $4,800 bill. Existing owners never receive it. [Property](src/property.ts) · [Tests](tests/property.test.ts)
+
+**Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page. Reloading straight after a click has twice failed on GitHub Actions while passing locally.
+
+**Suggested next.** Add auctions for rental studios and a rivalry with a decisive moment in local football. Both are planned in the [roadmap](ROADMAP.md).
 
 ## Where to look
 
