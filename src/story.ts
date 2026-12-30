@@ -48,9 +48,11 @@ import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
+import { dropoutStories, home as homeLabel } from "./dropout/state";
 import { habitStories } from "./habits";
 import { politicsStories } from "./politics";
 import { homeStories } from "./homeLife";
+import { serviceStories } from "./service";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -59,7 +61,7 @@ export function storyDetails(life: Life) {
   const work = [
     ...homeStories(life),
     careerPath(life).join(" → "),
-    life.home +
+    homeLabel(life) +
       " · " +
       (life.cash < 0
         ? money(-life.cash) + " owed"
@@ -114,7 +116,9 @@ export function storyDetails(life: Life) {
     );
   work.push(...recoveryStory(life));
   if (record) work.push(record);
+  work.push(...serviceStories(life));
   work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
+  work.push(...dropoutStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
   const films = filmStory(life);
@@ -232,7 +236,9 @@ export function storyDetails(life: Life) {
         id,
         title: parent ? role + " · " + name : name,
         detail: parent
-          ? "You lost " + role + " at " + life.people[id].lostAt + "."
+          ? life.age >= life.end && life.people[id].lostAt > life.age
+            ? role + " outlived you."
+            : "You lost " + role + " at " + life.people[id].lostAt + "."
           : id === "friend"
             ? "You met during your school years."
             : introductionStory(life.connections?.active ?? "original"),

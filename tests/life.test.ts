@@ -185,9 +185,9 @@ it("reaches retirement and death without blocking on previous decisions", () => 
   for (let seed = 0; seed < 50; seed++) {
     let s = start(seed, "Jay");
     for (let n = 0; n < 200 && s.age < s.end; n++) {
-      // Reviewing the budget returns to the same year on purpose, so it can't be the only answer.
+      // These two return to the same year on purpose, so neither can be the only answer.
       const options = Object.keys(s.choice?.options ?? {}).filter(
-        (id) => id !== "reviewBudget",
+        (id) => id !== "reviewBudget" && id !== "drift:budget",
       );
       s = act(s, s.choice ? options[seed % options.length] : "age");
     }
