@@ -1,8 +1,7 @@
 import type { Life } from "../life";
 import { atHome } from "../homeLife/state";
-import { closeMoney } from "../relationships/sharedMoney";
-import { married } from "../relationships/romance";
-import { clamp, currentHousing, money } from "../relationships/shared";
+import { losePartner, married } from "../relationships/romance";
+import { clamp, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
 import { hireCarer } from "./family";
 import type { Story } from "./events";
@@ -30,31 +29,8 @@ import {
 
 // Losing a partner to old age, for anyone the home life stories don’t already cover.
 export function bereave(s: Life) {
-  const peer = s.people.peer;
-  const name = peer.name;
-  const wed = married(s);
-  if (currentHousing(s) === "together") s.home = "Studio";
-  closeMoney(s, "loss");
-  s.dating = false;
-  s.memories = s.memories.filter(
-    (k) => !/^peer:(apart\d|promise|ritual)$/.test(k) && k !== "will:partner",
-  );
-  s.memories.push("peer:lost:" + s.age);
-  peer.closeness = 0;
-  if (s.lovers) {
-    delete s.lovers.open;
-    s.lovers.risk = 0;
-  }
-  if (wed) s.cash += 20000;
-  cheer(s, -25);
-  const mind = (s.mind ??= {
-    stress: 0,
-    struggling: false,
-    waiting: false,
-    reason: "grief",
-  });
-  mind.reason = "grief";
-  mind.stress = Math.min(10, mind.stress + 4);
+  const name = s.people.peer.name;
+  losePartner(s);
   deed(s, "widowed", name);
   return name;
 }

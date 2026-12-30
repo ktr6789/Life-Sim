@@ -1,7 +1,7 @@
 import { away } from "../crime/state";
 import type { Choice, Life } from "../life";
 import { roll, yearRoll } from "../storyMix";
-import { switchContact, coParent } from "./connections";
+import { switchContact, coParent, isContact } from "./connections";
 import { children } from "./parenting";
 import { clamp, city } from "./shared";
 import { spouse } from "./friendWedding";
@@ -24,7 +24,7 @@ export function validExes(s: Life) {
   return (
     list === undefined ||
     (Array.isArray(list) &&
-      list.length <= 5 &&
+      list.length <= 20 &&
       list.every(
         (e, i) =>
           !!e &&
@@ -32,6 +32,7 @@ export function validExes(s: Life) {
             ["id", "age", "temper", "city", "seen"].includes(k),
           ) &&
           typeof e.id === "string" &&
+          isContact(e.id) &&
           !!person(s, e.id) &&
           !(s.dating && e.id === active(s)) &&
           list.findIndex((x) => x.id === e.id) === i &&

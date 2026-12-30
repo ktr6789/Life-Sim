@@ -431,6 +431,8 @@ function App() {
             id === "service" ||
             id.startsWith("svc:") ||
             id === "night" ||
+            id === "heart" ||
+            id.startsWith("heart:") ||
             id === "substances" ||
             id === "gamble" ||
             id === "habit" ||
