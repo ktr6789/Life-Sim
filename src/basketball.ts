@@ -1,0 +1,239 @@
+import type { Choice, Life } from "./life";
+import { city, money, clamp } from "./relationships/shared";
+
+export type Basketball = {
+  practice?: number;
+  drills: number;
+  age: number;
+  cups: number;
+  wins: number;
+  titles: number;
+  points: number;
+  assists: number;
+  earnings: number;
+  tour: boolean;
+  games: { won: boolean; text: string }[];
+};
+const fresh: Basketball = {
+  drills: 0,
+  age: 0,
+  cups: 0,
+  wins: 0,
+  titles: 0,
+  points: 0,
+  assists: 0,
+  earnings: 0,
+  tour: false,
+  games: [],
+};
+const rounds = ["Quarter-final", "Semi-final", "Final"];
+const plays = ["shoot", "pass", "drive"];
+const defence = [
+  "Their centre is guarding the paint. You have space beyond the arc.",
+  "They double team you. Your teammate is free under the basket.",
+  "Your defender charges out to the arc. The lane opens up.",
+];
+const back = { "hoop:back": "Back to life" };
+export function validBasketball(s: Life) {
+  const b = s.basketball;
+  if (b === undefined) return true;
+  return (
+    !!b &&
+    s.age >= 12 &&
+    [
+      b.drills,
+      b.age,
+      b.cups,
+      b.wins,
+      b.titles,
+      b.points,
+      b.assists,
+      b.earnings,
+    ].every((n) => Number.isSafeInteger(n) && n >= 0) &&
+    (b.practice === undefined ||
+      (Number.isInteger(b.practice) &&
+        b.practice >= 12 &&
+        b.practice <= s.age)) &&
+    b.age <= s.age &&
+    (b.age === 0 ? b.cups === 0 : b.age >= 12) &&
+    b.titles <= b.cups &&
+    b.wins <= 3 * b.cups &&
+    b.titles * 3 <= b.wins &&
+    b.points + 2 * b.assists <= 2 * b.wins &&
+    typeof b.tour === "boolean" &&
+    Array.isArray(b.games) &&
+    b.games.length <= 3 &&
+    b.games.every(
+      (g) => !!g && typeof g.text === "string" && typeof g.won === "boolean",
+    )
+  );
+}
+export function canHoop(s: Life) {
+  return (
+    s.age >= 12 &&
+    s.basketball?.age !== s.age &&
+    (s.energy >= 40 || (s.energy >= 20 && s.basketball?.practice !== s.age))
+  );
+}
+export function courtRecord(s: Life) {
+  const b = s.basketball;
+  if (!b) return "";
+  return (
+    "3x3 basketball · Cups entered " +
+    b.cups +
+    " · Titles " +
+    b.titles +
+    " · Games won " +
+    b.wins +
+    " · Deciding points " +
+    b.points +
+    " · Assists " +
+    b.assists +
+    " · Prize money " +
+    money(b.earnings) +
+    "."
+  );
+}
+const invited = (s: Life, b: Basketball) =>
+  s.age >= 18 && b.wins >= 2 && b.drills > 0;
+const read = (s: Life, b: Basketball) => (s.seed + s.age + b.games.length) % 3;
+const active = (s: Life, b: Basketball) =>
+  b.age === s.age && b.games.length < 3 && b.games.at(-1)?.won !== false;
+export function cupPlan(s: Life): Choice {
+  const b = s.basketball ?? fresh;
+  if (active(s, b))
+    return {
+      title:
+        rounds[b.games.length] +
+        " · " +
+        (b.tour ? "Coast Tour" : city(s) + " 3x3"),
+      text:
+        (b.games.at(-1)?.text ?? "") +
+        " Tied at 19. One possession each before the buzzer. " +
+        defence[read(s, b)] +
+        " A loss ends your cup.",
+      options: {
+        "hoop:shoot": "Shoot for two",
+        "hoop:pass": "Pass inside",
+        "hoop:drive": "Drive to the basket",
+        "hoop:simulate": "Simulate remaining games",
+      },
+    };
+  if (b.age === s.age)
+    return {
+      title: "Cup results",
+      text: b.games.map((g) => g.text).join(" ") + " " + courtRecord(s),
+      options: back,
+    };
+  const options: Record<string, string> = {};
+  if (b.practice !== s.age && s.energy >= 20)
+    options["hoop:practice"] =
+      "Practise with " + s.people.friend.name + " · 20 energy";
+  if (s.energy >= 40) {
+    options["hoop:open"] =
+      (s.age < 18 ? "Enter junior cup" : "Enter city cup") + " · 40 energy";
+    if (invited(s, b)) options["hoop:tour"] = "Enter Coast Tour · 40 energy";
+  }
+  return {
+    title: "3x3 basketball",
+    text:
+      "Three knockout games in " +
+      city(s) +
+      ". Practice builds skill and fitness. Read the defence or simulate each possession. " +
+      (s.age < 18
+        ? "A junior title earns a single $1,200 study grant at 18. "
+        : "A city title pays $300. Practise and win two games across your career for a tougher Coast Tour invitation worth $1,800 to the winners. ") +
+      courtRecord(s),
+    options: { ...options, ...back },
+  };
+}
+function possession(s: Life, b: Basketball, play: string) {
+  const i = b.games.length;
+  const best = plays[read(s, b)];
+  if (play === "simulate") play = best;
+  const roll = (s.seed * 17 + s.age * 31 + i * 31) % 100;
+  const chance =
+    35 +
+    Math.floor(s.fitness / 3) +
+    Math.min(24, b.drills * 10) +
+    (play === best ? 22 : -15) -
+    (b.tour ? 22 : 0) -
+    Math.min(18, Math.max(0, s.age - 39));
+  const won = roll < Math.min(96, chance);
+  const two = play === "shoot",
+    pass = play === "pass";
+  const score = won ? (two ? "Won 21–19." : "Won 20–19.") : "Lost 19–20.";
+  const detail = won
+    ? pass
+      ? "You set up the winning layup."
+      : two
+        ? "Your two dropped cleanly."
+        : "You beat the defender off the dribble."
+    : pass
+      ? "They intercepted your pass."
+      : "Your shot rattled out.";
+  b.games.push({ won, text: rounds[i] + " · " + score + " " + detail });
+  if (!won) return;
+  b.wins++;
+  if (pass) b.assists++;
+  else b.points += two ? 2 : 1;
+  if (i === 2) {
+    b.titles++;
+    if (s.age < 18) {
+      if (!s.memories.includes("hoop:grant")) s.memories.push("hoop:grant");
+    } else {
+      const prize = b.tour ? 1800 : 300;
+      s.cash += prize;
+      b.earnings += prize;
+    }
+  }
+}
+export function playCup(s: Life, id: string) {
+  if (s.age < 12 || !Object.hasOwn(cupPlan(s).options, id)) return false;
+  if (id === "hoop:back") return true;
+  const b = (s.basketball ??= structuredClone(fresh));
+  const note = (text: string) => s.log.push({ age: s.age, text });
+  if (id === "hoop:practice") {
+    b.practice = s.age;
+    b.drills++;
+    s.energy -= 20;
+    s.fitness = clamp(s.fitness + 3);
+    const friend = s.people.friend;
+    friend.trust = clamp(friend.trust + 3);
+    note(
+      friend.name +
+        " called out defensive switches until you could see the open pass.",
+    );
+  } else if (id === "hoop:open" || id === "hoop:tour") {
+    s.energy -= 40;
+    b.age = s.age;
+    b.cups++;
+    b.games = [];
+    b.tour = id === "hoop:tour";
+  } else {
+    do {
+      possession(s, b, id.slice(5));
+    } while (id === "hoop:simulate" && active(s, b));
+    if (!active(s, b))
+      note(
+        (b.tour ? "Coast Tour" : city(s) + " 3x3") +
+          " · " +
+          b.games.at(-1)?.text +
+          (b.games.length === 3 && b.games[2].won
+            ? s.age < 18
+              ? " Your $1,200 study grant is secured."
+              : " You earned " + money(b.tour ? 1800 : 300) + "."
+            : ""),
+      );
+  }
+  s.choice = cupPlan(s);
+  return true;
+}
+export function paySportsGrant(s: Life) {
+  if (!s.memories.includes("hoop:grant")) return;
+  s.cash += 1200;
+  s.log.push({
+    age: s.age,
+    text: "Your junior basketball title earned a $1,200 study grant.",
+  });
+}

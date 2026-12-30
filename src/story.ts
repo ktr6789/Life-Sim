@@ -15,6 +15,7 @@ import { ambitionStories } from "./ambitions";
 import { petStories } from "./pets";
 import { equity } from "./property";
 import { investmentStory } from "./invest";
+import { courtRecord } from "./basketball";
 import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
 import { hearingStory } from "./hearing";
@@ -39,6 +40,7 @@ export function storyDetails(life: Life) {
         : money(life.cash) + " in savings"),
   ];
   const weekend = weekendMemory(life);
+  if (life.basketball) work.push(courtRecord(life));
   const sport = footballStory(life);
   if (life.lineage)
     work.push(

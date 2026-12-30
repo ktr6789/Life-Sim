@@ -192,6 +192,13 @@ import {
   type Civic,
   type Policy,
 } from "./publicLife";
+import {
+  canHoop,
+  cupPlan,
+  playCup,
+  paySportsGrant,
+  type Basketball,
+} from "./basketball";
 import { canSign, footballPlan, playFootball, type Football } from "./football";
 import { relocation, changeCity, localPay } from "./relocation";
 import {
@@ -306,6 +313,7 @@ export type Life = {
   mortgage?: number;
   rentals?: Rentals;
   portfolio?: Portfolio;
+  basketball?: Basketball;
   football?: Football;
   parliament?: Parliament;
   civic?: Civic;
@@ -749,6 +757,7 @@ function advance(s: Life, housingConfirmed = false) {
     s.used = [];
     if (s.age === 18) {
       payGraduation(s);
+      paySportsGrant(s);
       s.job = "School leaver";
       s.choice = schoolOffers(s, school);
       note(s, "You finished school with " + money(s.cash) + " in savings.");
@@ -1074,6 +1083,7 @@ function applyAction(prev: Life, id: string): Life {
       return perform(s, id, prev.choice.musicPage) ? s : prev;
     if (id.startsWith("civic:"))
       return civicAction(s, id, prev.choice.campaign) ? s : prev;
+    if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
     if (id.startsWith("city:"))
       return changeCity(s, id, otherExpenses(s)) ? s : prev;
@@ -1507,6 +1517,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = civicPlan(s);
       return s;
     }
+    if (id === "basketball") {
+      s.choice = cupPlan(s);
+      return s;
+    }
     if (id === "football") {
       s.choice = footballPlan(s);
       return s;
@@ -1764,6 +1778,7 @@ export function actions(s: Life) {
       : pendingBudget(s)
         ? "Public life · Council grant"
         : "Public life";
+  if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
   if (s.age >= 24) options.relocate = "Compare cities";
   if (s.age >= 24) options.rentals = "Rental properties";

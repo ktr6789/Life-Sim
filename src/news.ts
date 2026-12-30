@@ -53,6 +53,8 @@ function personal(s: Life) {
   const song = s.music?.catalogue.at(-1);
   if (song?.age === s.age)
     lines.push("“" + song.title + "” debuts at #" + song.debut + ".");
+  if (s.basketball?.age === s.age && s.basketball.games[2]?.won)
+    lines.push("You won the 3x3 basketball final.");
   if (s.football?.age === s.age && s.football.matches.length === 6)
     lines.push(s.football.club + " finishes the season.");
   if (s.channel?.posts)

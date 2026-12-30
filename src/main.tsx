@@ -368,6 +368,8 @@ function App() {
             id === "rentals" ||
             id.startsWith("rent:") ||
             id.startsWith("city:") ||
+            id === "basketball" ||
+            id.startsWith("hoop:") ||
             id === "football" ||
             id === "publicLife" ||
             id === "books" ||

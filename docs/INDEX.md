@@ -17,6 +17,7 @@ Use `--design`, `--architecture` or `--decisions` to narrow results and `--budge
 - [Dating, marriage and divorce](design/relationships.md) · @romance
 - [Childhood and parenthood](design/family.md) · @parents
 - [School](design/education.md) · @friendship
+- [Basketball and football](architecture/simulation.md) · @basketball and @football
 - [Employment and promotion](design/careers.md) · @careers
 - [Rent and housemates](design/housing.md) · @housing
 - [Saving and recovery](design/replay.md) · @backups

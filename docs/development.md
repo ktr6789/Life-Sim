@@ -14,7 +14,9 @@ Follow [AGENTS.md](../AGENTS.md). Run `npm run check` at a code checkpoint for s
 
 ### Context Graph
 
-Use `node scripts/graph.mjs context @friendship` or `npm run --silent graph -- impact "src/people.ts#interact"`. The launcher looks for the installed skill in `~/.agents/skills` and `~/.codex/skills`. For another install set `CONTEXT_GRAPH_CLI` to its `scripts/graph.cjs`. Gameplay and CI do not require this optional tool.
+The repository includes `node scripts/graph.mjs lookup "basketball"` and `node scripts/graph.mjs docs-check`. Both work without an installed skill. For `context`, `impact` and `remember`, the launcher needs a separate Context Graph CLI. If unavailable, follow [the index](INDEX.md) and search by action ID or symbol, for example `rg 'playCup|hoop:' src tests e2e`.
+
+Use `node scripts/graph.mjs context '@friendship'` or `npm run --silent graph -- impact "src/people.ts#interact"`. The launcher looks for the installed skill in `~/.agents/skills` and `~/.codex/skills`. For another install set `CONTEXT_GRAPH_CLI` to its `scripts/graph.cjs`. Gameplay and CI do not require this optional tool.
 
 Start with a [topic](../ARCHITECTURE.md#current-simulation-and-storage) and open matching lines. Results default to 2,000 bytes of graph output, excluding diagnostics. Use `--budget 800` for a smaller query or `--depth 2` for indirect callers. For a chain use `path "first ID" "second ID"`. Use `--fresh` only to diagnose a stale cache. Check action strings, CSS and JSON fixtures directly when the graph cannot resolve them.
 
