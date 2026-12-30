@@ -1,3 +1,4 @@
+import { actingYear as pass } from "../src/acting";
 import { expect, it } from "vitest";
 import { actingYear, type Acting } from "../src/acting";
 import { act, actions, start, type Life } from "../src/life";
@@ -267,4 +268,54 @@ it("a series replaces an actor who goes on the run", () => {
   expect(s.acting!.series).toBeUndefined();
   expect(s.cash).toBe(5000);
   expect(s.log.at(-1)!.text).toContain("while you were on the run");
+});
+
+it("whoever is closest to you has a say, and can say no", async () => {
+  const home = (trust: number, seed = 42): Life => {
+    const s = actor({ roles: 3, rowan: { age: 20, helped: true } }, seed);
+    s.dating = true;
+    s.people.peer = { ...s.people.peer, trust, closeness: 50 };
+    return s;
+  };
+  const next = (s: Life, years = 1) => {
+    const after = structuredClone({ ...s, choice: null, age: s.age + years });
+    pass(after);
+    return after;
+  };
+  const partner = home(50).people.peer.name;
+  expect(menu(home(50)).text).toContain(partner);
+  const came = role(home(100), "tie:along");
+  expect(came.acting!.tie).toMatchObject({ who: "peer", answer: "along" });
+  expect(role(home(0), "tie:along").acting!.tie!.answer).toBe("refused");
+  expect(menu(came).options["role:tie:along"]).toBeUndefined();
+  expect(
+    menu({ ...came, age: came.age + 6 }).options["role:tie:along"],
+  ).toBeDefined();
+  const time = next(role(home(50), "tie:time"));
+  const alone = next(role(home(50), "tie:alone"));
+  expect(time.people.peer.closeness).toBe(53);
+  expect(alone.people.peer).toMatchObject({ trust: 45, closeness: 46 });
+  expect(alone.energy - time.energy).toBe(10);
+  await expect(restore(came)).resolves.toBeTruthy();
+  const bad = structuredClone(came);
+  bad.acting!.tie!.age = 99;
+  await expect(restore(bad)).rejects.toThrow();
+  const single: Life = { ...home(50), dating: false };
+  expect(menu(single).options["role:tie:time"]).toContain(
+    single.people.friend.name,
+  );
+});
+
+it("time away costs you at work unless you cut your hours", () => {
+  const s = actor({ fame: 5, roles: 3 });
+  const after = (hours: 30 | 40) => {
+    const at: Life = {
+      ...s,
+      skill: 50,
+      workload: { hours, strain: 0, burned: false },
+    };
+    return role(at, "series").skill;
+  };
+  expect(after(40)).toBe(47);
+  expect(after(30)).toBe(50);
 });

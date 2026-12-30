@@ -2,6 +2,17 @@ import { away, inside } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
+import {
+  answerTie,
+  missWork,
+  workCost,
+  workHint,
+  tieMenu,
+  tieYear,
+  validTie,
+  type Tie,
+  type Voice,
+} from "./ties";
 
 const kinds = {
   comedy: {
@@ -27,6 +38,8 @@ const parts = [
   { label: "lead", need: 9, fame: 5, top: 10, pay: 40000 },
 ];
 export type Acting = {
+  // How the person closest to you took it.
+  tie?: Tie;
   // The years of the latest audition and class. Zero means none yet.
   tried: number;
   studied: number;
@@ -79,6 +92,7 @@ export function validActing(s: Life) {
   const years = s.age - fromAge + 1;
   const year = (n: unknown) => n === 0 || whole(n, fromAge, s.age);
   return (
+    validTie(s, a.tie, fromAge) &&
     year(a.tried) &&
     year(a.studied) &&
     whole(a.craft, 0, maxCraft) &&
@@ -145,6 +159,16 @@ const known = (fame: number) =>
         ? "Strangers know your face"
         : "Everyone knows your name";
 
+const busy = (a: Acting) => a.left === undefined && a.roles >= 3;
+const voice: Voice = {
+  id: "role",
+  asks: (n) =>
+    `${n} has learned to eat dinner with your lines propped against the salt.`,
+  invite: (n) => `Ask ${n} to come on set`,
+  came: (n) =>
+    `${n} came on set, was handed a hat and is now in the background of everything.`,
+  refused: (n) => `${n} said one of you pretending for a living was enough.`,
+};
 export function actingPlan(s: Life): Choice {
   const a = s.acting;
   const options: Record<string, string> = {};
@@ -171,10 +195,13 @@ export function actingPlan(s: Life): Choice {
       options["role:help"] = "Recommend Rowan";
       options["role:refuse"] = "Say no to Rowan";
     }
+    const home = tieMenu(s, a.tie, busy(a), voice);
+    text.push(...home.text);
+    Object.assign(options, home.options);
     if (a.series) {
       const { kind, seasons, pay, asked } = a.series;
       text.push(
-        `You are in season ${seasons} of ${kinds[kind].series} for ${money(take(a, pay))} a year. It has a ${cancelRisk}% chance of being cancelled each year.`,
+        `You are in season ${seasons} of ${kinds[kind].series} for ${money(take(a, pay))} a year. It has a ${cancelRisk}% chance of being cancelled each year.${workHint(s)}`,
       );
       if (asked !== s.age)
         options["role:raise"] =
@@ -202,7 +229,7 @@ export function actingPlan(s: Life): Choice {
           "A television series wants you. It pays every year, but you can’t take other parts.",
         );
         options["role:series"] =
-          `Join ${kinds[seriesKind(s)].series} · ${money(take(a, seriesPay))} a year`;
+          `Join ${kinds[seriesKind(s)].series} · ${money(take(a, seriesPay))} a year${workCost(s)}`;
       }
     }
     if (typecast(a))
@@ -279,7 +306,7 @@ function audition(s: Life, a: Acting, kind: Kind) {
         ? "People queued in the rain to see it."
         : index === 2
           ? "It closed on the Tuesday. Your face is still on one bus."
-          : "Your mother has seen it. Twice, she says."
+          : "The usher has seen it twice, but he has to."
     }`,
   );
   if (hit && index === 2 && a.craft >= 7 && luck(s, 57) < 40) {
@@ -312,6 +339,10 @@ export function playPart(s: Life, id: string) {
     return true;
   }
   const a = s.acting!;
+  if (action === "tie") {
+    a.tie = answerTie(s, key, voice);
+    return true;
+  }
   if (action === "try") {
     if (!canAudition(s, a)) return false;
     audition(s, a, key as Kind);
@@ -322,6 +353,7 @@ export function playPart(s: Life, id: string) {
     played(a, kind);
     a.series = { kind, seasons: 1, pay: seriesPay, asked: s.age };
     s.cash += take(a, seriesPay);
+    missWork(s);
     note(
       `You joined ${kinds[kind].series}. Your first line was “Not again,” and it became the catchphrase.`,
     );
@@ -420,6 +452,7 @@ export function actingYear(s: Life) {
     }
   }
   if (a.left !== undefined) return;
+  tieYear(s, a.tie, busy(a));
   if (a.series && away(s)) {
     note(
       `${kinds[a.series.kind].series} gave your part to someone else while you were ${inside(s) ? "in prison" : "on the run"}. Your character came back from the shops taller.`,
@@ -437,6 +470,7 @@ export function actingYear(s: Life) {
     } else {
       const pay = take(a, a.series.pay);
       a.series.seasons++;
+      missWork(s);
       s.cash += pay;
       if (a.fame < seriesFameLimit) a.fame++;
       note(
