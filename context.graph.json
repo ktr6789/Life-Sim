@@ -197,6 +197,9 @@
     ["@backups", "covers", "src/Backups.tsx#Backups"],
     ["@backups", "covers", "src/save.ts#exportBackup"],
     ["@backups", "covers", "src/save.ts#readBackup"],
+    ["@backups", "covers", "src/achievements.ts#collect"],
+    ["@life-story", "covers", "src/achievements.ts#badges"],
+    ["@life-story", "covers", "src/AchievementShelf.tsx#Achievements"],
     ["@backups", "covers", "src/save.ts#commit"],
     [
       "@github-pages",

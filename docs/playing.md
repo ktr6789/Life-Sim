@@ -8,6 +8,8 @@ From ages 12 to 17, **School → Choose subjects** lets you focus on Computing, 
 
 From 18, open **Emotional wellbeing** in your profile or Activities. Stress can rise with grief, unpaid bills and overtime. A hobby, holiday or quieter year can help. Talk with your friend or partner for 20 energy. Under pressure you can book free counselling next birthday or pay $180 for an immediate session. Quiet-year skips pause while waiting or struggling with sustained stress.
 
+Open **Settings → Achievements** to see badges and the age at which each was first recorded. They stay on this device across branches and new lives. A downloaded backup contains one life and leaves the wider collection on the device. Switch to sandbox records to see practice runs. Badges are cosmetic.
+
 From 18, open **Assets → Banking**. Compare both banks, move $1,000 at a time into savings or withdraw the balance. Savings cover living shortfalls before a housing review. The remaining deposit earns interest each birthday. A $2,000 loan carries a one-time fee. Repay up to $1,100 from each year’s surplus, then automatically save up to $1,200 toward a $5,000 or $30,000 goal before automatic investing. You can switch banks when the loan is clear.
 
 At 18, go to **Activities → Plan a holiday**. Take one trip each year for 20 energy. Go alone or with your friend, partner or child. Prices cover everyone. Choose a free day close to home, or compare overnight trips. A serviced car unlocks cabins on domestic routes. Pick the highlight to pay. Scouting Wellington counts toward relocation. Children aged 5–17 can record a travel diary or build a model boat, shaping their future work.

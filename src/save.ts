@@ -1,3 +1,4 @@
+import { collect, type Unlock } from "./achievements";
 import Dexie from "dexie";
 import { sandboxCopy, outcomes } from "./sandbox";
 import { validPets } from "./pets";
@@ -54,6 +55,7 @@ export function deleteStory(id: number) {
   return stories.delete(id);
 }
 export type Slot = {
+  unlocks?: Unlock[];
   branch?: { id: number; label: string };
   id: number;
   version: number;
@@ -249,7 +251,10 @@ export async function resume(): Promise<{ slot: Slot; message: string }> {
       throw Error("Unsupported save version. Your save has been left intact.");
     const current = upgrade(row.current, row.version);
     if (row.version === version && valid(current))
-      return { slot: row, message: "" };
+      return {
+        slot: { ...row, unlocks: collect(row.unlocks, current) },
+        message: "",
+      };
     const backup = upgrade(row.backup, row.version);
     let playable: Life;
     let message = "";
@@ -270,6 +275,7 @@ export async function resume(): Promise<{ slot: Slot; message: string }> {
       version,
       backup: valid(backup) ? backup : playable,
       current: playable,
+      unlocks: collect(row.unlocks, playable),
       revision: row.revision + 1,
     };
     await slots.put(slot);
@@ -292,6 +298,7 @@ export async function commit(
       ...slot,
       current,
       backup: slot.current,
+      unlocks: collect(collect(row.unlocks, row.current), current),
       revision: slot.revision + 1,
     };
     if (replace) delete next.branch;
@@ -405,6 +412,7 @@ export async function openPath(
     const next: Slot = {
       ...row,
       branch,
+      unlocks: collect(collect(row.unlocks, row.current), current),
       current,
       backup: current,
       revision: row.revision + 1,

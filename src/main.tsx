@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Achievements } from "./AchievementShelf";
+import { badges } from "./achievements";
 import { businessEquity } from "./business";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
@@ -426,6 +428,9 @@ function App() {
       busy.current = false;
     }
   }
+  const earned = badges(slot.unlocks, !!s.sandbox).filter(
+    (a) => a.age !== undefined,
+  );
   const options = actions(s);
   const highSchool = campus(s);
   const mailCount = Object.keys(options).filter((id) =>
@@ -716,6 +721,9 @@ function App() {
               <button className="row" onClick={() => open("Backups")}>
                 Backups <ArrowRight />
               </button>
+              <button className="row" onClick={() => open("Achievements")}>
+                Achievements <ArrowRight />
+              </button>
               <button className="row" onClick={() => open("Finished lives")}>
                 Finished lives <ArrowRight />
               </button>
@@ -735,6 +743,9 @@ function App() {
             <Checkpoints slot={slot} opened={openedPath} />
           )}
           {panel === "Finished lives" && <FinishedLives />}
+          {panel === "Achievements" && (
+            <Achievements records={slot.unlocks} sandbox={!!s.sandbox} />
+          )}
           {panel === "Backups" && (
             <Backups life={s} restore={(next) => play("restore", next)} />
           )}
@@ -901,6 +912,11 @@ function App() {
               {options.health && buttons(["health"])}
               {s.age >= 18 && <p>{mindSummary(s)}</p>}
               {options.mind && buttons(["mind"])}
+              {!!earned.length && (
+                <button className="row" onClick={() => open("Achievements")}>
+                  ★ {earned.at(-1)?.title} · {earned.length} earned
+                </button>
+              )}
             </>
           )}
           {panel === "Assets" && (
