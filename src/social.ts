@@ -10,7 +10,15 @@ const topics = {
   club: "Match day",
 };
 type Topic = keyof typeof topics;
-export type Composer = { topic: Topic; live?: boolean };
+export type Composer = { topic: Topic; live?: boolean; offer?: boolean };
+type Deal = {
+  age: number;
+  // A hidden advert is settled on the next birthday.
+  stage: "open" | "hidden" | "exposed";
+  // Followers who left, until you apologise.
+  lost?: number;
+  caught?: boolean;
+};
 export type Channel = {
   last: number;
   followers: number;
@@ -20,6 +28,7 @@ export type Channel = {
   remaining: number;
   topic?: Topic;
   latest?: string;
+  deal?: Deal;
 };
 const empty: Channel = {
   last: 0,
@@ -29,6 +38,28 @@ const empty: Channel = {
   spam: false,
   remaining: 0,
 };
+const dealFollowers = 500,
+  dealGap = 3,
+  exposure = 50;
+function validDeal(s: Life, c: Channel) {
+  const d = c.deal;
+  if (d === undefined) return true;
+  return (
+    !!d &&
+    c.posts > 0 &&
+    Number.isInteger(d.age) &&
+    d.age >= 18 &&
+    d.age <= s.age &&
+    (d.caught === undefined || d.caught === true) &&
+    (d.stage === "exposed"
+      ? d.age < s.age &&
+        d.caught === true &&
+        Number.isSafeInteger(d.lost) &&
+        d.lost! > 0
+      : d.lost === undefined &&
+        (d.stage === "open" || (d.stage === "hidden" && d.age === s.age)))
+  );
+}
 export function validChannel(s: Life) {
   const c = s.channel;
   if (c === undefined) return true;
@@ -41,6 +72,7 @@ export function validChannel(s: Life) {
     c.last <= s.age &&
     c.remaining <= 3 &&
     typeof c.spam === "boolean" &&
+    validDeal(s, c) &&
     (c.posts === 0
       ? c.topic === undefined &&
         c.latest === undefined &&
@@ -73,9 +105,73 @@ function trend(s: Life): Topic {
   return keys[(s.age + s.seed) % keys.length];
 }
 const back = { "feed:back": "Back to life" };
+function canDeal(s: Life) {
+  const c = s.channel;
+  return (
+    !!c?.topic &&
+    s.age >= 18 &&
+    s.energy >= 20 &&
+    c.followers >= dealFollowers &&
+    (!c.deal || (c.deal.stage === "open" && s.age - c.deal.age >= dealGap))
+  );
+}
+const dealPay = (c: Channel) => Math.min(2000, c.followers);
+function dealPlan(c: Channel): Choice {
+  return {
+    title: "Kettle & Co want a mention",
+    composer: { topic: c.topic!, offer: true },
+    text: `They will pay you to praise a kettle that takes nine minutes to boil. Any answer except going back takes 20 energy and leaves this year’s post free. If you hide that it is an advert, there is a ${exposure}% chance your followers find out by your next birthday and half of them leave. An honest review earns no money and brings in a quarter more followers.`,
+    options: {
+      "feed:label": "Label it as an advert · earn " + money(dealPay(c)),
+      "feed:hide": "Hide that it’s an advert · earn " + money(2 * dealPay(c)),
+      "feed:review": "Turn them down and post an honest review",
+      ...back,
+    },
+  };
+}
+function settleDeal(s: Life, c: Channel, key: string) {
+  s.energy -= 20;
+  const caught = c.deal?.caught;
+  c.deal = {
+    age: s.age,
+    stage: key === "hide" ? "hidden" : "open",
+    ...(caught ? { caught } : {}),
+  };
+  const pay = key === "review" ? 0 : dealPay(c) * (key === "hide" ? 2 : 1);
+  const growth = key === "review" ? Math.floor(c.followers / 4) : 0;
+  s.cash += pay;
+  c.income += pay;
+  c.followers += growth;
+  s.log.push({
+    age: s.age,
+    text:
+      key === "review"
+        ? `You timed the Kettle & Co kettle against a pan of water. The pan won. ${growth} new followers.`
+        : key === "label"
+          ? `You labelled your Kettle & Co advert in the first line and earned ${money(pay)}.`
+          : `You told Dayline you had simply fallen in love with a kettle. Kettle & Co paid you ${money(pay)}.`,
+  });
+}
+function settleSecret(s: Life, c: Channel) {
+  const d = c.deal;
+  if (d?.stage !== "hidden" || d.age >= s.age) return;
+  if ((Math.abs(s.seed) * 37 + s.age * 59) % 100 >= exposure) {
+    d.stage = "open";
+    return;
+  }
+  d.stage = "exposed";
+  d.caught = true;
+  d.lost = Math.ceil(c.followers / 2);
+  c.followers -= d.lost;
+  s.log.push({
+    age: s.age,
+    text: `A follower posted the invoice from your hidden Kettle & Co advert. ${d.lost} people unfollowed you on Dayline.`,
+  });
+}
 export function socialPlan(s: Life, composer?: Composer): Choice {
   const c = s.channel ?? empty;
   const options: Record<string, string> = {};
+  if (composer?.offer && canDeal(s)) return dealPlan(c);
   const available = subjects(s);
   const ready = c.last !== s.age && s.energy >= 20;
   if (ready && s.age >= 18 && composer && available[composer.topic]) {
@@ -120,6 +216,11 @@ export function socialPlan(s: Life, composer?: Composer): Choice {
       ". Get double discovery on this topic. ";
     if (c.latest) text += "Latest · " + c.latest + ". ";
     if (c.spam) text += "Ticket spam is slowing your growth. ";
+    if (canDeal(s)) options["feed:offer"] = "Read an offer from Kettle & Co";
+    if (c.deal?.stage === "exposed") {
+      text += `${c.deal.lost} followers left over your hidden advert. An apology takes 20 energy and wins back half. `;
+      if (s.energy >= 20) options["feed:sorry"] = "Post an apology · 20 energy";
+    }
     if (c.remaining) {
       text +=
         "Your editor has " +
@@ -187,6 +288,7 @@ function publish(
 }
 export function socialYear(s: Life) {
   const c = s.channel;
+  if (c) settleSecret(s, c);
   if (c?.remaining && c.topic && c.last < s.age) {
     publish(s, c, c.topic, "editor");
     c.remaining--;
@@ -206,6 +308,10 @@ export function socialAction(s: Life, id: string, composer?: Composer) {
     return true;
   }
   const c = (s.channel ??= { ...empty });
+  if (key === "offer") {
+    s.choice = dealPlan(c);
+    return true;
+  }
   if (key === "private") {
     c.last = s.age;
     s.energy -= 20;
@@ -223,7 +329,19 @@ export function socialAction(s: Life, id: string, composer?: Composer) {
     c.remaining = 3;
   } else if (key === "stop") c.remaining = 0;
   else if (key === "block") c.spam = false;
-  else if (key === "clip" || key === "filter" || key === "open") {
+  else if (key === "label" || key === "hide" || key === "review")
+    settleDeal(s, c, key);
+  else if (key === "sorry") {
+    const returned = Math.floor(c.deal!.lost! / 2);
+    s.energy -= 20;
+    c.followers += returned;
+    c.deal!.stage = "open";
+    delete c.deal!.lost;
+    s.log.push({
+      age: s.age,
+      text: `You read your apology on Dayline while the kettle failed to boil behind you. ${returned} followers came back.`,
+    });
+  } else if (key === "clip" || key === "filter" || key === "open") {
     s.energy -= key === "clip" ? 20 : 40;
     publish(s, c, composer!.topic, key);
   } else return false;
@@ -241,6 +359,9 @@ export function channelStory(s: Life) {
         money(c.income) +
         ". Your last post was “" +
         c.latest +
-        "”."
+        "”." +
+        (c.deal?.caught
+          ? " Your followers once caught you posting a hidden advert."
+          : "")
     : null;
 }
