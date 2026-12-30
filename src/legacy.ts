@@ -2,6 +2,7 @@ import type { Life, start } from "./life";
 import { careers } from "./careers";
 import { beneficiaryId } from "./laterLife";
 import { coParent } from "./relationships/connections";
+import { changeHome } from "./neighbours";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
 import { children } from "./relationships/parenting";
@@ -69,6 +70,7 @@ export function continueChild(parent: Life, create: typeof start): Life {
       "child:name:" + own.name,
     );
   s.home = "Studio";
+  changeHome(s);
   s.track = child.field;
   s.rank = Math.min(2, Math.floor((child.age - 18) / 10));
   const [role, pay] = careers[s.track][s.rank];

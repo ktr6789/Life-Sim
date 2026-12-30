@@ -5,7 +5,7 @@ import { ChallengeLibrary } from "./ChallengeLibrary";
 import { challengeSummary } from "./challenges";
 import { Achievements } from "./AchievementShelf";
 import { badges } from "./achievements";
-import { businessEquity } from "./business";
+import { businessEquity, ownership } from "./business";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
@@ -41,16 +41,20 @@ import {
   start,
   type Life,
 } from "./life";
+import { menuStories } from "./menu";
 import { festivalSummary } from "./finance";
 import { classroomSummary } from "./classroom";
 import { patientSummary } from "./patient";
+import { cornerSummary } from "./planning";
 import { specialitySummary } from "./speciality";
+import { apprenticeSummary } from "./apprentice";
 import { Checkpoints } from "./Checkpoints";
 import { SandboxPanel } from "./SandboxPanel";
 import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
+import { neighbourSummary } from "./neighbours";
 import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
 import { holdings } from "./invest";
@@ -369,6 +373,7 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "property" ||
+            id === "neighbour" ||
             id.startsWith("unit:") ||
             id === "relocate" ||
             id === "rentals" ||
@@ -429,9 +434,12 @@ function App() {
             id === "groupDinner" ||
             id === "team" ||
             id === "festival" ||
+            id === "menu" ||
             id === "classroom" ||
             id === "patient" ||
+            id === "corner" ||
             id === "speciality" ||
+            id === "apprentice" ||
             id === "assignment" ||
             id === "business" ||
             id.startsWith("firm:") ||
@@ -464,6 +472,7 @@ function App() {
   const reminder = promiseReminder(s);
   const news = c || ended ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
+  const nextDoor = neighbourSummary(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
@@ -512,7 +521,9 @@ function App() {
   const festival = festivalSummary(s);
   const classroom = classroomSummary(s);
   const patient = patientSummary(s);
+  const corner = cornerSummary(s);
   const speciality = specialitySummary(s);
+  const apprentice = apprenticeSummary(s);
   const history = new Map<string, JournalYear>();
   for (const entry of s.log) {
     const { age, fromAge } = entry;
@@ -1033,6 +1044,8 @@ function App() {
                     </p>
                   )}
                   {housing && <p className="contact-update">{housing}</p>}
+                  {nextDoor && <p>{nextDoor}</p>}
+                  {options.neighbour && buttons(["neighbour"])}
                   {options.move && buttons(["move"])}
                   {s.mortgage !== undefined && (
                     <p>
@@ -1054,8 +1067,8 @@ function App() {
                   {s.business && (
                     <p>
                       Business assets · {money(businessEquity(s.business))}
-                      {s.business.stake &&
-                        " · " + s.business.stake + "% ownership"}
+                      {ownership(s.business) < 100 &&
+                        " · " + ownership(s.business) + "% ownership"}
                     </p>
                   )}
                   {s.portfolio && (
@@ -1111,19 +1124,27 @@ function App() {
                 {money(income(s))} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {menuStories(s).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
               {festival && <p>{festival}</p>}
               {classroom && <p>{classroom}</p>}
               {patient && <p>{patient}</p>}
+              {corner && <p>{corner}</p>}
               {speciality && <p>{speciality}</p>}
+              {apprentice && <p>{apprentice}</p>}
               {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "menu",
                   "festival",
                   "classroom",
                   "patient",
+                  "corner",
                   "speciality",
+                  "apprentice",
                   "assignment",
                   "team",
                   "practice",

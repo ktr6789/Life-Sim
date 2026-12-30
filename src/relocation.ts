@@ -6,6 +6,7 @@ import {
   money,
   rentIn,
 } from "./relationships/shared";
+import { changeHome } from "./neighbours";
 import { retirementAge } from "./retirementWork";
 import { children } from "./relationships/parenting";
 import { seated } from "./parliament";
@@ -199,5 +200,6 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
     s.mood = clamp(s.mood - 5);
   }
   s.log.push({ age: s.age, text });
+  changeHome(s);
   return true;
 }

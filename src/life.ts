@@ -22,6 +22,13 @@ import {
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
+  changeHome,
+  neighbourAction,
+  neighbourOffer,
+  neighbourYear,
+  type Neighbour,
+} from "./neighbours";
+import {
   type Rentals,
   rentPlan,
   rentYear,
@@ -140,6 +147,7 @@ import {
 } from "./relationships/inbox";
 import {
   childActions,
+  children,
   adoptionActions,
   adoptionPlans,
   finishAdoption,
@@ -230,10 +238,17 @@ import {
   visitGrandchild,
 } from "./relationships/grandchildren";
 import {
+  teenActions,
+  teenNews,
+  teenPlan,
+  teenReply,
+} from "./relationships/teenager";
+import {
   specialityAction,
   specialityOffer,
   type Speciality,
 } from "./speciality";
+import { addDish, menuOffer, menuYear } from "./menu";
 import {
   festivalAction,
   festivalOffer,
@@ -242,6 +257,13 @@ import {
 } from "./finance";
 import { classroomAction, classroomOffer, type Classroom } from "./classroom";
 import { patientAction, patientOffer, type Patient } from "./patient";
+import {
+  apprenticeAction,
+  apprenticeOffer,
+  apprenticeYear,
+  type Apprentice,
+} from "./apprentice";
+import { cornerAction, cornerOffer, cornerYear, type Corner } from "./planning";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
 import {
@@ -277,6 +299,13 @@ import {
 } from "./retirementWork";
 import { magazineRequest, magazineOutcome } from "./schoolMagazine";
 import { anniversary, datePlans, finishDate, returnInvitation } from "./dates";
+import {
+  moneyTalk,
+  moneyReply,
+  moneyYear,
+  reservedMoney,
+  pendingMoney,
+} from "./relationships/sharedMoney";
 import { socialOptions, interact } from "./people";
 import {
   contacts,
@@ -338,6 +367,8 @@ export type Life = {
   mortgage?: number;
   inspection?: "sound" | "leak" | "credit" | "pending";
   rentals?: Rentals;
+  movedIn?: number;
+  neighbour?: Neighbour;
   portfolio?: Portfolio;
   basketball?: Basketball;
   football?: Football;
@@ -360,7 +391,9 @@ export type Life = {
   festival?: Festival;
   classroom?: Classroom;
   patient?: Patient;
+  corner?: Corner;
   specialities?: Speciality[];
+  apprentice?: Apprentice;
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -640,6 +673,7 @@ export function netWorth(s: Life) {
   return (
     s.cash -
     (s.tuitionDebt ?? 0) +
+    reservedMoney(s) +
     (s.bank?.balance ?? 0) -
     (s.bank?.debt ?? 0) +
     equity(s) +
@@ -817,6 +851,7 @@ function advance(s: Life, housingConfirmed = false) {
   const invested = investYear(s, afterBank);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
+  moneyYear(s);
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
   parliamentYear(s);
@@ -882,13 +917,19 @@ function advance(s: Life, housingConfirmed = false) {
     note(s, lines[(s.age + s.seed) % lines.length]);
   }
   festivalYear(s);
+  cornerYear(s);
+  menuYear(s);
+  apprenticeYear(s);
   if (s.age > retirementAge) mentorReply(s);
+  neighbourYear(s);
   familyBirthday(s);
   inboxFollowUp(s);
   ambitionYear(s);
   petBirthday(s);
   const milestone = childMilestone(s);
   if (milestone) note(s, milestone);
+  const teen = teenNews(s);
+  if (teen) note(s, teen);
   grandchildYear(s);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
@@ -1066,13 +1107,16 @@ function applyAction(prev: Life, id: string): Life {
   if ((id === "sex" || id === "wait") && !eligible(prev)) return prev;
   const s = structuredClone(prev);
   if (id === "skipYears" && canSkipYears(s)) {
+    const settling = pendingMoney(s);
     do {
       advance(s);
     } while (
+      !settling &&
       s.age !== retirementAge &&
       canSkipYears(s) &&
       !anniversary(s) &&
       !childMilestone(s) &&
+      !teenNews(s) &&
       !grandchildNews(s) &&
       !familyNotice(s) &&
       !petLoss(s)
@@ -1125,9 +1169,11 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("trade:")) return trade(s, id) ? s : prev;
     if (id.startsWith("unit:"))
       return changeProperty(s, id, otherExpenses(s), prev.choice) ? s : prev;
+    if (id.startsWith("wall:")) return neighbourAction(s, id) ? s : prev;
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
     if (id.startsWith("grand:")) return visitGrandchild(s, id) ? s : prev;
+    if (id.startsWith("teen:")) return teenReply(s, id) ? s : prev;
     if (id.startsWith("adopt:")) return finishAdoption(s, id) ? s : prev;
     if (id.startsWith("pet:")) return finishPet(s, id) ? s : prev;
     if (id.startsWith("aim:")) return finishAmbition(s, id) ? s : prev;
@@ -1155,6 +1201,7 @@ function applyAction(prev: Life, id: string): Life {
               ? ` Emergency support covered ${money(help)} of your living expenses.`
               : ""),
         );
+        changeHome(s);
         advance(s, true);
         return s;
       }
@@ -1188,15 +1235,19 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id.startsWith("child:") || id.startsWith("second:"))
       return finishFamily(s, id) ? s : prev;
+    if (id.startsWith("pot:")) return moneyReply(s, id) ? s : prev;
     if (id.startsWith("vows:")) return finishCommitment(s, id) ? s : prev;
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
     if (id.startsWith("team:")) return finishTeam(s, id) ? s : prev;
+    if (id.startsWith("menu:")) return addDish(s, id) ? s : prev;
     if (id.startsWith("festival:")) return festivalAction(s, id) ? s : prev;
     if (id.startsWith("lesson:")) return classroomAction(s, id) ? s : prev;
     if (id.startsWith("patient:")) return patientAction(s, id) ? s : prev;
+    if (id.startsWith("corner:")) return cornerAction(s, id) ? s : prev;
     if (id.startsWith("special:")) return specialityAction(s, id) ? s : prev;
+    if (id.startsWith("apprentice:")) return apprenticeAction(s, id) ? s : prev;
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
     if (id.startsWith("retire:")) return finishRetirementWork(s, id) ? s : prev;
@@ -1371,6 +1422,7 @@ function applyAction(prev: Life, id: string): Life {
             money(livingExpenses(s)) +
             ".",
         );
+        changeHome(s);
         if (prev.choice.options.reviewBudget) advance(s, true);
         break;
       case "returnFair":
@@ -1581,6 +1633,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = propertyPlan(s, otherExpenses(s));
       return s;
     }
+    if (id === "neighbour") {
+      s.choice = neighbourOffer(s);
+      return s;
+    }
     if (id === "business") {
       s.choice = businessPlan(s);
       return s;
@@ -1601,6 +1657,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = laterChoice(s, id);
       return s;
     }
+    if (id === "moneyTalk") {
+      s.choice = moneyTalk(s);
+      return s;
+    }
     if (id === "propose" || id === "wedding") {
       s.choice = commitmentChoice(s, id);
       return s;
@@ -1613,6 +1673,10 @@ function applyAction(prev: Life, id: string): Life {
       ["family", "child", "care", "grow", "second", "secondCare"].includes(id)
     ) {
       s.choice = familyPlans(s, id);
+      return s;
+    }
+    if (id === "teen:child" || id === "teen:second") {
+      s.choice = teenPlan(s, id === "teen:second" ? "second" : "child");
       return s;
     }
     if (id === "grand:child" || id === "grand:second") {
@@ -1655,6 +1719,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "menu") {
+      s.choice = menuOffer(s);
+      return s;
+    }
     if (id === "festival") {
       s.choice = festivalOffer(s);
       return s;
@@ -1667,8 +1735,16 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = specialityOffer(s);
       return s;
     }
+    if (id === "apprentice") {
+      s.choice = apprenticeOffer(s);
+      return s;
+    }
     if (id === "patient") {
       s.choice = patientOffer(s);
+      return s;
+    }
+    if (id === "corner") {
+      s.choice = cornerOffer(s);
       return s;
     }
     if (id === "assignment") {
@@ -1797,6 +1873,8 @@ export function actions(s: Life) {
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));
+  for (const child of children(s))
+    Object.assign(options, teenActions(s, child));
   Object.assign(
     options,
     grandchildActions(s, "child"),
@@ -1820,17 +1898,23 @@ export function actions(s: Life) {
   const course = studyOption(s);
   if (course) options.retrain = course;
   if (canBrowse(s)) options.jobs = "Local job board";
+  const menu = menuOffer(s);
+  if (menu) options.menu = menu.title;
   const festival = festivalOffer(s);
   if (festival) options.festival = festival.title;
   const classroom = classroomOffer(s);
   if (classroom) options.classroom = classroom.title;
   const patient = patientOffer(s);
   if (patient) options.patient = patient.title;
+  const corner = cornerOffer(s);
+  if (corner) options.corner = corner.title;
   const speciality = specialityOffer(s);
   if (speciality)
     options.speciality =
       speciality.title +
       (speciality.options["special:finish"] ? " · Specialist job" : " · free");
+  const apprentice = apprenticeOffer(s);
+  if (apprentice) options.apprentice = apprentice.title;
   if (hasTeam(s)) options.team = "Workplace team";
   if (canSchedule(s)) options.hours = "Weekly hours";
   const university = universityOption(s);
@@ -1867,6 +1951,8 @@ export function actions(s: Life) {
   if (s.age >= 18) options.invest = "Investments";
   if (s.age >= 24)
     options.property = s.mortgage === undefined ? "Buy a flat" : "Manage home";
+  const neighbour = neighbourOffer(s);
+  if (neighbour) options.neighbour = neighbour.title;
   if (s.age >= 18)
     options.business = s.business ? "Manage Tideway" : "Start a business";
   if (s.age < 5 || s.energy < 20) return options;

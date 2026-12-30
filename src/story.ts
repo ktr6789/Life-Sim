@@ -1,4 +1,5 @@
 import { rivalStory } from "./business";
+import { partnerStories } from "./cofounder";
 import { productStories } from "./product";
 import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
@@ -7,10 +8,13 @@ import { contacts, known, city, parentLabel } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
+import { menuStories } from "./menu";
 import { festivalStories } from "./finance";
 import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
+import { cornerStories } from "./planning";
 import { specialityStories } from "./speciality";
+import { apprenticeStories } from "./apprentice";
 import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
 import { clinicStory } from "./clinic";
@@ -18,6 +22,7 @@ import { degreeStory } from "./university";
 import { classStory } from "./secondary";
 import { children } from "./relationships/parenting";
 import { grandchildStories } from "./relationships/grandchildren";
+import { teenMemories } from "./relationships/teenager";
 import { leapMemories } from "./relationships/siblingLeap";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
@@ -34,6 +39,7 @@ import { personalitySummary, satisfaction } from "./personality";
 import { challengeSummary } from "./challenges";
 import { travelStory } from "./holidays";
 import { channelStory } from "./social";
+import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { caseStory, recoveryStory } from "./justice";
@@ -138,11 +144,14 @@ export function storyDetails(life: Life) {
     work.push(
       "You stayed in temporary accommodation while you got back on your feet.",
     );
+  work.push(...neighbourStories(life));
   if (weekend) work.push(weekend);
-  work.push(...festivalStories(life));
+  work.push(...festivalStories(life), ...menuStories(life));
   work.push(...classroomStories(life));
   work.push(...patientStories(life));
+  work.push(...cornerStories(life));
   work.push(...assignmentStories(life), ...specialityStories(life));
+  work.push(...apprenticeStories(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +
@@ -163,6 +172,7 @@ export function storyDetails(life: Life) {
   const renewal = rivalStory(life);
   if (renewal) work.push(renewal);
   work.push(...productStories(life));
+  work.push(...partnerStories(life));
   if (life.memories.includes("firm:sold"))
     work.push("You sold your stake in Tideway to Rowan.");
   if (life.memories.includes("firm:closed"))
@@ -238,6 +248,7 @@ export function storyDetails(life: Life) {
     const memories = [];
     if (child.stories) memories.push("You shared stories as they grew up.");
     if (child.projects) memories.push("You built things together.");
+    memories.push(...teenMemories(life, child));
     if (child.age >= 18) memories.push("At 18 they chose " + child.path + ".");
     if (child.id === "child" && life.memories.includes("promise:kit:kept"))
       memories.push("You helped pay for their first equipment.");
