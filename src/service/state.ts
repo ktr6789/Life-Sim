@@ -8,6 +8,7 @@ import { loseJob } from "../justice";
 import { closeMoney } from "../relationships/sharedMoney";
 import { children } from "../relationships/parenting";
 import { clamp, money } from "../relationships/shared";
+import { wage } from "../lifestyle/wages";
 import { localPay } from "../relocation";
 import { retirementAge } from "../retirementWork";
 import { roll, yearRoll } from "../storyMix";
@@ -324,7 +325,7 @@ export function pensionFor(s: Life, how: Exit) {
         : how === "injured"
           ? 0.25
           : 0;
-  return Math.round((base * share) / 50) * 50;
+  return Math.round((wage(s, base) * share) / 50) * 50;
 }
 export function pension(s: Life) {
   const v = s.service;
@@ -343,7 +344,9 @@ export function leave(s: Life, how: Exit) {
   else if (v.years >= pensionYears)
     v.pension = Math.max(
       v.pension,
-      Math.round((careers[v.branch][Math.max(1, rank)][1] * 0.3) / 50) * 50,
+      Math.round(
+        (wage(s, careers[v.branch][Math.max(1, rank)][1]) * 0.3) / 50,
+      ) * 50,
     );
   v.past.push({ branch: v.branch, from: v.since, to: s.age, rank, how });
   v.left = s.age;

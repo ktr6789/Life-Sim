@@ -277,7 +277,8 @@ describe("crime at the office", () => {
     let s = pick(worker(), "crime:office", "crime:off:bills:bold");
     s = act(s, "age");
     expect(s.crime!.scheme!.taken).toBe(31100);
-    expect(s.crime!.stash).toBe(31100);
+    // Two fifths of the hidden money goes on living, now that crime has running costs.
+    expect(s.crime!.stash).toBe(18700);
     expect(s.crime!.open).toEqual([{ kind: "fraud", age: 41 }]);
     await keeps(s);
     const asked = find(

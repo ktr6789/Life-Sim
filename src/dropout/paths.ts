@@ -124,7 +124,7 @@ export function street(
   else {
     const odds = (d.bed === "street" ? 25 : 55) + (d.mate === "here" ? 15 : 0);
     const retired = s.age >= retirementAge;
-    const rent = rentIn(city(s), "studio");
+    const rent = rentIn(s, "studio");
     // A uniformed service won’t take you back this way, so a café does.
     const uniform = isBranch(s.track);
     const [job, pay] = uniform ? careers.food[0] : careers[s.track][s.rank];

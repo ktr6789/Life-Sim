@@ -56,7 +56,7 @@ function widow(s: Life) {
   h.seen.push("widowed:" + peer.name);
   if (wed) {
     h.gap = 0;
-    if (s.age >= retirementAge) s.pay = Math.max(s.pay, 3100);
+    if (s.age >= retirementAge) s.pay = Math.max(s.pay, s.living ? 2600 : 3100);
     s.cash += 20000;
   }
   cheer(s, -25);

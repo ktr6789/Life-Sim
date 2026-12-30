@@ -46,7 +46,8 @@ const firstPlan = (s: Life) =>
   plans.find((plan) => s.memories.includes(plan.id));
 
 export function returnInvitation(s: Life): Life["choice"] {
-  if (!s.dating || s.memories.includes("date:answered")) return null;
+  if (!s.dating || s.energy < 20 || s.memories.includes("date:answered"))
+    return null;
   const plan = firstPlan(s);
   if (!plan) return null;
   return {
