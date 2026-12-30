@@ -137,6 +137,7 @@
     ["@backups", "covers", "src/pets.ts#validPets"],
     ["@activities", "covers", "src/ambitions.ts#activeAmbition"],
     ["@activities", "covers", "src/ambitions.ts#finishAmbition"],
+    ["@activities", "covers", "src/ActivityFinder.tsx#ActivityFinder"],
     ["@activities", "covers", "src/ActivityProgress.tsx#ActivityProgress"],
     ["@activities", "covers", "src/running.ts#trainingYears"],
     ["@activities", "covers", "src/life.ts#gamePayout"],

@@ -10,6 +10,8 @@ From 18, open **Emotional wellbeing** in your profile or Activities. Stress can 
 
 In **Settings → Challenges**, choose a goal and budget, or paste a code such as `Y1-game-20-42-tight` for a game release by 20 with no starting cash. Choose a deadline for adult goals. School runs start at birth and end the challenge year at 18. **Start challenge branch** keeps your original life in Checkpoints and branches. Your profile tracks progress. The deadline includes the whole year, and you can continue afterwards. Quiet-year skips pause during the challenge.
 
+Open **Activities** and type a label or topic such as “loan”, “band” or “council”. Search includes shortcuts from School, Work and Assets. Choose **Show unavailable activities** for age and training hints. Clear your search to see activity progress and groups again.
+
 Open **Settings → Achievements** to see badges and the age at which each was first recorded. They stay on this device across branches and new lives. A downloaded backup contains one life and leaves the wider collection on the device. Switch to sandbox records to see practice runs. Badges are cosmetic.
 
 From 18, open **Assets → Banking**. Compare both banks, move $1,000 at a time into savings or withdraw the balance. Savings cover living shortfalls before a housing review. The remaining deposit earns interest each birthday. A $2,000 loan carries a one-time fee. Repay up to $1,100 from each year’s surplus, then automatically save up to $1,200 toward a $5,000 or $30,000 goal before automatic investing. You can switch banks when the loan is clear.

@@ -1,0 +1,251 @@
+import { type ReactNode, useState, useRef } from "react";
+import type { Life } from "./life";
+import { trainingYears, raceMemory } from "./running";
+import { parseCode } from "./challenges";
+import { ActivityProgress } from "./ActivityProgress";
+import { footballStory } from "./football";
+
+const groups = {
+  "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
+  Sports: ["fiveK", "run", "football"],
+  "Creative projects": ["game", "film", "music", "social"],
+  Community: ["publicLife", "incident", "rebuild", "launch", "ambition"],
+  Health: ["health", "mind"],
+};
+const shortcuts = {
+  School: ["extras", "schools", "classmates", "subjects", "study"],
+  Work: [
+    "practice",
+    "hours",
+    "assignment",
+    "weekend",
+    "returnWork",
+    "business",
+    "retrain",
+    "university",
+    "apply",
+    "raise",
+  ],
+  Assets: [
+    "bank",
+    "invest",
+    "move",
+    "property",
+    "rentals",
+    "relocate",
+    "transport",
+    "will",
+    "support",
+  ],
+};
+const keywords: Record<string, string> = {
+  "play:book": "read story",
+  "play:ball": "sport",
+  "play:group": "playgroup school",
+  holiday: "travel trip holiday scout",
+  trip: "retirement travel postcard",
+  interests: "values hobbies birdwatching sketching",
+  groupDinner: "meal friend partner",
+  shelter: "adopt cat dog pet",
+  fiveK: "running race volunteer",
+  run: "jog fitness exercise",
+  football: "soccer league club transfer",
+  game: "developer release project",
+  film: "movie cinema director video",
+  social: "Dayline followers livestream post creator photo",
+  music: "tour band song live royalties recording duo",
+  publicLife: "politics election mayor council sponsor advert",
+  incident: "volunteer justice",
+  rebuild: "court mentor",
+  mind: "stress counselling support grief",
+  health: "wrist treatment rehab walk pool",
+  ambition: "goal festival workshop",
+  extras: "pocket money lessons graduation savings",
+  schools: "education high school",
+  classmates: "project referral",
+  hours: "burnout overtime schedule",
+  business: "company Tideway cleaning",
+  practice: "training skills",
+  retrain: "college career change",
+  university: "nursing urban planning degree tuition loan",
+  bank: "savings account deposit interest loan borrowing",
+  invest: "fund company shares portfolio",
+  property: "flat mortgage home",
+  rentals: "landlord tenants studio",
+  relocate: "Wellington move Sydney Newcastle migration citizenship",
+  transport: "car van licence driving",
+  will: "inheritance estate",
+  support: "home help retirement",
+};
+// Hints are descriptive only. The simulation supplies every playable button.
+const later: Record<string, [string, number]> = {
+  interests: ["Interests and values", 5],
+  extras: ["Family extras", 6],
+  schools: ["Compare high schools", 10],
+  subjects: ["Choose subjects", 12],
+  social: ["Social media", 13],
+  football: ["Play local football", 16],
+  game: ["Work on your game", 18],
+  music: ["Music career", 18],
+  film: ["Short films", 18],
+  publicLife: ["Public life", 18],
+  holiday: ["Plan a holiday", 18],
+  health: ["Health and routines", 18],
+  mind: ["Emotional wellbeing", 18],
+  shelter: ["Visit the animal shelter", 18],
+  bank: ["Banking", 18],
+  invest: ["Investments", 18],
+  transport: ["Transport", 18],
+  property: ["Buy a flat", 24],
+  rentals: ["Rental properties", 24],
+  relocate: ["Compare cities", 24],
+  business: ["Start a business", 24],
+  trip: ["Retirement trip", 70],
+};
+function unavailable(s: Life) {
+  const hints: Record<string, string> = {};
+  for (const [id, [label, age]] of Object.entries(later))
+    if (s.age < age) hints[id] = label + " · From age " + age;
+  if (s.age >= 5) {
+    if (!raceMemory(s))
+      hints.fiveK =
+        "Community 5K · " +
+        (s.age < 18
+          ? "From age 18 after two years of running or athletics club"
+          : trainingYears(s) < 2
+            ? "Train in two different years"
+            : s.used.includes("run")
+              ? "Try again next year"
+              : "Needs 20 energy");
+    for (const [id, label] of [
+      ["run", "Go running"],
+      ["game", "Work on your game"],
+      ["holiday", "Plan a holiday"],
+    ])
+      if (!hints[id])
+        hints[id] =
+          label +
+          " · " +
+          (s.used.includes(id) ? "Already done this year" : "Needs 20 energy");
+  }
+  return hints;
+}
+function suggestion(s: Life) {
+  const c = s.challenge;
+  if (c && c.won === undefined && !s.memories.includes("challenge:expired")) {
+    const goal = parseCode(c.code)!.target;
+    return {
+      gig: "For your challenge, open Music career and record with a friend.",
+      game: "For your challenge, work on your game in three different years.",
+      bank: "For your challenge, search for Banking and deposit your savings.",
+      school:
+        "For your challenge, study after school and focus on one subject from 12.",
+    }[goal];
+  }
+  if (s.mind?.struggling)
+    return "Emotional wellbeing offers support even with no energy left.";
+  if (s.studio?.cut) return "Your short film is ready to release.";
+  if (s.music?.demo) return "Open Music career to release your demo.";
+  return null;
+}
+export function ActivityFinder({
+  life: s,
+  options,
+  buttons,
+  children,
+}: {
+  life: Life;
+  options: Record<string, string>;
+  buttons: (keys: string[]) => ReactNode;
+  children?: ReactNode;
+}) {
+  const [query, setQuery] = useState("");
+  const [show, toggle] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const term = query.trim().toLowerCase();
+  const match = (id: string, label: string, group = "") =>
+    term
+      .split(/\s+/)
+      .every((word) =>
+        (label + " " + group + " " + (keywords[id] ?? ""))
+          .toLowerCase()
+          .includes(word),
+      );
+  const sections = Object.entries(
+    term
+      ? {
+          ...groups,
+          ...shortcuts,
+          "Early years": ["play:book", "play:ball", "play:group"],
+        }
+      : groups,
+  )
+    .map(([group, keys]) => ({
+      group,
+      ids: keys.filter((k) => options[k] && match(k, options[k], group)),
+    }))
+    .filter((row) => row.ids.length);
+  const locked = show
+    ? Object.entries(unavailable(s)).filter(
+        ([id, label]) => !options[id] && match(id, label),
+      )
+    : [];
+  const tip = suggestion(s);
+  return (
+    <>
+      <label>
+        Find an activity
+        <input
+          ref={input}
+          type="search"
+          value={query}
+          placeholder="Try music or loans"
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
+      {query && (
+        <button
+          className="row"
+          onClick={() => {
+            setQuery("");
+            input.current?.focus();
+          }}
+        >
+          Clear search
+        </button>
+      )}
+      <label>
+        <input
+          type="checkbox"
+          checked={show}
+          onChange={(e) => toggle(e.target.checked)}
+        />{" "}
+        Show unavailable activities
+      </label>
+      {!term && tip && <p className="contact-update">{tip}</p>}
+      {!term && (s.age < 5 ? children : <ActivityProgress life={s} />)}
+      {term && (
+        <p aria-live="polite">
+          {sections.length
+            ? sections.reduce((n, row) => n + row.ids.length, 0) + " available"
+            : "No available matches"}
+        </p>
+      )}
+      {sections.map(({ group, ids }) => (
+        <section key={group}>
+          <h4>{group}</h4>
+          {buttons(ids)}
+        </section>
+      ))}
+      {!term && s.football && <p>{footballStory(s)}</p>}
+      {locked.length > 0 && (
+        <section>
+          <h4>Unavailable</h4>
+          {locked.map(([id, label]) => (
+            <p key={id}>{label}</p>
+          ))}
+        </section>
+      )}
+    </>
+  );
+}

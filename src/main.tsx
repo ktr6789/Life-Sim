@@ -55,7 +55,6 @@ import { personalitySummary, satisfaction } from "./personality";
 import { allowances, budgetSummary } from "./familyBudget";
 import { summary as schoolSummary } from "./schoolResults";
 import { healthCost, healthSummary, needsCare } from "./health";
-import { footballStory } from "./football";
 import { city } from "./relationships/shared";
 import { retirementStory } from "./retirementWork";
 import { PeoplePanel } from "./PeoplePanel";
@@ -63,7 +62,7 @@ import { LifeStory, StoryDownload } from "./LifeStory";
 import { successor } from "./legacy";
 import { FinishedLives } from "./FinishedLives";
 import { Backups } from "./Backups";
-import { ActivityProgress } from "./ActivityProgress";
+import { ActivityFinder } from "./ActivityFinder";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
 import { childInfo } from "./relationships/parenting";
@@ -1102,52 +1101,29 @@ function App() {
               )}
             </>
           )}
-          {early && panel === "Activities" && (
-            <>
-              <p>
-                Play once a year for 20 energy. Repeat a home game twice to
-                share it with a friend at school. Playgroup opens at 3.
-              </p>
-              {options["play:book"] ? (
-                buttons(["play:book", "play:ball", "play:group"])
-              ) : (
-                <p>
-                  {s.used.includes("play")
-                    ? "You’ve played together this year."
-                    : "You need 20 energy to play."}
-                </p>
-              )}
-            </>
-          )}
-          {panel === "People" && <PeoplePanel life={s} buttons={buttons} />}
-          {!early && !ended && panel === "Activities" && (
-            <ActivityProgress life={s} />
-          )}
-          {!early &&
-            panel === "Activities" &&
-            buttons([
-              "trip",
-              "holiday",
-              "interests",
-              "groupDinner",
-              "fiveK",
-              "run",
-              "game",
-              "shelter",
-              "football",
-              "publicLife",
-              "film",
-              "music",
-              "social",
-              "incident",
-              "rebuild",
-              "health",
-              "mind",
-            ])}
-          {panel === "Activities" && s.football && <p>{footballStory(s)}</p>}
           {panel === "Activities" &&
-            options.ambition &&
-            buttons(["launch", "ambition"])}
+            (ended || c ? (
+              buttons([])
+            ) : (
+              <ActivityFinder life={s} options={options} buttons={buttons}>
+                <>
+                  <p>
+                    Play once a year for 20 energy. Repeat a home game twice to
+                    share it with a friend at school. Playgroup opens at 3.
+                  </p>
+                  {options["play:book"] ? (
+                    buttons(["play:book", "play:ball", "play:group"])
+                  ) : (
+                    <p>
+                      {s.used.includes("play")
+                        ? "You’ve played together this year."
+                        : "You need 20 energy to play."}
+                    </p>
+                  )}
+                </>
+              </ActivityFinder>
+            ))}
+          {panel === "People" && <PeoplePanel life={s} buttons={buttons} />}
           {["School", "Work", "People", "Activities"].includes(panel) &&
             !(
               panel === "Work" &&
