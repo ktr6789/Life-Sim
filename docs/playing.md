@@ -110,6 +110,8 @@ Once you can set weekly hours, choose **Work → Workplace team** once a year fo
 
 Once you reach software engineer or site supervisor, open **Work → Choose a speciality**. Accessibility and heritage wiring favour mood. Security and solar favour skills. Choosing is free and opens one optional job for 20 energy. Return to Work to take it. You can stay a generalist and choose later without affecting pay or promotion rules. Redundancy pauses the job until rehire. Changing careers or retiring ends it. Life story keeps your speciality and any completed job.
 
+From Programme teacher, open **Work → Help Nell with directions**. Record a walk for 10 energy and up to 8 mood, or build a map for 20 energy and up to 10 skills. You can leave it for free. From your next birthday, look in Work for a letter and reply for free. You can skip quiet years. Redundancy pauses the letter until rehire. Changing careers or retiring ends the exchange. Life story keeps the lesson and any reply.
+
 After earning a promotion, open **Work → Lead an assignment**. Spend 20 energy to earn $600 or teach a colleague for up to 10 skill points. You can decide later for free. Each assignment stays available until you complete it, move up again or retire. Check Life story to see how it went.
 
 From 18, **Activities → Visit the animal shelter** offers one companion at a time outside temporary housing. Adoption takes 20 energy. A cat costs $120 plus $80 a month, a dog $220 plus $140 a month. Assets includes routine care. In People, spend 20 energy once a year to play or invite someone along. You can also confirm a new home for your pet without spending energy. After rehoming or a loss, the shelter reopens next birthday.

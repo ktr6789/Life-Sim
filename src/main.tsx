@@ -41,6 +41,7 @@ import {
   start,
   type Life,
 } from "./life";
+import { classroomSummary } from "./classroom";
 import { specialitySummary } from "./speciality";
 import { Checkpoints } from "./Checkpoints";
 import { SandboxPanel } from "./SandboxPanel";
@@ -425,6 +426,7 @@ function App() {
             id === "trip" ||
             id === "groupDinner" ||
             id === "team" ||
+            id === "classroom" ||
             id === "speciality" ||
             id === "assignment" ||
             id === "business" ||
@@ -503,6 +505,7 @@ function App() {
     notify("");
     open("");
   }
+  const classroom = classroomSummary(s);
   const speciality = specialitySummary(s);
   const history = new Map<string, JournalYear>();
   for (const entry of s.log) {
@@ -1102,12 +1105,14 @@ function App() {
                 {money(income(s))} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {classroom && <p>{classroom}</p>}
               {speciality && <p>{speciality}</p>}
               {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "classroom",
                   "speciality",
                   "assignment",
                   "team",
