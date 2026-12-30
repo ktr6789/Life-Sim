@@ -1,3 +1,4 @@
+import { trailYear as pass } from "../src/trail";
 import { expect, it } from "vitest";
 import { act, actions, start, type Life } from "../src/life";
 import { exportBackup, readBackup } from "../src/save";
@@ -152,4 +153,54 @@ it("resumes a decision and rejects impossible walks", async () => {
       restore(walker(change as unknown as Partial<Trail>)),
       JSON.stringify(change),
     ).rejects.toThrow();
+});
+
+it("whoever is closest to you has a say, and can say no", async () => {
+  const home = (trust: number, seed = 42): Life => {
+    const s = walker({}, seed);
+    s.dating = true;
+    s.people.peer = { ...s.people.peer, trust, closeness: 50 };
+    return s;
+  };
+  const next = (s: Life, years = 1) => {
+    const after = structuredClone({ ...s, choice: null, age: s.age + years });
+    pass(after);
+    return after;
+  };
+  const partner = home(50).people.peer.name;
+  expect(menu(home(50)).text).toContain(partner);
+  const came = trek(home(100), "tie:along");
+  expect(came.trail!.tie).toMatchObject({ who: "peer", answer: "along" });
+  expect(trek(home(0), "tie:along").trail!.tie!.answer).toBe("refused");
+  expect(menu(came).options["trek:tie:along"]).toBeUndefined();
+  expect(
+    menu({ ...came, age: came.age + 6 }).options["trek:tie:along"],
+  ).toBeDefined();
+  const time = next(trek(home(50), "tie:time"));
+  const alone = next(trek(home(50), "tie:alone"));
+  expect(time.people.peer.closeness).toBe(53);
+  expect(alone.people.peer).toMatchObject({ trust: 45, closeness: 46 });
+  expect(alone.energy - time.energy).toBe(10);
+  await expect(restore(came)).resolves.toBeTruthy();
+  const bad = structuredClone(came);
+  bad.trail!.tie!.age = 99;
+  await expect(restore(bad)).rejects.toThrow();
+  const single: Life = { ...home(50), dating: false };
+  expect(menu(single).options["trek:tie:time"]).toContain(
+    single.people.friend.name,
+  );
+});
+
+it("time away costs you at work unless you cut your hours", () => {
+  const s = walker();
+  const after = (hours: 30 | 40) => {
+    const at: Life = {
+      ...s,
+      skill: 50,
+      workload: { hours, strain: 0, burned: false },
+    };
+    return trek(at, "push").skill;
+  };
+  expect(after(40)).toBe(47);
+  expect(after(30)).toBe(50);
 });

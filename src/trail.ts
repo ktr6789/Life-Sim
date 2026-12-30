@@ -1,8 +1,20 @@
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
+import {
+  answerTie,
+  missWork,
+  workCost,
+  tieMenu,
+  tieYear,
+  validTie,
+  type Tie,
+  type Voice,
+} from "./ties";
 
 export type Trail = {
+  // How the person closest to you took it.
+  tie?: Tie;
   since: number;
   // The year of the latest walk or rest. Zero means none yet.
   acted: number;
@@ -51,6 +63,7 @@ export function validTrail(s: Life) {
   const year = (n: unknown) => whole(n, t.since, s.age);
   const o = t.olwen;
   return (
+    validTie(s, t.tie, t.since) &&
     (t.acted === 0 || year(t.acted)) &&
     whole(t.done, 0, stretches) &&
     whole(t.missed, 0, t.done) &&
@@ -90,6 +103,15 @@ const knees = (n: number) =>
       ? "Your knees complain on the way down"
       : "Your knees are fine";
 
+const busy = (t: Trail) => !t.signed && t.done >= 5;
+const voice: Voice = {
+  id: "trek",
+  asks: (n) => `${n} asks where you were last birthday. You were on a cliff.`,
+  invite: (n) => `Ask ${n} to walk with you`,
+  came: (n) => `${n} walks with you now and carries the good biscuits.`,
+  refused: (n) =>
+    `${n} looked at the map, then at you, and offered to drive the car home.`,
+};
 export function trailPlan(s: Life): Choice {
   const t = s.trail;
   const options: Record<string, string> = {};
@@ -129,6 +151,9 @@ export function trailPlan(s: Life): Choice {
     options["trek:olwen:yes"] = "Walk with Olwen from now on";
     options["trek:olwen:no"] = "Wave and walk alone";
   }
+  const home = tieMenu(s, t.tie, busy(t), voice);
+  text.push(...home.text);
+  Object.assign(options, home.options);
   if (asks(s, t)) {
     text.push(
       "Olwen’s hip has gone. She can manage a mile on a good day and won’t say how few of those are left. She tells you to go on without her, twice, which is once too many.",
@@ -148,7 +173,7 @@ export function trailPlan(s: Life): Choice {
     if (t.done + 1 < stretches && t.knees < kneeLimit)
       add(
         "push",
-        `Walk two stretches at once · ${chance(t, true)}% chance of a rescue`,
+        `Walk two stretches at once · ${chance(t, true)}% chance of a rescue${workCost(s)}`,
       );
     add("bus", "Take the bus past the next stretch");
   } else if (t.signed) {
@@ -195,6 +220,10 @@ export function walkTrail(s: Life, id: string) {
     return true;
   }
   const t = s.trail!;
+  if (action === "tie") {
+    t.tie = answerTie(s, key, voice);
+    return true;
+  }
   if (action === "olwen") {
     t.olwen = { age: s.age, joined: key === "yes" };
     note(
@@ -238,6 +267,7 @@ export function walkTrail(s: Life, id: string) {
   t.acted = s.age;
   s.energy -= w.energy;
   s.cash -= w.cost;
+  if (action === "push") missWork(s);
   const wear = (by: number) =>
     (t.knees = Math.min(10, Math.max(0, t.knees + by)));
   if (action === "walk" && luck(s, 80) < risk) {
@@ -305,6 +335,7 @@ export function walkTrail(s: Life, id: string) {
 export function trailYear(s: Life) {
   const t = s.trail;
   if (!t) return;
+  tieYear(s, t.tie, busy(t));
   const note = (text: string) => s.log.push({ age: s.age, text });
   const later = t.olwen?.later;
   if (later && s.age === later.age + lastWord) {
