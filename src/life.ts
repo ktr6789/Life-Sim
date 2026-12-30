@@ -227,6 +227,7 @@ import {
   reference,
 } from "./jobs";
 import { arrangements, arrange } from "./relationships/parentCare";
+import { bulletin, respondToNews } from "./news";
 import { type Challenge, checkRun } from "./challenges";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
 import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
@@ -1048,6 +1049,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("family:")) return arrange(s, id) ? s : prev;
     if (id.startsWith("hire:"))
       return applyForRole(s, id, prev.choice.application, appoint) ? s : prev;
+    if (id.startsWith("news:")) return respondToNews(s, id) ? s : prev;
     if (id.startsWith("mind:")) return supportAction(s, id) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
@@ -1449,6 +1451,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = id === "university" ? degreePlan(s) : debtPlan(s);
       return s;
     }
+    if (id === "news") {
+      s.choice = bulletin(s);
+      return s;
+    }
     if (id === "mind") {
       s.choice = supportMenu(s);
       return s;
@@ -1714,6 +1720,7 @@ export function actions(s: Life) {
   if (university) options.university = university;
   if (s.tuitionDebt && s.cash >= s.tuitionDebt)
     options.repayTuition = "Clear tuition debt";
+  if (s.age >= 18) options.news = "Local news";
   if (s.age >= 18) options.mind = "Emotional wellbeing";
   if (s.age >= 18) options.health = "Health and routines";
   if (rebuilding(s)) options.rebuild = "Rebuilding after court";

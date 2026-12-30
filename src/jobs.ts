@@ -6,6 +6,7 @@ import { classReference } from "./secondary";
 import { retirementAge } from "./retirementWork";
 import { employers } from "./invest";
 import { localPay } from "./relocation";
+import { outlook } from "./news";
 import { income } from "./workload";
 export function reference(s: Life) {
   if (
@@ -89,7 +90,12 @@ export function canBrowse(s: Life) {
 }
 function openings(s: Life) {
   const closed = (s.seed + s.age) % tracks.length;
-  return tracks.filter((track, i) => track !== s.track && i !== closed);
+  return tracks.filter(
+    (track, i) =>
+      track !== s.track &&
+      i !== closed &&
+      (outlook(s).level >= 0 || i !== (closed + 1) % tracks.length),
+  );
 }
 function pay(s: Life, track: Track) {
   return localPay({ ...s, track }, careers[track][0][1]);
@@ -105,7 +111,10 @@ function result(s: Life, a: Application) {
         : 0;
   const score =
     s.skill + proof + answer + (reference(s) ? 10 : 0) + (a.prepared ? 15 : 0);
-  const threshold = 30 + ((s.seed + s.age + tracks.indexOf(a.track)) % 6);
+  const threshold =
+    30 -
+    outlook(s).level * 5 +
+    ((s.seed + s.age + tracks.indexOf(a.track)) % 6);
   return { accepted: score >= threshold, strong: score >= threshold + 20 };
 }
 export function listings(s: Life, a?: Application): Choice {
@@ -118,7 +127,9 @@ export function listings(s: Life, a?: Application): Choice {
       title: "Local job board",
       text:
         city(s) +
-        " · Listings change yearly. Pay reflects your current hours. Browse freely and interview once a year without leaving your job.",
+        " · " +
+        outlook(s).conditions +
+        ". Listings change yearly. Pay reflects your current hours. Browse freely and interview once a year without leaving your job.",
       options: { ...options, ...back },
     };
   }

@@ -9,7 +9,14 @@ const groups = {
   "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
   Sports: ["fiveK", "run", "football"],
   "Creative projects": ["game", "film", "music", "social"],
-  Community: ["publicLife", "incident", "rebuild", "launch", "ambition"],
+  Community: [
+    "news",
+    "publicLife",
+    "incident",
+    "rebuild",
+    "launch",
+    "ambition",
+  ],
   Health: ["health", "mind"],
 };
 const shortcuts = {
@@ -55,6 +62,7 @@ const keywords: Record<string, string> = {
   film: "movie cinema director video",
   social: "Dayline followers livestream post creator photo",
   music: "tour band song live royalties recording duo",
+  news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife: "politics election mayor council sponsor advert",
   incident: "volunteer justice",
   rebuild: "court mentor",

@@ -51,7 +51,7 @@ Two banks offer savings targets, interest, automatic transfers and emergency loa
 
 From 24, players can buy a fixed-price flat, pay down a mortgage, sell or return to renting. Rental studios use regional prices and support multiple tenants, renovations, repairs, delegated management and sale. Inspections and auctions remain planned. Assets also tracks net worth, monthly market prices, a broad fund and employer shares that can drop when the workplace closes.
 
-Relocation between Sydney and Newcastle now changes pay, rent, family life and business demand. Players can visit Wellington, move overseas, qualify for dual citizenship and return to Sydney. A licence unlocks a car or van with financing, servicing, resale and paid delivery routes.
+Local news rotates regional hiring conditions, event shifts, volunteering and cleaning contracts. Relocation between Sydney and Newcastle now changes pay, rent, family life and business demand. Players can visit Wellington, move overseas, qualify for dual citizenship and return to Sydney. A licence unlocks a car or van with financing, servicing, resale and paid delivery routes.
 
 ## Proposed business sequence within and beyond M3
 

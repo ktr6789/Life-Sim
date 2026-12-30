@@ -61,6 +61,7 @@ function profile(s: Life) {
       .length *
       3 +
     (s.memories.includes("friend:release") ? 2 : 0) +
+    (s.memories.includes("news:volunteer") ? 1 : 0) +
     (s.memories.includes("race:help") ? 2 : 0);
   return Math.min(
     10,

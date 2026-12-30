@@ -2,6 +2,7 @@
 
 | Context Graph topic | Entry points | Responsibility |
 | --- | --- | --- |
+| @careers | [news.ts](../../src/news.ts) | The seed, age and city determine a shared hiring outlook and the event fee. A single annual flag prevents double shifts across moves. Personal headlines read public results. |
 | @careers | [jobs.ts](../../src/jobs.ts) | Listings rotate by seed and age. Pending applications keep the track, stage, preparation and answer. Applications and rehires use one reference rule. Signed contracts use changeCareer and existing regional pay and workload calculations. |
 | @housing | [rentals.ts](../../src/rentals.ts) | Independent studios retain their purchase city and stable IDs. rentalIncome includes occupied upkeep and management fees. The monthly balance settles it once before rentYear updates wear, leases and lifetime income. Vacancies pause skips. |
 | @housing | [relocation.ts](../../src/relocation.ts), [shared.ts](../../src/relationships/shared.ts) | city checks the Wellington arrival age, then the Newcastle memory and defaults to Sydney. Leaving Wellington clears the arrival age but keeps scouting and citizenship. rentIn covers housing, separation and property sales. localPay supplies promotions and rehire. A relocation uses the annual move, retains rank and adjusts working pay only. |
