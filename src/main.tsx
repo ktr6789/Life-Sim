@@ -364,6 +364,7 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "property" ||
+            id.startsWith("unit:") ||
             id === "relocate" ||
             id === "rentals" ||
             id.startsWith("rent:") ||

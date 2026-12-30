@@ -312,6 +312,7 @@ export type Life = {
   pets?: Pet[];
   business?: Business;
   mortgage?: number;
+  inspection?: "sound" | "leak" | "credit" | "pending";
   rentals?: Rentals;
   portfolio?: Portfolio;
   basketball?: Basketball;
@@ -1091,7 +1092,7 @@ function applyAction(prev: Life, id: string): Life {
       return changeCity(s, id, otherExpenses(s)) ? s : prev;
     if (id.startsWith("trade:")) return trade(s, id) ? s : prev;
     if (id.startsWith("unit:"))
-      return changeProperty(s, id, otherExpenses(s)) ? s : prev;
+      return changeProperty(s, id, otherExpenses(s), prev.choice) ? s : prev;
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
     if (id.startsWith("adopt:")) return finishAdoption(s, id) ? s : prev;

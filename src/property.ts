@@ -12,9 +12,31 @@ const fees = 6000;
 const principal = 1000;
 const annualPrincipal = 12 * principal;
 const upkeep = 1000;
+const inspectionFee = 400;
+const repair = 4800;
+
+function balconyLeaks(s: Life) {
+  return s.seed % 3 === 1;
+}
 
 export function validProperty(s: Life) {
   const debt = s.mortgage;
+  if (s.inspection !== undefined) {
+    if (
+      s.age < 24 ||
+      !Array.isArray(s.memories) ||
+      s.memories.includes("unit:sold")
+    )
+      return false;
+    if (debt !== undefined) {
+      if (s.inspection !== "pending" || !balconyLeaks(s)) return false;
+    } else if (
+      balconyLeaks(s)
+        ? s.inspection !== "leak" && s.inspection !== "credit"
+        : s.inspection !== "sound"
+    )
+      return false;
+  }
   return debt === undefined
     ? s.home !== flat
     : s.home === flat &&
@@ -32,6 +54,7 @@ export function equity(s: Life) {
   return s.mortgage === undefined ? 0 : value - s.mortgage;
 }
 export function advanceLoan(s: Life) {
+  settleRepair(s);
   if (!s.mortgage) return;
   s.mortgage -= annualPrincipal;
   if (!s.mortgage)
@@ -39,6 +62,24 @@ export function advanceLoan(s: Life) {
       age: s.age,
       text: "The last mortgage payment cleared. The Wattle Street flat was yours outright.",
     });
+}
+
+function saleProceeds(s: Life) {
+  return equity(s) - fees - (s.inspection === "pending" ? repair : 0);
+}
+
+function settleRepair(s: Life) {
+  if (s.inspection !== "pending") return;
+  delete s.inspection;
+  s.cash -= repair;
+  s.log.push({
+    age: s.age,
+    text:
+      "Rain seeped through the balcony into the flat below. Resealing it cost " +
+      money(repair) +
+      "." +
+      (s.cash < 0 ? " Your balance includes the arrears." : ""),
+  });
 }
 
 export function propertyPlan(s: Life, otherCosts: number, gap = 0): Choice {
@@ -56,12 +97,38 @@ export function propertyPlan(s: Life, otherCosts: number, gap = 0): Choice {
           : income(s) + rentalIncome(s) < need
             ? "You need " + money(need) + " monthly income to cover your costs."
             : "";
-    if (!reason) options["unit:buy"] = "Buy and move in · $60,000 · 20 energy";
+    let report: string;
+    if (s.memories.includes("unit:sold")) {
+      report = "You know this flat. No further balcony repairs are due.";
+    } else if (s.inspection === "sound") {
+      report = "Inspection report · The flat is sound. No repairs needed.";
+    } else if (s.inspection === "leak") {
+      report =
+        "Inspection report · A leaking balcony needs resealing. Ask the seller to cover " +
+        money(repair) +
+        " before buying, or come back later.";
+      options["unit:credit"] = "Negotiate a repair credit";
+    } else if (s.inspection === "credit") {
+      report =
+        "The seller will pay the repairer " +
+        money(repair) +
+        " at settlement. Your deposit and loan stay the same.";
+    } else {
+      report =
+        "Without an inspection, a hidden leak could cost you " +
+        money(repair) +
+        " next year or on an earlier sale. Any shortfall becomes arrears.";
+      if (s.cash >= inspectionFee)
+        options["unit:inspect"] = "Inspect the flat · " + money(inspectionFee);
+    }
+    if (!reason && s.inspection !== "leak")
+      options["unit:buy"] = "Buy and move in · $60,000 · 20 energy";
     text =
       "A $300,000 flat with a $60,000 deposit. Borrow $240,000 over 20 years at 4.8% per year. Each month pay $1,000 principal, interest on the balance and $1,000 living costs. First year average " +
       money(ownershipCost(loan)) +
       "/month. " +
-      reason;
+      report +
+      (reason ? " " + reason : "");
   } else {
     text =
       (gap
@@ -95,16 +162,44 @@ export function propertyPlan(s: Life, otherCosts: number, gap = 0): Choice {
     if (debt > annualPrincipal && s.cash >= annualPrincipal)
       options["unit:extra"] =
         "Pay one extra year of principal · " + money(annualPrincipal);
-    options["unit:sell"] = "Sell and rent · receive " + money(equity(s) - fees);
+    if (s.inspection === "pending")
+      text +=
+        " The sale check found a leaking balcony. Repairs take " +
+        money(repair) +
+        " from your proceeds.";
+    options["unit:sell"] = "Sell and rent · receive " + money(saleProceeds(s));
   }
-  options["unit:back"] = "Back to life";
+  options["unit:back"] =
+    s.inspection === "leak" ? "Walk away for now" : "Back to life";
   return { title: gap ? "Before the housing bill" : flat, text, options };
 }
 
-export function changeProperty(s: Life, id: string, otherCosts: number) {
-  if (s.age < 24 || !Object.hasOwn(propertyPlan(s, otherCosts).options, id))
-    return false;
+export function changeProperty(
+  s: Life,
+  id: string,
+  otherCosts: number,
+  previous: Choice,
+) {
+  const plan = propertyPlan(s, otherCosts);
+  if (s.age < 24 || !Object.hasOwn(plan.options, id)) return false;
+  // A backup can open on a purchase offer from before inspections existed.
+  if (
+    id === "unit:buy" &&
+    plan.options["unit:inspect"] &&
+    !previous.options["unit:inspect"]
+  ) {
+    s.choice = plan;
+    return true;
+  }
   if (id === "unit:back") return true;
+  if (id === "unit:inspect" || id === "unit:credit") {
+    if (id === "unit:inspect") {
+      s.cash -= inspectionFee;
+      s.inspection = balconyLeaks(s) ? "leak" : "sound";
+    } else s.inspection = "credit";
+    s.choice = propertyPlan(s, otherCosts);
+    return true;
+  }
   let text: string;
   if (id === "unit:buy") {
     s.home = flat;
@@ -114,9 +209,15 @@ export function changeProperty(s: Life, id: string, otherCosts: number) {
     s.mortgage = loan;
     text =
       "You picked up the keys to your Wattle Street flat and paid the deposit.";
+    if (s.inspection === "credit")
+      text += " The seller paid to reseal the balcony.";
+    if (!s.inspection && !s.memories.includes("unit:sold") && balconyLeaks(s))
+      s.inspection = "pending";
+    else delete s.inspection;
   } else if (id === "unit:sell") {
-    const proceeds = equity(s) - fees;
-    s.cash += proceeds;
+    const proceeds = saleProceeds(s);
+    s.cash += equity(s) - fees;
+    settleRepair(s);
     delete s.mortgage;
     s.home = "Studio";
     if (!s.used.includes("move")) s.used.push("move");
