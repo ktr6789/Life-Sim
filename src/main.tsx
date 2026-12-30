@@ -54,6 +54,7 @@ import { resume, commit } from "./save";
 import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
+import { neighbourSummary } from "./neighbours";
 import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
 import { holdings } from "./invest";
@@ -372,6 +373,7 @@ function App() {
           (panel === "People" ||
             id === "move" ||
             id === "property" ||
+            id === "neighbour" ||
             id.startsWith("unit:") ||
             id === "relocate" ||
             id === "rentals" ||
@@ -470,6 +472,7 @@ function App() {
   const reminder = promiseReminder(s);
   const news = c || ended ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
+  const nextDoor = neighbourSummary(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
@@ -1041,6 +1044,8 @@ function App() {
                     </p>
                   )}
                   {housing && <p className="contact-update">{housing}</p>}
+                  {nextDoor && <p>{nextDoor}</p>}
+                  {options.neighbour && buttons(["neighbour"])}
                   {options.move && buttons(["move"])}
                   {s.mortgage !== undefined && (
                     <p>

@@ -1,5 +1,6 @@
 import type { Choice, Life } from "./life";
 import { monthlyPayment } from "./loans";
+import { changeHome } from "./neighbours";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
 import { money, city, rentIn } from "./relationships/shared";
@@ -235,5 +236,6 @@ export function changeProperty(
       : "You paid off the mortgage early.";
   }
   s.log.push({ age: s.age, text });
+  if (id === "unit:buy" || id === "unit:sell") changeHome(s);
   return true;
 }

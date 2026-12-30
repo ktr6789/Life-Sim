@@ -39,6 +39,7 @@ import { personalitySummary, satisfaction } from "./personality";
 import { challengeSummary } from "./challenges";
 import { travelStory } from "./holidays";
 import { channelStory } from "./social";
+import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { caseStory, recoveryStory } from "./justice";
@@ -143,6 +144,7 @@ export function storyDetails(life: Life) {
     work.push(
       "You stayed in temporary accommodation while you got back on your feet.",
     );
+  work.push(...neighbourStories(life));
   if (weekend) work.push(weekend);
   work.push(...festivalStories(life), ...menuStories(life));
   work.push(...classroomStories(life));

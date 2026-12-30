@@ -22,6 +22,13 @@ import {
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
+  changeHome,
+  neighbourAction,
+  neighbourOffer,
+  neighbourYear,
+  type Neighbour,
+} from "./neighbours";
+import {
   type Rentals,
   rentPlan,
   rentYear,
@@ -360,6 +367,8 @@ export type Life = {
   mortgage?: number;
   inspection?: "sound" | "leak" | "credit" | "pending";
   rentals?: Rentals;
+  movedIn?: number;
+  neighbour?: Neighbour;
   portfolio?: Portfolio;
   basketball?: Basketball;
   football?: Football;
@@ -912,6 +921,7 @@ function advance(s: Life, housingConfirmed = false) {
   menuYear(s);
   apprenticeYear(s);
   if (s.age > retirementAge) mentorReply(s);
+  neighbourYear(s);
   familyBirthday(s);
   inboxFollowUp(s);
   ambitionYear(s);
@@ -1159,6 +1169,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("trade:")) return trade(s, id) ? s : prev;
     if (id.startsWith("unit:"))
       return changeProperty(s, id, otherExpenses(s), prev.choice) ? s : prev;
+    if (id.startsWith("wall:")) return neighbourAction(s, id) ? s : prev;
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
     if (id.startsWith("grand:")) return visitGrandchild(s, id) ? s : prev;
@@ -1190,6 +1201,7 @@ function applyAction(prev: Life, id: string): Life {
               ? ` Emergency support covered ${money(help)} of your living expenses.`
               : ""),
         );
+        changeHome(s);
         advance(s, true);
         return s;
       }
@@ -1410,6 +1422,7 @@ function applyAction(prev: Life, id: string): Life {
             money(livingExpenses(s)) +
             ".",
         );
+        changeHome(s);
         if (prev.choice.options.reviewBudget) advance(s, true);
         break;
       case "returnFair":
@@ -1618,6 +1631,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "property") {
       s.choice = propertyPlan(s, otherExpenses(s));
+      return s;
+    }
+    if (id === "neighbour") {
+      s.choice = neighbourOffer(s);
       return s;
     }
     if (id === "business") {
@@ -1934,6 +1951,8 @@ export function actions(s: Life) {
   if (s.age >= 18) options.invest = "Investments";
   if (s.age >= 24)
     options.property = s.mortgage === undefined ? "Buy a flat" : "Manage home";
+  const neighbour = neighbourOffer(s);
+  if (neighbour) options.neighbour = neighbour.title;
   if (s.age >= 18)
     options.business = s.business ? "Manage Tideway" : "Start a business";
   if (s.age < 5 || s.energy < 20) return options;
