@@ -34,6 +34,7 @@ import { validFestival } from "./finance";
 import { validClassroom } from "./classroom";
 import { validPatient } from "./patient";
 import { validCorner } from "./planning";
+import { validHouseboat } from "./lawStory";
 import { validSpecialities } from "./speciality";
 import { validApprentice } from "./apprentice";
 import { careers, validCareer } from "./careers";
@@ -149,6 +150,7 @@ function valid(s: Life | null): s is Life {
     validClassroom(s) &&
     validPatient(s) &&
     validCorner(s) &&
+    validHouseboat(s) &&
     validSpecialities(s) &&
     validApprentice(s) &&
     (s.sandbox === undefined ||
