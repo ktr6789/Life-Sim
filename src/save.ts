@@ -5,6 +5,7 @@ import { sandboxCopy, outcomes } from "./sandbox";
 import { validPets } from "./pets";
 import { validBusiness } from "./business";
 import { validProperty } from "./property";
+import { validNeighbour } from "./neighbours";
 import { validPortfolio } from "./invest";
 import { validBasketball } from "./basketball";
 import { validFootball } from "./football";
@@ -116,6 +117,7 @@ function valid(s: Life | null): s is Life {
     validPets(s) &&
     validBusiness(s) &&
     validProperty(s) &&
+    validNeighbour(s) &&
     validPortfolio(s) &&
     validBasketball(s) &&
     validFootball(s) &&
