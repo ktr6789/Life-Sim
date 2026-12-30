@@ -144,3 +144,13 @@ it("resumes a decision and rejects impossible supporters", async () => {
       JSON.stringify(change),
     ).rejects.toThrow();
 });
+
+it("results do not reach someone on the run", () => {
+  const seed = seeds(200).find((n) =>
+    text(year(fan({ acted: 40 }, n))).includes("went up to"),
+  )!;
+  const s = fan({ acted: 40 }, seed);
+  s.crime = { run: {} } as Life["crime"];
+  expect(year(s).terrace!.division).toBe(3);
+  expect(text(year(s))).not.toContain("went up to");
+});

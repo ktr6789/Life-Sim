@@ -1,4 +1,4 @@
-import { inside } from "./crime";
+import { away } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
@@ -277,7 +277,7 @@ export function terraceYear(s: Life) {
     );
     return;
   }
-  const followed = t.acted === s.age - 1 && !inside(s);
+  const followed = t.acted === s.age - 1 && !away(s);
   const roll = luck(s, 84);
   const up = promotion(t),
     down = relegation(t);
