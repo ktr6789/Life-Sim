@@ -2,8 +2,18 @@ import { away, inside } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
+import {
+  answerTie,
+  tieMenu,
+  tieYear,
+  validTie,
+  type Tie,
+  type Voice,
+} from "./ties";
 
 export type Rescue = {
+  // How the person closest to you took it.
+  tie?: Tie;
   since: number;
   // The year of the latest plan. Zero means none yet.
   acted: number;
@@ -43,6 +53,7 @@ export function validRescue(s: Life) {
   if (!r || !whole(r.since, fromAge, s.age)) return false;
   const year = (n: unknown) => whole(n, r.since, s.age);
   return (
+    validTie(s, r.tie, r.since) &&
     (r.acted === 0 || year(r.acted)) &&
     whole(r.room, startRoom, maxRoom) &&
     whole(r.animals, 0, 200) &&
@@ -87,6 +98,16 @@ const state = (n: number) =>
         : "The animals are suffering";
 const count = (n: number) => `${n} ${n === 1 ? "animal" : "animals"}`;
 
+const busy = (s: Life, r: Rescue) => !r.ended && s.age >= r.since + 3;
+const voice: Voice = {
+  id: "den",
+  asks: (n) =>
+    `${n} found a ferret in the airing cupboard and said nothing, which was worse.`,
+  invite: (n) => `Ask ${n} to help on Saturdays`,
+  came: (n) =>
+    `${n} came for one Saturday and now has a broom with a name on it.`,
+  refused: (n) => `${n} loves you, and is allergic to most of what you love.`,
+};
 export function rescuePlan(s: Life): Choice {
   const r = s.rescue;
   const options: Record<string, string> = {};
@@ -115,6 +136,9 @@ export function rescuePlan(s: Life): Choice {
       `Take in ${r.waiting === 1 ? "the new arrival" : `all ${r.waiting}`}`;
     options["den:refuse"] = "Send them to the city pound";
   }
+  const home = tieMenu(s, r.tie, busy(s, r), voice);
+  text.push(...home.text);
+  Object.assign(options, home.options);
   if (asksToStudy(s, r)) {
     text.push(
       `Wren has helped every Saturday since the age of ten and now has a place to study as a vet. The fees are ${money(studyFee)} more than the family has.`,
@@ -190,6 +214,10 @@ export function runRescue(s: Life, id: string) {
     return true;
   }
   const r = s.rescue!;
+  if (action === "tie") {
+    r.tie = answerTie(s, key, voice);
+    return true;
+  }
   if (action === "take") {
     r.animals += r.waiting;
     r.waiting = 0;
@@ -300,6 +328,7 @@ export function rescueYear(s: Life) {
     );
     return;
   }
+  tieYear(s, r.tie, busy(s, r));
   s.cash += gifts(r);
   const cost = yearly(s, r);
   if (s.cash >= cost) s.cash -= cost;

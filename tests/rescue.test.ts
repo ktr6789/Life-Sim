@@ -1,3 +1,4 @@
+import { rescueYear as pass } from "../src/rescue";
 import { expect, it } from "vitest";
 import { act, actions, start, type Life } from "../src/life";
 import { rescueYear, type Rescue } from "../src/rescue";
@@ -170,4 +171,40 @@ it("a rescue does not wait for someone on the run", () => {
   rescueYear(helped);
   expect(helped.rescue!.ended!.why).toBe("handed");
   expect(text(helped)).toContain("while you were on the run");
+});
+
+it("whoever is closest to you has a say, and can say no", async () => {
+  const home = (trust: number, seed = 42): Life => {
+    const s = keeper();
+    s.dating = true;
+    s.people.peer = { ...s.people.peer, trust, closeness: 50 };
+    return { ...s, seed };
+  };
+  const next = (s: Life, years = 1) => {
+    const after = structuredClone({ ...s, choice: null, age: s.age + years });
+    pass(after);
+    return after;
+  };
+  const partner = home(50).people.peer.name;
+  expect(menu(home(50)).text).toContain(partner);
+  const came = den(home(100), "tie:along");
+  expect(came.rescue!.tie).toMatchObject({ who: "peer", answer: "along" });
+  expect(den(home(0), "tie:along").rescue!.tie!.answer).toBe("refused");
+  expect(menu(came).options["den:tie:along"]).toBeUndefined();
+  expect(
+    menu({ ...came, age: came.age + 6 }).options["den:tie:along"],
+  ).toBeDefined();
+  const time = next(den(home(50), "tie:time"));
+  const alone = next(den(home(50), "tie:alone"));
+  expect(time.people.peer.closeness).toBe(53);
+  expect(alone.people.peer).toMatchObject({ trust: 45, closeness: 46 });
+  expect(alone.energy - time.energy).toBe(10);
+  await expect(restore(came)).resolves.toBeTruthy();
+  const bad = structuredClone(came);
+  bad.rescue!.tie!.age = 99;
+  await expect(restore(bad)).rejects.toThrow();
+  const single: Life = { ...home(50), dating: false };
+  expect(menu(single).options["den:tie:time"]).toContain(
+    single.people.friend.name,
+  );
 });
