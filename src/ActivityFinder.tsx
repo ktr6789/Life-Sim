@@ -20,7 +20,7 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
-  "After dark": ["night", "gamble", "habit"],
+  "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "prison"],
 };
 const shortcuts = {
@@ -79,6 +79,7 @@ const keywords: Record<string, string> = {
   crime:
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
   night: "bar party cheat affair fling hookup open relationship dancing",
+  substances: "drink drugs alcohol addiction help recovery",
   gamble: "casino bet poker cards races addiction",
   habit: "sex addiction support recovery",
   prison: "jail custody sentence visit parole",
@@ -110,6 +111,7 @@ const later: Record<string, [string, number]> = {
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
   night: ["A night out", 19],
+  substances: ["Drink and drugs", 18],
   gamble: ["Gambling", 18],
   extras: ["Family extras", 6],
   schools: ["Compare high schools", 10],

@@ -30,6 +30,11 @@ const files: Record<
     headline: "Table nine",
     text: "has your casino account, every line of it, going back years",
   },
+  substances: {
+    weight: 2,
+    headline: "The cloakroom",
+    text: "has a photo of you asleep in the parliament cloakroom at eleven in the morning, under somebody else’s coat",
+  },
   nights: {
     weight: 1,
     headline: "Six people, one phone",
@@ -71,7 +76,7 @@ const files: Record<
     text: "has printed every promise from your campaign next to what happened. It runs to four pages and ends with a photo of you waving",
   },
 };
-const personal = ["affair", "past", "crew", "gambling", "nights"];
+const personal = ["affair", "past", "crew", "gambling", "substances", "nights"];
 
 // Only things you really did can come out.
 export function skeletons(s: Life): Scandal[] {
@@ -85,6 +90,7 @@ export function skeletons(s: Life): Scandal[] {
   if (crime && (crime.rank > 0 || crime.jobs >= 4)) list.push("crew");
   const bets = habits?.gambling;
   if (bets && (bets.hooked || bets.lost >= 20000)) list.push("gambling");
+  if (habits?.drink?.hooked || habits?.drugs?.hooked) list.push("substances");
   if (s.nsfw && ((habits?.sex?.urge ?? 0) >= 45 || (lovers?.flings ?? 0) >= 6))
     list.push("nights");
   return [...new Set(list)].filter((k) => !p.seen.includes("told:" + k));

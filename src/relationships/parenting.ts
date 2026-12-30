@@ -26,12 +26,20 @@ export function childInfo(s: Life, id: ChildId = "child") {
   if (!Number.isInteger(born) || born < 1 || born > s.age + 1) return null;
   const age = s.age - born;
   const name = childName(s, id);
-  const solo = id === "child" && s.memories.includes("adopt:solo");
+  const soloAdoption = id === "child" && s.memories.includes("adopt:solo");
   const adopted =
-    solo || (id === "child" && s.memories.includes("adopt:joint"));
+    soloAdoption || (id === "child" && s.memories.includes("adopt:joint"));
+  const solo = soloAdoption || s.memories.includes(id + ":alone");
+  const maintenance = s.memories.includes(id + ":maintenance");
   const primary = s.memories.includes(id + ":schooldays");
   const monthly =
-    age < 0 || age >= 18 ? 0 : primary || solo ? schooldays : shared;
+    age < 0 || age >= 18
+      ? 0
+      : maintenance
+        ? 500
+        : primary || solo
+          ? schooldays
+          : shared;
   const stories = s.memories.filter((k) =>
     k.startsWith(id + ":stories:"),
   ).length;
@@ -57,6 +65,7 @@ export function childInfo(s: Life, id: ChildId = "child") {
     born,
     monthly,
     primary,
+    maintenance,
     stories,
     projects,
     path,
@@ -241,15 +250,16 @@ function childPlan(s: Life, id: string, who: ChildId): Choice {
     return {
       title: "Two homes",
       text: `You and ${peer} compare calendars. Where will ${name} spend most nights? Your share of expenses changes with the schedule. You can change it once each year.`,
-      options: primary
-        ? {
-            "child:shared": `Share nights equally · $${shared} a month`,
-            ...later,
-          }
-        : {
-            "child:schooldays": `Keep weekdays with you · $${schooldays} a month`,
-            ...later,
-          },
+      options:
+        primary || childInfo(s, who)?.maintenance
+          ? {
+              "child:shared": `Share nights equally · $${shared} a month`,
+              ...later,
+            }
+          : {
+              "child:schooldays": `Keep weekdays with you · $${schooldays} a month`,
+              ...later,
+            },
     };
   const [read, build] =
     age < 5
@@ -261,7 +271,7 @@ function childPlan(s: Life, id: string, who: ChildId): Choice {
           : ["Swap stories over lunch", "Repair a garden bench"];
   return {
     title: "Time with " + name,
-    text: `${name} is ${age ? age + " years old" : "a baby"}. You have a free afternoon. Pick one activity for 20 energy.`,
+    text: `${name} is ${age ? age + " years old" : "a baby"}. ${s.memories.includes(who + ":missed") ? "You missed your last visit. Spend today making it up." : "You have a free afternoon."} Pick one activity for 20 energy.`,
     options: { "child:stories": read, "child:build": build, ...later },
   };
 }
@@ -285,7 +295,9 @@ export function finishFamily(s: Life, command: string) {
   const options = childActions(s, who);
   if (options[care] && (id === "child:shared" || id === "child:schooldays")) {
     s.used.push(care);
-    s.memories = s.memories.filter((key) => key !== who + ":schooldays");
+    s.memories = s.memories.filter(
+      (key) => key !== who + ":schooldays" && key !== who + ":maintenance",
+    );
     if (id === "child:schooldays") s.memories.push(command);
     note(
       id === "child:schooldays"
@@ -298,6 +310,13 @@ export function finishFamily(s: Life, command: string) {
     return false;
   s.energy -= 20;
   s.used.push(who);
+  if (s.memories.includes(who + ":missed")) {
+    s.memories = s.memories.filter((k) => k !== who + ":missed");
+    note(
+      `${name} kept checking the time. “I thought you’d forget again.” You stayed until dark.`,
+    );
+    return true;
+  }
   s.mood = clamp(s.mood + 5);
   if (age < 18) s.memories.push(command + ":" + age);
   const stage = age < 5 ? 0 : age < 13 ? 1 : age < 18 ? 2 : 3;
@@ -325,10 +344,12 @@ export function childMilestone(s: Life) {
   const all = children(s);
   return (
     all
-      .map(({ age, name, path, id }) => {
+      .map(({ age, name, path, id, solo }) => {
         const other = all.find((c) => c.id !== id && c.monthly);
         const moments: Record<number, string> = {
-          0: `You welcomed ${name}. At three in the morning, you and ${coParent(s).name} took turns walking the hallway. Find ${name} in People.`,
+          0: solo
+            ? `You welcomed ${name}. By dawn you knew which floorboards creaked. Find ${name} in People.`
+            : `You welcomed ${name}. At three in the morning, you and ${coParent(s).name} took turns walking the hallway. Find ${name} in People.`,
           5: `${name} started school. The first drawing on the fridge was a map of the way home.`,
           13: `${name} turned thirteen and asked for a key. You stayed by the window until you heard it in the lock.`,
           18:

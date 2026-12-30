@@ -77,6 +77,7 @@ The first batch under D138 builds a whole path.
 
 - **Affairs and addiction.** **A night out** covers affairs, discovery, open relationships and leaving for someone else. Partners cheat or leave for their own reasons. **Gambling** and compulsive sex can take hold, and gambling debt leads to the crime boss. [Affairs](src/relationships/affair.ts) · [Habits](src/habits.ts) · [Tests](tests/messy.test.ts)
 - **Politics.** **Activities → Politics** runs from a branch meeting to prime minister, with parties, elections, laws, scandals from the player’s real history, emergency powers and life after office. A devoted lifelong politician becomes prime minister in roughly half of lives. The older council and independent parliament routes still work, and joining a party keeps a seat already won. [Politics](src/politics/index.ts) · [Tests](tests/politics.test.ts)
+- **Messy families.** Flings, affairs and relationships can lead to a pregnancy, with doubt about the father. Divorce splits money, home and childcare. Exes come back, marry your friend or sleep on your sofa. Drink and drugs join gambling as habits. [Pregnancy](src/relationships/pregnancy.ts) · [Divorce](src/relationships/divorce.ts) · [Exes](src/relationships/exes.ts) · [Tests](tests/familyTies.test.ts)
 - **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
 
@@ -86,8 +87,7 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. More messy relationships, such as an unplanned pregnancy, jealous exes, and drink and drugs. See [relationships](docs/design/relationships.md).
-2. More crime from the [roadmap](ROADMAP.md#first-m5-system), such as escapes and corruption.
+1. More crime from the [roadmap](ROADMAP.md#first-m5-system), such as escapes and corruption.
 
 ## Where to look
 

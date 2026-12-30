@@ -69,6 +69,7 @@ const stories = [
   "past",
   "crew",
   "gambling",
+  "substances",
   "nights",
 ] as const;
 export type Scandal = (typeof stories)[number];

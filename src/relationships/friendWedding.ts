@@ -53,14 +53,28 @@ function wedding(s: Life) {
   const [reply, age] = key.slice(record.length).split(":");
   return { reply: reply as Reply, age: Number(age) };
 }
-export const spouse = (s: Life) => (wedding(s) ? partner(s) : null);
+export function spouse(s: Life) {
+  const id = s.memories
+    .find((k) => k.startsWith("friend:spouse:"))
+    ?.split(":")[2];
+  if (id)
+    return id === (s.connections?.active ?? "original")
+      ? s.people.peer.name
+      : (s.connections?.others.find((r) => r.id === id)?.person.name ?? null);
+  return wedding(s) ? partner(s) : null;
+}
 export function weddingMail(s: Life) {
   if (leftOut(s, "wedding")) return {};
   const options: Record<string, string> = {};
   const friend = s.people.friend;
   if (s.lineage || friend.trust < 35) return options;
   const past = wedding(s);
-  if (!past && s.age >= invited(s) && s.age <= invited(s) + replyYears)
+  if (
+    !past &&
+    !spouse(s) &&
+    s.age >= invited(s) &&
+    s.age <= invited(s) + replyYears
+  )
     options["mail:wedding"] = friend.name + " is getting married";
   if (
     past &&
