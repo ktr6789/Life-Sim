@@ -186,6 +186,17 @@ import {
   type Incident,
 } from "./justice";
 import {
+  canOffend,
+  crimeAction,
+  crimeBirthday,
+  crimeYear,
+  inside,
+  prisonActions,
+  prisonPlan,
+  streetLife,
+  type Crime,
+} from "./crime";
+import {
   filmPlan,
   filmAction,
   filmYear,
@@ -417,6 +428,7 @@ export type Life = {
   specialities?: Speciality[];
   apprentice?: Apprentice;
   oldProgram?: OldProgram;
+  crime?: Crime;
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -552,7 +564,7 @@ export function jobSearch(s: Life) {
   const release = s.incident?.releaseAge;
   const lostAt =
     release && !s.memories.includes("hall:rehired") ? release : closureAge;
-  const ready = s.age > lostAt || s.skill >= 40 || referral;
+  const ready = s.age > (s.crime?.out ?? lostAt) || s.skill >= 40 || referral;
   const guidance = s.used.includes("apply")
     ? "Another opening is guaranteed next year."
     : ready
@@ -588,7 +600,9 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
     ? 0
     : housing === "owned"
       ? ownershipCost(s.mortgage ?? 0)
-      : rentIn(city(s), housing);
+      : inside(s)
+        ? 0
+        : rentIn(city(s), housing);
 
 const otherExpenses = (s: Life) =>
   repayment(s) +
@@ -602,7 +616,7 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
   cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  income(s) + rentalIncome(s) - livingExpenses(s, housing);
+  (inside(s) ? 0 : income(s)) + rentalIncome(s) - livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
   if (
@@ -660,7 +674,7 @@ function shortfall(s: Life, housing?: Housing) {
 }
 
 export function housingReview(s: Life): Choice | null {
-  if (s.age < 18 || s.age >= s.end) return null;
+  if (s.age < 18 || s.age >= s.end || inside(s)) return null;
   const gap = shortfall(s);
   const renewing = currentHousing(s) === "temporary";
   if (!gap && !renewing) return null;
@@ -824,7 +838,9 @@ function advance(s: Life, housingConfirmed = false) {
     s.choice = casePlan(s);
     return;
   }
-  if (payrollRisk(s)) {
+  // Nobody runs a one-person cleaning round from prison.
+  const trading = !inside(s) || s.business?.staffed || s.business?.managed;
+  if (trading && payrollRisk(s)) {
     s.choice = businessPlan(s);
     return;
   }
@@ -861,7 +877,8 @@ function advance(s: Life, housingConfirmed = false) {
   const afterBank = bankYear(s, 12 * net);
   workloadYear(s);
   rentYear(s);
-  tradeYear(s);
+  if (trading) tradeYear(s);
+  crimeYear(s);
   mediationReply(s);
   vehicleYear(s);
   siblingYear(s);
@@ -882,12 +899,18 @@ function advance(s: Life, housingConfirmed = false) {
   wellbeingYear(s);
   s.used = [];
   if (s.age === s.end) {
-    note(s, "You died peacefully in " + city(s) + " at " + s.age + ".");
+    note(
+      s,
+      inside(s)
+        ? "You died in prison at " + s.age + "."
+        : "You died peacefully in " + city(s) + " at " + s.age + ".",
+    );
     return;
   }
   if (
     s.age === qualificationAge(s) &&
-    (s.track === "tech" || s.track === "trade")
+    (s.track === "tech" || s.track === "trade") &&
+    !inside(s)
   ) {
     note(
       s,
@@ -910,7 +933,7 @@ function advance(s: Life, housingConfirmed = false) {
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
-  } else {
+  } else if (!inside(s)) {
     const lines = [
       "You and " +
         s.people.friend.name +
@@ -1046,7 +1069,8 @@ function advance(s: Life, housingConfirmed = false) {
     };
   }
   if (!s.choice && caseDue(s)) s.choice = casePlan(s);
-  if (!s.choice)
+  s.choice = crimeBirthday(s);
+  if (!s.choice && !inside(s))
     s.choice =
       laterBirthday(s) ??
       familyRequest(s) ??
@@ -1059,6 +1083,7 @@ function advance(s: Life, housingConfirmed = false) {
       playerFeedback(s);
 }
 export function canSkipYears(s: Life) {
+  if (inside(s)) return !s.choice && s.age < s.end - 1;
   return (
     (!s.challenge ||
       s.challenge.won !== undefined ||
@@ -1177,6 +1202,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
+    if (id.startsWith("crime:")) return crimeAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
@@ -1615,6 +1641,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = rebuilding(s);
       return s;
     }
+    if (id === "crime" || id === "prison") {
+      s.choice = id === "crime" ? streetLife(s) : prisonPlan(s);
+      return s;
+    }
     if (id === "incident") {
       s.choice = casePlan(s);
       return s;
@@ -1912,6 +1942,8 @@ export function display(entry: Life["log"][number], nsfw: boolean) {
 export function actions(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
+  if (inside(s)) return prisonActions(s);
+  if (canOffend(s)) options.crime = "Street life";
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));

@@ -52,6 +52,7 @@ it("uses deposits before a housing crisis without charging a paused year", () =>
 });
 it("charges one fee and defers repayment when income cannot cover essentials", () => {
   const s = client();
+  s.missing = ["temptation"];
   const a = banking(s, "quay", "borrow");
   expect(a.cash).toBe(7000);
   expect(netWorth(a)).toBe(netWorth(s) - 100);

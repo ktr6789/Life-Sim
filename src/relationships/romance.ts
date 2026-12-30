@@ -31,7 +31,7 @@ export function married(s: Life) {
 }
 const distance = ["peer:apart1", "peer:apart2", "peer:apart3"];
 
-function endRelationship(s: Life, text: string) {
+export function endRelationship(s: Life, text: string) {
   if (currentHousing(s) === "together") {
     s.home = "Studio";
     text += ` You kept the studio. Living alone costs ${money(rentIn(city(s), "studio"))} a month before child expenses.`;

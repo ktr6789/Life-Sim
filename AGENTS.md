@@ -23,7 +23,7 @@ Two people work on this game, often with their own agents. Before choosing a tas
 
 | Area | Who | Main files |
 | --- | --- | --- |
-| Crime, justice and politics | Owner | `src/crime.ts`, `src/justice.ts`, `src/publicLife.ts`, `src/parliament.ts` |
+| Crime, justice and politics | Owner | `src/crime/`, `src/justice.ts`, `src/publicLife.ts`, `src/parliament.ts` |
 | Careers, study, business, money, housing, relationships and family | Owner | `src/careers.ts`, `src/speciality.ts`, `src/university.ts`, `src/business.ts`, `src/property.ts`, `src/rentals.ts`, `src/invest.ts`, `src/relationships/` |
 | Sport, music, books, film, social media, holidays and pets | Contributor | `src/basketball.ts`, `src/football.ts`, `src/running.ts`, `src/music.ts`, `src/books.ts`, `src/film.ts`, `src/social.ts`, `src/holidays.ts`, `src/pets.ts` |
 | Shared code | Either, with small edits | `src/life.ts`, `src/main.tsx`, `src/save.ts`, `src/story.ts` |
