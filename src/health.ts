@@ -2,6 +2,16 @@ import type { Choice, Life } from "./life";
 import { city, clamp, familyParents, money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
 
+import {
+  type Hearing,
+  validHearing,
+  hearingCost,
+  hearingSummary,
+  hearingAction,
+  hearingOptions,
+  hearingPending,
+  hearingYear,
+} from "./hearing";
 const stages = [
   "well",
   "sore",
@@ -13,6 +23,7 @@ const stages = [
   "recovered",
 ] as const;
 export type Wellness = {
+  hearing?: Hearing;
   stage: (typeof stages)[number];
   routine: "none" | "walk" | "pool";
 };
@@ -26,17 +37,22 @@ export function validWellness(s: Life) {
     w === undefined ||
     (!!w &&
       s.age >= 18 &&
+      validHearing(s) &&
       stages.includes(w.stage) &&
       ["none", "walk", "pool"].includes(w.routine))
   );
 }
 export function healthCost(s: Life) {
   return (
+    hearingCost(s) +
     (s.wellness?.routine === "pool" ? pool : 0) +
     (s.wellness?.stage === "clinic" ? clinic : 0)
   );
 }
 export function needsCare(s: Life) {
+  return hearingPending(s) || wristCare(s);
+}
+function wristCare(s: Life) {
   return s.wellness?.stage === "sore" || s.wellness?.stage === "seen";
 }
 function helper(s: Life) {
@@ -57,7 +73,8 @@ const status = {
 export function healthSummary(s: Life) {
   const w = s.wellness ?? initial;
   return (
-    status[w.stage] +
+    (w.hearing && w.stage === "well" ? "" : status[w.stage]) +
+    (w.hearing ? " " + hearingSummary(s) : "") +
     (w.routine === "walk"
       ? " Weekly walks."
       : w.routine === "pool"
@@ -70,7 +87,7 @@ export function healthSummary(s: Life) {
 }
 export function healthPlan(s: Life): Choice {
   const w = s.wellness ?? initial;
-  const options: Record<string, string> = {};
+  const options = hearingOptions(s, fee(s));
   if (w.stage === "sore" || w.stage === "waiting") {
     if (s.cash >= fee(s))
       options["well:now"] = "See a clinician now · " + money(fee(s));
@@ -110,45 +127,47 @@ export function chooseCare(s: Life, id: string) {
   if (s.age < 18 || !Object.hasOwn(healthPlan(s).options, id)) return false;
   if (id === "well:back") return true;
   const w = (s.wellness ??= { ...initial });
-  switch (id) {
-    case "well:walk":
-      w.routine = "walk";
-      break;
-    case "well:pool":
-      w.routine = "pool";
-      break;
-    case "well:stop":
-      w.routine = "none";
-      break;
-    case "well:now":
-      s.cash -= fee(s);
-      w.stage = "seen";
-      break;
-    case "well:wait":
-      w.stage = "waiting";
-      break;
-    case "well:help": {
-      const person = helper(s);
-      person.trust = clamp(person.trust + 5);
-      s.energy -= 20;
-      w.stage = "help";
-      s.memories.push("health:help");
-      break;
+  if (!hearingAction(s, id, fee(s)))
+    switch (id) {
+      case "well:walk":
+        w.routine = "walk";
+        break;
+      case "well:pool":
+        w.routine = "pool";
+        break;
+      case "well:stop":
+        w.routine = "none";
+        break;
+      case "well:now":
+        s.cash -= fee(s);
+        w.stage = "seen";
+        break;
+      case "well:wait":
+        w.stage = "waiting";
+        break;
+      case "well:help": {
+        const person = helper(s);
+        person.trust = clamp(person.trust + 5);
+        s.energy -= 20;
+        w.stage = "help";
+        s.memories.push("health:help");
+        break;
+      }
+      case "well:clinic":
+        w.stage = "clinic";
+        break;
+      case "well:cancel":
+        w.stage = "seen";
+        break;
+      case "well:adjusted":
+        w.stage = "adjusted";
+        break;
     }
-    case "well:clinic":
-      w.stage = "clinic";
-      break;
-    case "well:cancel":
-      w.stage = "seen";
-      break;
-    case "well:adjusted":
-      w.stage = "adjusted";
-      break;
-  }
   s.log.push({ age: s.age, text: healthSummary(s) });
   return true;
 }
 export function healthYear(s: Life) {
+  hearingYear(s);
   if (
     (!s.wellness || s.wellness.stage === "well") &&
     s.seed % 3 === 2 &&
@@ -178,5 +197,5 @@ export function healthYear(s: Life) {
       age: s.age,
       text: "You carried the groceries home without the old ache. Your recovery plan has ended.",
     });
-  } else if (needsCare(s)) s.energy = Math.max(0, s.energy - 20);
+  } else if (wristCare(s)) s.energy = Math.max(0, s.energy - 20);
 }

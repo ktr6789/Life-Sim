@@ -70,7 +70,7 @@ const keywords: Record<string, string> = {
   incident: "volunteer justice",
   rebuild: "court mentor",
   mind: "stress counselling support grief",
-  health: "wrist treatment rehab walk pool",
+  health: "hearing aids captions access wrist treatment rehab walk pool",
   ambition: "goal festival workshop",
   extras: "pocket money lessons graduation savings",
   schools: "education high school",

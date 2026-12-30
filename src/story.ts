@@ -17,6 +17,7 @@ import { equity } from "./property";
 import { investmentStory } from "./invest";
 import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
+import { hearingStory } from "./hearing";
 import { bookStory } from "./books";
 import { filmStory } from "./film";
 import { personalitySummary, satisfaction } from "./personality";
@@ -53,6 +54,8 @@ export function storyDetails(life: Life) {
     work.push("You took weekend delivery routes in your own vehicle.");
   if (life.memories.includes("school:award"))
     work.push("Your final school results earned a scholarship.");
+  const hearing = hearingStory(life);
+  if (hearing) work.push(hearing);
   if (life.wellness?.stage === "recovered")
     work.push(
       life.memories.includes("health:help")
