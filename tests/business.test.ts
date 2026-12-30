@@ -1,3 +1,4 @@
+import { exportBackup, readBackup } from "../src/save";
 import { expect, it } from "vitest";
 import {
   act,
@@ -16,8 +17,8 @@ function manage(s: Life, command: string) {
   const next = act(JSON.parse(JSON.stringify(plan)), "firm:" + command);
   return next.choice?.options["firm:back"] ? act(next, "firm:back") : next;
 }
-function founder() {
-  const s = act(start(42, "Jo", 18), "food");
+function founder(seed = 42) {
+  const s = act(start(seed, "Jo", 18), "food");
   s.age = 32;
   s.cash = 5000;
   return manage(s, "open");
@@ -124,4 +125,87 @@ it("checks cash again and permits recovery through an earlier favour", () => {
   next.energy = 0;
   next.memories.push("promise:shop:kept");
   expect(manage(next, "recover").business?.lost).toBe(false);
+});
+
+async function restoreFirm(s: Life) {
+  return readBackup(new File([await exportBackup(s)], "tideway.json"));
+}
+function rivalYear(seed = 42) {
+  return act(manage(act(founder(seed), "age"), "recover"), "age");
+}
+
+it("settles a single service visit through quotes, payroll and the books", async () => {
+  const s = rivalYear();
+  expect(s.business?.rival).toBe("offer");
+  const priced = manage(manage(s, "hire"), "1600");
+  priced.business!.cash = 0;
+  const plan = act(priced, "business");
+  expect(plan.choice?.text).toContain("Profit $150");
+  const booked = await restoreFirm(act(plan, "firm:service"));
+  expect(booked.choice?.options["firm:fund"]).toContain("$150");
+  expect(act(booked, "firm:service")).toEqual(booked);
+  const blocked = act(act(booked, "firm:back"), "age");
+  expect(blocked.age).toBe(s.age);
+  const funded = act(act(blocked, "firm:fund"), "firm:back");
+  expect(funded.cash).toBe(s.cash - 150);
+  const year = act(funded, "age");
+  expect(year.business).toMatchObject({ cash: 0, lost: false });
+  expect(year.log.some((e) => e.text.includes("service visit kept"))).toBe(
+    true,
+  );
+  const closed = manage(manage(year, "close"), "confirm");
+  expect(storySnapshot(closed).text).toContain("service visit kept");
+});
+
+it("treats silence as holding steady and never rerolls or repeats the bid", async () => {
+  const s = rivalYear();
+  const year = act(await restoreFirm(s), "age");
+  expect(year.business?.lost).toBe(true);
+  expect(act(manage(s, "hold"), "age").business).toEqual(year.business);
+  expect(storySnapshot(year).text).toContain("left Tideway for Bristle Bay");
+  const recovered = act(manage(year, "recover"), "age");
+  expect(recovered.business?.rival).toBeUndefined();
+  expect(act(recovered, "age").business?.lost).toBe(false);
+  const other = rivalYear(43);
+  expect(act(other, "age").business?.lost).toBe(false);
+});
+
+it("introduces the bid after a legacy settlement and validates pending responses", async () => {
+  const legacy = founder();
+  legacy.business!.years = 8;
+  const s = act(await restoreFirm(legacy), "age");
+  expect(s.business?.rival).toBe("offer");
+  for (const patch of [
+    { rival: "free" },
+    { rival: "offer", years: 1 },
+    { rival: null },
+  ]) {
+    await expect(
+      restoreFirm({ ...s, business: { ...s.business, ...patch } } as Life),
+    ).rejects.toThrow();
+  }
+});
+
+it("lets Rowan defend renewals under delegated or investor control", async () => {
+  for (const stake of [35, 60] as const) {
+    const s = founder();
+    Object.assign(s.business!, {
+      stake,
+      managed: true,
+      staffed: true,
+      years: 1,
+    });
+    const bid = act(s, "age");
+    expect(act(bid, "business").choice?.text).toContain("Bristle Bay");
+    expect(
+      act(bid, "business").choice?.options["firm:service"],
+    ).toBeUndefined();
+    if (stake === 60)
+      expect(manage(manage(bid, "resume"), "service").business?.rival).toBe(
+        "service",
+      );
+    const year = act(await restoreFirm(bid), "age");
+    expect(year.business).toMatchObject({ lost: false, cash: 2300 });
+    expect(storySnapshot(year).text).toContain("Rowan kept");
+  }
 });
