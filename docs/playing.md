@@ -44,6 +44,8 @@ Fund a project and finish the council term to unlock **Run for parliament** in t
 
 A tuition reform reduces each study year’s fee by $600 after scholarships. A pension reform pays $1,200 each birthday after 65. Each law stays in effect in the country where it passed. Once both pass, national campaigns there end.
 
+From 18, choose **Activities → Acting** to audition once a year and take classes. Each part shows its chance and pay. Fame opens supporting parts and leads, an agent who keeps 15%, and a television series that pays yearly until it is cancelled. Three parts of the same kind in a row make that kind easier and the others harder. Fame fades after two years without a part. You can leave, teach or return at any age, and each life has its own natural limit.
+
 From 24 to 59, **Activities → Community fundraiser** lets you hand over the hall funds or consider taking them. Theft needs confirmation. You can return the full amount before your next birthday. A report opens a fictional court case. A hearing can lead to a sentence review and six months in custody. Visits, letters and a workshop or work placement play out within the year. After release, use **Work → Apply for work**. Skill or a referral can help immediately, and another opening comes next year.
 
 After a community order or release, **Activities → Rebuilding after court** offers a $900 furniture placement with a job reference. You can also ask a facilitator to contact the hall. The committee replies next birthday and may decline. You can work on access at another venue instead. After two years, a placement, meeting or access project qualifies you for mentor training and a one-off $1,200 role. Each step takes 20 energy.

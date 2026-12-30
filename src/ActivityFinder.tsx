@@ -9,6 +9,7 @@ const groups = {
   "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
   Sports: ["fiveK", "run", "football", "basketball"],
   "Creative projects": ["game", "film", "books", "music", "social"],
+  "Stage and screen": ["acting"],
   Community: [
     "news",
     "publicLife",
@@ -62,6 +63,7 @@ const keywords: Record<string, string> = {
   fiveK: "running race volunteer",
   run: "jog fitness exercise",
   basketball: "sport hoop court junior scholarship coast tour cup",
+  acting: "film movie television series audition fame agent",
   football: "soccer league club transfer",
   game: "developer release project",
   books: "write author novel story memoir royalties publishing fantasy mystery",
@@ -105,6 +107,7 @@ const keywords: Record<string, string> = {
 // Hints are descriptive only. The simulation supplies every playable button.
 const later: Record<string, [string, number]> = {
   interests: ["Interests and values", 5],
+  acting: ["Acting", 18],
   crime: ["Street life", 14],
   night: ["A night out", 19],
   gamble: ["Gambling", 18],
