@@ -11,9 +11,12 @@ import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
 import { away, inside, onRun } from "./crime";
+import { home as homeLabel } from "./dropout/state";
 import { lawIncome, officeTitle, serving } from "./politics";
 import { atHome, homeIncome, homeSummary } from "./homeLife";
-import { income, workSummary } from "./workload";
+import { pension, serviceSummary } from "./service";
+import { grossPay, income, workSummary } from "./workload";
+import { jobless, promotionAdvice } from "./lifestyle";
 import {
   Settings,
   BriefcaseBusiness,
@@ -62,6 +65,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { neighbourSummary } from "./neighbours";
+import { families } from "./birthright/state";
 import { mixStories } from "./storyMix";
 import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
@@ -243,7 +247,11 @@ function actionPreview(s: Life, id: string) {
   return balance === null ? null : balanceLabel(balance);
 }
 
+const taxPaid = (s: Life) => (s.living ? grossPay(s) - income(s) : 0);
+
 function WorkOutlook({ life }: { life: Life }) {
+  if (life.dropout)
+    return <p>Open Dropping out in Activities to return to town.</p>;
   if (life.age >= retirementAge) {
     const story = retirementStory(life);
     return (
@@ -271,6 +279,13 @@ function WorkOutlook({ life }: { life: Life }) {
         </p>
       </section>
     );
+  const uniform = serviceSummary(life);
+  if (uniform)
+    return (
+      <section className="contact-update">
+        <p>{uniform}</p>
+      </section>
+    );
   const role = nextRole(life);
   if (!role) return <p>You reached the top role in this career.</p>;
   const reviewed = life.used.includes("raise");
@@ -289,11 +304,13 @@ function WorkOutlook({ life }: { life: Life }) {
             {life.sandbox && life.sandbox.promotion !== "normal"
               ? "Sandbox · Next review will " +
                 (life.sandbox.promotion === "pass" ? "succeed." : "fail.")
-              : role.gap > 0
-                ? `You need ${role.gap} more skill ${role.gap === 1 ? "point" : "points"} for a chance at promotion.`
-                : life.skill >= role.target
-                  ? "Your skills meet the target for promotion."
-                  : `You have a chance. Reach ${role.target} skills to be sure.`}
+              : life.living
+                ? promotionAdvice(life)
+                : role.gap > 0
+                  ? `You need ${role.gap} more skill ${role.gap === 1 ? "point" : "points"} for a chance at promotion.`
+                  : life.skill >= role.target
+                    ? "Your skills meet the target for promotion."
+                    : `You have a chance. Reach ${role.target} skills to be sure.`}
           </p>
         </>
       )}
@@ -401,8 +418,18 @@ function App() {
             id.startsWith("song:") ||
             id === "incident" ||
             id === "crime" ||
+            id.startsWith("birth:") ||
+            id.startsWith("life:") ||
+            id === "drift" ||
+            id.startsWith("drift:") ||
             id === "prison" ||
             id.startsWith("crime:") ||
+            id === "late" ||
+            id === "kids" ||
+            id.startsWith("kid:") ||
+            id.startsWith("late:") ||
+            id === "service" ||
+            id.startsWith("svc:") ||
             id === "night" ||
             id === "substances" ||
             id === "gamble" ||
@@ -882,6 +909,7 @@ function App() {
                           : "steady",
                       ),
                       s.missing,
+                      String(form.get("birthright")),
                     ),
                     form.has("keepStory"),
                   );
@@ -908,6 +936,18 @@ function App() {
               <label>
                 Your name
                 <input name="name" maxLength={30} required pattern=".*\S.*" />
+              </label>
+              <label>
+                Family background
+                <select name="birthright" defaultValue="random">
+                  <option value="random">Random (usually ordinary)</option>
+                  <option value="ordinary">Ordinary</option>
+                  {Object.entries(families).map(([id, label]) => (
+                    <option key={id} value={id}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 Siblings
@@ -1048,12 +1088,25 @@ function App() {
               ) : (
                 <>
                   <p>
-                    {s.home} · {money(cost(s))} monthly costs
+                    {homeLabel(s)} · {money(cost(s))} monthly costs
                   </p>
                   {careCost > 0 && (
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(monthlyIncome)} per month</p>
+                  {taxPaid(s) > 0 && (
+                    <p>Tax already taken out · {money(taxPaid(s))} per month</p>
+                  )}
+                  {jobless(s) > 0 && (
+                    <p>
+                      Support while you look for work · {money(jobless(s))} per
+                      month
+                    </p>
+                  )}
+                  {options["life:style"] && buttons(["life:style"])}
+                  {pension(s) > 0 && (
+                    <p>Service pension · {money(pension(s))} per month</p>
+                  )}
                   {lawIncome(s, income(s)) !== 0 && (
                     <p>
                       Laws you passed · {money(lawIncome(s, income(s)))} per
@@ -1202,11 +1255,14 @@ function App() {
               {speciality && <p>{speciality}</p>}
               {apprentice && <p>{apprentice}</p>}
               {program && <p>{program}</p>}
-              {s.workload && s.age < retirementAge && <p>{workSummary(s)}</p>}
+              {s.workload && !s.dropout && s.age < retirementAge && (
+                <p>{workSummary(s)}</p>
+              )}
               {needsCare(s) && buttons(["health"])}
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "service",
                   "menu",
                   "festival",
                   "nightShow",

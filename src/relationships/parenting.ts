@@ -2,6 +2,10 @@ import type { Choice, Life } from "../life";
 import { establishedCouple } from "./commitment";
 import { coParent } from "./connections";
 import { clamp } from "./shared";
+import { away } from "../crime/state";
+import { vary } from "../wording";
+import { roll } from "../storyMix";
+import { silent } from "../raising/state";
 
 const shared = 350;
 const schooldays = 550;
@@ -14,6 +18,36 @@ const childName = (s: Life, id: ChildId = "child") =>
     .find((k) => k.startsWith(id + givenName))
     ?.slice((id + givenName).length) ??
   ["Kit", "Noor", "Ari"][(s.seed + (id === "second" ? 1 : 0)) % 3];
+const pool = [
+  "Pearl",
+  "Tomas",
+  "Edie",
+  "Femi",
+  "Noor",
+  "Hugo",
+  "Mika",
+  "Bea",
+  "Ravi",
+  "Juno",
+  "Ari",
+  "Kit",
+];
+// Names a new arrival. Nobody they'd share a table with has it already.
+export function nameChild(s: Life, id: ChildId) {
+  if (!s.missing || s.memories.some((k) => k.startsWith(id + givenName)))
+    return;
+  const taken = [
+    s.name.split(" ")[0],
+    s.sibling?.name,
+    childName(s, id === "child" ? "second" : "child"),
+    ...Object.values(s.people).map((p) => p.name),
+  ];
+  const from = Math.floor(roll(s.seed, "name:" + id) * pool.length);
+  const name = [...pool.slice(from), ...pool.slice(0, from)].find(
+    (n) => !taken.includes(n),
+  );
+  s.memories.push(id + givenName + name);
+}
 const adoptionAge = (s: Life) => (s.seed % 2 === 0 ? 6 : 13);
 const later = { "child:later": "Decide later" };
 
@@ -190,6 +224,8 @@ export function childActions(s: Life, who: ChildId = "child") {
   const options: Record<string, string> = {};
   const child = childInfo(s, who);
   if (!child || child.age < 0 || s.choice || s.age >= s.end) return options;
+  // Someone who has stopped speaking to you doesn’t come to lunch.
+  if (silent(s, who)) return options;
   const care = who === "child" ? "care" : "secondCare";
   if (who === "child" && canPlanFamily(s, "second"))
     options.grow = "Plan a second child";
@@ -284,6 +320,7 @@ export function finishFamily(s: Life, command: string) {
   const note = (text: string) => s.log.push({ age: s.age, text });
   if (id === "child:welcome" && canPlanFamily(s, who)) {
     s.memories.push(who + ":arrival:" + (s.age + 1));
+    nameChild(s, who);
     note(
       `You and ${s.people.peer.name} made plans to welcome a child next year. The first name on both your lists was the same.`,
     );
@@ -321,31 +358,64 @@ export function finishFamily(s: Life, command: string) {
   if (age < 18) s.memories.push(command + ":" + age);
   const stage = age < 5 ? 0 : age < 13 ? 1 : age < 18 ? 2 : 3;
   note(
-    (id === "child:stories"
-      ? [
-          `You gave the pelican a squeaky voice. ${name} laughed so hard you had to start the page again.`,
-          `${name} invented a detective who only solved crimes after bedtime. You recorded the first episode under a quilt.`,
-          `${name} cut your introduction down to six seconds. "Now they'll stay for the interview."`,
-          `Over lunch ${name} told you about a disastrous first day at work. You traded a story of your own.`,
-        ]
-      : [
-          `Two chairs, a blanket and a torch turned the kitchen into a lighthouse. ${name} was in charge of the beam.`,
-          `The model ferry listed to port until ${name} moved the passengers to the other side.`,
-          `You held the dinghy steady while ${name} patched the hull. It made it across the bay without taking on water.`,
-          `${name} replaced the last slat. You sat on the bench together until the streetlights came on.`,
-        ])[stage],
+    vary(
+      s,
+      [
+        (id === "child:stories"
+          ? [
+              `You gave the pelican a squeaky voice. ${name} laughed so hard you had to start the page again.`,
+              `${name} invented a detective who only solved crimes after bedtime. You recorded the first episode under a quilt.`,
+              `${name} cut your introduction down to six seconds. "Now they'll stay for the interview."`,
+              `Over lunch ${name} told you about a disastrous first day at work. You traded a story of your own.`,
+            ]
+          : [
+              `Two chairs, a blanket and a torch turned the kitchen into a lighthouse. ${name} was in charge of the beam.`,
+              `The model ferry listed to port until ${name} moved the passengers to the other side.`,
+              `You held the dinghy steady while ${name} patched the hull. It made it across the bay without taking on water.`,
+              `${name} replaced the last slat. You sat on the bench together until the streetlights came on.`,
+            ])[stage],
+        ...ordinary[stage].map((text) => text.replaceAll("NAME", name)),
+      ],
+      0,
+    ),
   );
   return true;
 }
 
+// Days that weren't the first time for anything, by age group.
+const ordinary = [
+  [
+    "NAME wanted the same page eleven times. You can still recite it.",
+    "NAME fell asleep on your arm. You didn’t move for two hours.",
+  ],
+  [
+    "You and NAME looked for a lost shoe for most of Saturday. It was on NAME.",
+    "NAME beat you at cards and explained afterwards where you’d gone wrong.",
+  ],
+  [
+    "NAME talked in the car, facing forwards, for forty minutes. You drove past the turning.",
+    "You taught NAME to cook one thing. They’ve made it every night since.",
+  ],
+  [
+    "NAME came over to use the washing machine and stayed for dinner.",
+    "You and NAME moved a sofa between flats. You’re still both speaking.",
+  ],
+];
 export function childMilestone(s: Life) {
   if (appliedAt(s) === s.age - 1)
     return "Your adoption preparation is complete. Open People to review the match when you're ready.";
   const all = children(s);
+  const gone = away(s);
   return (
     all
       .map(({ age, name, path, id, solo }) => {
         const other = all.find((c) => c.id !== id && c.monthly);
+        // Milestones happen without you when you're in prison or under another name.
+        const missed: Record<number, string> = {
+          0: `${name} was born. You weren’t there.`,
+          5: `${name} started school. You worked out which day it was and thought about it until lunch.`,
+          13: `${name} turned thirteen. You weren’t there to be ignored.`,
+        };
         const moments: Record<number, string> = {
           0: solo
             ? `You welcomed ${name}. By dawn you knew which floorboards creaked. Find ${name} in People.`
@@ -353,12 +423,15 @@ export function childMilestone(s: Life) {
           5: `${name} started school. The first drawing on the fridge was a map of the way home.`,
           13: `${name} turned thirteen and asked for a key. You stayed by the window until you heard it in the lock.`,
           18:
-            `${name} chose ${path}. "I wanted you to hear it from me first." ` +
+            `${name} chose ${path}. ` +
+            (gone
+              ? "You heard about it afterwards. "
+              : '"I wanted you to hear it from me first." ') +
             (other
               ? other.name + "’s care expenses continue."
               : "Your monthly care expenses have ended."),
         };
-        return moments[age];
+        return (gone && missed[age]) || moments[age];
       })
       .filter(Boolean)
       .join(" ") || undefined

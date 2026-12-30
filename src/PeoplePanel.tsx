@@ -16,6 +16,7 @@ import {
   grandchildren,
 } from "./relationships/grandchildren";
 import { teenActions } from "./relationships/teenager";
+import { portrait, raised } from "./raising";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
 import { pendingMoney, moneyMemory } from "./relationships/sharedMoney";
@@ -193,6 +194,9 @@ export function PeoplePanel({ life, buttons }: Props) {
                 </p>
               )}
               {child.age >= 18 && <p>Chose {child.path} at 18.</p>}
+              {raised(life, child.id) && (
+                <p>{portrait(life, raised(life, child.id)!)}</p>
+              )}
               {buttons(Object.keys(family), family)}
             </section>
           );

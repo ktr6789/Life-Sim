@@ -2,6 +2,7 @@ import type { Choice, Life } from "../life";
 import { children, type ChildId } from "../relationships/parenting";
 import { clamp, money } from "../relationships/shared";
 import { roll } from "../storyMix";
+import { bond, find } from "../raising/state";
 import { arrest } from "./law";
 import { legacies, shadow, type Legacy } from "./shadow";
 import {
@@ -66,13 +67,16 @@ function join(s: Life, id: ChildId, role: Kin["role"]) {
   ];
 }
 // Children have their own minds. A lie at school makes them harder to win over.
-const willing = (s: Life, id: string) =>
-  Math.round(
+const willing = (s: Life, id: string) => {
+  const raised = find(s, id);
+  return Math.round(
     15 +
       roll(s.seed, "kin:" + id) * 50 +
       s.crime!.rank * 5 -
-      (s.crime!.seen.includes("child:denied") ? 10 : 0),
+      (s.crime!.seen.includes("child:denied") ? 10 : 0) +
+      (raised ? (bond(s, raised) - 50) / 5 + raised.kid.load / 10 : 0),
   );
+};
 
 export function kinOptions(s: Life): Record<string, string> {
   const c = s.crime;
