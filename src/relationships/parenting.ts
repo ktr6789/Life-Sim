@@ -5,6 +5,7 @@ import { clamp } from "./shared";
 import { away } from "../crime/state";
 import { vary } from "../wording";
 import { roll } from "../storyMix";
+import { silent } from "../raising/state";
 
 const shared = 350;
 const schooldays = 550;
@@ -223,6 +224,8 @@ export function childActions(s: Life, who: ChildId = "child") {
   const options: Record<string, string> = {};
   const child = childInfo(s, who);
   if (!child || child.age < 0 || s.choice || s.age >= s.end) return options;
+  // Someone who has stopped speaking to you doesn’t come to lunch.
+  if (silent(s, who)) return options;
   const care = who === "child" ? "care" : "secondCare";
   if (who === "child" && canPlanFamily(s, "second"))
     options.grow = "Plan a second child";
