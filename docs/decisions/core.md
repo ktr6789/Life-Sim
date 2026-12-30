@@ -38,3 +38,9 @@ Recorded 21 December 2026 from the project brief and review draft 0.2. The last 
 | D20 | Offer optional specialist controls and decision-based scenarios or minigames with simulated alternatives. | Player skill helps within character capabilities. Failed attempts allow alternatives and follow-up actions, with sensible limits on identical retries. |
 | D21 | Combine searchable activities with organic opportunities, general guidance, personalised suggestions and advice from NPCs. | Explain relevant future requirements and allow toggling unavailable options. NPC advice can reflect personal bias. |
 | D22 | Round 13 supersedes the dashboard-first layout. Centre Life on the text feed and keep journal, phone, inbox and interruptions available. | Keep routine news short, give ordinary events context and reserve longer writing for important moments. |
+
+## Confirmed on 31 December 2026
+
+| ID | Decision | Design consequence |
+| --- | --- | --- |
+| D138 | The player can live whatever life they want, including crime, politics, sports stardom, homemaking and sex addiction. The tone covers a wide range. Ambition, relationships and everyday life matter equally. | Prefer whole paths with ways in, up, down and out over one-off stories. Existing limits on sensitive content still apply (D45, D105, D128, D131). |

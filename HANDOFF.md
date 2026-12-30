@@ -73,7 +73,13 @@ The latest batch gives each life its own mix of stories and adds four more.
 
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
-**Suggested next.** Start with any playtest notes from the owner. Add a pool of rare moments that most lives never see, following [how stories carry forward](docs/design/stories.md). Then consider event frequency settings, more Tideway products and wider social circles from the [roadmap](ROADMAP.md). Tune `storyOdds` from the owner’s playtest.
+**Direction from the owner, 31 December 2026 (D138).** Recent batches drifted into small, cosy one-off stories. Build whole paths instead. Read [the vision](AGENTS.md#know-the-vision-first) first.
+
+**Suggested next.** Start with any playtest notes from the owner. Then build these in order.
+
+1. A life of crime, from petty theft to running a crew, with police, betrayal, prison and going straight. See [justice](docs/design/justice.md).
+2. Affairs, compulsive behaviour, gambling and partners who cheat or leave for their own reasons. See [relationships](docs/design/relationships.md).
+3. Political parties, scandals and national leadership. See [public life](docs/design/public-life.md).
 
 ## Where to look
 

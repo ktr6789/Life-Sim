@@ -4,7 +4,7 @@ Find an agreement by ID with `node scripts/graph.mjs lookup D46` or by subject w
 
 ## Confirmed by the owner
 
-- [Principles and the play loop](docs/decisions/core.md) (D01 to D22)
+- [Principles and the play loop](docs/decisions/core.md) (D01 to D22 and D138)
 - [Character creation, family and education](docs/decisions/characters.md) (D23 to D39)
 - [Friendship, romance and parenting](docs/decisions/relationships.md) (D40 to D46)
 - [Jobs and sports](docs/decisions/careers.md) (D47 to D63)
