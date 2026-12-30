@@ -11,6 +11,17 @@ test("buy a home from earned savings and resume the mortgage offline", async ({
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
+  await expect(dialog).toContainText("$4,800");
+  await button(/Inspect the flat/).press("Enter");
+  await expect(dialog).toContainText("The flat is sound");
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Decide").press("Enter");
+  await expect(dialog).toContainText("The flat is sound");
+  await expect(button(/Inspect the flat/)).toHaveCount(0);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
   await button(/Buy and move in/).press("Enter");
   await expect(page.getByRole("main")).toContainText("picked up the keys");
   await page.reload();
