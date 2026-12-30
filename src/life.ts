@@ -250,6 +250,7 @@ import {
 } from "./finance";
 import { classroomAction, classroomOffer, type Classroom } from "./classroom";
 import { patientAction, patientOffer, type Patient } from "./patient";
+import { cornerAction, cornerOffer, cornerYear, type Corner } from "./planning";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
 import {
@@ -368,6 +369,7 @@ export type Life = {
   festival?: Festival;
   classroom?: Classroom;
   patient?: Patient;
+  corner?: Corner;
   specialities?: Speciality[];
   pastJobs?: PastJob[];
   report?: Report;
@@ -890,6 +892,7 @@ function advance(s: Life, housingConfirmed = false) {
     note(s, lines[(s.age + s.seed) % lines.length]);
   }
   festivalYear(s);
+  cornerYear(s);
   menuYear(s);
   if (s.age > retirementAge) mentorReply(s);
   familyBirthday(s);
@@ -1210,6 +1213,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("festival:")) return festivalAction(s, id) ? s : prev;
     if (id.startsWith("lesson:")) return classroomAction(s, id) ? s : prev;
     if (id.startsWith("patient:")) return patientAction(s, id) ? s : prev;
+    if (id.startsWith("corner:")) return cornerAction(s, id) ? s : prev;
     if (id.startsWith("special:")) return specialityAction(s, id) ? s : prev;
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
@@ -1693,6 +1697,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = patientOffer(s);
       return s;
     }
+    if (id === "corner") {
+      s.choice = cornerOffer(s);
+      return s;
+    }
     if (id === "assignment") {
       s.choice = assignmentOffer(s, retirementAge);
       return s;
@@ -1852,6 +1860,8 @@ export function actions(s: Life) {
   if (classroom) options.classroom = classroom.title;
   const patient = patientOffer(s);
   if (patient) options.patient = patient.title;
+  const corner = cornerOffer(s);
+  if (corner) options.corner = corner.title;
   const speciality = specialityOffer(s);
   if (speciality)
     options.speciality =
