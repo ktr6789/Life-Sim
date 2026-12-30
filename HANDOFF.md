@@ -86,6 +86,7 @@ The first batch under D138 builds a whole path.
 - **Born into it.** About 3% of random lives start in old money, royalty, debt or a famous family, and players can pick one when they start a life. Choices run from childhood to the will. Each family has 16 seeded scenes besides the main decisions, and a life sees about 10 to 15. [Birthright](src/birthright/index.ts) · [Tests](tests/birthright.test.ts)
 - **Pacing.** `vary` in [wording](src/wording.ts) picks the line a life has gone longest without, and `lately` checks the recent journal. Use both for anything that repeats. `packed` holds back open invitations in years already full of office, uniform, crime or a firm. [Tests](tests/oneLife.test.ts)
 - **The last third.** From 60, **Activities → Growing old** covers what kind of old person to be, one last big idea, wills as leverage, carers, care homes, memory loss and an ending the player shapes. The funeral and obituary draw on what the life really did. Add a line in `src/lateLife/funeral.ts` for each new path. [Late life](src/lateLife/index.ts) · [Tests](tests/lateLife.test.ts)
+- **Money that matters.** New lives carry `s.living`, with tax, lower starting pay, slower promotions and **Assets → How you live**, from Scraping by to Extravagant. Lives without the field keep the old rules exactly. Tune with [the balance script](scripts/money-balance.ts). In 100 lives of each kind, median net worth at 65 is about $45,000 for a passive café worker, $675,000 for an ordinary worker and $1.2 million for a driven professional. [Lifestyle](src/lifestyle/index.ts) · [Tests](tests/lifestyle.test.ts)
 - **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
 
@@ -95,7 +96,7 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Whatever is still missing from [the design](docs/design/play.md). A rebalanced economy is being built now. In 12 lives of each kind, an ordinary worker ended with a median of $3.4 million, which is far too easy.
+1. Whatever is still missing from [the design](docs/design/play.md). Raising children, a love life and the player’s own childhood are being built now.
 
 ## Where to look
 

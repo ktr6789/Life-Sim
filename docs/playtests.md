@@ -2,6 +2,7 @@
 
 | Try this | Expected outcome | Where to look |
 | --- | --- | --- |
+| Skip to 18, work at the café and open Assets → How you live with the keyboard at 320px. Choose Scraping by. | The journal gives the new amount. Reload and Assets still shows Scraping by at $450 a month. Age to 30 and compare mood and savings with a life left on automatic. In a new life with another seed, spend into debt and agree a repayment plan. | [Lifestyle tests](../tests/lifestyle.test.ts), [keyboard route](../e2e/lifestyle.pw.ts) and [balance script](../scripts/money-balance.ts) |
 | Choose Royalty, skip to 18 and train as an electrician. Reload at 320px. | Open Activities → Born into it with Enter. Open the ferry season for $165,000. Compare with abdication. In a school run, try promising Ivo the throne and watching for the guard’s decree. | [Family paths](../tests/birthright.test.ts) and [keyboard route](../e2e/birthright.pw.ts) |
 | Start in Old money. Work for the trust and win the vote. At probate, compare selling with keeping Grebe Hall. | A sale pays $26 million once. Keeping it risks losing the Hall at the next levy. A parent’s savings still pass separately. | [Estate tests](../tests/birthright.test.ts) |
 | Play Hard up through school. If Len sells the loan, transfer it to the boss and reload. | The family balance clears. Your own debt appears under Gambling and the boss can come to collect. | [Debt tests](../tests/birthright.test.ts) |

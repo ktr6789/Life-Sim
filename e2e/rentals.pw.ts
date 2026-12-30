@@ -4,7 +4,7 @@ test("rent a second property offline without moving home", async ({
   page,
   context,
 }) => {
-  const { click, button } = await at24(page, context);
+  const { click, button } = await at24(page, context, 260000);
   await click("Age +1", "Decide", "Keep the weekend free");
   for (let age = 26; age <= 28; age++) {
     await click("Age +1");
