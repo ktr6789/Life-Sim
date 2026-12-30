@@ -10,6 +10,8 @@ export const offences = {
   supply: { charge: "supplying drugs", years: 4 },
   robbery: { charge: "armed robbery", years: 7 },
   racket: { charge: "running a criminal group", years: 9 },
+  corruption: { charge: "corruption", years: 4 },
+  tyranny: { charge: "abuse of power", years: 12 },
   killing: { charge: "murder", years: 20 },
 };
 export type Offence = keyof typeof offences;

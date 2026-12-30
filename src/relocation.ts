@@ -10,6 +10,7 @@ import { changeHome } from "./neighbours";
 import { retirementAge } from "./retirementWork";
 import { children } from "./relationships/parenting";
 import { seated } from "./parliament";
+import { movePolitics, serving } from "./politics/state";
 import { inOffice } from "./publicLife";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
@@ -125,7 +126,7 @@ export function relocation(
           " will need time to settle in (−5 mood). "
         : "") +
       (s.business ? "Tideway will need new local clients. " : "") +
-      (seated(s)
+      (seated(s) || serving(s)
         ? "Moving ends your parliamentary term. "
         : inOffice(s)
           ? "Moving ends your council term. "
@@ -200,6 +201,7 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
     s.mood = clamp(s.mood - 5);
   }
   s.log.push({ age: s.age, text });
+  movePolitics(s);
   changeHome(s);
   return true;
 }

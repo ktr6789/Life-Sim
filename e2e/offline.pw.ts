@@ -237,7 +237,7 @@ test("an update replaces cached HTML and opens the new version offline", async (
       );
     if (path === asset)
       return res.end(
-        js.replace(/"0\.1\.\d+(?:-local)?"/, '"0.1.' + release + '"'),
+        js.replace(/"0\.2\.\d+(?:-local)?"/, '"0.2.' + release + '"'),
       );
     if (path === "/index.html") {
       res.setHeader("Content-Type", "text/html");
@@ -264,12 +264,12 @@ test("an update replaces cached HTML and opens the new version offline", async (
     });
     const settings = page.getByRole("button", { name: "Settings" });
     await settings.click();
-    await expect(page.getByText("Version 0.1.41")).toBeVisible();
+    await expect(page.getByText("Version 0.2.41")).toBeVisible();
     const other = await context.newPage();
     await other.goto(page.url());
     const otherSettings = other.getByRole("button", { name: "Settings" });
     await otherSettings.click();
-    await expect(other.getByText("Version 0.1.41")).toBeVisible();
+    await expect(other.getByText("Version 0.2.41")).toBeVisible();
     release++;
     await page.getByRole("button", { name: "Check for updates" }).click();
     const update = page
@@ -280,19 +280,19 @@ test("an update replaces cached HTML and opens the new version offline", async (
     await Promise.all([page.waitForEvent("load"), update.press("Enter")]);
     await expect(page.getByText("Choose your path")).toBeVisible();
     await settings.click();
-    await expect(page.getByText("Version 0.1.42")).toBeVisible();
+    await expect(page.getByText("Version 0.2.42")).toBeVisible();
     await context.setOffline(true);
     // The other tab still runs the old game even though the worker is current.
-    await expect(other.getByText("Version 0.1.41")).toBeVisible();
+    await expect(other.getByText("Version 0.2.41")).toBeVisible();
     const refresh = other.getByRole("button", { name: "Update available" });
     await expect(refresh).toBeVisible();
     await Promise.all([other.waitForEvent("load"), refresh.click()]);
     await expect(other.getByText("Choose your path")).toBeVisible();
     await otherSettings.click();
-    await expect(other.getByText("Version 0.1.42")).toBeVisible();
+    await expect(other.getByText("Version 0.2.42")).toBeVisible();
     await page.reload();
     await settings.click();
-    await expect(page.getByText("Version 0.1.42")).toBeVisible();
+    await expect(page.getByText("Version 0.2.42")).toBeVisible();
   } finally {
     server.close();
   }

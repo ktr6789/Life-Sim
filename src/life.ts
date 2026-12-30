@@ -254,6 +254,17 @@ import {
   propertyPlan,
 } from "./property";
 import { parliamentYear, pendingVote, type Parliament } from "./parliament";
+import {
+  canEnter,
+  lawIncome,
+  politicsAction,
+  politicsBirthday,
+  politicsLabel,
+  politicsPlan,
+  politicsYear,
+  serving,
+  type Politics,
+} from "./politics";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -421,6 +432,7 @@ export type Life = {
   football?: Football;
   parliament?: Parliament;
   civic?: Civic;
+  politics?: Politics;
   books?: Books;
   studio?: Studio;
   challenge?: Challenge;
@@ -576,7 +588,8 @@ const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20 - (mentored(s) ? 5 : 0);
 
 export function jobSearch(s: Life) {
-  if (s.job !== "Unemployed" || !careers[s.track]?.[s.rank]) return null;
+  if (serving(s) || s.job !== "Unemployed" || !careers[s.track]?.[s.rank])
+    return null;
   const [title, pay] = careers[s.track][s.rank];
   const referrer = reference(s);
   const referral = !!referrer;
@@ -595,7 +608,7 @@ export function jobSearch(s: Life) {
 }
 
 export function nextRole(s: Life) {
-  if (jobSearch(s)) return null;
+  if (jobSearch(s) || serving(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge) return null;
   const [title, pay] = next;
@@ -635,7 +648,9 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
   cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  (inside(s) ? 0 : income(s)) + rentalIncome(s) - livingExpenses(s, housing);
+  (inside(s) ? 0 : income(s) + lawIncome(s, income(s))) +
+  rentalIncome(s) -
+  livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
   if (
@@ -916,6 +931,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
   parliamentYear(s);
+  politicsYear(s);
   healthYear(s);
   wellbeingYear(s);
   s.used = [];
@@ -1093,6 +1109,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.choice = crimeBirthday(s);
   if (!s.choice && !inside(s))
     s.choice =
+      politicsBirthday(s) ??
       loveBirthday(s) ??
       habitBirthday(s) ??
       laterBirthday(s) ??
@@ -1239,6 +1256,7 @@ function applyAction(prev: Life, id: string): Life {
       return perform(s, id, prev.choice.musicPage) ? s : prev;
     if (id.startsWith("civic:"))
       return civicAction(s, id, prev.choice.campaign) ? s : prev;
+    if (id.startsWith("pol:")) return politicsAction(s, id) ? s : prev;
     if (id.startsWith("clinic:")) return runClinic(s, id) ? s : prev;
     if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
@@ -1707,6 +1725,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = civicPlan(s);
       return s;
     }
+    if (id === "politics") {
+      s.choice = politicsPlan(s);
+      return s;
+    }
     if (id === "basketball") {
       s.choice = cupPlan(s);
       return s;
@@ -2060,6 +2082,7 @@ export function actions(s: Life) {
       : pendingBudget(s)
         ? "Public life · Council grant"
         : "Public life";
+  if (canEnter(s)) options.politics = politicsLabel(s);
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
   if (s.age >= 24) options.relocate = "Compare cities";
@@ -2082,7 +2105,7 @@ export function actions(s: Life) {
     const offer = weekendOffer(s);
     if (offer) options.weekend = offer.title;
     if (jobSearch(s)) options.apply = "Apply for work";
-    else if (assignmentOffer(s, retirementAge))
+    else if (!serving(s) && assignmentOffer(s, retirementAge))
       options.assignment = "Lead an assignment";
     if (s.skill < 100) options.practice = "Take a course";
     const role = nextRole(s);

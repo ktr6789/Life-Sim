@@ -76,6 +76,8 @@ The first batch under D138 builds a whole path.
 - **A life of crime.** **Activities → Street life** runs from shoplifting to leading a crew, with odds, police interest, trials, real prison years, parole, betrayal and ways out. Which situations arrive differs between lives. Use `arises` for new ones. [Crime](src/crime/index.ts) · [Tests](tests/crime.test.ts)
 
 - **Affairs and addiction.** **A night out** covers affairs, discovery, open relationships and leaving for someone else. Partners cheat or leave for their own reasons. **Gambling** and compulsive sex can take hold, and gambling debt leads to the crime boss. [Affairs](src/relationships/affair.ts) · [Habits](src/habits.ts) · [Tests](tests/messy.test.ts)
+- **Politics.** **Activities → Politics** runs from a branch meeting to prime minister, with parties, elections, laws, scandals from the player’s real history, emergency powers and life after office. A devoted lifelong politician becomes prime minister in roughly half of lives. The older council and independent parliament routes still work, and joining a party keeps a seat already won. [Politics](src/politics/index.ts) · [Tests](tests/politics.test.ts)
+- **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
 
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
@@ -84,9 +86,8 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Political parties, scandals and national leadership. See [public life](docs/design/public-life.md).
-2. More messy relationships, such as an unplanned pregnancy, jealous exes, and drink and drugs. See [relationships](docs/design/relationships.md).
-3. More crime from the [roadmap](ROADMAP.md#first-m5-system), such as escapes and corruption.
+1. More messy relationships, such as an unplanned pregnancy, jealous exes, and drink and drugs. See [relationships](docs/design/relationships.md).
+2. More crime from the [roadmap](ROADMAP.md#first-m5-system), such as escapes and corruption.
 
 ## Where to look
 

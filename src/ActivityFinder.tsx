@@ -12,6 +12,7 @@ const groups = {
   Community: [
     "news",
     "publicLife",
+    "politics",
     "incident",
     "rebuild",
     "clinic",
@@ -71,6 +72,8 @@ const keywords: Record<string, string> = {
   news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
+  politics:
+    "election party minister prime minister parliament leader government law march protest vote scandal",
   incident: "volunteer justice",
   rebuild: "court mentor",
   crime:
@@ -119,6 +122,7 @@ const later: Record<string, [string, number]> = {
   books: ["Book publishing", 18],
   film: ["Short films", 18],
   publicLife: ["Public life", 18],
+  politics: ["Politics", 18],
   holiday: ["Plan a holiday", 18],
   health: ["Health and routines", 18],
   mind: ["Emotional wellbeing", 18],
