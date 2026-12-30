@@ -1,9 +1,19 @@
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
+import {
+  answerTie,
+  tieMenu,
+  tieYear,
+  validTie,
+  type Tie,
+  type Voice,
+} from "./ties";
 
 type Bird = { n: number; born: number; form: number };
 export type Loft = {
+  // How the person closest to you took it.
+  tie?: Tie;
   since: number;
   // The year of the latest race or training. Zero means none yet.
   acted: number;
@@ -55,6 +65,7 @@ export function validLoft(s: Life) {
   if (!l || !whole(l.since, fromAge, s.age)) return false;
   const year = (n: unknown) => whole(n, l.since, s.age);
   return (
+    validTie(s, l.tie, l.since) &&
     (l.acted === 0 || year(l.acted)) &&
     whole(l.birds, 1, 200) &&
     !!l.bird &&
@@ -84,6 +95,16 @@ const winChance = (l: Loft, sea: boolean) =>
 const lostChance = (l: Loft, sea: boolean) => (sea ? 25 - l.bird.form : 5);
 const age = (s: Life, l: Loft) => s.age - l.bird.born;
 
+const busy = (s: Life, l: Loft) =>
+  l.ended === undefined && s.age >= l.since + 3;
+const voice: Voice = {
+  id: "loft",
+  asks: (n) =>
+    `${n} says the pigeons are wished goodnight before anyone else is.`,
+  invite: (n) => `Ask ${n} to keep the race clock`,
+  came: (n) => `${n} keeps the race clock now, and is feared.`,
+  refused: (n) => `${n} said the birds are lovely, from over there.`,
+};
 export function loftPlan(s: Life): Choice {
   const l = s.loft;
   const options: Record<string, string> = {};
@@ -114,6 +135,9 @@ export function loftPlan(s: Life): Choice {
     options["loft:dot:joined"] =
       `Ask for a lift · better odds · ${caughtChance}% chance a year of being caught`;
   }
+  const home = tieMenu(s, l.tie, busy(s, l), voice);
+  text.push(...home.text);
+  Object.assign(options, home.options);
   const banned = l.banned !== undefined && s.age < l.banned;
   if (l.acted === s.age) text.push("The racing season is over.");
   else {
@@ -168,6 +192,10 @@ export function runLoft(s: Life, id: string) {
     return true;
   }
   const l = s.loft!;
+  if (action === "tie") {
+    l.tie = answerTie(s, key, voice);
+    return true;
+  }
   const bird = called(l.bird.n);
   if (action === "dot") {
     l.dot = { age: s.age, choice: key as "told" | "joined" | "asked" };
@@ -242,6 +270,7 @@ export function runLoft(s: Life, id: string) {
 export function loftYear(s: Life) {
   const l = s.loft;
   if (!l || l.ended !== undefined) return;
+  tieYear(s, l.tie, busy(s, l));
   const note = (text: string) => s.log.push({ age: s.age, text });
   const mood = (by: number) => (s.mood = clamp(s.mood + by));
   if (l.lost && s.age >= l.lost.age + homeAfter) {

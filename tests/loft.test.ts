@@ -1,3 +1,4 @@
+import { loftYear as pass } from "../src/loft";
 import { expect, it } from "vitest";
 import { act, actions, start, type Life } from "../src/life";
 import { loftYear, type Loft } from "../src/loft";
@@ -153,4 +154,40 @@ it("resumes a decision and rejects impossible lofts", async () => {
       restore(keeper(change as unknown as Partial<Loft>)),
       JSON.stringify(change),
     ).rejects.toThrow();
+});
+
+it("whoever is closest to you has a say, and can say no", async () => {
+  const home = (trust: number, seed = 42): Life => {
+    const s = keeper({ since: 36 }, seed);
+    s.dating = true;
+    s.people.peer = { ...s.people.peer, trust, closeness: 50 };
+    return s;
+  };
+  const next = (s: Life, years = 1) => {
+    const after = structuredClone({ ...s, choice: null, age: s.age + years });
+    pass(after);
+    return after;
+  };
+  const partner = home(50).people.peer.name;
+  expect(menu(home(50)).text).toContain(partner);
+  const came = go(home(100), "tie:along");
+  expect(came.loft!.tie).toMatchObject({ who: "peer", answer: "along" });
+  expect(go(home(0), "tie:along").loft!.tie!.answer).toBe("refused");
+  expect(menu(came).options["loft:tie:along"]).toBeUndefined();
+  expect(
+    menu({ ...came, age: came.age + 6 }).options["loft:tie:along"],
+  ).toBeDefined();
+  const time = next(go(home(50), "tie:time"));
+  const alone = next(go(home(50), "tie:alone"));
+  expect(time.people.peer.closeness).toBe(53);
+  expect(alone.people.peer).toMatchObject({ trust: 45, closeness: 46 });
+  expect(alone.energy - time.energy).toBe(10);
+  await expect(restore(came)).resolves.toBeTruthy();
+  const bad = structuredClone(came);
+  bad.loft!.tie!.age = 99;
+  await expect(restore(bad)).rejects.toThrow();
+  const single: Life = { ...home(50), dating: false };
+  expect(menu(single).options["loft:tie:time"]).toContain(
+    single.people.friend.name,
+  );
 });
