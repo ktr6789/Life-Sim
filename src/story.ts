@@ -17,6 +17,7 @@ import { degreeStory } from "./university";
 import { classStory } from "./secondary";
 import { children } from "./relationships/parenting";
 import { grandchildStories } from "./relationships/grandchildren";
+import { leapMemories } from "./relationships/siblingLeap";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
 import { petStories } from "./pets";
@@ -225,7 +226,11 @@ export function storyDetails(life: Life) {
   const classmate = classStory(life);
   if (classmate) people.push(classmate);
   const sibling = siblingStory(life);
-  if (sibling) people.push(sibling);
+  if (sibling)
+    people.push({
+      ...sibling,
+      memories: [...sibling.memories, ...leapMemories(life)],
+    });
   for (const child of children(life)) {
     if (child.age < 0) continue;
     const memories = [];
