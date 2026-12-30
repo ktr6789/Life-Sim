@@ -98,7 +98,8 @@ export function connectionActions(s: Life) {
   if (s.age < 19 || s.dating || s.age >= s.end || s.choice) return options;
   if (available(s).length) options.introductions = "Meet someone new";
   for (const r of s.connections?.others ?? [])
-    options["switch:" + r.id] = "Catch up with " + r.person.name;
+    if (!r.memories.some((k) => k.startsWith("peer:lost:")))
+      options["switch:" + r.id] = "Catch up with " + r.person.name;
   return options;
 }
 // Only move memories and yearly limits belonging to this particular person.

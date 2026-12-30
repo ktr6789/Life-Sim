@@ -20,6 +20,7 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
+  Home: ["athome"],
   "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
@@ -76,6 +77,8 @@ const keywords: Record<string, string> = {
   politics:
     "election party minister prime minister parliament leader government law march protest vote scandal",
   incident: "volunteer justice",
+  athome:
+    "homemaker housewife househusband stay parent quit resign house garden cooking committee sideline allowance benefits",
   rebuild: "court mentor",
   crime:
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",

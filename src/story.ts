@@ -49,12 +49,14 @@ import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
 import { habitStories } from "./habits";
 import { politicsStories } from "./politics";
+import { homeStories } from "./homeLife";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
   const work = [
+    ...homeStories(life),
     careerPath(life).join(" → "),
     life.home +
       " · " +
