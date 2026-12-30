@@ -68,6 +68,8 @@
     ["@activities", "covers", "src/books.ts#adaptations"],
     ["@public-life", "covers", "src/books.ts#bookYear"],
     ["@activities", "covers", "src/film.ts#filmPlan"],
+    ["@activities", "covers", "src/terrace.ts#terracePlan"],
+    ["@activities", "covers", "src/terrace.ts#followTerrace"],
     ["@activities", "covers", "src/film.ts#filmAction"],
     ["@public-life", "covers", "src/film.ts#filmYear"],
     ["@activities", "covers", "src/childhood.ts#playOptions"],

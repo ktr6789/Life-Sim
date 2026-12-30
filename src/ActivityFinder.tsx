@@ -24,6 +24,7 @@ const groups = {
   Home: ["athome"],
   "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
+  Supporting: ["terrace"],
 };
 const shortcuts = {
   School: ["extras", "schools", "classmates", "subjects", "study"],
@@ -83,6 +84,7 @@ const keywords: Record<string, string> = {
   incident: "volunteer justice",
   athome:
     "homemaker housewife househusband stay parent quit resign house garden cooking committee sideline allowance benefits",
+  terrace: "football fan supporter club season ticket sport",
   rebuild: "court mentor",
   crime:
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
@@ -123,6 +125,7 @@ const keywords: Record<string, string> = {
 // Hints are descriptive only. The simulation supplies every playable button.
 const later: Record<string, [string, number]> = {
   drift: ["Dropping out", 24],
+  terrace: ["Follow Marrow Town", 18],
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
   night: ["A night out", 19],

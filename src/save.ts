@@ -5,6 +5,7 @@ import { sandboxCopy, outcomes } from "./sandbox";
 import { validPets } from "./pets";
 import { validBusiness } from "./business";
 import { validEmpire } from "./empire/state";
+import { validTerrace } from "./terrace";
 import { validProperty } from "./property";
 import { validNeighbour } from "./neighbours";
 import { mixStories, validMix } from "./storyMix";
@@ -133,6 +134,7 @@ function valid(s: Life | null): s is Life {
     validPets(s) &&
     validBusiness(s) &&
     validEmpire(s) &&
+    validTerrace(s) &&
     validProperty(s) &&
     validNeighbour(s) &&
     validMix(s) &&
