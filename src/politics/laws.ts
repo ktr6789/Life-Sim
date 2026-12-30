@@ -185,7 +185,12 @@ export function lawIncome(s: Life, pay: number) {
     sum += 150;
   if (underLaw(s, "taxcut")) sum += Math.round(pay * 0.05);
   if (underLaw(s, "taxrise")) sum -= Math.round(pay * 0.05);
-  if (underLaw(s, "wages") && s.age < retirementAge && pay > 0 && pay < 4500)
+  if (
+    underLaw(s, "wages") &&
+    s.age < retirementAge &&
+    pay > 0 &&
+    pay < (s.living ? 3000 : 4500)
+  )
     sum += 300;
   if (underLaw(s, "parents") && !pay && children(s).some((c) => c.age < 12))
     sum += 700;

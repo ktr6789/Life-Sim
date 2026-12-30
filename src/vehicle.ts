@@ -1,5 +1,6 @@
 import type { Choice, Life } from "./life";
 import { monthlyPayment } from "./loans";
+import { refused } from "./lifestyle/state";
 import { money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
 const models = {
@@ -136,7 +137,7 @@ export function garage(s: Life, surplus: number): Choice {
       const first = payments(purchase(model, true));
       if (s.cash >= m.price)
         options["car:buy" + model] = "Buy " + m.name + " · " + money(m.price);
-      if (s.cash >= down && surplus >= first)
+      if (s.cash >= down && surplus >= first && !refused(s))
         options["car:finance" + model] =
           "Finance " +
           m.name +

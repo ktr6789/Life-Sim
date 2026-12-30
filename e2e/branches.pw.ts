@@ -143,8 +143,11 @@ test("a sandbox copy changes cash and a promotion without touching the original"
   await click(/Switch to Arun Das/);
   await expect(button(page, /Arun Das .*Barista/)).toBeVisible();
   await expect(button(page, "$2,400")).toBeVisible();
-  await click("Work", "Ask for a promotion");
-  await expect(page.getByRole("main")).toContainText("more training");
+  // The real life still has years to serve first.
+  await click("Work");
+  await expect(dialog).toContainText("You can ask in");
+  await expect(button(page, "Ask for a promotion")).toHaveCount(0);
+  await click("Close");
   await library(page);
   await click(/Switch to Test run/);
   await expect(button(page, /Sandbox .*Shift leader/)).toBeVisible();
