@@ -32,4 +32,16 @@ test("rent a second property offline without moving home", async ({
   await expect(dialog).toContainText("buyer takes over");
   await button("Confirm sale").click();
   await expect(dialog).toContainText("0 studios");
+  await button("Visit a studio auction").press("Enter");
+  await expect(dialog).toHaveAccessibleName("Studio auction");
+  await page.reload();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Decide").press("Enter");
+  await expect(button("Close")).toBeFocused();
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button(/Bid carefully · up to \$230,400/).press("Enter");
+  await expect(dialog).toContainText("outbid. The studio sold for $235,700");
+  await expect(button("Visit a studio auction")).toHaveCount(0);
 });

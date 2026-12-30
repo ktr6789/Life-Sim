@@ -118,6 +118,52 @@ export function rentYear(s: Life) {
   }
 }
 const back = { "rent:back": "Back to life" };
+// Limits and the strongest rival are percentages of the market price.
+const limits = {
+  low: ["Bid carefully", 96],
+  fair: ["Bid to market price", 100],
+  high: ["Bid to win", 106],
+} as const;
+type Limit = keyof typeof limits;
+const rooms = [
+  "A quiet morning. Two bidders are waiting and one keeps checking the bus times.",
+  "Five bidders stand around the kitchen. Nobody wants to be seen measuring first.",
+  "The queue reaches the stairs. Three people have already chosen curtains.",
+];
+const percent = (s: Life, share: number) =>
+  (markets[city(s)].price / 100) * share;
+function rival(s: Life) {
+  const roll = (Math.imul(s.seed + 1, 2654435761) >>> 8) + s.age * 5;
+  const crowd = roll % 3;
+  // Each crowd covers six possible prices, from 94% to 107% of the market.
+  return { crowd, share: 94 + crowd * 4 + (Math.floor(roll / 3) % 6) };
+}
+function canAttend(s: Life) {
+  return (
+    s.energy >= 20 &&
+    !s.used.includes("auction") &&
+    s.cash >= percent(s, limits.low[1])
+  );
+}
+function auctionPlan(s: Life): Choice {
+  const options: Record<string, string> = {};
+  if (canAttend(s))
+    for (const [key, [label, share]] of Object.entries(limits))
+      if (s.cash >= percent(s, share))
+        options["rent:bid:" + key] =
+          label + " · up to " + money(percent(s, share)) + " · 20 energy";
+  return {
+    title: "Studio auction",
+    text:
+      rooms[rival(s).crowd] +
+      " The studio is sold as is and its kitchen needs " +
+      money(repair) +
+      " of repairs before anyone can rent it. The same studio in good order costs " +
+      money(markets[city(s)].price) +
+      " without an auction. If your limit wins, you pay just above the next bidder. If it loses, you keep your savings. One auction a year.",
+    options: { ...options, "rent:leave": "Leave before bidding", ...back },
+  };
+}
 function unitPlan(s: Life, u: Unit, selling = false): Choice {
   const options: Record<string, string> = {};
   const title = name(u);
@@ -216,6 +262,7 @@ export function rentPlan(s: Life, page = 0): Choice {
   if (s.cash >= market.price && s.energy >= 20)
     options["rent:buy"] =
       "Buy " + place + " studio · " + money(market.price) + " · 20 energy";
+  if (canAttend(s)) options["rent:auction"] = "Visit a studio auction";
   return {
     title: "Rental properties",
     rentalPage: page,
@@ -241,27 +288,67 @@ export function manageRental(s: Life, id: string, previous: Choice) {
   const u = s.rentals?.units.find((v) => v.id === previous.rentalId);
   const quote = u
     ? unitPlan(s, u, !!previous.options["rent:confirm"])
-    : rentPlan(s, previous.rentalPage);
+    : previous.options["rent:leave"]
+      ? auctionPlan(s)
+      : rentPlan(s, previous.rentalPage);
   if (!Object.hasOwn(quote.options, id)) return false;
   const note = (text: string) => s.log.push({ age: s.age, text });
-  if (id === "rent:buy") {
+  function buy(price: number, wear: number) {
     const r = (s.rentals ??= { next: 1, units: [], earned: 0 });
     const place = city(s);
     const unit: Unit = {
       place,
       id: r.next++,
-      wear: 0,
+      wear,
       term: 0,
       short: false,
       managed: false,
       improved: false,
       tenant: "",
     };
-    s.cash -= markets[place].price;
+    s.cash -= price;
     s.energy -= 20;
     r.units.push(unit);
-    note("You bought " + name(unit) + " to rent out.");
     s.choice = unitPlan(s, unit);
+    return unit;
+  }
+  if (id === "rent:buy") {
+    const unit = buy(markets[city(s)].price, 0);
+    note("You bought " + name(unit) + " to rent out.");
+    return true;
+  }
+  if (id === "rent:auction") {
+    s.choice = auctionPlan(s);
+    return true;
+  }
+  if (id === "rent:leave") {
+    s.choice = rentPlan(s);
+    return true;
+  }
+  if (id.startsWith("rent:bid:")) {
+    const limit = limits[id.slice(9) as Limit][1];
+    const { share } = rival(s);
+    s.used.push("auction");
+    if (limit > share) {
+      const price = percent(s, share) + 500;
+      const unit = buy(price, 3);
+      note(
+        "The hammer fell on your bid of " +
+          money(price) +
+          ". You won " +
+          name(unit) +
+          " and a kitchen tap that hums.",
+      );
+      return true;
+    }
+    s.energy -= 20;
+    const text =
+      "You were outbid. The studio sold for " +
+      money(percent(s, share) + 500) +
+      ".";
+    note(text + " You walked home with your savings.");
+    const plan = rentPlan(s);
+    s.choice = { ...plan, text: text + " " + plan.text };
     return true;
   }
   if (id.startsWith("rent:page:") || id === "rent:list") {

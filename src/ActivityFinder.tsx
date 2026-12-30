@@ -88,7 +88,7 @@ const keywords: Record<string, string> = {
   bank: "savings account deposit interest loan borrowing",
   invest: "fund company shares portfolio",
   property: "flat mortgage home",
-  rentals: "landlord tenants studio",
+  rentals: "landlord tenants studio auction bid",
   relocate: "Wellington move Sydney Newcastle migration citizenship",
   transport: "car van licence driving",
   will: "inheritance estate",
