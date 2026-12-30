@@ -1,8 +1,20 @@
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
+import {
+  answerTie,
+  missWork,
+  workHint,
+  tieMenu,
+  tieYear,
+  validTie,
+  type Tie,
+  type Voice,
+} from "./ties";
 
 export type Boxing = {
+  // How the person closest to you took it.
+  tie?: Tie;
   status: "amateur" | "pro" | "retired";
   // The years of the latest fight and training session. Zero means none yet.
   fought: number;
@@ -79,6 +91,7 @@ export function validBoxing(s: Life) {
   const years = top - fromAge + 1;
   return (
     ["amateur", "pro", "retired"].includes(b.status) &&
+    validTie(s, b.tie, fromAge) &&
     year(b.fought) &&
     year(b.trained) &&
     whole(b.skill, 0, 10) &&
@@ -170,6 +183,15 @@ function purse(b: Boxing, title: boolean, won: boolean) {
   const share = b.manager === "vic" ? 1.4 : 0.9;
   return Math.round((full * share * (won ? 1 : 0.5)) / 50) * 50;
 }
+const busy = (b: Boxing) => b.status !== "retired" && b.wins + b.losses >= 3;
+const voice: Voice = {
+  id: "box",
+  asks: (n) =>
+    `${n} counts your fingers when you come home and pretends not to.`,
+  invite: (n) => `Ask ${n} to sit ringside`,
+  came: (n) => `${n} sits ringside now and watches the clock instead of you.`,
+  refused: (n) => `${n} said no. ${n} won’t watch somebody hit you and clap.`,
+};
 export function boxingPlan(s: Life): Choice {
   const b = s.boxing;
   const options: Record<string, string> = {};
@@ -220,6 +242,9 @@ export function boxingPlan(s: Life): Choice {
       text.push(
         `${s.people.friend.name} asks you to stop. At ${limit} damage the doctor will end your career.`,
       );
+    const home = tieMenu(s, b.tie, busy(b), voice);
+    text.push(...home.text);
+    Object.assign(options, home.options);
     if (s.age > peak) text.push("You lose a little skill every year now.");
     if (b.skill >= potential(s))
       text.push(
@@ -295,7 +320,9 @@ export function fightPlan(s: Life, title: boolean): Choice {
         ? "Title defence"
         : "Title fight"
       : "Fight night",
-    text: text + `The fight takes ${fightCost} energy.`,
+    text:
+      text +
+      `The fight takes ${fightCost} energy.${b.rank === undefined ? "" : workHint(s)}`,
     options: { ...options, "box:back": "Not this week" },
   };
 }
@@ -311,6 +338,7 @@ function finishFight(s: Life, b: Boxing, title: boolean, key: Tactic) {
   if (b.damage >= worry) friend.closeness = clamp(friend.closeness - 4);
   s.energy -= fightCost;
   s.cash += purse(b, title, won);
+  if (b.rank !== undefined) missWork(s);
   b.fought = s.age;
   b.damage = Math.min(
     limit,
@@ -389,6 +417,7 @@ export function doBoxing(s: Life, id: string) {
     b.rank = Math.min(10, b.rank! + 2);
     s.energy -= fightCost;
     s.cash += diveFee;
+    missWork(s);
     s.mood = clamp(s.mood - 8);
     note(
       `You fell over in round four for ${money(diveFee)}. Marge watched the replay twice and went home without her coat.`,
@@ -414,6 +443,10 @@ export function doBoxing(s: Life, id: string) {
     return true;
   }
   if (!Object.hasOwn(boxingPlan(s).options, id)) return false;
+  if (action === "tie") {
+    b!.tie = answerTie(s, key, voice);
+    return true;
+  }
   if (action === "join") {
     s.boxing = {
       status: "amateur",
@@ -484,6 +517,7 @@ export function doBoxing(s: Life, id: string) {
 export function boxingYear(s: Life) {
   const b = s.boxing;
   if (!b) return;
+  tieYear(s, b.tie, busy(b));
   const note = (text: string) => s.log.push({ age: s.age, text });
   if (b.dive && b.dive.found === undefined && s.age > b.dive.age) {
     b.dive.found = luck(s, 48) < diveRisk;
