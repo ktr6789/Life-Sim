@@ -6,11 +6,13 @@ import { challengeSummary } from "./challenges";
 import { Achievements } from "./AchievementShelf";
 import { badges } from "./achievements";
 import { businessEquity, ownership } from "./business";
+import { empireWorth } from "./empire/state";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
-import { inside } from "./crime";
+import { away, inside, onRun } from "./crime";
 import { lawIncome, officeTitle, serving } from "./politics";
+import { atHome, homeIncome, homeSummary } from "./homeLife";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -254,6 +256,7 @@ function WorkOutlook({ life }: { life: Life }) {
       </>
     );
   }
+  if (atHome(life)) return <p>{homeSummary(life)}</p>;
   const search = jobSearch(life);
   if (search)
     return (
@@ -404,6 +407,8 @@ function App() {
             id === "substances" ||
             id === "gamble" ||
             id === "habit" ||
+            id === "athome" ||
+            id.startsWith("hearth:") ||
             id.startsWith("love:") ||
             id === "gossip" ||
             id.startsWith("anon:") ||
@@ -463,6 +468,7 @@ function App() {
             id === "oldProgram" ||
             id === "assignment" ||
             id === "business" ||
+            id === "empire" ||
             id.startsWith("firm:") ||
             id === "weekend") &&
             next.choice
@@ -487,11 +493,12 @@ function App() {
     id.startsWith("mail:"),
   ).length;
   const careCost = monthlyCareCost(s);
+  const monthlyIncome = income(s) + homeIncome(s, livingExpenses(s));
   const pet = companion(s);
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
-  const news = c || ended || inside(s) ? null : familyNotice(s);
+  const news = c || ended || away(s) ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
   const nextDoor = neighbourSummary(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
@@ -592,12 +599,14 @@ function App() {
                 ? "Deceased"
                 : inside(s)
                   ? "In prison"
-                  : (officeTitle(s) ?? s.job)}
+                  : onRun(s)
+                    ? "On the run"
+                    : (officeTitle(s) ?? s.job)}
             </small>
           </span>
         </button>
         <button className="balance" onClick={() => open("Assets")}>
-          {money(s.cash)}
+          {money(onRun(s) ? s.crime!.stash : s.cash)}
         </button>
       </section>
       {message && !panel && <aside role="alert">{message}</aside>}
@@ -667,6 +676,14 @@ function App() {
             <strong>In prison until {s.crime!.inside!.until}</strong>
             <button ref={nextDecision} onClick={() => play("prison")}>
               Prison life <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
+        {options["crime:run"] && (
+          <section className="decision">
+            <strong>On the run as {s.crime!.run!.name}</strong>
+            <button ref={nextDecision} onClick={() => play("crime:run")}>
+              Life on the run <ArrowRight size={17} />
             </button>
           </section>
         )}
@@ -1036,7 +1053,7 @@ function App() {
                   {careCost > 0 && (
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
-                  <p>Income · {money(income(s))} per month</p>
+                  <p>Income · {money(monthlyIncome)} per month</p>
                   {lawIncome(s, income(s)) !== 0 && (
                     <p>
                       Laws you passed · {money(lawIncome(s, income(s)))} per
@@ -1073,7 +1090,7 @@ function App() {
                       {support.energy} energy next birthday
                     </p>
                   )}
-                  {(s.pay > 0 || jobSearch(s) || serving(s)) && (
+                  {(s.pay > 0 || jobSearch(s) || serving(s) || atHome(s)) && (
                     <p className="contact-update">
                       {balanceLabel(monthlyBalance(s))}
                       <br />
@@ -1109,6 +1126,9 @@ function App() {
                   )}
                   {s.bank && <p>{bankSummary(s.bank)}</p>}
                   {options.bank && buttons(["bank"])}
+                  {s.empire && (
+                    <p>Company stake and luxuries · {money(empireWorth(s))}</p>
+                  )}
                   {s.business && (
                     <p>
                       Business assets · {money(businessEquity(s.business))}
@@ -1166,9 +1186,10 @@ function App() {
             <>
               <strong>{officeTitle(s) ?? s.job}</strong>
               <p>
-                {money(income(s))} per month · Skills {s.skill}/100
+                {money(monthlyIncome)} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {options.athome && buttons(["athome"])}
               {menuStories(s).map((line) => (
                 <p key={line}>{line}</p>
               ))}
@@ -1212,6 +1233,7 @@ function App() {
                 <>
                   <p>Weekend business · Free to review</p>
                   {buttons(["business"])}
+                  {buttons(["empire"])}
                 </>
               )}
             </>

@@ -1,4 +1,5 @@
 import { rivalStory } from "./business";
+import { empireStory } from "./empire/state";
 import { partnerStories } from "./cofounder";
 import { productStories } from "./product";
 import { careerPath, money, type Life } from "./life";
@@ -49,12 +50,14 @@ import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
 import { habitStories } from "./habits";
 import { politicsStories } from "./politics";
+import { homeStories } from "./homeLife";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
   const work = [
+    ...homeStories(life),
     careerPath(life).join(" → "),
     life.home +
       " · " +
@@ -166,6 +169,7 @@ export function storyDetails(life: Life) {
   work.push(...assignmentStories(life), ...specialityStories(life));
   work.push(...apprenticeStories(life));
   work.push(...oldProgramStories(life));
+  work.push(...empireStory(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +

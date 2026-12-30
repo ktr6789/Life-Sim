@@ -92,6 +92,7 @@ function currentJob(s: Life): PastJob {
   };
 }
 export function careerPath(s: Life) {
+  if (s.homeLife?.never) return ["At home"];
   return [...(s.pastJobs ?? []), currentJob(s)].flatMap(
     (job) =>
       careers[job.track]?.slice(job.from, job.rank + 1).map(([role]) => role) ??
@@ -196,7 +197,7 @@ export function changeCareer(
   track: string,
   appoint: (s: Life) => void,
 ) {
-  (s.pastJobs ??= []).push(currentJob(s));
+  if (!s.homeLife?.never) (s.pastJobs ??= []).push(currentJob(s));
   if (s.portfolio?.firm) s.portfolio.issuer ??= s.track;
   s.track = track;
   s.rank = entry(track);
