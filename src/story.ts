@@ -1,4 +1,5 @@
 import { rivalStory } from "./business";
+import { productStories } from "./product";
 import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
 import { introductionStory, coParent } from "./relationships/connections";
@@ -156,6 +157,7 @@ export function storyDetails(life: Life) {
     );
   const renewal = rivalStory(life);
   if (renewal) work.push(renewal);
+  work.push(...productStories(life));
   if (life.memories.includes("firm:sold"))
     work.push("You sold your stake in Tideway to Rowan.");
   if (life.memories.includes("firm:closed"))
