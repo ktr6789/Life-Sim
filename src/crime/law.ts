@@ -1,3 +1,4 @@
+import { vary } from "../wording";
 import type { Choice, Life } from "../life";
 import { loseJob } from "../justice";
 import { changeHome } from "../neighbours";
@@ -128,7 +129,16 @@ function imprison(s: Life, kind: Offence, served: number) {
   }
   note(
     s,
-    `You were sentenced to ${years(served)} for ${offences[kind].charge}. They took your belt, your phone and your keys, and made you sign for them.`,
+    `You were sentenced to ${years(served)} for ${offences[kind].charge}. ` +
+      vary(
+        s,
+        [
+          "They took your belt, your phone and your keys, and made you sign for them.",
+          "The officer at the desk remembered your shoe size.",
+          "You knew which bench in the van to sit on.",
+        ],
+        0,
+      ),
   );
 }
 
@@ -138,7 +148,18 @@ export function answerCharge(s: Life, id: string) {
   const { kind } = c.case;
   if (id === "crime:law:plead") {
     if (!spared(s, kind)) {
-      note(s, "You pleaded guilty. It took eleven minutes.");
+      note(
+        s,
+        vary(
+          s,
+          [
+            "You pleaded guilty. It took eleven minutes.",
+            "You pleaded guilty. The judge had read your file before and said so.",
+            "You said “guilty” before the clerk had finished the question.",
+          ],
+          0,
+        ),
+      );
       convict(s, kind, pleaYears(s, kind));
       return true;
     }

@@ -1,3 +1,4 @@
+import { away } from "./crime/state";
 import type { Choice, Life } from "./life";
 import { city, clamp, familyParents, money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
@@ -123,6 +124,13 @@ export function healthPlan(s: Life): Choice {
     options,
   };
 }
+const routineLines: Record<string, string> = {
+  "well:walk":
+    "You started a weekly walk. You know every dog on the route and none of the owners.",
+  "well:pool":
+    "Pool membership came with a towel the size of a napkin. The slow lane is faster than you expected.",
+  "well:stop": "You stopped your routine and got your mornings back.",
+};
 export function chooseCare(s: Life, id: string) {
   if (s.age < 18 || !Object.hasOwn(healthPlan(s).options, id)) return false;
   if (id === "well:back") return true;
@@ -163,7 +171,7 @@ export function chooseCare(s: Life, id: string) {
         w.stage = "adjusted";
         break;
     }
-  s.log.push({ age: s.age, text: healthSummary(s) });
+  s.log.push({ age: s.age, text: routineLines[id] ?? healthSummary(s) });
   return true;
 }
 export function healthYear(s: Life) {
@@ -177,7 +185,9 @@ export function healthYear(s: Life) {
     w.stage = "sore";
     s.log.push({
       age: s.age,
-      text: "A sore wrist made carrying the shopping difficult. Open Health and routines in your profile.",
+      text: away(s)
+        ? "Your wrist has started to hurt. You do most things with the other hand."
+        : "A sore wrist made carrying the shopping difficult. Open Health and routines in your profile.",
     });
   }
   const w = s.wellness;
