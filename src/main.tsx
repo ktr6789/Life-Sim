@@ -6,6 +6,7 @@ import { challengeSummary } from "./challenges";
 import { Achievements } from "./AchievementShelf";
 import { badges } from "./achievements";
 import { businessEquity, ownership } from "./business";
+import { empireWorth } from "./empire/state";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
@@ -457,6 +458,7 @@ function App() {
             id === "oldProgram" ||
             id === "assignment" ||
             id === "business" ||
+            id === "empire" ||
             id.startsWith("firm:") ||
             id === "weekend") &&
             next.choice
@@ -1093,6 +1095,9 @@ function App() {
                   )}
                   {s.bank && <p>{bankSummary(s.bank)}</p>}
                   {options.bank && buttons(["bank"])}
+                  {s.empire && (
+                    <p>Company stake and luxuries · {money(empireWorth(s))}</p>
+                  )}
                   {s.business && (
                     <p>
                       Business assets · {money(businessEquity(s.business))}
@@ -1196,6 +1201,7 @@ function App() {
                 <>
                   <p>Weekend business · Free to review</p>
                   {buttons(["business"])}
+                  {buttons(["empire"])}
                 </>
               )}
             </>

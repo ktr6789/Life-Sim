@@ -32,6 +32,7 @@ const shortcuts = {
     "weekend",
     "returnWork",
     "business",
+    "empire",
     "jobs",
     "retrain",
     "university",
@@ -88,6 +89,8 @@ const keywords: Record<string, string> = {
   classmates: "project referral",
   hours: "burnout overtime schedule",
   business: "company Tideway cleaning",
+  empire:
+    "business founder restaurant startup building shop franchise investors yacht",
   practice: "training skills",
   team: "workplace colleagues mentors coworkers supervisor reference",
   jobs: "hiring application employment interviews vacancies bonus",

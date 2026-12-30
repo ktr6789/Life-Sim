@@ -1,4 +1,5 @@
 import { rivalStory } from "./business";
+import { empireStory } from "./empire/state";
 import { partnerStories } from "./cofounder";
 import { productStories } from "./product";
 import { careerPath, money, type Life } from "./life";
@@ -162,6 +163,7 @@ export function storyDetails(life: Life) {
   work.push(...assignmentStories(life), ...specialityStories(life));
   work.push(...apprenticeStories(life));
   work.push(...oldProgramStories(life));
+  work.push(...empireStory(life));
   if (life.business)
     work.push(
       "You ran Tideway, a weekend cleaning business, for " +

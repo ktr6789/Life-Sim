@@ -4,6 +4,7 @@ import Dexie from "dexie";
 import { sandboxCopy, outcomes } from "./sandbox";
 import { validPets } from "./pets";
 import { validBusiness } from "./business";
+import { validEmpire } from "./empire/state";
 import { validProperty } from "./property";
 import { validNeighbour } from "./neighbours";
 import { mixStories, validMix } from "./storyMix";
@@ -126,6 +127,7 @@ function valid(s: Life | null): s is Life {
     Array.isArray(s.used) &&
     validPets(s) &&
     validBusiness(s) &&
+    validEmpire(s) &&
     validProperty(s) &&
     validNeighbour(s) &&
     validMix(s) &&
