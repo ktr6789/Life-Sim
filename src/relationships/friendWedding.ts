@@ -52,6 +52,7 @@ function wedding(s: Life) {
   const [reply, age] = key.slice(record.length).split(":");
   return { reply: reply as Reply, age: Number(age) };
 }
+export const spouse = (s: Life) => (wedding(s) ? partner(s) : null);
 export function weddingMail(s: Life) {
   const options: Record<string, string> = {};
   const friend = s.people.friend;
