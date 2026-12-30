@@ -27,9 +27,14 @@ Round 3 adds two more.
 - **Studio auctions.** Once a year, set a limit for a rental studio that needs repairs. The crowd hints at the strongest bid. [Rentals](src/rentals.ts) · [Tests](tests/rentals.test.ts)
 - **Football derby.** The sixth match is a derby. Selected players choose a side to shoot for in the 89th minute. Life story keeps the record. [Football](src/football.ts) · [Tests](tests/football.test.ts)
 
+Round 4 adds two more.
+
+- **A friend's wedding.** The school friend marries in their thirties and invites a trusted player through the inbox. Speeches use shared history. Guests can become a godparent. [Wedding](src/relationships/friendWedding.ts) · [Tests](tests/friendWedding.test.ts)
+- **A rival cleaner.** After two trading years, Bristle Bay bids once for one of Tideway's contracts. Pay for a service visit or hold steady. [Business](src/business.ts) · [Tests](tests/business.test.ts)
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page. Reloading straight after a click has twice failed on GitHub Actions while passing locally.
 
-**Suggested next.** Give the school friend a life of their own, starting with a wedding invitation in the inbox. Add a rival firm to Tideway Cleaning. Both extend planned systems in the [roadmap](ROADMAP.md).
+**Suggested next.** Deepen technology and trades with a speciality, the first step in the [career order](ROADMAP.md). Play long random lives to look for broken saves and dead ends.
 
 ## Where to look
 
