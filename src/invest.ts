@@ -1,3 +1,4 @@
+import { lately } from "./wording";
 import type { Life, Choice } from "./life";
 import { money } from "./relationships/shared";
 
@@ -191,6 +192,8 @@ export function investYear(s: Life, surplus: number) {
   p.fund += units;
   p.paid += paid;
   s.cash -= paid;
+  // The plan runs every year. The journal only checks in on it now and then.
+  if (lately(s, "of this year’s surplus", 5)) return paid;
   s.log.push({
     age: s.age,
     text:
