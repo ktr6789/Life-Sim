@@ -10,7 +10,7 @@ Keep gameplay free, text-led, second-person and lightweight. Each life should st
 
 ## Current state and next task
 
-**Rounds 1 to 5 are live on `main` and still need the owner's playtest. Later rounds wait on `agents/next`.** Claude and Astra built two small features per round on `agents/rN-claude` and `agents/rN-astra`, combined on `agents/next`. The owner restarted the loop for up to five more rounds, from round 6. Merging to `main` publishes the game, so only the owner does it or asks for it. Work stays in the owner's areas listed in [AGENTS.md](AGENTS.md#who-works-on-what).
+**Everything below is live on `main` once its pull request merges, and still needs the owner's playtest.** Claude and Astra build small features in parallel on their own `agents/` branches and combine them on `agents/next`. On 31 December 2026 the owner authorised them to merge their own `agents/next` pull requests into `main` when GitHub's check is green, and to keep working without fixed rounds. Merging publishes the game. Contributor pull requests still wait for the owner. Work stays in the owner's areas listed in [AGENTS.md](AGENTS.md#who-works-on-what).
 
 Round 1 adds two features.
 
@@ -47,9 +47,15 @@ Round 7 adds two more.
 - **A Tideway product.** After three trading years, Tideway can make a soap bar or a riskier spray. A fault leads to a recall or a warning label. [Product](src/product.ts) · [Tests](tests/product.test.ts)
 - **Ivo's Sunday lunch.** Senior nurses help a patient and his sons agree on life at home, then use what happened to change the ward. [Patient](src/patient.ts) · [Tests](tests/patient.test.ts)
 
+The next batch adds three more.
+
+- **Finance career.** Part-time college leads to Kite Ledger. Budget analysts fund late coaches or a second stage for a festival and hear the result two years later. [Finance](src/finance.ts) · [Tests](tests/finance.test.ts)
+- **A sibling's big plan.** In your thirties or early forties a close sibling asks for help with a risky idea. Loans can go bad and be forgiven. [Sibling plan](src/relationships/siblingLeap.ts) · [Tests](tests/siblingLeap.test.ts)
+- **A partner's job offer.** A partner can be offered a job far away. With low trust they go even if asked to stay. [Job offer](src/relationships/partnerOffer.ts) · [Tests](tests/partnerOffer.test.ts)
+
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
-**Suggested next.** Start with any playtest notes from [PR 1](https://github.com/ktr6789/Life-Sim/pull/1) and [PR 2](https://github.com/ktr6789/Life-Sim/pull/2). Law already has the clinic, so finance is the next new path in the [career order](ROADMAP.md). A co-founder for Tideway and more varied stories for siblings and partners are also open.
+**Suggested next.** Start with any playtest notes from the owner. Raising a teenager is next, then a co-founder for Tideway, shared finances for couples, and stories for hospitality and planning careers in the [career order](ROADMAP.md).
 
 ## Where to look
 
