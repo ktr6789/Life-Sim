@@ -223,10 +223,19 @@ import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
 import {
+  grandchildActions,
+  grandchildNews,
+  grandchildPlan,
+  grandchildYear,
+  visitGrandchild,
+} from "./relationships/grandchildren";
+import {
   specialityAction,
   specialityOffer,
   type Speciality,
 } from "./speciality";
+import { classroomAction, classroomOffer, type Classroom } from "./classroom";
+import { patientAction, patientOffer, type Patient } from "./patient";
 import { assignmentOffer, finishAssignment } from "./assignments";
 import { trainedSkill } from "./training";
 import {
@@ -342,6 +351,8 @@ export type Life = {
   workload?: Workload;
   wellness?: Wellness;
   course?: Course;
+  classroom?: Classroom;
+  patient?: Patient;
   specialities?: Speciality[];
   pastJobs?: PastJob[];
   report?: Report;
@@ -870,6 +881,7 @@ function advance(s: Life, housingConfirmed = false) {
   petBirthday(s);
   const milestone = childMilestone(s);
   if (milestone) note(s, milestone);
+  grandchildYear(s);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
   if (s.age === 20 && !s.lineage) {
@@ -1053,6 +1065,7 @@ function applyAction(prev: Life, id: string): Life {
       canSkipYears(s) &&
       !anniversary(s) &&
       !childMilestone(s) &&
+      !grandchildNews(s) &&
       !familyNotice(s) &&
       !petLoss(s)
     );
@@ -1106,6 +1119,7 @@ function applyAction(prev: Life, id: string): Life {
       return changeProperty(s, id, otherExpenses(s), prev.choice) ? s : prev;
     if (id.startsWith("firm:"))
       return changeBusiness(s, id, prev.choice) ? s : prev;
+    if (id.startsWith("grand:")) return visitGrandchild(s, id) ? s : prev;
     if (id.startsWith("adopt:")) return finishAdoption(s, id) ? s : prev;
     if (id.startsWith("pet:")) return finishPet(s, id) ? s : prev;
     if (id.startsWith("aim:")) return finishAmbition(s, id) ? s : prev;
@@ -1171,6 +1185,8 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
     if (id.startsWith("weekend:")) return finishWeekend(s, id) ? s : prev;
     if (id.startsWith("team:")) return finishTeam(s, id) ? s : prev;
+    if (id.startsWith("lesson:")) return classroomAction(s, id) ? s : prev;
+    if (id.startsWith("patient:")) return patientAction(s, id) ? s : prev;
     if (id.startsWith("special:")) return specialityAction(s, id) ? s : prev;
     if (id.startsWith("assignment:"))
       return finishAssignment(s, id, retirementAge) ? s : prev;
@@ -1590,6 +1606,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = familyPlans(s, id);
       return s;
     }
+    if (id === "grand:child" || id === "grand:second") {
+      s.choice = grandchildPlan(s, id === "grand:second" ? "second" : "child");
+      return s;
+    }
     if (id === "groupDinner") {
       s.choice = dinnerPlans(s, money);
       return s;
@@ -1626,8 +1646,16 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "classroom") {
+      s.choice = classroomOffer(s);
+      return s;
+    }
     if (id === "speciality") {
       s.choice = specialityOffer(s);
+      return s;
+    }
+    if (id === "patient") {
+      s.choice = patientOffer(s);
       return s;
     }
     if (id === "assignment") {
@@ -1756,6 +1784,11 @@ export function actions(s: Life) {
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));
+  Object.assign(
+    options,
+    grandchildActions(s, "child"),
+    grandchildActions(s, "second"),
+  );
   if (comparingSchools(s)) options.schools = "Compare high schools";
   const project = classAction(s);
   if (project) options.classmates = project;
@@ -1774,6 +1807,10 @@ export function actions(s: Life) {
   const course = studyOption(s);
   if (course) options.retrain = course;
   if (canBrowse(s)) options.jobs = "Local job board";
+  const classroom = classroomOffer(s);
+  if (classroom) options.classroom = classroom.title;
+  const patient = patientOffer(s);
+  if (patient) options.patient = patient.title;
   const speciality = specialityOffer(s);
   if (speciality)
     options.speciality =

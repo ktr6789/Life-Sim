@@ -72,7 +72,7 @@ const status = {
 };
 export function healthSummary(s: Life) {
   const w = s.wellness ?? initial;
-  return (
+  const summary =
     (w.hearing && w.stage === "well" ? "" : status[w.stage]) +
     (w.hearing ? " " + hearingSummary(s) : "") +
     (w.routine === "walk"
@@ -82,8 +82,8 @@ export function healthSummary(s: Life) {
         : "") +
     (["sore", "waiting", "seen"].includes(w.stage)
       ? " Unresolved pain costs 20 energy each birthday."
-      : "")
-  );
+      : "");
+  return summary.trimStart();
 }
 export function healthPlan(s: Life): Choice {
   const w = s.wellness ?? initial;

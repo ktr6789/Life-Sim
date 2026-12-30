@@ -9,6 +9,7 @@ import {
 } from "../src/relationships/friendship";
 import { dinnerInvitation, partnerCheckIn } from "../src/relationships/romance";
 import { activityInvitation } from "../src/relationships/peer";
+import { healthSummary } from "../src/health";
 import { bookPlan } from "../src/books";
 import { bulletin } from "../src/news";
 import { subjectPlan } from "../src/schoolResults";
@@ -84,6 +85,17 @@ it("invitations that can wait come back in a year when you have the energy", () 
     expect(request(waiting(15, [memory]))).toBeNull();
     expect(request(waiting(20, [memory]))).toBeTruthy();
   }
+});
+
+it("a hearing summary starts without a space", () => {
+  const s = adult({
+    wellness: {
+      stage: "well",
+      routine: "walk",
+      hearing: { assessed: true },
+    },
+  });
+  expect(healthSummary(s)).toMatch(/^Your assessment.*Weekly walks\.$/);
 });
 
 it("school, news and book summaries have single spaces", () => {
