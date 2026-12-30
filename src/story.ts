@@ -12,6 +12,7 @@ import { menuStories } from "./menu";
 import { festivalStories } from "./finance";
 import { nightShowStories } from "./nightShow";
 import { classroomStories } from "./classroom";
+import { trailStory } from "./trail";
 import { patientStories } from "./patient";
 import { cornerStories } from "./planning";
 import { houseboatStories } from "./lawStory";
@@ -79,6 +80,8 @@ export function storyDetails(life: Life) {
   if (life.memories.includes("school:award"))
     work.push("Your final school results earned a scholarship.");
   const hearing = hearingStory(life);
+  const trailed = trailStory(life);
+  if (trailed) work.push(trailed);
   if (hearing) work.push(hearing);
   if (life.wellness?.stage === "recovered")
     work.push(

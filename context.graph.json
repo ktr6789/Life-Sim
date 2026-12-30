@@ -67,6 +67,8 @@
     ["@activities", "covers", "src/books.ts#bookAction"],
     ["@activities", "covers", "src/books.ts#adaptations"],
     ["@public-life", "covers", "src/books.ts#bookYear"],
+    ["@activities", "covers", "src/trail.ts#trailPlan"],
+    ["@activities", "covers", "src/trail.ts#walkTrail"],
     ["@activities", "covers", "src/film.ts#filmPlan"],
     ["@activities", "covers", "src/film.ts#filmAction"],
     ["@public-life", "covers", "src/film.ts#filmYear"],

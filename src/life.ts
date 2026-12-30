@@ -1,4 +1,5 @@
 import { exYear, exBirthday, exAction, type Ex } from "./relationships/exes";
+import { canTrail, trailPlan, trailYear, walkTrail, type Trail } from "./trail";
 import { babyAction } from "./relationships/pregnancy";
 import {
   type Composer,
@@ -420,6 +421,7 @@ export type Choice = {
   options: Record<string, string>;
 };
 export type Life = {
+  trail?: Trail;
   sandbox?: Sandbox;
   pets?: Pet[];
   business?: Business;
@@ -935,6 +937,7 @@ function advance(s: Life, housingConfirmed = false) {
   moneyYear(s);
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
+  trailYear(s);
   parliamentYear(s);
   politicsYear(s);
   healthYear(s);
@@ -1248,6 +1251,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("hire:"))
       return applyForRole(s, id, prev.choice.application, appoint) ? s : prev;
     if (id.startsWith("news:")) return respondToNews(s, id) ? s : prev;
+    if (id.startsWith("trek:")) return walkTrail(s, id) ? s : prev;
     if (id.startsWith("mind:")) return supportAction(s, id) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
@@ -1634,6 +1638,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "schools" || id === "classmates") {
       s.choice = id === "schools" ? schoolPlan(s) : classPlan(s);
+      return s;
+    }
+    if (id === "trail") {
+      s.choice = trailPlan(s);
       return s;
     }
     if (id === "introductions") {
@@ -2030,6 +2038,7 @@ export function actions(s: Life) {
     grandchildActions(s, "child"),
     grandchildActions(s, "second"),
   );
+  if (canTrail(s)) options.trail = "The Long Edge";
   if (comparingSchools(s)) options.schools = "Compare high schools";
   const project = classAction(s);
   if (project) options.classmates = project;
