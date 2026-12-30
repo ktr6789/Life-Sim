@@ -9,6 +9,9 @@ import {
   type Life,
 } from "../src/life";
 import { storySnapshot } from "../src/story";
+import { exportBackup, readBackup } from "../src/save";
+const reload = async (s: Life) =>
+  readBackup(new File([await exportBackup(s)], "studio.json"));
 function owner() {
   const s = act(start(42, "Jo", 18), "food");
   s.age = 31;
@@ -71,4 +74,67 @@ it("uses net rent in purchase and moving quotes and protects an expired offer", 
   expect(act(rented, "property").choice?.options["unit:buy"]).toBeTruthy();
   expect(act(rented, "relocate").choice?.text).toContain("$1,150 left");
   expect(actions(start(1, "Jo", 18)).rentals).toBeUndefined();
+});
+const bids = ["low", "fair", "high"] as const;
+it("runs one auction a year, charges only winners and hands over a studio that needs repairs", async () => {
+  let won = 0;
+  let lost = 0;
+  for (let age = 24; age < 60; age++) {
+    const s = { ...owner(), age };
+    const room = act(s, "rentals");
+    const floor = act(room, "rent:auction");
+    expect(act(floor, "rent:leave").choice?.options["rent:auction"]).toBe(
+      room.choice?.options["rent:auction"],
+    );
+    let previousWin = false;
+    for (const bid of bids) {
+      const limit = Number(
+        floor
+          .choice!.options["rent:bid:" + bid].match(/\$([\d,]+)/)![1]
+          .replace(/,/g, ""),
+      );
+      const done = act(floor, "rent:bid:" + bid);
+      expect(act(await reload(floor), "rent:bid:" + bid)).toEqual(done);
+      expect(done.energy).toBe(s.energy - 20);
+      const win = !!done.rentals;
+      // A higher limit never turns a win into a loss.
+      if (previousWin) expect(win).toBe(true);
+      previousWin = win;
+      if (win) {
+        won++;
+        const paid = s.cash - done.cash;
+        expect(paid).toBeLessThanOrEqual(limit);
+        // No quick flip can clear more than 3% of the market price.
+        const flip = act(
+          act(act(done, "rent:repair"), "rent:sell"),
+          "rent:confirm",
+        );
+        expect(flip.cash - s.cash).toBeLessThan(240000 * 0.03);
+        expect(done.choice?.options["rent:repair"]).toBeTruthy();
+        expect(done.choice?.options["rent:long"]).toBeUndefined();
+        await reload(done);
+      } else {
+        lost++;
+        expect(done.cash).toBe(s.cash);
+        expect(done.choice?.text).toContain("outbid");
+      }
+      const again = act(act(done, "rent:back"), "rentals");
+      expect(again.choice?.options["rent:auction"]).toBeUndefined();
+      expect(again.choice?.options["rent:buy"]).toBeTruthy();
+    }
+  }
+  expect(won).toBeGreaterThan(20);
+  expect(lost).toBeGreaterThan(20);
+});
+it("only offers bids the player can cover and rechecks a saved auction", async () => {
+  const s = owner();
+  s.cash = 230400;
+  const floor = act(act(s, "rentals"), "rent:auction");
+  expect(floor.choice?.options["rent:bid:low"]).toBeTruthy();
+  expect(floor.choice?.options["rent:bid:fair"]).toBeUndefined();
+  const broke = await reload({ ...floor, cash: 100 });
+  expect(act(broke, "rent:bid:low")).toBe(broke);
+  expect(act(broke, "rent:leave").choice?.title).toBe("Rental properties");
+  s.energy = 19;
+  expect(act(s, "rentals").choice?.options["rent:auction"]).toBeUndefined();
 });
