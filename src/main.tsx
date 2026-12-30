@@ -65,7 +65,7 @@ import { Backups } from "./Backups";
 import { ActivityFinder } from "./ActivityFinder";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
-import { childInfo } from "./relationships/parenting";
+import { careCost as monthlyCareCost } from "./relationships/parenting";
 import { companion } from "./pets";
 import { beneficiary, supportPlan } from "./laterLife";
 import { promiseReminder } from "./contactHistory";
@@ -441,7 +441,7 @@ function App() {
   const mailCount = Object.keys(options).filter((id) =>
     id.startsWith("mail:"),
   ).length;
-  const careCost = childInfo(s)?.monthly ?? 0;
+  const careCost = monthlyCareCost(s);
   const pet = companion(s);
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;

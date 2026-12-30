@@ -1,6 +1,6 @@
 import type { Choice, Life } from "./life";
 import { city, money, clamp } from "./relationships/shared";
-import { childInfo } from "./relationships/parenting";
+import { childInfo, children, type ChildId } from "./relationships/parenting";
 import { needsService } from "./vehicle";
 import { visitCost } from "./relocation";
 
@@ -17,7 +17,7 @@ const walks = {
     "You followed a street you usually pass without a glance and found a courtyard full of lemon trees.",
 };
 type Destination = keyof typeof walks;
-type Companion = "solo" | "friend" | "partner" | "child";
+type Companion = "solo" | "friend" | "partner" | ChildId;
 type Route = "day" | "drive" | "budget" | "hotel";
 export type Holiday = { place: Destination; guest?: Companion; route?: Route };
 type Packages = Partial<Record<Route, { cost: number; label: string }>>;
@@ -47,8 +47,8 @@ function company(s: Life) {
     friend: s.people.friend.name,
   };
   if (s.dating) guests.partner = s.people.peer.name;
-  const child = childInfo(s);
-  if (child && child.age >= 0) guests.child = child.name;
+  for (const child of children(s))
+    if (child.age >= 0) guests[child.id] = child.name;
   return guests;
 }
 function destinations(s: Life) {
@@ -62,8 +62,8 @@ export function canBook(s: Life) {
 export function holidayPlan(s: Life, holiday?: Holiday): Choice {
   const options: Record<string, string> = {};
   const guests = company(s);
-  const child = childInfo(s);
   const { place, guest, route } = holiday ?? {};
+  const child = childInfo(s, guest === "second" ? "second" : "child");
   let title = "Choose a destination",
     text =
       "One holiday each year · 20 energy. You pay for everyone. Only the final choice takes payment.";
@@ -110,7 +110,12 @@ export function holidayPlan(s: Life, holiday?: Holiday): Choice {
         !s.memories.includes("city:citizen")
       )
         options["away:scout"] = "Scout homes and jobs for a future move";
-      if (guest === "child" && child && child.age >= 5 && child.age < 18) {
+      if (
+        (guest === "child" || guest === "second") &&
+        child &&
+        child.age >= 5 &&
+        child.age < 18
+      ) {
         options["away:radio"] = "Record a travel diary · Storytelling";
         options["away:boat"] = "Build a model boat · Making things";
       }
@@ -148,7 +153,7 @@ export function bookHoliday(s: Life, id: string, h?: Holiday) {
     const contact = guest === "friend" ? s.people.friend : s.people.peer;
     contact.closeness = clamp(contact.closeness + 6);
   }
-  const child = childInfo(s);
+  const child = childInfo(s, guest === "second" ? "second" : "child");
   let text = walks[place];
   if (key === "scout") {
     s.memories.push("city:visit");
@@ -157,7 +162,7 @@ export function bookHoliday(s: Life, id: string, h?: Holiday) {
   } else if (child && (key === "radio" || key === "boat")) {
     const radio = key === "radio";
     s.memories.push(
-      (radio ? "child:stories:" : "child:build:") + child.age + ":holiday",
+      child.id + (radio ? ":stories:" : ":build:") + child.age + ":holiday",
     );
     text =
       child.name +

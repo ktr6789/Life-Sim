@@ -149,3 +149,65 @@ test("prepare and adopt independently through an offline reload", async ({
   await button("Age +1").click();
   await expect(page.getByRole("main")).toContainText("You earned $800");
 });
+test("resume plans for a sibling and spend time with each child offline", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  async function choose(...names: (string | RegExp)[]) {
+    for (const name of names) await button(name).click();
+  }
+  await choose(
+    "Skip to 18",
+    "Choose your path",
+    "Train as an electrician",
+    "Age +1",
+    "People",
+    /Jamie/,
+    "Ask out Jamie",
+    "Age +1",
+    "Decide",
+    "Offer the spare room",
+    "People",
+    /Jamie/,
+    "Talk about starting a family",
+    "Start a family together",
+    "Age +1",
+    "Age +1",
+    "Age +1",
+    "Decide",
+    /Move in with Maya/,
+    "People",
+    "Plan a second child",
+  );
+  await expect(button("Welcome a second child next year")).toBeVisible();
+  await page.reload();
+  await page.addStyleTag({ content: "html {font-size:200% !important}" });
+  await button("Decide").press("Enter");
+  await button("Welcome a second child next year").press("Enter");
+  await choose("Age +1", "Decide", /Promise to make time/, "People");
+  await expect(button("Spend time with Kit")).toBeVisible();
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await choose(
+    "Spend time with Noor",
+    "Build a blanket fort",
+    "People",
+    "Spend time with Kit",
+    "Read a picture book",
+    "Assets",
+  );
+  await expect(page.getByRole("dialog")).toContainText(
+    "Child expenses · $700 per month",
+  );
+});

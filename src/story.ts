@@ -9,7 +9,7 @@ import { assignmentStories } from "./assignments";
 import { retirementStory } from "./retirementWork";
 import { degreeStory } from "./university";
 import { classStory } from "./secondary";
-import { childInfo } from "./relationships/parenting";
+import { children } from "./relationships/parenting";
 import { supportPlan, estateStory, letterStory } from "./laterLife";
 import { ambitionStories } from "./ambitions";
 import { petStories } from "./pets";
@@ -204,20 +204,20 @@ export function storyDetails(life: Life) {
   if (classmate) people.push(classmate);
   const sibling = siblingStory(life);
   if (sibling) people.push(sibling);
-  const child = childInfo(life);
-  if (child && child.age >= 0) {
+  for (const child of children(life)) {
+    if (child.age < 0) continue;
     const memories = [];
     if (child.stories) memories.push("You shared stories as they grew up.");
     if (child.projects) memories.push("You built things together.");
     if (child.age >= 18) memories.push("At 18 they chose " + child.path + ".");
-    if (life.memories.includes("promise:kit:kept"))
+    if (child.id === "child" && life.memories.includes("promise:kit:kept"))
       memories.push("You helped pay for their first equipment.");
-    if (life.memories.includes("promise:kit:changed"))
+    if (child.id === "child" && life.memories.includes("promise:kit:changed"))
       memories.push("You found second-hand equipment together.");
-    if (life.memories.includes("promise:kit:missed"))
+    if (child.id === "child" && life.memories.includes("promise:kit:missed"))
       memories.push("They asked for space after a forgotten promise.");
     people.push({
-      id: "child",
+      id: child.id,
       title: "Child · " + child.name,
       detail:
         child.adoptedAt !== null

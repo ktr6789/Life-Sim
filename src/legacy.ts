@@ -4,7 +4,7 @@ import { beneficiaryId } from "./laterLife";
 import { coParent } from "./relationships/connections";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
-import { childInfo } from "./relationships/parenting";
+import { children } from "./relationships/parenting";
 import { city, money } from "./relationships/shared";
 
 export type Lineage = {
@@ -30,10 +30,11 @@ export function validLineage(s: Life) {
 }
 export function successor(s: Life) {
   if (s.age !== s.end) return null;
-  const child = childInfo(s);
-  if (!child || child.age < 18) return null;
-  const inheritance =
-    beneficiaryId(s) === "will:child" ? Math.max(0, s.cash) : 0;
+  const bequest = beneficiaryId(s);
+  const adults = children(s).filter((c) => c.age >= 18);
+  const child = adults.find((c) => "will:" + c.id === bequest) ?? adults[0];
+  if (!child) return null;
+  const inheritance = bequest === "will:" + child.id ? Math.max(0, s.cash) : 0;
   return { ...child, inheritance };
 }
 export function continueChild(parent: Life, create: typeof start): Life {
@@ -42,6 +43,17 @@ export function continueChild(parent: Life, create: typeof start): Life {
   const seed = (Math.imul(parent.seed, 1664525) + 1013904223) >>> 0;
   const s = create(seed, child.name, 18, child.solo ? "mum" : "both");
   s.age = child.age;
+  const other = children(parent).find((c) => c.id !== child.id && c.age >= 0);
+  if (other)
+    s.sibling = {
+      name: other.name,
+      kind: other.age > child.age ? "older" : "younger",
+      gap: other.age - child.age,
+      bond: 50,
+      rift: false,
+      creative: other.field === "radio",
+      field: other.field,
+    };
   s.end = Math.max(s.end, s.age + 5);
   s.choice = null;
   s.memories = child.solo ? ["home:mum"] : [];

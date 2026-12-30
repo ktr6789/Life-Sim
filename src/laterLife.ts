@@ -47,6 +47,8 @@ function beneficiaries(s: Life) {
     "will:partner": s.people.peer.name,
   };
   if (child && child.age >= 0) names["will:child"] = child.name;
+  const younger = childInfo(s, "second");
+  if (younger && younger.age >= 0) names["will:second"] = younger.name;
   for (const r of s.connections?.others ?? [])
     names["will:past:" + r.id] = r.person.name;
   const sibling = siblingInfo(s);

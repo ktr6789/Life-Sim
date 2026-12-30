@@ -143,7 +143,7 @@ import {
   adoptionActions,
   adoptionPlans,
   finishAdoption,
-  childInfo,
+  careCost,
   childMilestone,
   familyPlans,
   finishFamily,
@@ -495,7 +495,7 @@ const otherExpenses = (s: Life) =>
   repayment(s) +
   vehicleCost(s) +
   healthCost(s) +
-  (childInfo(s)?.monthly ?? 0) +
+  careCost(s) +
   (supportPlan(s)?.cost ?? 0) +
   (companion(s)?.monthly ?? 0);
 
@@ -1130,7 +1130,8 @@ function applyAction(prev: Life, id: string): Life {
       );
       return s;
     }
-    if (id.startsWith("child:")) return finishFamily(s, id) ? s : prev;
+    if (id.startsWith("child:") || id.startsWith("second:"))
+      return finishFamily(s, id) ? s : prev;
     if (id.startsWith("vows:")) return finishCommitment(s, id) ? s : prev;
     if (id.startsWith("date:")) return finishDate(s, id) ? s : prev;
     if (id.startsWith("race:")) return finishRace(s, id) ? s : prev;
@@ -1535,7 +1536,9 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = readMessage(s, id);
       return s;
     }
-    if (id === "family" || id === "child" || id === "care") {
+    if (
+      ["family", "child", "care", "grow", "second", "secondCare"].includes(id)
+    ) {
       s.choice = familyPlans(s, id);
       return s;
     }
@@ -1696,7 +1699,7 @@ export function actions(s: Life) {
   if (s.choice || s.age >= s.end) return options;
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
-  Object.assign(options, childActions(s));
+  Object.assign(options, childActions(s), childActions(s, "second"));
   if (comparingSchools(s)) options.schools = "Compare high schools";
   const project = classAction(s);
   if (project) options.classmates = project;

@@ -4,6 +4,8 @@ import { clamp } from "./shared";
 const gaps = { older: 3, twin: 0, younger: -3 };
 export type SiblingKind = keyof typeof gaps;
 export type Sibling = {
+  gap?: number;
+  field?: "boats" | "radio" | "marine";
   kind: SiblingKind;
   name: string;
   bond: number;
@@ -16,6 +18,13 @@ export function validSibling(s: Life) {
     b === undefined ||
     (!!b &&
       Object.hasOwn(gaps, b.kind) &&
+      ((b.gap === undefined && b.field === undefined) ||
+        (!!s.lineage &&
+          b.gap !== undefined &&
+          Number.isSafeInteger(b.gap) &&
+          Math.abs(b.gap) <= 50 &&
+          Math.sign(b.gap) === Math.sign(gaps[b.kind]) &&
+          ["boats", "radio", "marine"].includes(b.field ?? ""))) &&
       typeof b.name === "string" &&
       b.name.trim().length > 0 &&
       typeof b.rift === "boolean" &&
@@ -49,9 +58,17 @@ export function addSibling(s: Life, kind: SiblingKind) {
 export function siblingInfo(s: Life, playerAge = s.age) {
   const b = s.sibling;
   if (!b) return null;
-  const age = playerAge + gaps[b.kind];
+  const age = playerAge + (b.gap ?? gaps[b.kind]);
   if (age < 0) return null;
-  const path = b.creative ? "a set designer" : "a park ranger";
+  const path = b.field
+    ? {
+        radio: "a radio presenter",
+        boats: "a boatbuilder",
+        marine: "a marine biologist",
+      }[b.field]
+    : b.creative
+      ? "a set designer"
+      : "a park ranger";
   const role =
     b.kind === "twin"
       ? "Twin"

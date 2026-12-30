@@ -8,7 +8,7 @@ import { companion, petActions } from "./pets";
 import { inbox } from "./relationships/inbox";
 import {
   childActions,
-  childInfo,
+  children,
   adoptionActions,
 } from "./relationships/parenting";
 import { closeToPeer } from "./relationships/peer";
@@ -84,9 +84,9 @@ export function PeoplePanel({ life, buttons }: Props) {
         ? "Very close"
         : "";
   };
-  const child = childInfo(life);
+
   const sibling = siblingInfo(life);
-  const family = childActions(life);
+
   const adoption = adoptionActions(life);
   const mail = inbox(life);
   const schoolmate = classStory(life);
@@ -161,30 +161,33 @@ export function PeoplePanel({ life, buttons }: Props) {
           </section>
         )}
         {adoption.adopt && buttons(["adopt"], adoption)}
-        {child && (
-          <section className="contact-update">
-            <strong>
-              {child.name} ·{" "}
-              {child.age < 0
-                ? "Arriving next year"
-                : "Child · Age " + child.age}
-            </strong>
-            {child.monthly > 0 && (
-              <p>
-                {child.solo
-                  ? "Sole parent"
-                  : life.dating && coParent(life) === life.people.peer
-                    ? "Raising together"
-                    : child.primary
-                      ? "Weekdays with you"
-                      : "Equal care"}{" "}
-                · ${child.monthly} a month
-              </p>
-            )}
-            {child.age >= 18 && <p>Chose {child.path} at 18.</p>}
-            {buttons(Object.keys(family), family)}
-          </section>
-        )}
+        {children(life).map((child) => {
+          const family = childActions(life, child.id);
+          return (
+            <section key={child.id} className="contact-update">
+              <strong>
+                {child.name} ·{" "}
+                {child.age < 0
+                  ? "Arriving next year"
+                  : "Child · Age " + child.age}
+              </strong>
+              {child.monthly > 0 && (
+                <p>
+                  {child.solo
+                    ? "Sole parent"
+                    : life.dating && coParent(life) === life.people.peer
+                      ? "Raising together"
+                      : child.primary
+                        ? "Weekdays with you"
+                        : "Equal care"}{" "}
+                  · ${child.monthly} a month
+                </p>
+              )}
+              {child.age >= 18 && <p>Chose {child.path} at 18.</p>}
+              {buttons(Object.keys(family), family)}
+            </section>
+          );
+        })}
       </>
     );
   const person = life.people[selected];

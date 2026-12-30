@@ -7,27 +7,31 @@ const shared = 350;
 const schooldays = 550;
 const arrival = "child:arrival:";
 const application = "adopt:since:";
-const childName = (s: Life) => ["Kit", "Noor", "Ari"][s.seed % 3];
+const childName = (s: Life, id: ChildId = "child") =>
+  ["Kit", "Noor", "Ari"][(s.seed + (id === "second" ? 1 : 0)) % 3];
 const adoptionAge = (s: Life) => (s.seed % 2 === 0 ? 6 : 13);
 const later = { "child:later": "Decide later" };
 
-export function childInfo(s: Life) {
-  const key = s.memories.find((id) => id.startsWith(arrival));
+export type ChildId = "child" | "second";
+export function childInfo(s: Life, id: ChildId = "child") {
+  const prefix = id + ":arrival:";
+  const key = s.memories.find((k) => k.startsWith(prefix));
   if (!key) return null;
-  const born = Number(key.slice(arrival.length));
+  const born = Number(key.slice(prefix.length));
   if (!Number.isInteger(born) || born < 1 || born > s.age + 1) return null;
   const age = s.age - born;
-  const name = childName(s);
-  const solo = s.memories.includes("adopt:solo");
-  const adopted = solo || s.memories.includes("adopt:joint");
-  const primary = s.memories.includes("child:schooldays");
+  const name = childName(s, id);
+  const solo = id === "child" && s.memories.includes("adopt:solo");
+  const adopted =
+    solo || (id === "child" && s.memories.includes("adopt:joint"));
+  const primary = s.memories.includes(id + ":schooldays");
   const monthly =
     age < 0 || age >= 18 ? 0 : primary || solo ? schooldays : shared;
-  const stories = s.memories.filter((id) =>
-    id.startsWith("child:stories:"),
+  const stories = s.memories.filter((k) =>
+    k.startsWith(id + ":stories:"),
   ).length;
-  const projects = s.memories.filter((id) =>
-    id.startsWith("child:build:"),
+  const projects = s.memories.filter((k) =>
+    k.startsWith(id + ":build:"),
   ).length;
   const path =
     stories > projects
@@ -36,9 +40,14 @@ export function childInfo(s: Life) {
         ? "a boatbuilding apprenticeship"
         : "a place studying marine biology";
   return {
+    id,
     name,
     field:
-      stories > projects ? "radio" : projects > stories ? "boats" : "marine",
+      stories > projects
+        ? ("radio" as const)
+        : projects > stories
+          ? ("boats" as const)
+          : ("marine" as const),
     age,
     born,
     monthly,
@@ -49,6 +58,12 @@ export function childInfo(s: Life) {
     solo,
     adoptedAt: adopted ? born + adoptionAge(s) : null,
   };
+}
+export function children(s: Life) {
+  return [childInfo(s), childInfo(s, "second")].filter((c) => c !== null);
+}
+export function careCost(s: Life) {
+  return children(s).reduce((sum, c) => sum + c.monthly, 0);
 }
 
 function appliedAt(s: Life) {
@@ -140,33 +155,75 @@ export function finishAdoption(s: Life, id: string) {
   return true;
 }
 
-export function canPlanFamily(s: Life) {
+export function canPlanFamily(s: Life, next: ChildId = "child") {
+  const first = childInfo(s);
   return (
     establishedCouple(s) &&
     appliedAt(s) === null &&
     s.age < 50 &&
     !s.memories.includes("peer:promise") &&
-    !childInfo(s)
+    (next === "child"
+      ? !first
+      : !!first &&
+        !first.solo &&
+        first.age >= 2 &&
+        coParent(s) === s.people.peer &&
+        !childInfo(s, "second"))
   );
 }
 
-export function childActions(s: Life) {
+export function childActions(s: Life, who: ChildId = "child") {
   const options: Record<string, string> = {};
-  const child = childInfo(s);
+  const child = childInfo(s, who);
   if (!child || child.age < 0 || s.choice || s.age >= s.end) return options;
+  const care = who === "child" ? "care" : "secondCare";
+  if (who === "child" && canPlanFamily(s, "second"))
+    options.grow = "Plan a second child";
   if (
     !child.solo &&
     (!s.dating || coParent(s) !== s.people.peer) &&
     child.age < 18 &&
-    !s.used.includes("care")
+    !s.used.includes(care)
   )
-    options.care = "Arrange care with " + coParent(s).name;
-  if (s.energy >= 20 && !s.used.includes("child"))
-    options.child = "Spend time with " + child.name;
+    options[care] =
+      "Arrange care with " +
+      coParent(s).name +
+      (childInfo(s, "second") ? " for " + child.name : "");
+  if (s.energy >= 20 && !s.used.includes(who))
+    options[who] = "Spend time with " + child.name;
   return options;
 }
 
 export function familyPlans(s: Life, id: string): Choice {
+  if (id === "grow")
+    return {
+      title: "A sibling for " + childInfo(s)!.name,
+      text:
+        "You and " +
+        s.people.peer.name +
+        " have been talking about another child. Your share of costs would rise by $" +
+        shared +
+        " a month from next birthday. Each child has their own time, care schedule and interests.",
+      options: {
+        "second:welcome": "Welcome a second child next year",
+        ...later,
+      },
+    };
+  if (id === "second" || id === "secondCare") {
+    const plan = childPlan(s, id === "secondCare" ? "care" : "child", "second");
+    return {
+      ...plan,
+      options: Object.fromEntries(
+        Object.entries(plan.options).map(([key, value]) => [
+          key.replace("child:", "second:"),
+          value,
+        ]),
+      ),
+    };
+  }
+  return childPlan(s, id, "child");
+}
+function childPlan(s: Life, id: string, who: ChildId): Choice {
   const peer = id === "care" ? coParent(s).name : s.people.peer.name;
   if (id === "family")
     return {
@@ -174,7 +231,7 @@ export function familyPlans(s: Life, id: string): Choice {
       text: `${peer} folds the spare blanket. "I'd like to raise a child with you. How do you feel?" You'll welcome a child next year. Your share will be $${shared} a month until they turn 18, even if you separate and share care.`,
       options: { "child:welcome": "Start a family together", ...later },
     };
-  const { name, age, primary } = childInfo(s)!;
+  const { name, age, primary } = childInfo(s, who)!;
   if (id === "care")
     return {
       title: "Two homes",
@@ -204,24 +261,27 @@ export function familyPlans(s: Life, id: string): Choice {
   };
 }
 
-export function finishFamily(s: Life, id: string) {
+export function finishFamily(s: Life, command: string) {
+  const who = command.startsWith("second:") ? "second" : "child";
+  const care = who === "child" ? "care" : "secondCare";
+  const id = command.replace("second:", "child:");
   if (id === "child:later") return true;
   const note = (text: string) => s.log.push({ age: s.age, text });
-  if (id === "child:welcome" && canPlanFamily(s)) {
-    s.memories.push(arrival + (s.age + 1));
+  if (id === "child:welcome" && canPlanFamily(s, who)) {
+    s.memories.push(who + ":arrival:" + (s.age + 1));
     note(
       `You and ${s.people.peer.name} made plans to welcome a child next year. The first name on both your lists was the same.`,
     );
     return true;
   }
-  const child = childInfo(s);
+  const child = childInfo(s, who);
   if (!child) return false;
   const { age, name } = child;
-  const options = childActions(s);
-  if (options.care && (id === "child:shared" || id === "child:schooldays")) {
-    s.used.push("care");
-    s.memories = s.memories.filter((key) => key !== "child:schooldays");
-    if (id === "child:schooldays") s.memories.push(id);
+  const options = childActions(s, who);
+  if (options[care] && (id === "child:shared" || id === "child:schooldays")) {
+    s.used.push(care);
+    s.memories = s.memories.filter((key) => key !== who + ":schooldays");
+    if (id === "child:schooldays") s.memories.push(command);
     note(
       id === "child:schooldays"
         ? `${name} will stay with you on weekdays and with ${coParent(s).name} on weekends.`
@@ -229,12 +289,12 @@ export function finishFamily(s: Life, id: string) {
     );
     return true;
   }
-  if (!options.child || (id !== "child:stories" && id !== "child:build"))
+  if (!options[who] || (id !== "child:stories" && id !== "child:build"))
     return false;
   s.energy -= 20;
-  s.used.push("child");
+  s.used.push(who);
   s.mood = clamp(s.mood + 5);
-  if (age < 18) s.memories.push(id + ":" + age);
+  if (age < 18) s.memories.push(command + ":" + age);
   const stage = age < 5 ? 0 : age < 13 ? 1 : age < 18 ? 2 : 3;
   note(
     (id === "child:stories"
@@ -257,14 +317,24 @@ export function finishFamily(s: Life, id: string) {
 export function childMilestone(s: Life) {
   if (appliedAt(s) === s.age - 1)
     return "Your adoption preparation is complete. Open People to review the match when you're ready.";
-  const child = childInfo(s);
-  if (!child) return;
-  const { age, name, path } = child;
-  const moments: Record<number, string> = {
-    0: `You welcomed ${name}. At three in the morning, you and ${coParent(s).name} took turns walking the hallway. Find ${name} in People.`,
-    5: `${name} started school. The first drawing on the fridge was a map of the way home.`,
-    13: `${name} turned thirteen and asked for a key. You stayed by the window until you heard it in the lock.`,
-    18: `${name} chose ${path}. "I wanted you to hear it from me first." Your monthly care expenses have ended.`,
-  };
-  return moments[age];
+  const all = children(s);
+  return (
+    all
+      .map(({ age, name, path, id }) => {
+        const other = all.find((c) => c.id !== id && c.monthly);
+        const moments: Record<number, string> = {
+          0: `You welcomed ${name}. At three in the morning, you and ${coParent(s).name} took turns walking the hallway. Find ${name} in People.`,
+          5: `${name} started school. The first drawing on the fridge was a map of the way home.`,
+          13: `${name} turned thirteen and asked for a key. You stayed by the window until you heard it in the lock.`,
+          18:
+            `${name} chose ${path}. "I wanted you to hear it from me first." ` +
+            (other
+              ? other.name + "’s care expenses continue."
+              : "Your monthly care expenses have ended."),
+        };
+        return moments[age];
+      })
+      .filter(Boolean)
+      .join(" ") || undefined
+  );
 }

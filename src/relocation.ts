@@ -7,7 +7,7 @@ import {
   rentIn,
 } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
-import { childInfo } from "./relationships/parenting";
+import { children } from "./relationships/parenting";
 import { inOffice } from "./publicLife";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
@@ -94,7 +94,7 @@ export function relocation(
       "Move to " + place + " · " + money(movingCost) + " · 20 energy";
   options["city:back"] = "Stay in " + city(s);
   const balance = income(s, pay) + rentalIncome(s) - rent - otherCosts;
-  const child = childInfo(s);
+  const dependents = children(s).filter((c) => c.monthly);
   return {
     title: "A move to " + place,
     text:
@@ -118,8 +118,9 @@ export function relocation(
           s.people.friend.name +
           ". "
         : "") +
-      (child && child.age >= 0 && child.age < 18
-        ? "Your child will need time to settle in (−5 mood). "
+      (dependents.length
+        ? (dependents.length === 2 ? "Your children" : "Your child") +
+          " will need time to settle in (−5 mood). "
         : "") +
       (s.business ? "Tideway will need new local clients. " : "") +
       (inOffice(s) ? "Moving ends your council term. " : "") +
@@ -176,7 +177,7 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
     if (!s.memories.includes(returned)) s.memories.push(returned);
   }
   if (s.business) s.business.lost = true;
-  const child = childInfo(s);
+  const dependents = children(s).filter((c) => c.monthly);
   let text = overseas
     ? "You moved to Wellington. The wind took your shopping list all the way down the hill on your first morning."
     : place === "Newcastle"
@@ -184,10 +185,10 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
       : "You returned to Sydney. " +
         s.people.friend.name +
         " brought takeaway and helped unpack.";
-  if (child && child.age >= 0 && child.age < 18) {
+  if (dependents.length) {
     text +=
       " " +
-      child.name +
+      dependents.map((c) => c.name).join(" and ") +
       " kept asking when you could visit the old neighbourhood.";
     s.mood = clamp(s.mood - 5);
   }
