@@ -255,6 +255,12 @@ import {
   festivalYear,
   type Festival,
 } from "./finance";
+import {
+  nightShowAction,
+  nightShowOffer,
+  nightShowYear,
+  type NightShow,
+} from "./nightShow";
 import { classroomAction, classroomOffer, type Classroom } from "./classroom";
 import { patientAction, patientOffer, type Patient } from "./patient";
 import {
@@ -389,6 +395,7 @@ export type Life = {
   wellness?: Wellness;
   course?: Course;
   festival?: Festival;
+  nightShow?: NightShow;
   classroom?: Classroom;
   patient?: Patient;
   corner?: Corner;
@@ -917,6 +924,7 @@ function advance(s: Life, housingConfirmed = false) {
     note(s, lines[(s.age + s.seed) % lines.length]);
   }
   festivalYear(s);
+  nightShowYear(s);
   cornerYear(s);
   menuYear(s);
   apprenticeYear(s);
@@ -1243,6 +1251,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("team:")) return finishTeam(s, id) ? s : prev;
     if (id.startsWith("menu:")) return addDish(s, id) ? s : prev;
     if (id.startsWith("festival:")) return festivalAction(s, id) ? s : prev;
+    if (id.startsWith("night:")) return nightShowAction(s, id) ? s : prev;
     if (id.startsWith("lesson:")) return classroomAction(s, id) ? s : prev;
     if (id.startsWith("patient:")) return patientAction(s, id) ? s : prev;
     if (id.startsWith("corner:")) return cornerAction(s, id) ? s : prev;
@@ -1727,6 +1736,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = festivalOffer(s);
       return s;
     }
+    if (id === "nightShow") {
+      s.choice = nightShowOffer(s);
+      return s;
+    }
     if (id === "classroom") {
       s.choice = classroomOffer(s);
       return s;
@@ -1902,6 +1915,8 @@ export function actions(s: Life) {
   if (menu) options.menu = menu.title;
   const festival = festivalOffer(s);
   if (festival) options.festival = festival.title;
+  const nightShow = nightShowOffer(s);
+  if (nightShow) options.nightShow = nightShow.title;
   const classroom = classroomOffer(s);
   if (classroom) options.classroom = classroom.title;
   const patient = patientOffer(s);

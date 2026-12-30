@@ -31,6 +31,7 @@ import { validConnections } from "./relationships/connections";
 import { validVehicle } from "./vehicle";
 import { validSibling } from "./relationships/siblings";
 import { validFestival } from "./finance";
+import { validNightShow } from "./nightShow";
 import { validClassroom } from "./classroom";
 import { validPatient } from "./patient";
 import { validCorner } from "./planning";
@@ -146,6 +147,7 @@ function valid(s: Life | null): s is Life {
     validSibling(s) &&
     validCareer(s) &&
     validFestival(s) &&
+    validNightShow(s) &&
     validClassroom(s) &&
     validPatient(s) &&
     validCorner(s) &&
