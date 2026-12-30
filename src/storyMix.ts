@@ -13,6 +13,11 @@ export const storyOdds = {
   minaPartner: 0.6,
   reunion: 0.5,
   temptation: 0.6,
+  // Moments from the school years that used to find everybody.
+  schoolFair: 0.8,
+  gamesNight: 0.6,
+  shoebox: 0.7,
+  timeCapsule: 0.6,
   // Career stories depend on taking that job, so they turn up more often.
   festival: 0.8,
   classroom: 0.8,
