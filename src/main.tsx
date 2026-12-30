@@ -64,6 +64,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { neighbourSummary } from "./neighbours";
+import { families } from "./birthright/state";
 import { mixStories } from "./storyMix";
 import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
@@ -414,6 +415,7 @@ function App() {
             id.startsWith("song:") ||
             id === "incident" ||
             id === "crime" ||
+            id.startsWith("birth:") ||
             id === "drift" ||
             id.startsWith("drift:") ||
             id === "prison" ||
@@ -897,6 +899,7 @@ function App() {
                           : "steady",
                       ),
                       s.missing,
+                      String(form.get("birthright")),
                     ),
                     form.has("keepStory"),
                   );
@@ -923,6 +926,18 @@ function App() {
               <label>
                 Your name
                 <input name="name" maxLength={30} required pattern=".*\S.*" />
+              </label>
+              <label>
+                Family background
+                <select name="birthright" defaultValue="random">
+                  <option value="random">Random (usually ordinary)</option>
+                  <option value="ordinary">Ordinary</option>
+                  {Object.entries(families).map(([id, label]) => (
+                    <option key={id} value={id}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 Siblings

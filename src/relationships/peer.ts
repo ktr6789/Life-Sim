@@ -1,5 +1,6 @@
 import type { Life } from "../life";
 import { clamp, spendEnergy } from "./shared";
+import { vary } from "../wording";
 export const peerActivities = {
   "peer:trivia": "Team up for trivia",
   "peer:coast": "Walk the coastal track",
@@ -75,6 +76,9 @@ function repeatOuting(s: Life, activity: string) {
 export function activityInvitation(s: Life): Life["choice"] {
   if (!closeToPeer(s) || s.energy < 20 || s.memories.includes("peer:invited"))
     return null;
+  // Someone who left angry doesn't ring about whales.
+  const ex = partedFrom(s);
+  if (ex && (ex.temper === "bitter" || s.age < ex.age + 2)) return null;
   const activity = firstPeerActivity(s);
   if (!activity) return null;
   const trivia = activity === "peer:trivia";
@@ -92,7 +96,17 @@ export function activityInvitation(s: Life): Life["choice"] {
     },
   };
 }
+const partedFrom = (s: Life) =>
+  s.dating
+    ? undefined
+    : s.exes?.find((e) => e.id === (s.connections?.active ?? "original"));
+// Nobody goes to trivia this year with an ex they fell out with.
+export const justSplit = (s: Life) => {
+  const ex = partedFrom(s);
+  return !!ex && ex.age === s.age && ex.temper !== "kind";
+};
 export function peerOptions(s: Life) {
+  if (justSplit(s)) return { "peer:chat": "Hand back the keys" };
   const options: Record<string, string> = {};
   options["peer:chat"] = s.dating
     ? "Talk about your future"
@@ -183,9 +197,30 @@ export function interactPeer(s: Life, command: string): boolean {
       return true;
     }
     note(
-      s.dating
-        ? `You and ${peer.name} talked about what you each want from the next few years.`
-        : `You and ${peer.name} went for a walk and traded embarrassing stories from school.`,
+      justSplit(s)
+        ? `You met ${peer.name} to hand back the keys. You talked about the weather and almost managed it.`
+        : s.dating
+          ? vary(
+              s,
+              [
+                `You and ${peer.name} talked about what you each want from the next few years.`,
+                `You and ${peer.name} made a list of places to live one day. Neither of you put this one on it.`,
+                `${peer.name} told you something they’d been putting off. It was smaller than they’d made it.`,
+                `You and ${peer.name} planned the next five years on the back of a gas bill, then paid the gas bill.`,
+                `${peer.name} asked what you’d do with one more day a week. You talked until it was the next one.`,
+              ],
+              0,
+            )
+          : vary(
+              s,
+              [
+                `You and ${peer.name} went for a walk and traded embarrassing stories from school.`,
+                `You and ${peer.name} had one coffee that lasted three hours. Most of it was about school.`,
+                `${peer.name} showed you photos from before you met. There was a period with a hat.`,
+                `You helped ${peer.name} carry a table up four flights. It didn’t fit through the door.`,
+              ],
+              0,
+            ),
     );
     return true;
   }
