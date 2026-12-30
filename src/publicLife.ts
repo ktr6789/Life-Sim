@@ -53,7 +53,7 @@ export function inOffice(s: Life) {
 export function pendingBudget(s: Life) {
   return inOffice(s) && !s.civic?.project;
 }
-function profile(s: Life) {
+export function profile(s: Life) {
   const known =
     (s.books?.catalogue.length ?? 0) +
     (s.studio
@@ -155,6 +155,7 @@ export function civicPlan(s: Life, stage?: Choice["campaign"]): Choice {
     city(s) !== "Wellington" || s.memories.includes("city:citizen");
   if (
     citizen &&
+    !s.politics?.role &&
     !nationalWait(s) &&
     wait <= 0 &&
     (s.energy >= 40 || (s.energy >= 20 && s.cash >= 500))

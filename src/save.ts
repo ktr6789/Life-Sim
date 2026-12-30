@@ -22,7 +22,9 @@ import { validChannel } from "./social";
 import { validMusic } from "./music";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
+import { validExes } from "./relationships/exes";
 import { validHabits } from "./habits";
+import { validPolitics } from "./politics";
 import { validLovers } from "./relationships/affair";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
@@ -146,6 +148,7 @@ function valid(s: Life | null): s is Life {
     validCrime(s) &&
     validLovers(s) &&
     validHabits(s) &&
+    validPolitics(s) &&
     validWellness(s) &&
     validReport(s) &&
     validLineage(s) &&
@@ -153,6 +156,7 @@ function valid(s: Life | null): s is Life {
     validWorkload(s) &&
     validRentals(s) &&
     validConnections(s) &&
+    validExes(s) &&
     validVehicle(s) &&
     validSibling(s) &&
     validCareer(s) &&

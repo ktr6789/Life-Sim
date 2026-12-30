@@ -2,6 +2,7 @@ import type { Life, Choice } from "./life";
 import { clamp, money } from "./relationships/shared";
 import { retirementAge } from "./retirementWork";
 import { rentalIncome } from "./rentals";
+import { officePay, serving } from "./politics/state";
 
 const weeks = [30, 40, 50] as const;
 type Hours = (typeof weeks)[number];
@@ -22,12 +23,23 @@ export function canSchedule(s: Life) {
   return (
     s.age >= 18 &&
     s.age < retirementAge &&
+    !serving(s) &&
     s.pay > 0 &&
     !(!s.rank && (s.track === "tech" || s.track === "trade"))
   );
 }
 // Keep the contractual rate unchanged so changing hours never compounds a raise.
-export function income(s: Life, base = s.pay, hours = s.workload?.hours ?? 40) {
+// Office pay replaces the day job. Quotes for other jobs pass their own base.
+export function income(
+  s: Life,
+  base?: number,
+  hours = s.workload?.hours ?? 40,
+) {
+  if (base === undefined) {
+    const office = officePay(s);
+    if (office !== undefined) return office;
+    base = s.pay;
+  }
   if (s.age >= retirementAge) return base;
   const percent =
     hours === 30 ? 75 : hours === 40 ? 100 : s.workload?.burned ? 110 : 125;

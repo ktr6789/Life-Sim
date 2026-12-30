@@ -10,6 +10,7 @@ import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
 import { inside } from "./crime";
+import { lawIncome, officeTitle, serving } from "./politics";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -400,6 +401,7 @@ function App() {
             id === "prison" ||
             id.startsWith("crime:") ||
             id === "night" ||
+            id === "substances" ||
             id === "gamble" ||
             id === "habit" ||
             id.startsWith("love:") ||
@@ -423,6 +425,8 @@ function App() {
             id.startsWith("case:") ||
             id.startsWith("film:") ||
             id.startsWith("civic:") ||
+            id === "politics" ||
+            id.startsWith("pol:") ||
             id.startsWith("kick:") ||
             id === "invest" ||
             id.startsWith("trade:") ||
@@ -582,7 +586,11 @@ function App() {
             </strong>
             <small>
               {s.age} · {city(s)} ·{" "}
-              {ended ? "Deceased" : inside(s) ? "In prison" : s.job}
+              {ended
+                ? "Deceased"
+                : inside(s)
+                  ? "In prison"
+                  : (officeTitle(s) ?? s.job)}
             </small>
           </span>
         </button>
@@ -1027,6 +1035,12 @@ function App() {
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(income(s))} per month</p>
+                  {lawIncome(s, income(s)) !== 0 && (
+                    <p>
+                      Laws you passed · {money(lawIncome(s, income(s)))} per
+                      month
+                    </p>
+                  )}
                   {!!s.rentals?.units.length && (
                     <p>
                       Net rental income · {money(rentalIncome(s))} per month
@@ -1057,7 +1071,7 @@ function App() {
                       {support.energy} energy next birthday
                     </p>
                   )}
-                  {(s.pay > 0 || jobSearch(s)) && (
+                  {(s.pay > 0 || jobSearch(s) || serving(s)) && (
                     <p className="contact-update">
                       {balanceLabel(monthlyBalance(s))}
                       <br />
@@ -1148,7 +1162,7 @@ function App() {
             ))}
           {panel === "Work" && (
             <>
-              <strong>{s.job}</strong>
+              <strong>{officeTitle(s) ?? s.job}</strong>
               <p>
                 {money(income(s))} per month · Skills {s.skill}/100
               </p>
