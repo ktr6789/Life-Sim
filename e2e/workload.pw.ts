@@ -7,7 +7,7 @@ test("resume an overtime quote offline and see the next birthday warning", async
   const { click, button } = await at24(page, context);
   await click("Work", "Weekly hours");
   const dialog = page.getByRole("dialog");
-  await expect(button(/50 hours ·/)).toContainText("$4,250");
+  await expect(button(/50 hours ·/)).toContainText("$3,246");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -17,7 +17,7 @@ test("resume an overtime quote offline and see the next birthday warning", async
   await button(/50 hours ·/).press("Enter");
   await expect(page.getByRole("main")).toContainText("50-hour week");
   await click("Assets");
-  await expect(dialog).toContainText("Income · $4,250 per month");
+  await expect(dialog).toContainText("Income · $3,246 per month");
   await click("Close", "Age +1", "Decide", "Keep the weekend free");
   await expect(page.getByRole("main")).toContainText(
     "long hours followed you home",
@@ -26,5 +26,5 @@ test("resume an overtime quote offline and see the next birthday warning", async
   await expect(page.getByRole("main")).toContainText("30-hour week");
   await page.reload();
   await click("Work");
-  await expect(dialog).toContainText("$2,550 per month");
+  await expect(dialog).toContainText("$2,080 per month");
 });

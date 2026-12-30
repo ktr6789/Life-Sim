@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import { episode, scenes } from "../src/birthright/scenes";
+import { birthBirthday } from "../src/birthright";
 import { birthStories } from "../src/birthright/state";
 import { actions, start, act, type Life } from "../src/life";
 import { mixStories, roll } from "../src/storyMix";
@@ -168,4 +170,159 @@ test.each([
   const next = await restore(choose(s, later));
   expect(next.birthright?.reckoning).toBe(true);
   expect(actions(next)["birth:family"]).toBeUndefined();
+});
+
+test("the trust pays a conditional allowance and the court pays a living wage", () => {
+  const s = adult("old", 18);
+  expect(s.birthright!.balance).toBeGreaterThan(10000000);
+  const worked = choose(s, "trust");
+  expect(worked.cash - s.cash).toBeGreaterThan(100000);
+  const royal = adult("royal", 18);
+  expect(choose(royal, "duty").cash - royal.cash).toBeGreaterThan(50000);
+});
+
+test("first-edition trust saves reopen at the old balance and gain scenes on the next birthday", async () => {
+  const s = adult("old", 18);
+  delete s.birthright!.history;
+  s.birthright!.balance = 36000;
+  const menu = await restore(act(s, "birth:family"));
+  const paid = act(menu, "birth:trust");
+  expect(paid.cash).toBe(s.cash + 3000);
+  const next = await restore(act(paid, "age"));
+  expect(next.birthright!.history).toEqual({});
+  expect(next.birthright!.balance).toBe(0);
+});
+test("rejects unknown scenes, duplicate years, future choices and wrong answers", async () => {
+  for (const history of [
+    null,
+    [],
+    { knock: [11, 1] },
+    { bell: [5, 2] },
+    { bell: [5, 0, 1] },
+    { bell: [7, 0], lake: [7, 1] },
+    { raid: [34, 1] },
+    { bell: [12, 1] },
+    { bell: ["6", 0] },
+  ]) {
+    const s = adult("old");
+    Object.assign(s.birthright!, { history });
+    await expect(restore(s)).rejects.toThrow();
+  }
+});
+function findScene(kind: Kind, id: string) {
+  const [from, to] = scenes[kind][id];
+  for (let seed = 1; seed < 200; seed++) {
+    const birth = mixStories(start(seed, "Jo"), undefined, kind);
+    const s = from >= 18 ? act(act(birth, "skipSchool"), "food") : birth;
+    for (s.age = from; s.age <= to && s.age < s.end; s.age++) {
+      const b = s.birthright!;
+      b.child = s.age >= 8;
+      b.teen = s.age >= 14;
+      if (s.age >= 21) b.decision = "yes";
+      if (s.age >= 32) b.reckoning = true;
+      if (s.age >= s.people.mum.lostAt) {
+        b.status = (
+          {
+            old: "house",
+            royal: "crown",
+            hard: "clear",
+            famous: "archive",
+          } as const
+        )[kind];
+        b.settled = true;
+        b.balance = 0;
+      }
+      if (episode(s, b)?.id !== id) continue;
+      s.choice = birthBirthday(s);
+      if (s.choice?.options["birth:" + id + ":0"]) return s;
+    }
+  }
+  throw Error("Unreachable " + kind + " " + id);
+}
+test.each(kinds)(
+  "every %s scene offers two playable, resumable answers",
+  async (kind) => {
+    for (const id of Object.keys(scenes[kind])) {
+      const s = await restore(findScene(kind, id));
+      for (const i of [0, 1]) {
+        const answer = "birth:" + id + ":" + i;
+        const next = await restore(act(s, answer));
+        expect(next.birthright?.history?.[id], id).toEqual([s.age, i]);
+        expect(actions(next)["birth:family"]).toBeUndefined();
+        expect(act(next, answer)).toBe(next);
+      }
+    }
+  },
+);
+test("the boss takes the debt once, and the hidden rent enters the crime file", async () => {
+  const loan = findScene("hard", "transfer");
+  const next = await restore(act(loan, "birth:transfer:1"));
+  expect(next.habits?.gambling?.owed).toBe(loan.birthright!.balance);
+  expect(next.birthright!.balance).toBe(0);
+  const rent = await restore(act(findScene("old", "rent"), "birth:rent:1"));
+  expect(rent.crime?.open).toContainEqual({ kind: "fraud", age: rent.age });
+  expect(rent.crime?.stash).toBe(380000);
+});
+test("liquidating Grebe Hall locks out a second sale after restore", async () => {
+  const s = adult("old");
+  s.age = s.people.mum.lostAt;
+  s.birthright!.standing = 100;
+  const sold = await restore(choose(s, "liquidate"));
+  expect(sold.cash).toBe(s.cash + 26000000);
+  const replay = {
+    ...sold,
+    used: [],
+    choice: {
+      title: "",
+      text: "",
+      options: { "birth:liquidate": "sell again" },
+    },
+  };
+  expect(act(replay, "birth:liquidate")).toBe(replay);
+});
+
+test("a promise to Ivo survives a reload and bars succession", async () => {
+  const promise = await restore(
+    act(findScene("royal", "spare"), "birth:spare:0"),
+  );
+  const s = adult("royal");
+  s.age = s.people.mum.lostAt;
+  s.birthright!.standing = 100;
+  s.birthright!.history = promise.birthright!.history;
+  expect(birthBirthday(s)?.options["birth:crown"]).toBeUndefined();
+  expect(birthStories(s)[0]).toContain("Ivo");
+  s.birthright!.history!.coup = [35, 1];
+  expect(birthBirthday(s)?.options["birth:crown"]).toBeDefined();
+});
+test("a writer who sells approval gets a smaller share on the next birthday", async () => {
+  const s = findScene("famous", "repeat");
+  s.birthright!.history!.return = [19, 0];
+  s.choice = birthBirthday(s);
+  for (const [i, amount] of [
+    [0, 85000],
+    [1, 12000],
+  ]) {
+    const next = await restore(act(s, "birth:repeat:" + i));
+    const later = act(next, "age");
+    expect(
+      later.log.some(
+        (e) =>
+          e.age === later.age &&
+          e.text.includes(
+            "writing share was $" + amount.toLocaleString("en-US"),
+          ),
+      ),
+    ).toBe(true);
+  }
+});
+test("low standing stops the allowance and an unpaid levy loses the house", async () => {
+  const s = adult("old", 18);
+  s.birthright!.standing = 39;
+  expect(act(s, "age").birthright!.balance).toBe(18000000);
+  s.birthright!.standing = 100;
+  expect(act(s, "age").birthright!.balance).toBe(17910000);
+  s.age = s.people.mum.lostAt;
+  const owner = await restore(choose(s, "keep"));
+  owner.age += (2 - (owner.age % 3) + 3) % 3;
+  expect(act(owner, "age").birthright!.status).toBe("lost");
 });

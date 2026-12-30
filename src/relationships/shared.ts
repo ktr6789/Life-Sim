@@ -1,4 +1,5 @@
 import type { Choice, Life } from "../life";
+import { rentNow } from "../lifestyle/wages";
 export const contacts = ["mum", "dad", "friend", "peer"] as const;
 export type Contact = (typeof contacts)[number];
 export type Household = "both" | "mum" | "dad" | "random";
@@ -31,7 +32,12 @@ export function city(s: Life) {
     return "Wellington";
   return s.memories.includes("city:newcastle") ? "Newcastle" : "Sydney";
 }
-export function rentIn(place: string, home: keyof typeof livingCosts) {
+export function rentIn(
+  s: Life,
+  home: keyof typeof livingCosts,
+  place: string = city(s),
+) {
+  if (s.living) return rentNow(place, home);
   if (place === "Wellington") {
     if (home === "studio") return 2600;
     if (home === "together") return 1450;

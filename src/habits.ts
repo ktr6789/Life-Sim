@@ -73,7 +73,7 @@ export function validHabits(s: Life) {
   );
 }
 const note = (s: Life, text: string) => s.log.push({ age: s.age, text });
-function habit(s: Life, kind: Kind): Habit {
+export function habit(s: Life, kind: Kind): Habit {
   const h = (s.habits ??= { seen: [] });
   return (h[kind] ??= { urge: 0, hooked: false, owed: 0, lost: 0 });
 }
@@ -118,6 +118,14 @@ const bets = {
     pays: 5,
     urge: 13,
   },
+  // Only in lives with the newer economy. The one bet that can change a life, and it almost never does.
+  ticket: {
+    label: "Buy the big ticket",
+    stake: 500,
+    odds: 0.2,
+    pays: 480,
+    urge: 4,
+  },
 };
 type Bet = keyof typeof bets;
 const clinicFee = 6000;
@@ -125,9 +133,13 @@ export function gamblingPlan(s: Life): Choice {
   const x = s.habits?.gambling;
   const options: Record<string, string> = {};
   for (const [id, b] of Object.entries(bets))
-    if (s.cash >= b.stake && !s.used.includes("bet:" + id))
+    if (
+      s.cash >= b.stake &&
+      !s.used.includes("bet:" + id) &&
+      (id !== "ticket" || s.living)
+    )
       options["habit:bet:" + id] =
-        `${b.label} · ${money(b.stake)} · ${b.odds}% to win ${money(b.stake * b.pays)}`;
+        `${b.label} · ${money(b.stake)} · ${id === "ticket" ? "1 in 500" : b.odds + "%"} to win ${money(b.stake * b.pays)}`;
   if (s.cash >= 20000 && !s.used.includes("bet:all"))
     options["habit:bet:all"] =
       `Put everything on one colour · ${money(s.cash)} · 47% to double it`;
@@ -344,11 +356,13 @@ export function habitAction(s: Life, id: string): boolean {
       s,
       all
         ? `The ball stopped on your colour. You had ${money(won)}. You threw up in a plant.`
-        : vary(s, [
-            `You won ${money(won)}. A stranger hugged you.`,
-            `You won ${money(won)} and told everyone it was a system.`,
-            `You won ${money(won)}. You remembered it for years and forgot the nights on either side.`,
-          ]),
+        : arg === "ticket"
+          ? `Six numbers came up and they were yours. ${money(won)}. You checked the ticket eleven times and then hid it in the freezer.`
+          : vary(s, [
+              `You won ${money(won)}. A stranger hugged you.`,
+              `You won ${money(won)} and told everyone it was a system.`,
+              `You won ${money(won)}. You remembered it for years and forgot the nights on either side.`,
+            ]),
     );
     feed(s, "gambling", b.urge + 6);
   } else {

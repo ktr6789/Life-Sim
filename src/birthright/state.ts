@@ -1,3 +1,4 @@
+import { validHistory } from "./scenes";
 import type { Life } from "../life";
 import { familyParents, money } from "../relationships/shared";
 import { roll, leftOut } from "../storyMix";
@@ -50,6 +51,7 @@ export type Birthright = {
   teen: boolean;
   decision: "pending" | "yes" | "no";
   settled: boolean;
+  history?: Record<string, [age: number, answer: number]>;
 };
 export const lead = (s: Life) => familyParents(s)[0];
 export const note = (s: Life, text: string) => s.log.push({ age: s.age, text });
@@ -63,18 +65,19 @@ export function validBirthright(s: Life) {
     !!b &&
     typeof b === "object" &&
     !Array.isArray(b) &&
-    Object.keys(b).length === 10 &&
+    Object.keys(b).length === (Object.hasOwn(b, "history") ? 11 : 10) &&
     typeof b.reckoning === "boolean" &&
     (!b.reckoning || (s.age >= 32 && b.decision !== "pending")) &&
     typeof b.kind === "string" &&
     Object.hasOwn(families, b.kind) &&
     typeof b.status === "string" &&
     Object.hasOwn(outcomes[b.kind], b.status) &&
+    validHistory(s, b) &&
     whole(b.standing, 100) &&
     whole(b.visits, s.age) &&
     whole(
       b.balance,
-      b.kind === "old" ? 36000 : b.kind === "hard" ? 18000 : 0,
+      b.kind === "old" ? 18000000 : b.kind === "hard" ? 120000 : 0,
     ) &&
     (["open", "cut"].includes(b.status) || b.balance === 0) &&
     typeof b.child === "boolean" &&
@@ -85,9 +88,7 @@ export function validBirthright(s: Life) {
     (!b.settled ||
       (Array.isArray(s.memories) && s.age >= s.people?.[lead(s)]?.lostAt)) &&
     (!b.settled || !["open", "cut"].includes(b.status)) &&
-    (b.kind !== "hard" ||
-      b.status !== "open" ||
-      b.balance >= (s.age < 18 ? 7800 : 1)) &&
+    (b.kind !== "hard" || b.status !== "open" || b.balance >= 1) &&
     (b.kind !== "old" || b.balance % 3000 === 0) &&
     ["pending", "yes", "no"].includes(b.decision) &&
     (b.decision === "pending" || s.age >= 18) &&
@@ -103,13 +104,14 @@ function initial(kind: Kind): Birthright {
     kind,
     status: "open",
     standing: 50,
-    balance: kind === "old" ? 36000 : kind === "hard" ? 9000 : 0,
+    balance: kind === "old" ? 18000000 : kind === "hard" ? 48000 : 0,
     visits: 0,
     reckoning: false,
     child: false,
     teen: false,
     decision: "pending",
     settled: false,
+    history: {},
   };
 }
 export function born(s: Life, pick = "random") {
@@ -137,7 +139,7 @@ export function born(s: Life, pick = "random") {
         "You were born into the royal house of Orra. The consulate sent a silver spoon and an invoice for postage.",
       hard:
         name +
-        " brought you home to a flat above a tyre shop. The family owed $9,000.",
+        " brought you home to a flat above a tyre shop. The family owed $48,000.",
       famous:
         name +
         " read the evening news. Your first sneeze made the weather bulletin.",
@@ -148,6 +150,19 @@ export function birthStories(s: Life) {
   const b = s.birthright;
   if (!b) return [];
   const line = (outcomes[b.kind] as Record<string, string>)[b.status];
+  const h = b.history;
+  const detail = {
+    old:
+      h?.rent?.[1] === 1
+        ? "Kit paid you for guards the tenants never saw."
+        : "",
+    royal: h?.spare?.[1] === 0 ? "You promised Ivo your place in line." : "",
+    hard: h?.book?.[1] === 1 ? "You took over Len’s loan book." : "",
+    famous:
+      h?.return?.[1] === 0
+        ? "You wrote the comeback under someone else’s name."
+        : "",
+  }[b.kind];
   const choice =
     b.decision === "pending"
       ? ""
@@ -167,6 +182,7 @@ export function birthStories(s: Life) {
   return [
     [
       families[b.kind] + ".",
+      detail,
       choice,
       line,
       b.visits ? "Years working with the family · " + b.visits + "." : "",
