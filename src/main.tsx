@@ -14,6 +14,7 @@ import { away, inside, onRun } from "./crime";
 import { home as homeLabel } from "./dropout/state";
 import { lawIncome, officeTitle, serving } from "./politics";
 import { atHome, homeIncome, homeSummary } from "./homeLife";
+import { pension, serviceSummary } from "./service";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -274,6 +275,13 @@ function WorkOutlook({ life }: { life: Life }) {
         </p>
       </section>
     );
+  const uniform = serviceSummary(life);
+  if (uniform)
+    return (
+      <section className="contact-update">
+        <p>{uniform}</p>
+      </section>
+    );
   const role = nextRole(life);
   if (!role) return <p>You reached the top role in this career.</p>;
   const reviewed = life.used.includes("raise");
@@ -408,6 +416,8 @@ function App() {
             id.startsWith("drift:") ||
             id === "prison" ||
             id.startsWith("crime:") ||
+            id === "service" ||
+            id.startsWith("svc:") ||
             id === "night" ||
             id === "substances" ||
             id === "gamble" ||
@@ -1057,6 +1067,9 @@ function App() {
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
                   <p>Income · {money(monthlyIncome)} per month</p>
+                  {pension(s) > 0 && (
+                    <p>Service pension · {money(pension(s))} per month</p>
+                  )}
                   {lawIncome(s, income(s)) !== 0 && (
                     <p>
                       Laws you passed · {money(lawIncome(s, income(s)))} per
@@ -1212,6 +1225,7 @@ function App() {
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "service",
                   "menu",
                   "festival",
                   "nightShow",

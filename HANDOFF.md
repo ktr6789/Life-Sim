@@ -82,6 +82,7 @@ The first batch under D138 builds a whole path.
 - **Business empire.** **Work → Business empire** starts, buys or spins off a firm, then hires, borrows, takes investors, buys rivals and lists. Most firms fail. About 8% of devoted owners reach $10 million. Tideway is unchanged. [Empire](src/empire/index.ts) · [Tests](tests/empire.test.ts) · [Balance script](scripts/empire-balance.ts)
 - **A life at home.** At 18, or from **Work → Stay at home instead**, players can run a house as a full life, with money terms, skills, neighbours, sidelines, benefits, a later return to work and events that differ between lives. Winning office ends a spell at home. [Home life](src/homeLife/index.ts) · [Tests](tests/homeLife.test.ts)
 - **Dropping out.** From 24, **Activities → Dropping out** offers life without a home, on the road, in a commune or on a bush block. Regular rent and work stop, debts carry on, and each path has its own way back. A firm must be sold or closed first. [Dropping out](src/dropout/index.ts) · [Tests](tests/dropout.test.ts)
+- **Life in uniform.** **Work → Join a uniformed service** covers police, army, fire and ambulance, with training, six ranks, postings with stated risks, special units, corruption, command decisions, injury, death on duty and life afterwards. Dropping out, keeping house, winning office or running ends the service. [Service](src/service/index.ts) · [Tests](tests/service.test.ts)
 - **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
 
@@ -91,7 +92,7 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Whatever is still missing from [the design](docs/design/play.md). Life in uniform is being built now.
+1. Whatever is still missing from [the design](docs/design/play.md). Being born into wealth, royalty, hardship or fame is being built now.
 
 ## Where to look
 

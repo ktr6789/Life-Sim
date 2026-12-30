@@ -244,6 +244,18 @@ import {
   type HomeLife,
 } from "./homeLife";
 import {
+  fallen,
+  isBranch,
+  pension,
+  serviceAction,
+  serviceBirthday,
+  serviceDue,
+  serviceOption,
+  servicePlan,
+  serviceYear,
+  type Service,
+} from "./service";
+import {
   loveAction,
   loveBirthday,
   loveYear,
@@ -502,6 +514,7 @@ export type Life = {
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
+  service?: Service;
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -632,7 +645,12 @@ const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20 - (mentored(s) ? 5 : 0);
 
 export function jobSearch(s: Life) {
-  if (serving(s) || s.job !== "Unemployed" || !careers[s.track]?.[s.rank])
+  if (
+    serving(s) ||
+    s.job !== "Unemployed" ||
+    !careers[s.track]?.[s.rank] ||
+    isBranch(s.track)
+  )
     return null;
   const [title, pay] = careers[s.track][s.rank];
   const referrer = reference(s);
@@ -655,7 +673,7 @@ export function nextRole(s: Life) {
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
   const next = careers[s.track]?.[s.rank + 1];
-  if (!next || s.age >= retirementAge) return null;
+  if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
   const [title, pay] = next;
   const target = reviewTarget(s);
   return {
@@ -695,6 +713,7 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
 export const monthlyBalance = (s: Life, housing?: Housing) =>
   (away(s) ? 0 : income(s) + lawIncome(s, income(s))) +
   homeIncome(s, livingExpenses(s, housing)) +
+  pension(s) +
   rentalIncome(s) -
   livingExpenses(s, housing);
 
@@ -995,7 +1014,9 @@ function advance(s: Life, housingConfirmed = false) {
   healthYear(s);
   wellbeingYear(s);
   dropoutYear(s);
+  serviceYear(s);
   s.used = [];
+  if (fallen(s)) return;
   if (s.age === s.end) {
     settleEstate(s);
     note(
@@ -1168,7 +1189,8 @@ function advance(s: Life, housingConfirmed = false) {
     !s.choice &&
     !jobSearch(s) &&
     !atHome(s) &&
-    !s.dropout
+    !s.dropout &&
+    !isBranch(s.track)
   ) {
     s.choice = {
       title: "The last shift",
@@ -1184,6 +1206,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (!s.choice && !away(s))
     s.choice =
       politicsBirthday(s) ??
+      serviceBirthday(s) ??
       loveBirthday(s) ??
       exBirthday(s) ??
       habitBirthday(s) ??
@@ -1220,6 +1243,7 @@ export function canSkipYears(s: Life) {
     !s.business &&
     !s.empire?.firm &&
     !jobSearch(s) &&
+    !serviceDue(s) &&
     !s.choice &&
     !s.memories.includes("peer:promise") &&
     !duePromises(s).length &&
@@ -1335,6 +1359,7 @@ function applyAction(prev: Life, id: string): Life {
       return homeAction(s, id, { costs: livingExpenses(s), appoint })
         ? s
         : prev;
+    if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
@@ -1748,7 +1773,7 @@ function applyAction(prev: Life, id: string): Life {
       return s;
     }
     if (id === "hours") {
-      s.choice = schedulePlan(s, livingExpenses(s));
+      s.choice = schedulePlan(s, livingExpenses(s) - pension(s));
       return s;
     }
     if (id === "retrain") {
@@ -1802,6 +1827,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "crime" || id === "prison") {
       s.choice = id === "crime" ? streetLife(s) : prisonPlan(s);
+      return s;
+    }
+    if (id === "service") {
+      s.choice = servicePlan(s);
       return s;
     }
     if (id === "incident") {
@@ -2142,6 +2171,8 @@ export function actions(s: Life) {
     options.subjects = "Choose subjects · free";
   const course = studyOption(s);
   if (course) options.retrain = course;
+  const uniform = serviceOption(s);
+  if (uniform) options.service = uniform;
   if (canBrowse(s)) options.jobs = "Local job board";
   const menu = menuOffer(s);
   if (menu) options.menu = menu.title;

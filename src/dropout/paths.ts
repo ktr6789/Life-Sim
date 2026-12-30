@@ -1,5 +1,6 @@
 import type { Life } from "../life";
-import { careers } from "../careers";
+import { careers, changeCareer } from "../careers";
+import { isBranch } from "../service/state";
 import { localPay } from "../relocation";
 import { clamp, city, money, rentIn } from "../relationships/shared";
 import { commitmentOptions } from "../relationships/commitment";
@@ -124,7 +125,9 @@ export function street(
     const odds = (d.bed === "street" ? 25 : 55) + (d.mate === "here" ? 15 : 0);
     const retired = s.age >= retirementAge;
     const rent = rentIn(city(s), "studio");
-    const [job, pay] = careers[s.track][s.rank];
+    // A uniformed service won’t take you back this way, so a café does.
+    const uniform = isBranch(s.track);
+    const [job, pay] = uniform ? careers.food[0] : careers[s.track][s.rank];
     offer(
       "lease",
       "Interview for a studio · " +
@@ -147,7 +150,8 @@ export function street(
         }
         leave(s, "Studio");
         mark(s, "lease");
-        if (!retired) appoint!(s);
+        if (!retired && uniform) changeCareer(s, "food", appoint!);
+        else if (!retired) appoint!(s);
         note(
           s,
           "You signed a lease. You spent the first evening turning the light on and off without asking anyone.",

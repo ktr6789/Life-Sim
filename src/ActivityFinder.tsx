@@ -28,6 +28,7 @@ const groups = {
 const shortcuts = {
   School: ["extras", "schools", "classmates", "subjects", "study"],
   Work: [
+    "service",
     "practice",
     "hours",
     "assignment",
@@ -104,6 +105,8 @@ const keywords: Record<string, string> = {
   empire:
     "business founder restaurant startup building shop franchise investors yacht",
   practice: "training skills",
+  service:
+    "police army military soldier detective fire firefighter ambulance paramedic uniform rescue deployment pension",
   team: "workplace colleagues mentors coworkers supervisor reference",
   jobs: "hiring application employment interviews vacancies bonus",
   retrain: "college career change finance budget analyst",
@@ -124,6 +127,7 @@ const later: Record<string, [string, number]> = {
   crime: ["Street life", 14],
   night: ["A night out", 19],
   substances: ["Drink and drugs", 18],
+  service: ["Join a uniformed service", 18],
   gamble: ["Gambling", 18],
   extras: ["Family extras", 6],
   schools: ["Compare high schools", 10],
