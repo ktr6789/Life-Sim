@@ -9,7 +9,7 @@ import { businessEquity, ownership } from "./business";
 import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
-import { inside } from "./crime";
+import { away, inside, onRun } from "./crime";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -485,7 +485,7 @@ function App() {
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
-  const news = c || ended || inside(s) ? null : familyNotice(s);
+  const news = c || ended || away(s) ? null : familyNotice(s);
   const housing = panel === "Assets" && housingOutlook(s);
   const nextDoor = neighbourSummary(s);
   const review = panel === "Assets" && !s.choice && housingReview(s);
@@ -582,12 +582,18 @@ function App() {
             </strong>
             <small>
               {s.age} · {city(s)} ·{" "}
-              {ended ? "Deceased" : inside(s) ? "In prison" : s.job}
+              {ended
+                ? "Deceased"
+                : inside(s)
+                  ? "In prison"
+                  : onRun(s)
+                    ? "On the run"
+                    : s.job}
             </small>
           </span>
         </button>
         <button className="balance" onClick={() => open("Assets")}>
-          {money(s.cash)}
+          {money(onRun(s) ? s.crime!.stash : s.cash)}
         </button>
       </section>
       {message && !panel && <aside role="alert">{message}</aside>}
@@ -657,6 +663,14 @@ function App() {
             <strong>In prison until {s.crime!.inside!.until}</strong>
             <button ref={nextDecision} onClick={() => play("prison")}>
               Prison life <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
+        {options["crime:run"] && (
+          <section className="decision">
+            <strong>On the run as {s.crime!.run!.name}</strong>
+            <button ref={nextDecision} onClick={() => play("crime:run")}>
+              Life on the run <ArrowRight size={17} />
             </button>
           </section>
         )}

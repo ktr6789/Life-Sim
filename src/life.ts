@@ -186,15 +186,22 @@ import {
   type Incident,
 } from "./justice";
 import {
-  canOffend,
+  away,
   crimeAction,
+  crimeActions,
   crimeBirthday,
+  crimeDeath,
+  crimeMenu,
   crimeYear,
   inside,
+  onRun,
   prisonActions,
   prisonPlan,
+  runActions,
   streetLife,
+  wrongedBirthday,
   type Crime,
+  type Shadow,
 } from "./crime";
 import {
   gamblingPlan,
@@ -445,6 +452,7 @@ export type Life = {
   apprentice?: Apprentice;
   oldProgram?: OldProgram;
   crime?: Crime;
+  shadow?: Shadow;
   lovers?: Lovers;
   habits?: Habits;
   pastJobs?: PastJob[];
@@ -619,7 +627,7 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
     ? 0
     : housing === "owned"
       ? ownershipCost(s.mortgage ?? 0)
-      : inside(s)
+      : away(s)
         ? 0
         : rentIn(city(s), housing);
 
@@ -635,7 +643,7 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
   cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  (inside(s) ? 0 : income(s)) + rentalIncome(s) - livingExpenses(s, housing);
+  (away(s) ? 0 : income(s)) + rentalIncome(s) - livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
   if (
@@ -693,7 +701,7 @@ function shortfall(s: Life, housing?: Housing) {
 }
 
 export function housingReview(s: Life): Choice | null {
-  if (s.age < 18 || s.age >= s.end || inside(s)) return null;
+  if (s.age < 18 || s.age >= s.end || away(s)) return null;
   const gap = shortfall(s);
   const renewing = currentHousing(s) === "temporary";
   if (!gap && !renewing) return null;
@@ -858,7 +866,7 @@ function advance(s: Life, housingConfirmed = false) {
     return;
   }
   // Nobody runs a one-person cleaning round from prison.
-  const trading = !inside(s) || s.business?.staffed || s.business?.managed;
+  const trading = !away(s) || s.business?.staffed || s.business?.managed;
   if (trading && payrollRisk(s)) {
     s.choice = businessPlan(s);
     return;
@@ -922,16 +930,15 @@ function advance(s: Life, housingConfirmed = false) {
   if (s.age === s.end) {
     note(
       s,
-      inside(s)
-        ? "You died in prison at " + s.age + "."
-        : "You died peacefully in " + city(s) + " at " + s.age + ".",
+      crimeDeath(s) ??
+        "You died peacefully in " + city(s) + " at " + s.age + ".",
     );
     return;
   }
   if (
     s.age === qualificationAge(s) &&
     (s.track === "tech" || s.track === "trade") &&
-    !inside(s)
+    !away(s)
   ) {
     note(
       s,
@@ -954,7 +961,7 @@ function advance(s: Life, housingConfirmed = false) {
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
-  } else if (!inside(s)) {
+  } else if (!away(s)) {
     const lines = [
       "You and " +
         s.people.friend.name +
@@ -1091,7 +1098,7 @@ function advance(s: Life, housingConfirmed = false) {
   }
   if (!s.choice && caseDue(s)) s.choice = casePlan(s);
   s.choice = crimeBirthday(s);
-  if (!s.choice && !inside(s))
+  if (!s.choice && !away(s))
     s.choice =
       loveBirthday(s) ??
       habitBirthday(s) ??
@@ -1103,10 +1110,11 @@ function advance(s: Life, housingConfirmed = false) {
       dinnerInvitation(s) ??
       activityInvitation(s) ??
       reviewOffer(s) ??
-      playerFeedback(s);
+      playerFeedback(s) ??
+      wrongedBirthday(s);
 }
 export function canSkipYears(s: Life) {
-  if (inside(s)) return !s.choice && s.age < s.end - 1;
+  if (away(s)) return !s.choice && s.age < s.end - 1;
   return (
     (!s.challenge ||
       s.challenge.won !== undefined ||
@@ -1675,6 +1683,10 @@ function applyAction(prev: Life, id: string): Life {
             : habitPlan(s);
       return s;
     }
+    if (id.startsWith("crime:")) {
+      s.choice = crimeMenu(s, id);
+      return s;
+    }
     if (id === "crime" || id === "prison") {
       s.choice = id === "crime" ? streetLife(s) : prisonPlan(s);
       return s;
@@ -1978,7 +1990,8 @@ export function actions(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
   if (inside(s)) return prisonActions(s);
-  if (canOffend(s)) options.crime = "Street life";
+  if (onRun(s)) return runActions(s);
+  Object.assign(options, crimeActions(s));
   if (s.age >= 19) options.night = "A night out";
   Object.assign(options, habitActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));

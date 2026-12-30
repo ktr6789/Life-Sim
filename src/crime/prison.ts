@@ -3,6 +3,7 @@ import { changeHome } from "../neighbours";
 import { children } from "../relationships/parenting";
 import { endRelationship } from "../relationships/romance";
 import { city, clamp, familyParents, money } from "../relationships/shared";
+import { escapeOptions, wayOut } from "./run";
 import { arises, cast, chance, goStraight, note, shift } from "./state";
 
 const left = (s: Life) => s.crime!.inside!.until - s.age;
@@ -29,6 +30,7 @@ export function prisonPlan(s: Life): Choice | null {
   }
   if (!s.used.includes("in:contact"))
     options["crime:in:home"] = "Write home and book a visit";
+  Object.assign(options, escapeOptions(s));
   const conduct = c.inside.conduct;
   return {
     title: "Prison life",
@@ -269,6 +271,7 @@ export function prisonBirthday(s: Life): Choice | null {
         "crime:in:refuse": "Refuse",
       },
     };
+  if (left(s) >= 3 && once("door", 0.45)) return wayOut(s);
   const quiet = [
     "A bird nested in the exercise yard. Forty men went quiet for it.",
     "You learned to sleep with the light on.",

@@ -6,6 +6,7 @@ import { inOffice } from "../publicLife";
 import { retirementAge } from "../retirementWork";
 import { endRelationship } from "../relationships/romance";
 import { clamp, familyParents, money } from "../relationships/shared";
+import { bailOption, captured } from "./run";
 import {
   cast,
   chance,
@@ -21,6 +22,7 @@ const lawyerFee = 20000;
 const serviceHours = 40;
 
 export function arrest(s: Life, kind: Offence, evidence: number) {
+  if (s.crime!.run) return captured(s, false, kind);
   s.crime!.case = { kind, evidence: Math.min(95, Math.max(15, evidence)) };
   s.choice = chargeSheet(s);
 }
@@ -60,6 +62,7 @@ export function chargeSheet(s: Life): Choice | null {
       s.crime!.rank === 3
         ? `Give up ${crew} and walk free`
         : `Give evidence against ${s.crime!.rank ? boss : mate} and walk free`;
+  Object.assign(options, bailOption(s));
   return {
     title: "Interview room two",
     text:
