@@ -51,7 +51,30 @@ function nationalClub(s: Life) {
 function league(f: Football) {
   return f.national ? "National League" : "Coast League";
 }
+type DerbyRecord = { wins: number; draws: number; losses: number };
+function meetings(r: DerbyRecord) {
+  return r.wins + r.draws + r.losses;
+}
+function validRecord(r: DerbyRecord, limit: number) {
+  return (
+    !!r &&
+    [r.wins, r.draws, r.losses].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    ) &&
+    meetings(r) <= limit
+  );
+}
+function derbyStory(name: string, r: DerbyRecord) {
+  if (!meetings(r)) return "";
+  return (
+    ` ${name} derby · won ${r.wins}, drew ${r.draws}, lost ${r.losses}.` +
+    (meetings(r) >= 3
+      ? " After the third derby you swap shirts with their captain. Both of you sign the sleeves."
+      : "")
+  );
+}
 export type Football = {
+  derbies?: { coast: DerbyRecord; national: DerbyRecord };
   table?: Row[];
   national?: boolean;
   nationalSeasons?: number;
@@ -75,6 +98,10 @@ export function validFootball(s: Life) {
   if (f === undefined) return true;
   return (
     !!f &&
+    (f.derbies === undefined ||
+      (!!f.derbies &&
+        validRecord(f.derbies.coast, f.seasons - (f.nationalSeasons ?? 0)) &&
+        validRecord(f.derbies.national, f.nationalSeasons ?? 0))) &&
     (f.national === undefined || typeof f.national === "boolean") &&
     [f.titles ?? 0, f.nationalSeasons ?? 0].every(
       (n) => Number.isSafeInteger(n) && n >= 0 && n <= f.seasons,
@@ -138,7 +165,11 @@ export function footballStory(s: Life) {
         " earned. Last club · " +
         f.club +
         "." +
-        (f.titles ? " League titles · " + f.titles + "." : "")
+        (f.titles ? " League titles · " + f.titles + "." : "") +
+        (f.derbies
+          ? derbyStory(opponents[2], f.derbies.coast) +
+            derbyStory(nationalOpponents[2], f.derbies.national)
+          : "")
     : null;
 }
 function club(s: Life) {
@@ -221,6 +252,34 @@ export function footballPlan(s: Life): Choice {
       options: { "kick:back": "Back to life" },
     };
   const options: Record<string, string> = {};
+  if (isDerby(f)) {
+    const { selected, us, them, keeperFar, aimFar } = drawFixture(s, f);
+    const rival = clubs(f)[3];
+    if (selected) {
+      options["kick:next"] = "Shoot for the " + post(aimFar);
+      options["kick:switch"] = "Shoot for the " + post(!aimFar);
+    } else
+      options["kick:next"] = f.injured
+        ? "Recover on the sidelines"
+        : "Watch from the bench";
+    options["kick:finish"] = "Finish season · balanced";
+    return {
+      title: f.club + " · Match 6 of 6",
+      text:
+        f.matches[n - 1] +
+        " " +
+        record +
+        rival +
+        " derby · " +
+        (selected
+          ? `89th minute. ${f.club} ${us}–${them} ${rival}. You break clear. The keeper hugs the ${post(keeperFar)}. Aim for the open side for a better chance. A miss leaves the score as it stands.` +
+            (f.contract === "bonus" ? " A goal pays $400." : "")
+          : f.injured
+            ? "Your ankle needs rest. You’ll miss the derby."
+            : "You’re an unused substitute today."),
+      options,
+    };
+  }
   if (!n && !f.trained && s.energy >= 20)
     options["kick:train"] = "Practise finishing · 20 energy";
   if (!f.injured) options["kick:press"] = "Press high · risk a knock";
@@ -249,15 +308,24 @@ export function footballPlan(s: Life): Choice {
   };
 }
 
-// Each fixture has its own draw. Reading a result or skipping cannot reroll it.
-function fixture(s: Life, f: Football, press: boolean) {
-  const n = f.matches.length;
-  let state =
-    (s.seed ^ Math.imul(s.age, 15485863) ^ Math.imul(n + 1, 32452843)) >>> 0;
-  function roll(max: number) {
+function isDerby(f: Football) {
+  return f.derbies !== undefined && f.matches.length === opponents.length - 1;
+}
+function post(far: boolean) {
+  return far ? "far post" : "near post";
+}
+function fixtureRoll(state: number) {
+  return function roll(max: number) {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;
     return Math.floor((state / 4294967296) * max);
-  }
+  };
+}
+// Preview and settlement replay the same draws. Keep the old injury roll in place.
+function drawFixture(s: Life, f: Football) {
+  const n = f.matches.length;
+  const roll = fixtureRoll(
+    s.seed ^ Math.imul(s.age, 15485863) ^ Math.imul(n + 1, 32452843),
+  );
   const fitness =
     s.fitness + trainingYears(s) * 4 - Math.max(0, s.age - 32) * 3;
   const selection = roll(100),
@@ -273,12 +341,34 @@ function fixture(s: Life, f: Football, press: boolean) {
           f.seasonGoals * 3 -
           (f.national ? 15 : 0),
       );
+  const us = roll(3),
+    them = roll(4);
+  const lastPlay = roll(100);
+  const aimFar = roll(2) === 1;
+  return {
+    selected,
+    shot,
+    us,
+    them,
+    knock: lastPlay < 25,
+    aimFar,
+    keeperFar: lastPlay >= 50,
+  };
+}
+function fixture(s: Life, f: Football, id: string) {
+  const n = f.matches.length;
+  const press = id === "kick:press";
+  const draw = drawFixture(s, f);
+  const { selected, shot, them, knock } = draw;
+  const derby = isDerby(f);
+  const far = id === "kick:switch" ? !draw.aimFar : draw.aimFar;
+  const open = far !== draw.keeperFar;
+  const adjustment = derby ? (open ? 15 : -15) : press ? 20 : 0;
   const scored =
     selected &&
-    shot < (f.national ? 15 : 25) + (f.trained ? 15 : 0) + (press ? 20 : 0);
+    shot < (f.national ? 15 : 25) + (f.trained ? 15 : 0) + adjustment;
   const goals = Number(scored);
-  const us = roll(3) + goals;
-  const them = roll(4);
+  const us = draw.us + goals;
   const pay =
     f.contract === "fee"
       ? Number(selected) * (f.national ? nationalFee : fee)
@@ -290,7 +380,13 @@ function fixture(s: Life, f: Football, press: boolean) {
       : scored
         ? "You scored."
         : "You played.";
-  f.injured = selected && press && roll(100) < 25 && n + 1 < opponents.length;
+  f.injured = selected && press && knock && n + 1 < opponents.length;
+  if (derby && f.derbies) {
+    const r = f.national ? f.derbies.national : f.derbies.coast;
+    if (us > them) r.wins++;
+    else if (us === them) r.draws++;
+    else r.losses++;
+  }
   f.matches.push(
     clubs(f)[1 + (n % 3)] +
       " · " +
@@ -298,7 +394,15 @@ function fixture(s: Life, f: Football, press: boolean) {
       "–" +
       them +
       ". " +
-      status +
+      (derby && selected
+        ? "Derby · You aimed for the " +
+          post(far) +
+          (scored
+            ? " and scored."
+            : open
+              ? " but hit the woodwork."
+              : " and the keeper saved it.")
+        : status) +
       (f.injured ? " An ankle knock rules you out next match." : ""),
   );
   f.points += us > them ? 3 : us === them ? 1 : 0;
@@ -307,7 +411,9 @@ function fixture(s: Life, f: Football, press: boolean) {
     const [a, b] = [1, 2, 3].filter((id) => id !== rival);
     recordResult(f.table[0], f.table[rival], us, them);
     // Resolve the other two teams independently of the player's injury roll.
-    state = (s.seed ^ Math.imul(s.age, 95131) ^ Math.imul(n + 1, 73571)) >>> 0;
+    const roll = fixtureRoll(
+      s.seed ^ Math.imul(s.age, 95131) ^ Math.imul(n + 1, 73571),
+    );
     recordResult(f.table[a], f.table[b], roll(4), roll(4));
   }
   f.appearances += Number(selected);
@@ -351,6 +457,10 @@ export function playFootball(s: Life, id: string) {
     if (!canSign(s)) return false;
     s.energy -= 20;
     s.football = {
+      derbies: f?.derbies ?? {
+        coast: { wins: 0, draws: 0, losses: 0 },
+        national: { wins: 0, draws: 0, losses: 0 },
+      },
       age: s.age,
       club: id === "kick:transfer" ? nationalClub(s) : club(s),
       contract: id === "kick:bonus" ? "bonus" : "fee",
@@ -385,7 +495,7 @@ export function playFootball(s: Life, id: string) {
     f.trained = true;
   } else {
     do {
-      fixture(s, f, id === "kick:press");
+      fixture(s, f, id);
     } while (id === "kick:finish" && f.matches.length < opponents.length);
   }
   s.choice = footballPlan(s);
