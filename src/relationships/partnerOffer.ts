@@ -1,3 +1,4 @@
+import { leftOut } from "../storyMix";
 import type { Choice, Life } from "../life";
 import { establishedCouple } from "./commitment";
 import { clamp, money, spendEnergy } from "./shared";
@@ -44,6 +45,7 @@ function record(s: Life) {
 const opens = (s: Life) => 32 + (s.seed % 6);
 
 export function offerMail(s: Life) {
+  if (leftOut(s, "partnerOffer")) return {};
   const options: Record<string, string> = {};
   if (
     establishedCouple(s) &&

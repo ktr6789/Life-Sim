@@ -1,3 +1,4 @@
+import { leftOut } from "../storyMix";
 import type { Life, Choice } from "../life";
 import { establishedCouple, partnerRole } from "./commitment";
 import { clamp, currentHousing, money } from "./shared";
@@ -47,6 +48,7 @@ export function validMoney(s: Life) {
   );
 }
 export function moneyActions(s: Life): Record<string, string> {
+  if (leftOut(s, "coupleMoney")) return {};
   if (!s.dating) return {};
   if (pendingMoney(s)) return { moneyTalk: "Change your money plan" };
   if (

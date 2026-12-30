@@ -55,6 +55,7 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { neighbourSummary } from "./neighbours";
+import { mixStories } from "./storyMix";
 import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
 import { holdings } from "./invest";
@@ -812,23 +813,26 @@ function App() {
                 if (name)
                   play(
                     "new",
-                    start(
-                      crypto.getRandomValues(new Uint32Array(1))[0],
-                      name,
-                      0,
-                      family === "mum" ||
-                        family === "dad" ||
-                        family === "random"
-                        ? family
-                        : "both",
-                      sibling === "older" ||
-                        sibling === "younger" ||
-                        sibling === "twin"
-                        ? sibling
-                        : undefined,
-                      budget === "tight" || budget === "roomy"
-                        ? budget
-                        : "steady",
+                    mixStories(
+                      start(
+                        crypto.getRandomValues(new Uint32Array(1))[0],
+                        name,
+                        0,
+                        family === "mum" ||
+                          family === "dad" ||
+                          family === "random"
+                          ? family
+                          : "both",
+                        sibling === "older" ||
+                          sibling === "younger" ||
+                          sibling === "twin"
+                          ? sibling
+                          : undefined,
+                        budget === "tight" || budget === "roomy"
+                          ? budget
+                          : "steady",
+                      ),
+                      s.missing,
                     ),
                     form.has("keepStory"),
                   );

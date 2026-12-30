@@ -1,0 +1,57 @@
+import type { Life } from "./life";
+
+// The chance that a life includes each optional story. Core systems such as school, promotions
+// and family stay out of this list. So do things the player starts, such as a business.
+export const storyOdds = {
+  wedding: 0.7,
+  siblingPlan: 0.5,
+  partnerOffer: 0.5,
+  coupleMoney: 0.6,
+  teenager: 0.6,
+  neighbour: 0.5,
+  rivalCleaner: 0.6,
+  minaPartner: 0.6,
+  // Career stories depend on taking that job, so they turn up more often.
+  festival: 0.8,
+  classroom: 0.8,
+  patient: 0.8,
+  corner: 0.8,
+  apprentice: 0.8,
+};
+export type Story = keyof typeof storyOdds;
+const stories = Object.keys(storyOdds) as Story[];
+
+// Each story has its own roll, so adding one never changes the others for a seed.
+function roll(seed: number, story: string) {
+  let hash = 2166136261 ^ seed;
+  for (const letter of story)
+    hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619);
+  hash = Math.imul(hash ^ (hash >>> 15), 2246822507);
+  hash = Math.imul(hash ^ (hash >>> 13), 3266489909);
+  return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
+}
+// Halves the gap to certain for a story the last life left out. One it included is a fifth less likely.
+function chance(story: Story, last?: string[]) {
+  const odds = storyOdds[story];
+  if (!last) return odds;
+  return last.includes(story) ? (1 + odds) / 2 : odds * 0.8;
+}
+// Call when a life begins. The list is saved, so reloads and later changes to the odds keep it.
+export function mixStories(s: Life, last?: string[]) {
+  s.missing = stories.filter((id) => roll(s.seed, id) >= chance(id, last));
+  return s;
+}
+// Saves from before the mix have no list and keep every story.
+export function leftOut(s: Life, story: Story) {
+  return !!s.missing?.includes(story);
+}
+export function validMix(s: Life) {
+  const list = s.missing;
+  return (
+    list === undefined ||
+    (Array.isArray(list) &&
+      list.length <= 500 &&
+      list.every((id) => typeof id === "string" && id.length <= 40) &&
+      new Set(list).size === list.length)
+  );
+}

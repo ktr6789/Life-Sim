@@ -1,3 +1,4 @@
+import { leftOut } from "../storyMix";
 import type { Choice, Life } from "../life";
 import { clamp, currentHousing, money } from "./shared";
 
@@ -53,6 +54,7 @@ function wedding(s: Life) {
   return { reply: reply as Reply, age: Number(age) };
 }
 export function weddingMail(s: Life) {
+  if (leftOut(s, "wedding")) return {};
   const options: Record<string, string> = {};
   const friend = s.people.friend;
   if (s.lineage || friend.trust < 35) return options;

@@ -10,7 +10,7 @@ Find an agreement by ID with `node scripts/graph.mjs lookup D46` or by subject w
 - [Jobs and sports](docs/decisions/careers.md) (D47 to D63)
 - [Entertainment, public service and politics](docs/decisions/public-life.md) (D64 to D77)
 - [Finance, housing, investment and business](docs/decisions/economy.md) (D78 to D99)
-- [Health, justice, geography and events](docs/decisions/world.md) (D100 to D116)
+- [Health, justice, geography and events](docs/decisions/world.md) (D100 to D116 and D137)
 - [Replay, interface, saves and modes](docs/decisions/interface.md) (D117 to D127)
 - [Development and release agreements](docs/decisions/development.md) (D128 to D136)
 

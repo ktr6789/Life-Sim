@@ -1,3 +1,4 @@
+import { leftOut } from "./storyMix";
 import type { Choice, Life } from "./life";
 import {
   clamp,
@@ -119,6 +120,7 @@ export function neighbourYear(s: Life) {
 }
 
 export function neighbourOffer(s: Life): Choice | null {
+  if (leftOut(s, "neighbour")) return null;
   if (
     s.neighbour ||
     s.movedIn === undefined ||

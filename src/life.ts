@@ -369,6 +369,8 @@ export type Life = {
   rentals?: Rentals;
   movedIn?: number;
   neighbour?: Neighbour;
+  // Optional stories this life leaves out. See storyMix.ts.
+  missing?: string[];
   portfolio?: Portfolio;
   basketball?: Basketball;
   football?: Football;
@@ -1087,6 +1089,7 @@ function applyAction(prev: Life, id: string): Life {
       fitness: prev.fitness,
       skill: prev.skill,
       ...(prev.sibling ? { sibling: prev.sibling } : {}),
+      ...(prev.missing ? { missing: prev.missing } : {}),
       people: prev.people,
       mood: prev.mood,
       log: [...prev.log, ...next.log.filter((entry) => entry.age > 0)],

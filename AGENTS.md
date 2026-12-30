@@ -17,6 +17,7 @@ Two people work on this game, often with their own agents. Before choosing a tas
 
 - Stay in your person's area, even when the roadmap or handoff suggests work elsewhere. If a task needs the other area, stop and ask your person to agree it with the other one.
 - In shared files, only add the lines that connect your feature. Leave reformatting and restructuring for a separate agreed change.
+- An optional story that turns up on its own needs an entry in `src/storyMix.ts` and a `leftOut` check where it is first offered. Each life then includes some stories and leaves out others (D137).
 - **Contributors:** fetch, then branch from the latest `origin/main` as `contributor/<feature>`. Run `npm run check`, push the branch and open a pull request to `main`. Never push to `main` or merge your own pull request. Merging publishes the game, so the owner merges contributor work.
 - Check open pull requests before starting so nobody builds the same thing twice. Merge the latest `main` into your branch before asking for review.
 - Contributors leave `HANDOFF.md` alone and put their summary in the pull request. The owner's agent updates the handoff after merging.

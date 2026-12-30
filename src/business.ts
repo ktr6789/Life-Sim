@@ -1,5 +1,6 @@
 import type { Life, Choice } from "./life";
 import { money } from "./relationships/shared";
+import { leftOut } from "./storyMix";
 import {
   canPartner,
   changePartner,
@@ -197,7 +198,7 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
     options["firm:product"] = "Make a Tideway product · 20 energy";
   }
   Object.assign(options, partnerOptions(b, canPay(b)));
-  if (canPartner(b)) {
+  if (canPartner(b) && !leftOut(s, "minaPartner")) {
     if (review === "mina") return partnerPlan(b, wages);
     options["firm:mina"] = "Hear Mina’s proposal · free";
   }
@@ -544,6 +545,7 @@ export function tradeYear(s: Life) {
     b.years >= 2 &&
     !shortOfClients(b) &&
     s.age < s.end &&
+    !leftOut(s, "rivalCleaner") &&
     !s.memories.includes("firm:bid")
   ) {
     s.memories.push("firm:bid");
