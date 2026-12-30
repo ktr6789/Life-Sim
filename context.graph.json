@@ -78,6 +78,8 @@
     ["@siblings", "covers", "src/relationships/siblings.ts#siblingPlan"],
     ["@siblings", "covers", "src/relationships/siblings.ts#siblingYear"],
     ["@siblings", "covers", "src/relationships/siblings.ts#closeSibling"],
+    ["@siblings", "covers", "src/relationships/siblingLeap.ts#leapYear"],
+    ["@siblings", "covers", "src/relationships/siblingLeap.ts#leapReply"],
     ["@transport", "covers", "src/vehicle.ts#garage"],
     ["@transport", "covers", "src/vehicle.ts#vehicleYear"],
     ["@transport", "covers", "src/loans.ts#monthlyPayment"],
