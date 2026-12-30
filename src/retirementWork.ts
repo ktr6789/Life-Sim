@@ -93,7 +93,9 @@ export function retirementStory(s: Life) {
 }
 
 export function canReturnToWork(s: Life) {
-  return Object.hasOwn(jobs, s.track) && !retirementStory(s);
+  return (
+    Object.hasOwn(jobs, s.track) && !s.homeLife?.never && !retirementStory(s)
+  );
 }
 
 export function retirementOffer(s: Life, role: string) {

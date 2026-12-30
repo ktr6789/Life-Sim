@@ -23,6 +23,7 @@ import { validMusic } from "./music";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
 import { validHabits } from "./habits";
+import { validHome } from "./homeLife";
 import { validLovers } from "./relationships/affair";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
@@ -146,6 +147,7 @@ function valid(s: Life | null): s is Life {
     validCrime(s) &&
     validLovers(s) &&
     validHabits(s) &&
+    validHome(s) &&
     validWellness(s) &&
     validReport(s) &&
     validLineage(s) &&

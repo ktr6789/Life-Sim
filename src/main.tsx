@@ -10,6 +10,7 @@ import { rentalIncome } from "./rentals";
 import { repayment } from "./university";
 import { campus } from "./secondary";
 import { inside } from "./crime";
+import { atHome, homeIncome, homeSummary } from "./homeLife";
 import { income, workSummary } from "./workload";
 import {
   Settings,
@@ -253,6 +254,7 @@ function WorkOutlook({ life }: { life: Life }) {
       </>
     );
   }
+  if (atHome(life)) return <p>{homeSummary(life)}</p>;
   const search = jobSearch(life);
   if (search)
     return (
@@ -402,6 +404,8 @@ function App() {
             id === "night" ||
             id === "gamble" ||
             id === "habit" ||
+            id === "athome" ||
+            id.startsWith("hearth:") ||
             id.startsWith("love:") ||
             id === "rebuild" ||
             id === "clinic" ||
@@ -481,6 +485,7 @@ function App() {
     id.startsWith("mail:"),
   ).length;
   const careCost = monthlyCareCost(s);
+  const monthlyIncome = income(s) + homeIncome(s, livingExpenses(s));
   const pet = companion(s);
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
@@ -1026,7 +1031,7 @@ function App() {
                   {careCost > 0 && (
                     <p>Child expenses · {money(careCost)} per month</p>
                   )}
-                  <p>Income · {money(income(s))} per month</p>
+                  <p>Income · {money(monthlyIncome)} per month</p>
                   {!!s.rentals?.units.length && (
                     <p>
                       Net rental income · {money(rentalIncome(s))} per month
@@ -1057,7 +1062,7 @@ function App() {
                       {support.energy} energy next birthday
                     </p>
                   )}
-                  {(s.pay > 0 || jobSearch(s)) && (
+                  {(s.pay > 0 || jobSearch(s) || atHome(s)) && (
                     <p className="contact-update">
                       {balanceLabel(monthlyBalance(s))}
                       <br />
@@ -1150,9 +1155,10 @@ function App() {
             <>
               <strong>{s.job}</strong>
               <p>
-                {money(income(s))} per month · Skills {s.skill}/100
+                {money(monthlyIncome)} per month · Skills {s.skill}/100
               </p>
               <WorkOutlook life={s} />
+              {options.athome && buttons(["athome"])}
               {menuStories(s).map((line) => (
                 <p key={line}>{line}</p>
               ))}

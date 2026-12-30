@@ -90,7 +90,11 @@ export function continueChild(parent: Life, create: typeof start): Life {
   s.people.mum.lostAt = s.age;
   if (!child.solo) {
     s.people.dad.name = coParent(parent).name;
-    s.people.dad.lostAt = s.age + 2 + (seed % 7);
+    s.people.dad.lostAt = parent.homeLife?.seen.includes(
+      "widowed:" + coParent(parent).name,
+    )
+      ? s.age
+      : s.age + 2 + (seed % 7);
   }
   const memory =
     child.stories > child.projects

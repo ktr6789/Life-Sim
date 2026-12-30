@@ -19,6 +19,7 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
+  Home: ["athome"],
   "After dark": ["night", "gamble", "habit"],
   Crime: ["crime", "prison"],
 };
@@ -72,6 +73,8 @@ const keywords: Record<string, string> = {
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
   incident: "volunteer justice",
+  athome:
+    "homemaker housewife househusband stay parent quit resign house garden cooking committee sideline allowance benefits",
   rebuild: "court mentor",
   crime:
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",

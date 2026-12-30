@@ -206,6 +206,19 @@ import {
   type Habits,
 } from "./habits";
 import {
+  atHome,
+  homeAction,
+  homeActions,
+  homeBirthday,
+  homeIncome,
+  homePension,
+  homeRetirement,
+  homeYear,
+  leaveHome,
+  openHome,
+  type HomeLife,
+} from "./homeLife";
+import {
   loveAction,
   loveBirthday,
   loveYear,
@@ -447,6 +460,7 @@ export type Life = {
   crime?: Crime;
   lovers?: Lovers;
   habits?: Habits;
+  homeLife?: HomeLife;
   pastJobs?: PastJob[];
   report?: Report;
   sibling?: Sibling;
@@ -492,6 +506,7 @@ export const school: Choice = {
     tech: "Study software engineering",
     trade: "Train as an electrician",
     food: "Work at the café",
+    "hearth:stay": "Stay home and run the house",
   },
 };
 export function start(
@@ -595,7 +610,7 @@ export function jobSearch(s: Life) {
 }
 
 export function nextRole(s: Life) {
-  if (jobSearch(s)) return null;
+  if (jobSearch(s) || atHome(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge) return null;
   const [title, pay] = next;
@@ -635,7 +650,10 @@ export const livingExpenses = (s: Life, housing?: Housing) =>
   cost(s, housing) + otherExpenses(s);
 
 export const monthlyBalance = (s: Life, housing?: Housing) =>
-  (inside(s) ? 0 : income(s)) + rentalIncome(s) - livingExpenses(s, housing);
+  (inside(s) ? 0 : income(s)) +
+  homeIncome(s, livingExpenses(s, housing)) +
+  rentalIncome(s) -
+  livingExpenses(s, housing);
 
 export function housingPreview(s: Life, action: string) {
   if (
@@ -739,6 +757,7 @@ export function netWorth(s: Life) {
     (s.books?.due ?? 0) +
     (s.studio?.due ?? 0) +
     (s.business ? businessEquity(s.business) : 0) +
+    (s.homeLife?.tin ?? 0) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
 }
@@ -834,6 +853,7 @@ function workOnGame(s: Life) {
   s.project = 0;
 }
 function appoint(s: Life) {
+  leaveHome(s);
   const [job, pay] = careers[s.track][s.rank];
   if (s.job === "Unemployed") {
     if (s.incident?.releaseAge && !s.memories.includes("hall:rehired"))
@@ -900,6 +920,7 @@ function advance(s: Life, housingConfirmed = false) {
   crimeYear(s);
   loveYear(s);
   habitYear(s);
+  homeYear(s);
   mediationReply(s);
   vehicleYear(s);
   siblingYear(s);
@@ -931,7 +952,8 @@ function advance(s: Life, housingConfirmed = false) {
   if (
     s.age === qualificationAge(s) &&
     (s.track === "tech" || s.track === "trade") &&
-    !inside(s)
+    !inside(s) &&
+    !atHome(s)
   ) {
     note(
       s,
@@ -946,11 +968,13 @@ function advance(s: Life, housingConfirmed = false) {
       delete s.course;
       note(s, "Your part-time college place ended at retirement.");
     }
+    const settled = homeRetirement(s);
     s.job = "Retired";
-    s.pay = 3100;
+    s.pay = homePension(s);
     note(
       s,
-      "You retired. Your monthly retirement income is " + money(s.pay) + ".",
+      settled ??
+        "You retired. Your monthly retirement income is " + money(s.pay) + ".",
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
@@ -1079,7 +1103,12 @@ function advance(s: Life, housingConfirmed = false) {
     const story = magazineOutcome(s);
     if (story) note(s, story);
   }
-  if (branchClosure(s.seed, s.age) && !s.choice && !jobSearch(s)) {
+  if (
+    branchClosure(s.seed, s.age) &&
+    !s.choice &&
+    !jobSearch(s) &&
+    !atHome(s)
+  ) {
     s.choice = {
       title: "The last shift",
       text: `Your workplace is closing. Another branch can take you on at the same pay. If you take redundancy, your pay stops and you can apply elsewhere through Work. A year of living expenses costs ${money(12 * livingExpenses(s))}.`,
@@ -1095,6 +1124,7 @@ function advance(s: Life, housingConfirmed = false) {
     s.choice =
       loveBirthday(s) ??
       habitBirthday(s) ??
+      homeBirthday(s) ??
       laterBirthday(s) ??
       familyRequest(s) ??
       writingRequest(s) ??
@@ -1228,6 +1258,10 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("crime:")) return crimeAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
+    if (id.startsWith("hearth:"))
+      return homeAction(s, id, { costs: livingExpenses(s), appoint })
+        ? s
+        : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
@@ -1675,6 +1709,10 @@ function applyAction(prev: Life, id: string): Life {
             : habitPlan(s);
       return s;
     }
+    if (id === "athome") {
+      s.choice = openHome(s, livingExpenses(s));
+      return s;
+    }
     if (id === "crime" || id === "prison") {
       s.choice = id === "crime" ? streetLife(s) : prisonPlan(s);
       return s;
@@ -1980,7 +2018,7 @@ export function actions(s: Life) {
   if (inside(s)) return prisonActions(s);
   if (canOffend(s)) options.crime = "Street life";
   if (s.age >= 19) options.night = "A night out";
-  Object.assign(options, habitActions(s));
+  Object.assign(options, habitActions(s), homeActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));
