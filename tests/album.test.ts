@@ -87,7 +87,7 @@ it("pays album sales once and halves the share from duo songs", () => {
 it("the award follows the odds shown", () => {
   let wins = 0,
     chance = 0;
-  for (let seed = 0; seed < 100; seed++) {
+  for (let seed = 0; seed < 500; seed++) {
     const s = artist([...four], { seed });
     for (const r of s.music!.catalogue) r.quality = 60;
     const offer = song(s);
@@ -95,7 +95,7 @@ it("the award follows the odds shown", () => {
     if (act(offer, "song:strings").music!.albums![0].award) wins++;
   }
   expect(chance).toBe(25);
-  expect(wins).toBe(chance);
+  expect(Math.abs(wins / 5 - chance)).toBeLessThan(6);
 });
 
 it("albums survive a backup and appear in the life story", async () => {

@@ -1,3 +1,4 @@
+import { luck } from "./luck";
 import type { Life, Choice } from "./life";
 import { money, city, clamp } from "./relationships/shared";
 type Demo = { title: string; duo: boolean; quality: number };
@@ -200,7 +201,7 @@ function pressAlbum(s: Life, m: Music, strings: boolean) {
   const share =
     album.songs.reduce((sum, r) => sum + (r.duo ? 0.5 : 1), 0) / tracks;
   const due = Math.floor((quality * 40 + m.fans * 2) * share);
-  const award = (s.seed * 31 + s.age * 53) % 100 < awardChance(quality);
+  const award = luck(s, 3) < awardChance(quality);
   s.cash -= cost;
   s.energy -= 40;
   s.mood = clamp(s.mood + (strings ? 4 : 8));
