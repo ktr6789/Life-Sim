@@ -29,6 +29,7 @@ test("raise a child by keyboard, take in another and keep both after a reload", 
     buffer: Buffer.from(await exportBackup(s)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 38 /)).toBeVisible();
 
   await button("Things to do").press("Enter");

@@ -43,6 +43,7 @@ test("a pet, care costs and an afternoon together survive offline backup and res
   await choose("Settings", "Backups");
   await page.getByLabel("Choose backup file").setInputFiles(file);
   await button("Replace and restore").press("Enter");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button("Decide")).toBeVisible();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });

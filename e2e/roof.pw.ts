@@ -32,14 +32,13 @@ test("manage a household by keyboard and compare homes after a reload", async ({
   };
   await button("Settings").click();
   await button("Backups").click();
-  await page
-    .getByLabel("Choose backup file")
-    .setInputFiles({
-      name: "jo.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(await exportBackup(s)),
-    });
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "jo.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(s)),
+  });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 36 /)).toBeVisible();
   await open();
   await button("Who lives here").press("Enter");

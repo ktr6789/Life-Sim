@@ -42,6 +42,7 @@ test("buy a farm by keyboard, build on it and take somebody on", async ({
     buffer: Buffer.from(await exportBackup(s)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 30 /)).toBeVisible();
 
   await button("Things to do").press("Enter");

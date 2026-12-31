@@ -41,6 +41,7 @@ test("become somebody else by keyboard, check the story and tell a friend", asyn
     buffer: Buffer.from(await exportBackup(s)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 30 /)).toBeVisible();
 
   await button("Things to do").press("Enter");

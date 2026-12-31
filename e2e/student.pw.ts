@@ -22,6 +22,7 @@ test("choose what kind of student to be by keyboard, move in and go after a firs
     buffer: Buffer.from(await exportBackup(s)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(main).toContainText("You enrolled in engineering");
 
   await button("Things to do").press("Enter");
