@@ -630,7 +630,7 @@ const entrance: Record<Kind, string> = {
 function quitPage(s: Life): Choice {
   return {
     title: "Drop out?",
-    text: `${fullTime(s) ? "You’d be working at the café by Monday, starting at the bottom." : "You’d lose the years you’ve done. Your job carries on."} ${s.tuitionDebt ? `You’d still owe ${money(s.tuitionDebt)}.` : ""} You can start another degree later, at any age before 62.`,
+    text: `${fullTime(s) ? "You’d be working at the café by Monday, starting at the bottom." : "You’d lose the years you’ve done. Your job carries on."}${s.tuitionDebt ? ` You’d still owe ${money(s.tuitionDebt)}.` : ""} You can start another degree later, at any age before 62.`,
     options: { [act("quit")]: "Walk out", [go("home")]: "Stay" },
   };
 }
