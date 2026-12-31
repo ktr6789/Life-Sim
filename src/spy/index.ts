@@ -5,7 +5,7 @@ import { atSea } from "../sea/state";
 import { clamp, money } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
 import { Desk, hunt, source } from "./desk";
-import { event } from "./events";
+import { event, answer } from "./events";
 import { alive, canSpy, join, names, note, type Spy, type Way } from "./state";
 export { canSpy, type Spy } from "./state";
 export { spyYear, spyBirthday } from "./events";
@@ -333,6 +333,7 @@ export const spyPlan = (s: Life) =>
   menu(s, !s.spy ? "join" : s.spy.end ? "exit" : "home");
 export function spyAction(s: Life, id: string) {
   if (!canSpy(s)) return false;
+  if(id.startsWith("spy:scene:"))return answer(s,id);
   if (id === "spy:close") return true;
   if (id === "spy:home") {
     s.choice = spyPlan(s);

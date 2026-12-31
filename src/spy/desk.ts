@@ -2,7 +2,7 @@ import type { Choice, Life } from "../life";
 import { roll, yearRoll } from "../storyMix";
 import { spendEnergy } from "../relationships/shared";
 import { atSea } from "../sea/state";
-import { alive, mole, names, note, suspects, type Spy } from "./state";
+import { alive, mole, names, note, queue, suspects, type Spy } from "./state";
 
 // Rebuild the same available options when answering, including after a restore.
 export class Desk {
@@ -151,6 +151,7 @@ export function source(d: Desk, p: Spy, i: number) {
             return;
           }
           s.cash -= fee;
+          queue(p,["ledger","fees","press"][i],s.age+1);
           a.state = "working";
           a.trust++;
           note(
