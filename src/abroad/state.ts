@@ -297,7 +297,7 @@ export function history(s: Life, obit = false) {
               : s.age >= s.end
                 ? "never came back"
                 : "still live there";
-    return (
+    const line =
       who +
       " moved to " +
       name +
@@ -351,7 +351,7 @@ export function history(s: Life, obit = false) {
         ? "The landlord never put " +
           (obit ? "their" : "your") +
           " name on the bell."
-        : "")
-    );
+        : "");
+    return line.trimEnd();
   });
 }

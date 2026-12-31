@@ -575,6 +575,10 @@ export function abroadAction(s: Life, id: string) {
   const [key, arg, extra, overflow] = id.slice(prefix.length).split(":");
   if (overflow !== undefined || s.age < 18 || away(s)) return false;
   if (key === "event" && arg) return event(s, arg);
+  if (key === "back" && !current(s)) {
+    s.choice = abroadPlan(s);
+    return true;
+  }
   const route = id.slice(prefix.length);
   const menu = plan(
     s,

@@ -409,7 +409,8 @@ export function startAfresh(s: Life) {
   const w = s.working!;
   for (const p of w.people) if (p.now === "here") p.now = "behind";
   if (w.track !== s.track) w.spark = Math.max(w.spark, 60);
-  w.track = s.track;
+  // A uniform is a life of its own, so the last ordinary trade stays.
+  if (Object.hasOwn(careers, s.track) && !isBranch(s.track)) w.track = s.track;
   w.joined = s.age;
   w.standing = Math.round((w.standing + 50) / 2);
   delete w.aim;

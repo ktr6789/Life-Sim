@@ -11,7 +11,7 @@ import {
 import { exportBackup, readBackup } from "../src/save";
 import { mixStories, yearRoll } from "../src/storyMix";
 import { abroadBirthday, abroadPlan, abroadYear } from "../src/abroad";
-import { current, validAbroad, prefix } from "../src/abroad/state";
+import { current, history, validAbroad, prefix } from "../src/abroad/state";
 import { storySnapshot } from "../src/story";
 import { begin } from "../src/lateLife/state";
 import { obituary } from "../src/lateLife/funeral";
@@ -304,4 +304,29 @@ it("keeps emigrating and belonging to a movement apart", () => {
   expect(Object.keys(plan.options)).toEqual([prefix + "close"]);
   joined.belief = { road: "quiet" } as Life["belief"];
   expect(Object.keys(abroadPlan(joined).options).length).toBeGreaterThan(1);
+});
+it("goes back to the list of places", () => {
+  const plan = go(adult(), "abroad", "port");
+  expect(go(plan, "back").choice?.options).toHaveProperty(prefix + "hill");
+});
+it("lets somebody in uniform emigrate and still save", async () => {
+  const s = adult(7);
+  s.missing = [];
+  const working = act(act(s, "age"), "working");
+  expect(working.working).toBeTruthy();
+  const uniform = {
+    ...working,
+    choice: null,
+    track: "ambulance",
+    job: "Paramedic",
+    cash: 50000,
+    energy: 85,
+    used: [],
+  };
+  const away = go(uniform, "abroad", "port", "port:adventure");
+  expect((await save(away)).working?.track).not.toBe("ambulance");
+});
+it("leaves no loose spaces in the obituary", () => {
+  const s = leave();
+  expect(history(s).every((line) => line === line.trim())).toBe(true);
 });
