@@ -1,20 +1,28 @@
 import { lifestyleStories } from "./lifestyle";
 import { rivalStory } from "./business";
 import { empireStory } from "./empire/state";
+import { terraceStory } from "./terrace";
 import { partnerStories } from "./cofounder";
 import { productStories } from "./product";
 import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
 import { introductionStory, coParent } from "./relationships/connections";
 import { contacts, known, city, parentLabel } from "./relationships/shared";
+import { boxingStory } from "./boxing";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
+import { actingStory } from "./acting";
 import { menuStories } from "./menu";
+import { bandStory } from "./band";
 import { festivalStories } from "./finance";
+import { rescueStory } from "./rescue";
 import { nightShowStories } from "./nightShow";
+import { gossipStory } from "./gossip";
 import { classroomStories } from "./classroom";
+import { trailStory } from "./trail";
 import { patientStories } from "./patient";
+import { loftStory } from "./loft";
 import { cornerStories } from "./planning";
 import { houseboatStories } from "./lawStory";
 import { specialityStories } from "./speciality";
@@ -49,6 +57,7 @@ import { musicStory } from "./music";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
 import { birthStories } from "./birthright/state";
+import { youthStories } from "./youth/state";
 import { dropoutStories, home as homeLabel } from "./dropout/state";
 import { habitStories } from "./habits";
 import { politicsStories } from "./politics";
@@ -72,8 +81,12 @@ export function storyDetails(life: Life) {
         ? money(-life.cash) + " owed"
         : money(life.cash) + " in savings"),
   ];
+  const rescued = rescueStory(life);
+  if (rescued) work.push(rescued);
   const weekend = weekendMemory(life);
   if (life.basketball) work.push(courtRecord(life));
+  const gossiped = gossipStory(life);
+  if (gossiped) work.push(gossiped);
   const sport = footballStory(life);
   if (life.lineage)
     work.push(
@@ -90,6 +103,8 @@ export function storyDetails(life: Life) {
   if (life.memories.includes("school:award"))
     work.push("Your final school results earned a scholarship.");
   const hearing = hearingStory(life);
+  const trailed = trailStory(life);
+  if (trailed) work.push(trailed);
   if (hearing) work.push(hearing);
   if (life.wellness?.stage === "recovered")
     work.push(
@@ -97,8 +112,14 @@ export function storyDetails(life: Life) {
         ? "Someone close helped with errands during your recovery."
         : "You finished a recovery plan for your wrist.",
     );
+  const bandLine = bandStory(life);
+  if (bandLine) work.push(bandLine);
   const record = caseStory(life);
+  const followed = terraceStory(life);
+  if (followed) work.push(followed);
   work.push(...degreeStory(life));
+  const raced = loftStory(life);
+  if (raced) work.push(raced);
   const clinic = clinicStory(life);
   if (clinic) work.push(clinic);
   if (life.rentals)
@@ -123,6 +144,7 @@ export function storyDetails(life: Life) {
   work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
   work.push(...heartStories(life));
   work.push(...dropoutStories(life), ...birthStories(life));
+  work.push(...youthStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
   const films = filmStory(life);
@@ -141,10 +163,14 @@ export function storyDetails(life: Life) {
   work.push(...musicStory(life));
   work.push(...civicStories(life), ...politicsStories(life));
   if (sport) work.push(sport);
+  const boxed = boxingStory(life);
+  if (boxed) work.push(boxed);
   if (city(life) === "Newcastle")
     work.push("You moved from Sydney to Newcastle.");
   else if (life.memories.includes("city:returned"))
     work.push("You came back to Sydney after living in Newcastle.");
+  const acted = actingStory(life);
+  if (acted) work.push(acted);
   if (city(life) === "Wellington") work.push("You made a home in Wellington.");
   else if (life.memories.includes("city:backFromNZ"))
     work.push("You returned to Australia after living in Wellington.");

@@ -398,7 +398,11 @@ function App() {
         open(
           (panel === "People" ||
             id === "move" ||
+            id === "terrace" ||
+            id.startsWith("fan:") ||
             id === "property" ||
+            id === "loft" ||
+            id.startsWith("loft:") ||
             id === "neighbour" ||
             id.startsWith("unit:") ||
             id === "relocate" ||
@@ -441,8 +445,12 @@ function App() {
             id === "athome" ||
             id.startsWith("hearth:") ||
             id.startsWith("love:") ||
+            id === "gossip" ||
+            id.startsWith("anon:") ||
             id === "rebuild" ||
             id === "clinic" ||
+            id === "trail" ||
+            id.startsWith("trek:") ||
             id === "news" ||
             id.startsWith("news:") ||
             id === "mind" ||
@@ -451,13 +459,22 @@ function App() {
             id === "jobs" ||
             id.startsWith("hire:") ||
             id === "retrain" ||
+            id === "boxing" ||
+            id.startsWith("box:") ||
             id === "hours" ||
+            id === "acting" ||
+            id.startsWith("role:") ||
             id === "university" ||
             id === "repayTuition" ||
             id.startsWith("uni:") ||
             id === "subjects" ||
+            id === "band" ||
+            id.startsWith("band:") ||
             id === "schools" ||
+            id === "rescue" ||
+            id.startsWith("den:") ||
             id === "classmates" ||
+            id === "youth:menu" ||
             id.startsWith("case:") ||
             id.startsWith("film:") ||
             id.startsWith("civic:") ||
@@ -1231,6 +1248,7 @@ function App() {
                 {buttons([
                   "schools",
                   "classmates",
+                  "youth:menu",
                   "study",
                   "subjects",
                   "extras",

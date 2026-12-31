@@ -58,13 +58,12 @@ function play(seed: number, style: string) {
 const restore = async (s: ReturnType<typeof play>["s"]) =>
   readBackup(new File([await exportBackup(s)], "life.json"));
 describe("two hundred working lives", () => {
+  const all: ({ style: string } & ReturnType<typeof play>)[] = [];
+  for (const style of styles)
+    it(`plays lives that are ${style}`, () => {
+      for (let i = 0; i < 36; i++) all.push({ style, ...play(100 + i, style) });
+    }, 60_000);
   it("keeps the pace, varies the scenes and lets things go wrong", async () => {
-    const all = styles.flatMap((style) =>
-      Array.from({ length: 36 }, (_, i) => ({
-        style,
-        ...play(100 + i, style),
-      })),
-    );
     expect(all.length).toBeGreaterThanOrEqual(200);
     const deeds = (r: (typeof all)[number]) =>
       r.s.working?.deeds.map((d) => d.key) ?? [];
