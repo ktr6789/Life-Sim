@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { pinSeed } from "./pinSeed";
 test("keep a first achievement when replacing a life offline and separate the sandbox", async ({
   page,
   context,
 }) => {
+  await pinSeed(page);
   await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

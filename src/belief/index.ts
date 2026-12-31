@@ -41,7 +41,7 @@ const jobs =
   );
 // Things you can’t do from a shared house with no money and a locked gate.
 const outside =
-  "move property relocate neighbour business empire rentals athome politics publicLife service drift transport invest adopt introductions night heart life:style".split(
+  "move property relocate neighbour business empire rentals athome politics publicLife service drift transport invest adopt introductions night heart terrace trail boxing acting band gossip rescue loft life:style".split(
     " ",
   );
 export function beliefOptions(s: Life, options: Record<string, string>) {

@@ -1,4 +1,6 @@
 import type { Life } from "../life";
+import { reputation } from "../youth/state";
+import { pastimeFacts } from "./pastimes";
 import { careerPath } from "../careers";
 import { away, cast as crimeCast, offences, onRun } from "../crime/state";
 import { beneficiaryId } from "../laterLife";
@@ -12,6 +14,7 @@ import { raisingFacts, rites } from "../raising/story";
 import { married } from "../relationships/romance";
 import { city } from "../relationships/shared";
 import { asRole, branches, isBranch, rankName } from "../service/state";
+import { workMourners, workNotice } from "../working/story";
 import { wordsFor } from "./ending";
 import {
   cast,
@@ -113,7 +116,8 @@ export function mourners(s: Life) {
     2 * (l.ways.rebel ?? 0) +
     (l.ways.menace ?? 0) +
     (did(s, "saved library") ? 30 : 0) +
-    (did(s, "comic") ? 15 : 0) -
+    (did(s, "comic") ? 15 : 0) +
+    workMourners(s) -
     2 * l.deeds.filter((d) => d.key === "lost").length -
     3 * alone;
   return Math.max(0, Math.round(n * (l.wishes.send === "party" ? 1.4 : 1)));
@@ -259,6 +263,7 @@ export function obituary(s: Life) {
   if (l.wishes.notice === "lies") lines.push(...tallTales(s));
   else {
     const all = facts(s);
+    if (s.youth?.length) all.push("At school they were " + reputation(s) + ".");
     lines.push(...(l.wishes.notice === "short" ? all.slice(0, 1) : all));
   }
   const intro =
@@ -302,6 +307,8 @@ function facts(s: Life) {
           ? `served in ${branches[stint.branch].name} for ${years(stint.to - stint.from)} and left as ${asRole(rankName(stint.branch, stint.rank))}`
           : working(s);
   lines.push(lead + ".");
+  const job = workNotice(s);
+  if (job) lines.push(job);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3
@@ -343,6 +350,7 @@ function facts(s: Life) {
     );
   lines.push(...raisingFacts(s));
   lines.push(...heartFacts(s), ...beliefFacts(s));
+  lines.push(...pastimeFacts(s));
   const l = s.late!;
   const late: [string, string][] = [
     ["job:caught", "Was arrested in old age beside a pork pie."],
