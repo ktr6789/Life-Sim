@@ -57,9 +57,10 @@ export function context(s: Life) {
     // Who’s up there with you.
     with: (who: "tibby" | "baxter") =>
       !!o.aboard && [who, "both"].includes(o.aboard.with),
-    ago: (key: string) => {
+    // How long it’s been. It’s always years, and it’s always the middle of a sentence.
+    span: (key: string) => {
       const n = s.age - (did(o, key)?.age ?? s.age);
-      return n > 12 ? `${n} years ago` : `${count(n)} years ago`;
+      return n === 1 ? "a year" : `${count(n).toLowerCase()} years`;
     },
     last: o.trips.at(-1),
   };

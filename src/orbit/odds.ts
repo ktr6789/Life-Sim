@@ -23,7 +23,8 @@ export function paperOdds(s: Life) {
   const o = s.orbit!;
   const all = studied(s);
   return percent(
-    roots[all[0]][0] +
+    roots[all[0]][0] -
+      8 +
       4 * (all.length - 1) +
       s.skill * 0.12 +
       o.ready * 0.18 +
@@ -36,7 +37,7 @@ export function paperOdds(s: Life) {
 }
 export const weekOdds = (s: Life) =>
   percent(
-    12 +
+    7 +
       s.fitness * 0.22 +
       s.orbit!.ready * 0.3 +
       (wintered(s) ? 6 : 0) -
@@ -51,7 +52,7 @@ export function panelOdds(s: Life, way: Way) {
     crew: o.crew / 12 + (did(o, "honest") ? 3 : 0),
   }[way];
   return percent(
-    19 + lean + o.favour / 14 + o.ready / 14 + (wintered(s) ? 5 : 0),
+    15 + lean + o.favour / 14 + o.ready / 14 + (wintered(s) ? 5 : 0),
   );
 }
 // Somebody else always wants it too.
@@ -64,7 +65,7 @@ export function seatOdds(s: Life) {
       o.crew * 0.07 +
       o.fame * 0.05 +
       Math.min(4, s.age - o.since) * 2.5 -
-      (flown(o) ? 8 + 5 * flights(o, "orbit").length : 0) -
+      (flown(o) ? 16 + 7 * flights(o, "orbit").length : 0) -
       (o.body < 45 ? 14 : 0) -
       (s.age > 50 ? 8 : 0),
   );
@@ -83,10 +84,10 @@ export const iceOdds = (s: Life) => {
 };
 export const hopOdds = (s: Life) =>
   percent(
-    12 +
-      Math.min(6, s.age - s.orbit!.since) * 3 +
-      s.orbit!.favour * 0.12 +
-      s.orbit!.rank * 8,
+    1 +
+      Math.min(5, s.age - s.orbit!.since) +
+      s.orbit!.favour * 0.08 -
+      (s.age > 55 ? 4 : 0),
   );
 export const deskOdds = (s: Life) =>
   percent(

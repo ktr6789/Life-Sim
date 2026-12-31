@@ -32,6 +32,7 @@ import {
   has,
   intake,
   kids,
+  lastFlight,
   littleOnes,
   nextIntake,
   note,
@@ -178,7 +179,8 @@ export function orbitPlan(s: Life): Choice {
     else if (o.seat !== undefined && s.age >= o.seat && !stuck)
       lines.push("You need 30 energy to go.");
     if (o.rank && o.seat === undefined && !stuck) {
-      if (s.age > 61) lines.push("They won’t send anybody over 61.");
+      if (s.age >= lastFlight - 1)
+        lines.push(`They won’t send anybody over ${lastFlight - 1}.`);
       else if (o.asked === s.age)
         lines.push("The list’s been up this year. You weren’t on it.");
       else
@@ -213,7 +215,7 @@ export function orbitPlan(s: Life): Choice {
     if (o.rank && !flights(o, "hop").length && !stuck && o.asked !== s.age)
       act(
         "hop",
-        `Ask Rex Halcyon for the spare seat, for eleven minutes · ${hopOdds(s)}% chance`,
+        `Ask Rex Halcyon for the spare seat, for eleven minutes · ${hopOdds(s)}% chance · standing −10`,
         10,
       );
   }
@@ -237,7 +239,7 @@ export function orbitPlan(s: Life): Choice {
     if (fresh)
       act(
         "ready",
-        "Swim, study and practise being cold · training +13",
+        "Swim, study and practise being cold · training +13, health +3",
         effort,
         400,
       );
@@ -273,13 +275,13 @@ export function orbitPlan(s: Life): Choice {
       staff &&
       o.post === "corps" &&
       flown(o) &&
-      s.age >= 47 &&
-      s.age < 62 &&
+      s.age >= 45 &&
       o.seat === undefined &&
       fresh
     )
       act("chair", `Ask for Bridie Strood’s chair · ${chairOdds(s)}% chance`);
-    if (staff) options["orbit:do:leave"] = "Hand in your pass";
+    if (staff)
+      options["orbit:do:leave"] = "Hand in your pass · you’d leave your job";
     options["orbit:open:ends"] = "Stopping for good";
   }
   options["orbit:close"] = "Close";
@@ -345,8 +347,9 @@ function stop(s: Life, how: End) {
       "You took off the headset, and there was still a voice, for a second, very small, on the desk. Somebody else picked it up. “We’re here,” they said.",
     shares: `You sold your share of Upward for ${money(value)}. ${value > 50000 ? "The man at the bank asked to see the napkin." : "Rex Halcyon says you’ve got out at exactly the wrong time. He’s said that every year since he started."}`,
     ice: "You’ve stopped asking about the sky. You’ve been to a place that’s as far away as that, and it had soup. You’ve written to Gudrun Thule. “Good,” she wrote back. It’s the longest letter she’s ever sent.",
-    nearly:
-      "You came down to the last few, and then you didn’t go. It’s a good story, and it’s true, and you’ve decided to stop adding to it.",
+    nearly: did(o, "met")
+      ? "You got as far as the pool, and then you didn’t go. It’s a good story, and it’s true, and you’ve decided to stop adding to it."
+      : "You filled in the form. It’s a short story, and it’s true, and you’ve decided to stop adding to it.",
     quit: "You put the rope in a box, and the box in a cupboard. That night there was something bright, going over, left to right. You drew the curtains, quite gently.",
   };
   note(s, lines[how]!, how === "quit" ? -4 : 6);
@@ -459,6 +462,7 @@ function daily(s: Life, id: string) {
   }
   if (id === "ready") {
     add(o, "ready", 13);
+    add(o, "body", 3);
     s.fitness = clamp(s.fitness + 4);
   }
   note(s, vary(s, did12[id]));
@@ -476,8 +480,15 @@ function pastime(s: Life, id: string) {
       note(
         s,
         ice
-          ? "You mended a door, a heater and somebody’s boots. You’ve got a queue."
-          : "You mended a pump with a bit of another pump. That’s how you’ve ended up with one pump.",
+          ? vary(s, [
+              "You mended a door, a heater and somebody’s boots. You’ve got a queue.",
+              "You got the drain going with a kettle and some language. It’s the warmest you’ve been since April.",
+            ])
+          : vary(s, [
+              "You mended a pump with a bit of another pump. That’s how you’ve ended up with one pump.",
+              "You fixed the fan that dries the towel. There’s one towel. You’re very popular.",
+              "You took the panel off, and there was a note behind it, from whoever had mended it last. It said “Sorry.”",
+            ]),
       );
       break;
     case "study":
@@ -486,8 +497,15 @@ function pastime(s: Life, id: string) {
       note(
         s,
         ice
-          ? "You sat up with the ice. It cracks, very quietly, when it thinks that you’ve gone."
-          : "You worked through three sunsets in the lab. That’s four and a half hours.",
+          ? vary(s, [
+              "You sat up with the ice. It cracks, very quietly, when it thinks that you’ve gone.",
+              "You counted bubbles until you couldn’t. There are eleven thousand and four. You’d like somebody else to check.",
+            ])
+          : vary(s, [
+              "You worked through three sunsets in the lab. That’s four and a half hours.",
+              "You grew a lettuce. It didn’t know which way was up either. You’ve got quite close.",
+              "You weighed some things that don’t weigh anything. It’s fiddlier than it sounds.",
+            ]),
       );
       break;
     case "ring":
@@ -503,7 +521,11 @@ function pastime(s: Life, id: string) {
           ? `You rang ${c.peer} for no reason. You could hear the radio on in the kitchen. You asked them to leave it on.`
           : c.kids
             ? `You rang home. ${c.kids} told you about a tooth, a fight and a sandwich, in that order, with no gaps.`
-            : `You rang ${c.friend}, who was on the bus, and described the bus to you.`,
+            : vary(s, [
+                `You rang ${c.friend}, who was on the bus, and described the bus to you.`,
+                `You rang ${c.friend}, who put you on speaker at a barbecue. Everybody said hello, and then somebody burned something.`,
+                `You rang ${c.friend}, and you both watched the same quiz, with a delay. You knew all the answers late.`,
+              ]),
         4,
       );
       break;
@@ -511,8 +533,15 @@ function pastime(s: Life, id: string) {
       note(
         s,
         ice
-          ? "You lay down on the snow in every coat you had. There were so many stars that you couldn’t find the ones you knew."
-          : "You found your own street, or where it would be. You had it under your thumb for a second and a half.",
+          ? vary(s, [
+              "You lay down on the snow in every coat you had. There were so many stars that you couldn’t find the ones you knew.",
+              "The sky went green, and then it moved. You went in to tell people, and they’d all come out by the other door.",
+            ])
+          : vary(s, [
+              "You found your own street, or where it would be. You had it under your thumb for a second and a half.",
+              "You watched a storm for a whole turn of the world. It never made a sound. You kept waiting for the sound.",
+              "You saw a thin green line along the edge of everything. That’s all the air there is. You breathed in.",
+            ]),
         6,
       );
   }
@@ -560,7 +589,11 @@ export function run(s: Life, id: string): boolean {
         else
           note(
             s,
-            "You’re on the list again. Somebody had already drawn a small moustache on your name, and it was Rask.",
+            vary(s, [
+              "You’re on the list again. Somebody had already drawn a small moustache on your name, and it was Rask.",
+              "It’s your name, and it’s not under the line. You went and stood in the good toilet until your face had settled down.",
+              "You’re going. Bridie Strood told you in the car park, through the window, without quite stopping.",
+            ]),
             10,
           );
       } else if (ready(s, "bumped")) s.choice = present(s, "bumped");
@@ -574,6 +607,10 @@ export function run(s: Life, id: string): boolean {
             "You weren’t on it. You held the door for the ones who were.",
             "Your name was on the list, and then there’d been a phone call, and then there was a rectangle where it had been.",
             "It’s somebody else’s turn. You’ve ironed the shirt anyway.",
+            "There were two names on the list, and one was a dog’s. It’s a very well qualified dog.",
+            "The list was late. Then it was short.",
+            "You weren’t on it. The cleaner had read it first, and she’d left you a biscuit on your keyboard.",
+            "They’ve picked somebody who speaks Portuguese. You’ve bought a book.",
           ]),
           -5,
         );
@@ -624,7 +661,7 @@ export function run(s: Life, id: string): boolean {
       if (!onStaff(s)) giveUpWork(s);
       note(
         s,
-        `You got it. ${onStaff(s) ? "They’ll hold your desk." : "You’ve packed for a year, and there’s a weight limit, and you’ve had to choose between a book and a second pair of trousers."}`,
+        `Halfway Station said yes. ${onStaff(s) ? "They’ll hold your desk." : "You’ve packed for a year, and there’s a weight limit, and you’ve had to choose between a book and a second pair of trousers."}`,
       );
       o.aboard = {
         kind: "ice",
@@ -681,6 +718,8 @@ export function run(s: Life, id: string): boolean {
           ]),
           -3,
         );
+      // Asking costs you something, whatever he says.
+      add(o, "favour", -10);
       break;
     case "chair":
       spendEnergy(s, effort);

@@ -204,7 +204,7 @@ export const home: Record<string, Scene> = {
   ged2: {
     title: "Ged Vell, in the car park",
     text: (c) =>
-      `He was waiting by your car. It’s ${c.ago("ged")} now. He’s got older, and he’s got a lunch box. “I read it again,” he says. “It’s well written.” He isn’t angry. You’d been ready for angry.`,
+      `He was waiting by your car. It’s been ${c.span("ged")}. He’s got older, and he’s got a lunch box. “I read it again,” he says. “It’s well written.” He isn’t angry. You’d been ready for angry.`,
     answers: [
       [
         "Say sorry, and put it in writing to Bridie Strood",

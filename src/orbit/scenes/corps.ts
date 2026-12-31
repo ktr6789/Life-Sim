@@ -1,5 +1,5 @@
 import type { Scene } from "../context";
-import { flown } from "../state";
+import { flown, lastFlight } from "../state";
 
 // Years of training, waiting and arguing about chairs.
 export const corps: Record<string, Scene> = {
@@ -140,7 +140,7 @@ export const corps: Record<string, Scene> = {
         { tibby: -12, crew: -6, favour: 3 },
         "It’s in her file now. She’s stopped sitting with her back to you.",
         null,
-        (c) => c.tibby,
+        (c) => c.tibby && !flown(c.o),
       ],
       [
         "“The panel’s.” And show them why",
@@ -301,7 +301,7 @@ export const corps: Record<string, Scene> = {
         },
         "“SPACE GIRL CAN’T SWIM.” Yolande kept your name out of it. Tibby asked everybody in turn whether it was them. When it was your turn, she’d already stopped asking as if she wanted to know.",
         null,
-        (c) => c.tibby,
+        (c) => c.tibby && !flown(c.o),
       ],
       [
         "Talk about the worms for two hours",
@@ -540,6 +540,34 @@ export const corps: Record<string, Scene> = {
           { end: "grounded", mood: -18 },
           "You did it all, and it was the same chart. “You gave it a proper go,” said Dr Arai. She’d signed the other form already. She’d done it in the car.",
         ],
+      ],
+    ],
+  },
+  lastlist: {
+    title: "A list with an age on it",
+    when: (c) => c.o.post === "corps",
+    text: (c) =>
+      `They don’t send anybody over ${lastFlight - 1}. It’s always been on the wall, by the good toilet, and you’ve always stood slightly in front of it. Bridie Strood’s asked you to come in, and she’s put out the chair with arms. ${flown(c.o) ? "“You went,” she says. “I’d like you to remember that most of them don’t.”" : "“I couldn’t tell you which of you wouldn’t go,” she says. “I did say. I’m sorry that it’s you.”"}`,
+    answers: [
+      [
+        "Hang up the suit",
+        { end: "hung", mood: 4 },
+        "It’s on the hook, with your name. You did up the zip, so it wouldn’t look empty. It looks as if somebody’s in there, thinking.",
+        null,
+        (c) => flown(c.o),
+      ],
+      [
+        "Take the clock, and go",
+        { end: "nearly", mood: -8 },
+        "They gave you a clock. You’re told that it’s been up. You’ve put it in the hall, and it loses a minute a week, and you like it for that.",
+        null,
+        (c) => !flown(c.o),
+      ],
+      [
+        "Ask for a headset. You’ll talk to whoever goes",
+        { post: "control", crew: 8, mood: 2 },
+        (c) =>
+          `The fourth row, on the left. It squeaks. ${flown(c.o) ? "“Is it how you remember it?” they ask you, from the window. You tell them that it’s bluer." : "You know every switch they’re reaching for. You say it a second before they do, very quietly, with your hand over the microphone."}`,
       ],
     ],
   },

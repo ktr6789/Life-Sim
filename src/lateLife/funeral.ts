@@ -19,7 +19,7 @@ import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { richNotice } from "../rich/story";
 import { nightNotice } from "../nights/story";
-import { orbitNotice } from "../orbit/story";
+import { orbitNotice, orbitTrade } from "../orbit/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
@@ -325,7 +325,7 @@ function facts(s: Life) {
         ? `ran ${crimeCast(s).crew} and went to prison for it`
         : stint && stint.to - stint.from >= 5
           ? `served in ${branches[stint.branch].name} for ${years(stint.to - stint.from)} and left as ${asRole(rankName(stint.branch, stint.rank))}`
-          : working(s);
+          : (orbitTrade(s) ?? working(s));
   lines.push(lead + ".");
   const job = workNotice(s);
   if (job) lines.push(job);

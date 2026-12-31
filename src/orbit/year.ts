@@ -8,6 +8,7 @@ import {
   did,
   finish,
   flights,
+  lastFlight,
   flown,
   later,
   mixed,
@@ -24,6 +25,9 @@ const years = {
     "There was a new carpet. In a carpet warehouse. They had to order it in.",
     "You’ve had your blood taken nineteen times this year. You’ve started to wonder what they’re making.",
     "The canteen named a sandwich after the programme. It’s been delayed.",
+    "You’ve been measured for a chair that goes in a capsule that hasn’t been built. You’ve been told not to put on weight, or lose any.",
+    "Somebody asked what you do, at a wedding, and you said “carpets”. It was a lovely evening.",
+    "There’s been a memo about the memos.",
   ],
   chair: [
     "You signed your name four thousand times. It’s stopped looking like a name.",
@@ -71,6 +75,11 @@ export function orbitYear(s: Life) {
         "The pin’s gold now. It’s the same size. You’re a senior astronaut, and new people go quiet when you sit down.",
         5,
       );
+    }
+    if (s.age >= lastFlight) {
+      delete o.seat;
+      if (!mixed(s)) return old(s);
+      return later(s, "lastlist", 0);
     }
     if (o.body < 32) later(s, "ground", 0);
     if (o.body < 32 && !mixed(s)) delete o.seat;

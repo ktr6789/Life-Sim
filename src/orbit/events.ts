@@ -155,7 +155,7 @@ function home(s: Life) {
     );
     later(s, "legs", 1);
     if (first) later(s, "parade", how === "bad" ? 3 : 1);
-    if (around(o, "baxter")) later(s, "claims", 5);
+    if (["baxter", "both"].includes(a.with)) later(s, "claims", 5);
     if (how !== "well") later(s, "inquiry", 1);
   } else {
     // Whoever’s on the staff was paid all winter anyway.

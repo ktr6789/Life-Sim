@@ -1,9 +1,5 @@
-import { communal } from "../belief/state";
-import { away as jailed } from "../crime/state";
-import { atHome } from "../homeLife/state";
 import type { Life } from "../life";
 import { elsewhere } from "../land/state";
-import { serving } from "../politics/state";
 import { brood, present, shift as shiftKid } from "../raising/state";
 import { children } from "../relationships/parenting";
 import { clamp, familyParents, parentLabel } from "../relationships/shared";
@@ -131,6 +127,8 @@ export type Orbit = {
 };
 export const youngest = 18;
 export const oldest = 45;
+// The year they stop letting you near a rocket.
+export const lastFlight = 56;
 
 export const begin = (s: Life): Orbit =>
   (s.orbit ??= {
@@ -168,10 +166,10 @@ export function deed(s: Life, key: string) {
 }
 export const did = (o: Orbit | undefined, key: string) =>
   o?.deeds.find((d) => d.key === key);
-// A promise. The same one can only be waiting once.
+// A promise. It’s only ever made, and only ever kept, once.
 export function later(s: Life, key: string, years: number) {
   const o = s.orbit!;
-  if (!o.due.some((d) => d.key === key) && o.due.length < 60)
+  if (![...o.due, ...o.seen].some((d) => d.key === key) && o.due.length < 60)
     o.due.push({ key, age: s.age + years });
 }
 export const flights = (o: Orbit, kind?: Kind) =>
@@ -214,9 +212,6 @@ export const canOrbit = (s: Life) =>
   !!s.track &&
   !elsewhere(s) &&
   !s.orbit?.end;
-// Prison, the road, a commune and a care home are no place for a letter from the Office.
-export const reachable = (s: Life) =>
-  s.age < s.end && !jailed(s) && !communal(s) && !s.dropout && !s.late?.place;
 
 // The Office opens its doors once every four years.
 export const intake = (s: Life) => (s.age + (s.seed % 4)) % 4 === 0;
@@ -226,7 +221,6 @@ export const nextIntake = (s: Life) => {
   return age;
 };
 export const expecting = (s: Life) => children(s).some((c) => c.age < 0);
-export const housed = (s: Life) => !atHome(s) && !serving(s);
 
 export const livingParent = (s: Life) =>
   s.lineage
@@ -255,5 +249,6 @@ export function finish(s: Life, how: End) {
   o.rank = 0;
   // What you were promised as part of the job goes with it. Secrets don’t.
   o.due = o.due.filter((d) => /^(out|after|letter):/.test(d.key));
-  if (how !== "lost") later(s, "after:" + how, 20);
+  if (how !== "lost")
+    later(s, "after:" + how, Math.min(20, Math.max(8, 76 - s.age)));
 }

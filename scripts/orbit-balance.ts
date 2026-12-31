@@ -1,6 +1,7 @@
 // How often somebody who wants it gets picked, and gets to go. Plays seeded lives from 18 to 90.
 // npx esbuild scripts/orbit-balance.ts --bundle --platform=node --outfile=.orbit.cjs
 // node .orbit.cjs 60            lives of each kind
+// node .orbit.cjs 60 try,desk   only some kinds
 // node .orbit.cjs read 7 try    one life’s journal, with every question from this path
 // Delete .orbit.cjs afterwards.
 import { act, actions, netWorth, start, type Life } from "../src/life";
@@ -10,7 +11,8 @@ import { mixStories, roll } from "../src/storyMix";
 
 const calm =
   /(:back|:later|:keep|:no|:leave|:refuse|:pass|:decline|:wait|:quiet|:drop|:close)$/;
-const never = /^(drift|corp|svc:|hearth:begin|abroad|city|faith|crime|mask|land)/;
+const never =
+  /^(drift|corp|svc:|hearth:begin|abroad|city|faith|crime|mask|land)/;
 export const plans = {
   // Gets ready, applies every time, winters while waiting, and plays the Office well.
   try: ["apply", "seat", "go", "ready", "ice", "court", "train", "rest"],
@@ -59,7 +61,9 @@ export function live(plan: Plan, seed: number, read = false) {
       // Nobody who’s spent years on it says no at the door.
       if (["eve", "launch", "pick:yes"].includes(key))
         return void press(ids[0]);
-      return void press(from[Math.floor(roll(seed, key + s.age) * from.length)]);
+      return void press(
+        from[Math.floor(roll(seed, key + s.age) * from.length)],
+      );
     }
     const id =
       ids.find((k) => /^(studio|together|life:trim|transfer)$/.test(k)) ??
@@ -116,7 +120,7 @@ if (mode === "read") {
   console.log(JSON.stringify(s.orbit, null, 0));
 } else if (/^\d+$/.test(mode)) {
   const n = Number(mode);
-  for (const plan of Object.keys(plans) as Plan[]) {
+  for (const plan of (at ? at.split(",") : Object.keys(plans)) as Plan[]) {
     const lives = Array.from({ length: n }, (_, i) => live(plan, i + 1));
     const share = (f: (s: Life) => unknown) =>
       Math.round((100 * lives.filter((l) => f(l.s)).length) / n) + "%";

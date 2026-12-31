@@ -13,7 +13,7 @@ export const up: Record<string, Scene> = {
     again: true,
     title: "The night before",
     text: (c) =>
-      `You’ve been behind glass for two weeks, so as not to catch anything. ${c.near ? `${c.near} is on the other side of it${c.kids ? `, with ${c.kids}` : ""}. You both put a hand up, and it’s like prison, but with better food.` : c.kids ? `${c.kids} ${c.many ? "are" : "is"} on the other side of it, with ${c.friend}. You put a hand up, and it’s like prison, but with better food.` : `${c.friend} has come to stand on the other side of it, and has brought crisps, and eats them at you.`} There’s an envelope on the desk. Everybody writes one. It’s for if you don’t come back. Nobody says so. It’s called “the other form”.`,
+      `${flown(c.o) ? "It’s the same room. It’s the same glass, and somebody’s cleaned it. They’ve left you the same jigsaw, with the same piece gone." : "You’ve been behind glass for two weeks, so as not to catch anything."} ${c.near ? `${c.near} is on the other side of it${c.kids ? `, with ${c.kids}` : ""}. You both put a hand up, and it’s like prison, but with better food.` : c.kids ? `${c.kids} ${c.many ? "are" : "is"} on the other side of it, with ${c.friend}. You put a hand up, and it’s like prison, but with better food.` : `${c.friend} has come to stand on the other side of it, and has brought crisps, and eats them at you.`} ${flown(c.o) ? "The envelope’s on the desk already. You both know what it’s for." : "There’s an envelope on the desk. Everybody writes one. It’s for if you don’t come back. Nobody says so. It’s called “the other form”."}`,
     answers: [
       [
         "Write it, and mean it",
@@ -45,7 +45,7 @@ export const up: Record<string, Scene> = {
     again: true,
     title: "Four hundred tonnes of argument",
     text: (c) =>
-      `You’re on your back, on top of it, with your knees up. Rask’s doing a crossword. Ged Vell’s humming, and he’ll hum for six months. ${c.with("tibby") ? "Tibby’s got hold of your sleeve and thinks you haven’t noticed. " : ""}${c.with("baxter") ? "Baxter’s practising the face. " : ""}Somebody on the radio starts counting, and it’s the wrong way round, and it’s for you.${flown(c.o) ? " It doesn’t get any more normal." : ""}`,
+      `${flown(c.o) ? "You’re on your back again, with your knees up, on top of another one. Rask’s got a new crossword. Ged Vell’s got a new tune, and it’s worse." : "You’re on your back, on top of it, with your knees up. Rask’s doing a crossword. Ged Vell’s humming, and he’ll hum for six months."} ${c.with("tibby") ? "Tibby’s got hold of your sleeve and thinks you haven’t noticed. " : ""}${c.with("baxter") ? "Baxter’s practising the face. " : ""}Somebody on the radio starts counting, and it’s the wrong way round, and it’s for you.${flown(c.o) ? " It doesn’t get any more normal." : ""}`,
     answers: [
       [
         "Go",
@@ -608,7 +608,11 @@ export const up: Record<string, Scene> = {
       [
         "Fly it yourself",
         { mood: 12, fame: 8, ready: 5, way: "glory" },
-        "You put it down on the cross. You put it down on the middle of the cross. Rask said, “Show-off,” and closed her crossword.",
+        [
+          "You put it down on the cross. You put it down on the middle of the cross. Rask said, “Show-off,” and closed her crossword.",
+          "You put it down so gently that Ged asked when you were going to land. There was a man with a flag, and he had to move.",
+          "It was windy, and you’d got one eye on the cross and one on a barn. It was the cross. The barn’s been told how close it was.",
+        ],
         [
           (c) => 2 + Math.round(landingRisk(c.o.aboard!) / 6),
           { fatal: true },

@@ -1,8 +1,9 @@
 import type { Life } from "../life";
+import { count } from "./context";
 import { did, ends, flights, flown, onStaff, title, type Orbit } from "./state";
 
 const times = (n: number) =>
-  n === 1 ? "once" : n === 2 ? "twice" : `${n} times`;
+  n === 1 ? "once" : n === 2 ? "twice" : `${count(n).toLowerCase()} times`;
 // For the finder.
 export function orbitNote(s: Life) {
   const o = s.orbit;
@@ -33,7 +34,7 @@ export function orbitStories(s: Life): string[] {
   if (got && !flown(o)) lines.push("You trained for years, and never went up.");
   if (up.length)
     lines.push(
-      `You lived aboard Perch ${times(up.length)}, first at ${up[0].age}.${up.some((t) => t.how === "bad") ? " Not everybody came home." : ""}`,
+      `You lived aboard Perch ${times(up.length)}, first at ${up[0].age}.${did(o, "lost:tibby") ? " Not everybody came home." : ""}`,
     );
   if (flights(o, "hop").length)
     lines.push("You went up for eleven minutes with Upward.");
@@ -61,6 +62,16 @@ export function orbitStories(s: Life): string[] {
         : `At ${o.end.age} you ${ends[o.end.how]}.`,
     );
   return lines;
+}
+// What they’d put you down as. Only a post you’d kept for a good while counts.
+export function orbitTrade(s: Life) {
+  const o = s.orbit;
+  if (!o) return null;
+  if (flown(o)) return "was an astronaut";
+  const got = did(o, "in");
+  if (got && (o.end?.age ?? s.age) - got.age >= 8)
+    return "trained as an astronaut";
+  return null;
 }
 // What the paper would know.
 export function orbitNotice(s: Life) {

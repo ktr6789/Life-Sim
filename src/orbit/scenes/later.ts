@@ -7,12 +7,12 @@ export const later: Record<string, Scene> = {
   "out:hid": {
     title: "The second time she listened",
     text: (c) =>
-      `Dr Arai’s retired, and she’s been tidying. She’s sent you a page. It’s your chart, from ${c.ago("hid")}. Next to “any history?” there’s your “no”. Under it, in pencil, very small, she’s written “Yes there is.” She’d known. She’d stamped it anyway. ${flown(c.o) ? "You’d gone up on it." : ""} There’s a cracker crumb stuck in the fold.`,
+      `Dr Arai’s been tidying. She’s sent you a page. It’s your chart, from ${c.span("hid")} ago. Next to “any history?” there’s your “no”. Under it, in pencil, very small, she’s written “Yes there is.” She’d known. She’d stamped it anyway.${flown(c.o) ? " You’d gone up on it." : ""} There’s a cracker crumb stuck in the fold.`,
     answers: [
       [
         "Go and see her",
         { mood: 10, body: 3 },
-        "She’s got a stick and a very loud television. “You wanted it so much,” she said. “I thought, if it stops, it’ll stop up there, and there are worse places.” Then she listened to your chest. She moved it, and listened again.",
+        "She’s got a stick now, and the same crackers. “You wanted it so much,” she said. “I thought, if it stops, it’ll stop up there, and there are worse places.” Then she listened to your chest. She moved it, and listened again.",
       ],
       [
         "Send her a box of crackers",
@@ -24,7 +24,7 @@ export const later: Record<string, Scene> = {
   "out:valve": {
     title: "Somebody has read the log",
     text: (c) =>
-      `${c.ago(c.has("blamed") ? "blamed" : "valve")}, you closed a valve and went back to bed. Now there’s a student. She’s doing a thesis on air. She’s read every line of every log, because nobody had, and she’s got a graph. For nine hours it goes down, and at four in the morning, it stops. ${c.has("blamed") ? "The log says it was somebody else’s. The key card says it was yours. " : ""}She’s very polite. She’d just like to know what happened.`,
+      `You closed a valve once, and went back to bed. It’s been ${c.span(c.has("blamed") ? "blamed" : "valve")}. Now there’s a student. She’s doing a thesis on air. She’s read every line of every log, because nobody had, and she’s got a graph. For nine hours it goes down, and at four in the morning, it stops. ${c.has("blamed") ? "The log says it was somebody else’s. The key card says it was yours. " : ""}She’s very polite. She’d just like to know what happened.`,
     answers: [
       [
         "Tell her. All of it, with the clicking",
@@ -43,7 +43,7 @@ export const later: Record<string, Scene> = {
     title: "Something about a glove",
     when: (c) => c.has("sabotage"),
     text: (c) =>
-      `Baxter Lorimer’s written to ask you to lunch. He’s got a stick with a rocket on the end. He talks about the weather, all through the soup. Then he puts something on the tablecloth. It’s a pin. It’s ${c.ago("sabotage")}. “It was in the thumb,” he says. “I found it that night. I’ve been waiting to see if you’d say.”`,
+      `Baxter Lorimer’s written to ask you to lunch. He’s got a stick with a rocket on the end. He talks about the weather, all through the soup. Then he puts something on the tablecloth. It’s a pin. You haven’t seen it for ${c.span("sabotage")}. “It was in the thumb,” he says. “I found it that night. I’ve been waiting to see if you’d say.”`,
     answers: [
       [
         "“It was me.”",
@@ -58,14 +58,14 @@ export const later: Record<string, Scene> = {
       [
         "Leave, and tell Bridie Strood before he does",
         { favour: -20, mood: 3, fame: -8 },
-        "She’s got a garden now. “Oh, that,” she said. “There’s a camera in the suit room.” She went on with the beans. “You were better than him. Slightly.”",
+        "“Oh, that,” she said. “There’s a camera in the suit room.” She went on with her soup. “You were better than him. Slightly.”",
       ],
     ],
   },
   "out:sold": {
     title: "Yolande Crisp clears her desk",
     text: (c) =>
-      `She’s written her memoirs, and she’s been scrupulous. She’s put in who told her. SPACE GIRL CAN’T SWIM was ${c.ago("sold")}, and there’s your name, and there’s what you were paid. ${c.has("lost:tibby") ? "Tibby’s father has read it. He’s sent you the page. He hasn’t written anything on it." : "Tibby Rowntree’s read it. She’s sent you the page. She’s written “341” on it, and nothing else."}`,
+      `She’s written her memoirs, and she’s been scrupulous. She’s put in who told her. SPACE GIRL CAN’T SWIM was ${c.span("sold")} ago, and there’s your name, and there’s what you were paid. ${c.has("lost:tibby") ? "Tibby’s father has read it. He’s sent you the page. He hasn’t written anything on it." : "Tibby Rowntree’s read it. She’s sent you the page. She’s written “341” on it, and nothing else."}`,
     answers: [
       [
         "Go and face it",
@@ -91,7 +91,7 @@ export const later: Record<string, Scene> = {
     title: "Page nineteen",
     when: (c) => c.has("shut"),
     text: (c) =>
-      `They’ve got the wreckage back, ${c.ago("shut")} on, and they’ve run it again, on a better computer. It takes four seconds now. It says that there was time. It’s not much: about as long as it takes to say it. They thought that you should hear it from them. They’ve sent a young man, and he’s got a folder, and he’s been crying in the car.`,
+      `They’ve got the wreckage back, ${c.span("shut")} on, and they’ve run it again, on a better computer. It takes four seconds now. It says that there was time. It’s not much: about as long as it takes to say it. They thought that you should hear it from them. They’ve sent a young man, and he’s got a folder, and he’s been crying in the car.`,
     answers: [
       [
         "“I know. I counted.”",
@@ -113,7 +113,7 @@ export const later: Record<string, Scene> = {
   "out:crystal": {
     title: "The professor’s footnote",
     text: (c) =>
-      `The crystals have won the prize, the big one, ${c.ago("crystal")}. They’ve written to you about flights. The professor in Leeds has died. Her daughter’s sent you a notebook. There’s a drawing of the shape in it, and it’s dated nine years before you ever saw it. “She wasn’t cross,” says the letter. “She said you’d had the window.”`,
+      `The crystals have won the prize, the big one, ${c.span("crystal")} on. They’ve written to you about flights. The professor in Leeds has died. Her daughter’s sent you a notebook. There’s a drawing of the shape in it, and it’s dated nine years before you ever saw it. “She wasn’t cross,” says the letter. “She said you’d had the window.”`,
     answers: [
       [
         "Make them put her name on it",
@@ -130,7 +130,7 @@ export const later: Record<string, Scene> = {
   "out:slices": {
     title: "A very smooth graph",
     text: (c) =>
-      `They’ve built a sea wall on it. It turns out that they’d used your numbers, the ones you’d made up in a hut ${c.ago("slices")}, because they were so smooth. It’s a good wall. It’s forty centimetres short. Nobody’s noticed. There’s a storm forecast for the weekend, and it’s only forecast.`,
+      `They’ve built a sea wall on it. It turns out that they’d used your numbers, the ones you’d made up in a hut ${c.span("slices")} ago, because they were so smooth. It’s a good wall. It’s forty centimetres short. Nobody’s noticed. There’s a storm forecast for the weekend, and it’s only forecast.`,
     answers: [
       [
         "Ring them up, now",
@@ -245,7 +245,7 @@ export const later: Record<string, Scene> = {
     title: "The other form",
     when: (c) => c.has("letter"),
     text: (c) =>
-      `They’re clearing out Bridie Strood’s safe. You’d meant to burn it, and you hadn’t. ${family(c)} has been sent it by mistake. It’s ${c.ago("letter")} old. It’s everything you’d have wanted said, if you’d been killed that morning, and you hadn’t been. You’ve been here the whole time, not saying it. ${family(c)} is at the door, holding it, and hasn’t taken their coat off.`,
+      `They’re clearing out Bridie Strood’s safe. You’d meant to burn it, and you hadn’t. ${family(c)} has been sent it by mistake. It’s ${c.span("letter")} old. It’s everything you’d have wanted said, if you’d been killed that morning, and you hadn’t been. You’ve been here the whole time, not saying it. ${family(c)} is at the door, holding it, and hasn’t taken their coat off.`,
     answers: [
       [
         "“I meant all of it.”",
@@ -386,10 +386,10 @@ export const later: Record<string, Scene> = {
   },
   "after:nearly": {
     title: "What you’d have been doing",
-    text: "It’s been twenty years since you stopped telling people. There’s a very old man in the café. He’s Baxter Lorimer. He doesn’t know you. He’s explaining to the waiter that he’s been to space, and the waiter’s being kind. “Of course you have,” says the waiter. Baxter’s teeth are still very good.",
+    text: "You stopped telling people years ago. There’s a very old man in the café. He’s Baxter Lorimer. He doesn’t know you. He’s explaining to the waiter that he’s been to space, and the waiter’s being kind. “Of course you have,” says the waiter. Baxter’s teeth are still very good.",
     answers: [
       [
-        "“He has. I was in the last two.”",
+        "“He has. I was in that queue.”",
         { mood: 13 },
         "He looked up. He hadn’t a clue who you were. “Were you?” he said. “What happened to you?” “I had lunch,” you said, and you sat down and had it with him.",
       ],
@@ -399,12 +399,12 @@ export const later: Record<string, Scene> = {
         "“Somebody’s bought you that,” said the waiter. “Yes,” said Baxter. “They would have.”",
       ],
     ],
-    when: (c) => c.baxter,
+    when: (c) => c.baxter && c.has("met"),
   },
   "after:quit": {
     title: "The rope",
     text: (c) =>
-      `${family(c)} was looking for a stepladder, and has found a box. There’s a rope in it, and a phrase book, and a manual for something with ninety-four pieces. You’d put it away twenty years ago. “What’s all this?” says ${family(c)}. It’s still in the knot you’d left it in.`,
+      `${family(c)} was looking for a stepladder, and has found a box. There’s a rope in it, and a phrase book, and a manual for something with ninety-four pieces. You’d put it away yourself, very quietly, a long time ago. “What’s all this?” says ${family(c)}. It’s still in the knot you’d left it in.`,
     answers: [
       [
         "Tell the story",

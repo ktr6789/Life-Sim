@@ -98,6 +98,8 @@ export function join(s: Life, post: Post) {
   setPost(s, post);
   if (post === "corps") {
     deed(s, "in");
+    // Dr Arai has just been through all of you with a camera.
+    o.body = Math.max(o.body, 55);
     later(s, "meet", 1);
   }
 }
