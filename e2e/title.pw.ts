@@ -11,8 +11,8 @@ test("open the game, start a named life, change its look and come back to it", a
   await expect(
     page.getByRole("heading", { name: "Years Between" }),
   ).toBeVisible();
-  await expect(button("Start a life")).toBeFocused();
-  await button("Start a life").press("Enter");
+  await expect(button("Tap to start")).toBeVisible();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).not.toContainText("This replaces");
   await page.getByLabel("Your name").fill("Wren");
   await button("Start this life").click();
@@ -30,7 +30,7 @@ test("open the game, start a named life, change its look and come back to it", a
   await expect(button("Turn 1")).toBeVisible();
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
-  await expect(button("Continue as Wren, 0")).toBeVisible();
+  await expect(button(/^Tap to continue.*Wren, 0/)).toBeVisible();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -49,7 +49,9 @@ test("turning the screen sideways shows your stats, activities and people", asyn
   await page.goto("./");
   const button = (name: string | RegExp) =>
     page.getByRole("button", { name, exact: typeof name === "string" });
-  await button("Start a life").click();
+  // Anywhere on the screen will do.
+  await expect(button("Tap to start")).toBeVisible();
+  await page.mouse.click(180, 60);
   await button("Close").click();
   for (const name of ["Skip to 18", "Choose your path", "Work at the café"])
     await button(name).click();

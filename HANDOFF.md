@@ -106,7 +106,9 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Whatever is still missing from [the design](docs/design/play.md).
+1. [The owner’s ideas](ROADMAP.md#the-owners-ideas-31-december-2026): bars for each person, flirting that can fail, intimacy without a relationship and the hidden Detailed loving mode.
+2. Student life and life at home (`campus:` and `roof:`) are being built now.
+3. Whatever is still missing from [the design](docs/design/play.md).
 
 ## Where to look
 

@@ -699,54 +699,77 @@ legend {
   margin: 0.1rem 0;
 }
 
-/* The opening screen */
+/* The opening screen: one colour, and the whole of it is the button */
 .title {
-  height: 100%;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-}
-.bands {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.band {
-  flex: 1 0 3.4rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  position: relative;
+  min-height: 100%;
   color: white;
-  padding: 0 22px;
-  font: 700 1.08rem/1.1 var(--display);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(20px, 7vh, 64px) 18px max(12px, env(safe-area-inset-bottom));
 }
-.band .person {
-  align-self: flex-end;
-  width: auto;
-  height: 3.3rem;
-}
-.name-gap {
-  padding: 22px;
-}
-.name-gap h1 {
-  font-size: min(4.1rem, 17vw);
+.title h1 {
+  font-size: min(5rem, 20vw);
   font-weight: 800;
-  line-height: 0.9;
+  line-height: 0.88;
   letter-spacing: -0.045em;
   max-width: 5em;
 }
-.name-gap p {
-  margin: 12px 0 0;
-  max-width: 26ch;
-  font-size: 1.1rem;
+.title .person {
+  flex: 1 1 0;
+  min-height: 0;
+  width: min(20rem, 80%);
+  height: auto;
+  margin-top: 12px;
+  object-position: bottom;
 }
-.title-menu {
-  padding: 16px 18px max(14px, env(safe-area-inset-bottom));
+.tap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 18px 8px 14px;
+  border-radius: 16px;
+}
+/* Stretches the button over everything except the links. */
+.tap:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.tap:hover,
+.tap:active {
+  background: none;
+  transform: none;
+}
+.flash {
+  font: 800 1.75rem/1.1 var(--display);
+  animation: flash 3.6s linear infinite;
+}
+.whose {
+  font-size: 1.05rem;
+}
+@keyframes flash {
+  0%,
+  100% {
+    color: #ffffff;
+  }
+  25% {
+    color: #ffd166;
+  }
+  50% {
+    color: #ffc2de;
+  }
+  75% {
+    color: #a8f0dc;
+  }
 }
 .title-links {
+  position: relative;
   display: flex;
-  margin-top: 8px;
+  width: min(100%, 26rem);
 }
 .title-links button {
   flex: 1;
@@ -930,35 +953,11 @@ legend {
     background: #d0467f;
   }
   .title {
-    --gap: 14rem;
-    position: relative;
-    overflow: hidden;
+    padding-top: clamp(12px, 5vh, 48px);
   }
-  .band {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .band .person {
-    height: min(7rem, 11vh);
-  }
-  .name-gap {
-    flex: 0 0 var(--gap);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-block: 0;
-  }
-  .title-menu {
-    position: absolute;
-    right: 0;
-    top: calc((100% - var(--gap)) * 2 / 5);
-    height: var(--gap);
-    width: min(48%, 27rem);
-    padding: 0 22px 0 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  .title h1 {
+    max-width: none;
+    font-size: min(6rem, 17vh);
   }
   .tabs button {
     font-size: 0.82rem;
@@ -983,6 +982,9 @@ legend {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: none;
+  }
   button:active {
     transform: none;
   }
