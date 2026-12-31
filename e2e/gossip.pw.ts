@@ -8,12 +8,12 @@ test("start an anonymous account and resume its first year offline", async ({
   const { click, button } = await at24(page, context);
   const main = page.getByRole("main");
   await click(
-    "Activities",
+    "Things to do",
     "Anonymous account",
     "Start Overheard on the 14 Bus",
   );
   await expect(main).toContainText("arguing with a melon");
-  await click("Activities", "Anonymous account");
+  await click("Things to do", "Anonymous account");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("50 readers");
   await page.reload();

@@ -15,13 +15,11 @@ test("buy a struggling chain and reopen its books at 320px", async ({
     page.getByRole("button", { name, exact: typeof name === "string" });
   await button("Settings").click();
   await button("Backups").click();
-  await page
-    .getByLabel("Choose backup file")
-    .setInputFiles({
-      name: "owner.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(await exportBackup(s)),
-    });
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "owner.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(s)),
+  });
   await button("Replace and restore").click();
   await expect(button(/Jo 32 /)).toBeVisible();
   const dialog = page.getByRole("dialog");

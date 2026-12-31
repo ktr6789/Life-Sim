@@ -1,4 +1,16 @@
-import { type ReactNode, useState, useRef } from "react";
+import { type CSSProperties, type ReactNode, useState, useRef } from "react";
+import {
+  Heart,
+  HeartPulse,
+  House,
+  Landmark,
+  Medal,
+  MoonStar,
+  Palette,
+  TentTree,
+  VenetianMask,
+  type LucideIcon,
+} from "lucide-react";
 import type { Life } from "./life";
 import { trainingYears, raceMemory } from "./running";
 import { parseCode } from "./challenges";
@@ -6,25 +18,13 @@ import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
 import { activeAmbition } from "./ambitions";
 
-const groups = {
-  "Time together": [
-    "heart",
-    "trip",
-    "holiday",
-    "interests",
-    "groupDinner",
-    "shelter",
-  ],
-  Sports: [
-    "fiveK",
-    "run",
-    "football",
-    "basketball",
-    "boxing",
-    "terrace",
-    "trail",
-  ],
-  "Creative projects": [
+// Which part of life each activity belongs to, with its colour and icon.
+const groups: Record<string, string[]> = {
+  "Love and friends": ["heart", "mates", "interests", "groupDinner", "shelter"],
+  "Home and family": ["kids", "athome", "birth:family", "late"],
+  "Look after yourself": ["health", "mind"],
+  Sport: ["fiveK", "run", "football", "basketball", "boxing", "terrace"],
+  "Make something": [
     "game",
     "film",
     "acting",
@@ -34,8 +34,9 @@ const groups = {
     "social",
     "gossip",
   ],
-  Community: [
-    "drift",
+  "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
+  "Out in the world": [
+    "faith",
     "news",
     "publicLife",
     "politics",
@@ -47,12 +48,52 @@ const groups = {
     "launch",
     "ambition",
   ],
-  Health: ["health", "mind"],
-  Home: ["kids", "athome", "birth:family"],
-  "Later years": ["late"],
   "After dark": ["night", "substances", "gamble", "habit"],
-  Crime: ["crime", "crime:office", "crime:run", "prison"],
+  "Outside the law": ["crime", "crime:office", "crime:run", "prison"],
 };
+const styles: Record<string, [colour: string, icon: LucideIcon]> = {
+  "Love and friends": ["#b0356b", Heart],
+  "Home and family": ["#8a5a00", House],
+  "Look after yourself": ["#1b7a4b", HeartPulse],
+  Sport: ["#b8501c", Medal],
+  "Make something": ["#5546b5", Palette],
+  "Get away": ["#25719f", TentTree],
+  "Out in the world": ["#1c6f80", Landmark],
+  "After dark": ["#4a3f8f", MoonStar],
+  "Outside the law": ["#4b5563", VenetianMask],
+};
+const groupOf = (id: string) =>
+  Object.keys(groups).find((name) => groups[name].includes(id)) ?? "";
+const colour = (group: string) =>
+  ({ "--c": styles[group]?.[0] ?? "var(--stage)" }) as CSSProperties;
+function Icon({ group }: { group: string }) {
+  const Drawn = styles[group]?.[1];
+  return Drawn ? <Drawn size={20} aria-hidden="true" /> : null;
+}
+// The same groups beside your journal, when there’s room.
+export function GroupLinks({
+  options,
+  pick,
+}: {
+  options: Record<string, string>;
+  pick: (group: string) => void;
+}) {
+  return (
+    <>
+      <h2>Things to do</h2>
+      {Object.keys(groups)
+        .filter((name) => groups[name].some((id) => options[id]))
+        .map((name) => (
+          <button key={name} style={colour(name)} onClick={() => pick(name)}>
+            <span className="badge">
+              <Icon group={name} />
+            </span>
+            {name}
+          </button>
+        ))}
+    </>
+  );
+}
 // Things you've already taken up. They come first once there are any.
 function takenUp(s: Life) {
   const party = s.politics?.party ?? "none";
@@ -80,6 +121,9 @@ function takenUp(s: Life) {
     loft: s.loft && s.loft.ended === undefined,
     habit: s.habits,
     heart: s.loveLife?.way,
+    faith: s.belief?.road,
+    abroad: s.abroad?.length,
+    mates: s.friends?.way || (s.friends?.mates.length ?? 0) > 1,
   };
   return Object.keys(mine).filter((id) => mine[id]);
 }
@@ -93,6 +137,7 @@ const shortcuts = {
     "youth:menu",
   ],
   Work: [
+    "working",
     "service",
     "practice",
     "hours",
@@ -108,7 +153,7 @@ const shortcuts = {
     "apply",
     "raise",
   ],
-  Assets: [
+  Money: [
     "bank",
     "invest",
     "move",
@@ -121,6 +166,8 @@ const shortcuts = {
   ],
 };
 const keywords: Record<string, string> = {
+  abroad:
+    "abroad emigrate migration visa citizenship language move country overseas passport",
   "birth:family": "family trust inheritance royal debt famous parent crown",
   kids: "children child parent parenting raise bring up foster stepchild family estranged school teenager strict spoil",
   late: "old age elderly care home carer will inheritance funeral obituary letters heist runaway confession last words dementia",
@@ -163,6 +210,10 @@ const keywords: Record<string, string> = {
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
   heart:
     "love dating date single marriage wedding propose romance divorce engaged partner honeymoon counsellor soulmate",
+  faith:
+    "religion belief church cult sect minister monk nun prophet healer atheist faith spiritual prayer",
+  mates:
+    "friend friendship enemy enemies feud rival revenge lonely loneliness group pact road trip reunion gossip",
   loft: "pigeon bird race pet animal sport",
   night: "bar party cheat affair fling hookup open relationship dancing",
   substances: "drink drugs alcohol addiction help recovery",
@@ -184,6 +235,8 @@ const keywords: Record<string, string> = {
   empire:
     "business founder restaurant startup building shop franchise investors yacht",
   practice: "training skills",
+  working:
+    "boss rival trainee colleague climber coast union rep strike quit resign notice feud mutiny corner office walkout burnout sacked unemployed blacklisted",
   service:
     "police army military soldier detective fire firefighter ambulance paramedic uniform rescue deployment pension",
   team: "workplace colleagues mentors coworkers supervisor reference",
@@ -208,10 +261,13 @@ const later: Record<string, [string, number]> = {
   acting: ["Acting", 18],
   crime: ["Street life", 14],
   heart: ["Love life", 19],
+  faith: ["Something to believe in", 18],
+  mates: ["Friends and enemies", 19],
   band: ["Band", 16],
   night: ["A night out", 19],
   rescue: ["Animal rescue", 18],
   substances: ["Drink and drugs", 18],
+  working: ["Your working life", 18],
   gossip: ["Anonymous account", 18],
   service: ["Join a uniformed service", 18],
   loft: ["Racing pigeons", 18],
@@ -231,6 +287,7 @@ const later: Record<string, [string, number]> = {
   publicLife: ["Public life", 18],
   politics: ["Politics", 18],
   holiday: ["Plan a holiday", 18],
+  abroad: ["Somewhere else", 18],
   health: ["Health and routines", 18],
   mind: ["Emotional wellbeing", 18],
   shelter: ["Visit the animal shelter", 18],
@@ -293,14 +350,18 @@ export function ActivityFinder({
   life: s,
   options,
   buttons,
+  start = "",
   children,
 }: {
   life: Life;
   options: Record<string, string>;
   buttons: (keys: string[]) => ReactNode;
+  // Show one group first.
+  start?: string;
   children?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
+  const [only, setOnly] = useState(start);
   const [show, toggle] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const term = query.trim().toLowerCase();
@@ -312,7 +373,7 @@ export function ActivityFinder({
           .toLowerCase()
           .includes(word),
       );
-  const mine = term ? [] : takenUp(s).filter((id) => options[id]);
+  const mine = term || only ? [] : takenUp(s).filter((id) => options[id]);
   const sections = Object.entries(
     term
       ? {
@@ -332,6 +393,11 @@ export function ActivityFinder({
       ),
     }))
     .filter((row) => row.ids.length);
+  const chips = term ? [] : sections.filter((row) => styles[row.group]);
+  const shown =
+    !term && chips.some((row) => row.group === only)
+      ? chips.filter((row) => row.group === only)
+      : sections;
   const locked = show
     ? Object.entries(unavailable(s)).filter(
         ([id, label]) => !options[id] && match(id, label),
@@ -340,6 +406,11 @@ export function ActivityFinder({
   const tip = suggestion(s);
   return (
     <>
+      <div className="meter">
+        <span>Energy this year</span>
+        <b>{s.energy}</b>
+        <i style={{ width: s.energy + "%" }} />
+      </div>
       <label>
         Find an activity
         <input
@@ -361,6 +432,60 @@ export function ActivityFinder({
           Clear search
         </button>
       )}
+      {!term && tip && <p className="contact-update">{tip}</p>}
+      {!term && s.age < 5 && children}
+      {term && (
+        <p aria-live="polite">
+          {sections.length
+            ? sections.reduce((n, row) => n + row.ids.length, 0) + " available"
+            : "No available matches"}
+        </p>
+      )}
+      {chips.length > 2 || only ? (
+        <div className="chips" role="group" aria-label="Show">
+          {(only ? Object.keys(styles) : chips.map((row) => row.group))
+            .filter((name) => groups[name].some((id) => options[id]))
+            .map((name) => (
+              <button
+                key={name}
+                style={colour(name)}
+                aria-pressed={only === name}
+                aria-label={"Only " + name}
+                title={name}
+                onClick={() => setOnly(only === name ? "" : name)}
+              >
+                <Icon group={name} />
+              </button>
+            ))}
+        </div>
+      ) : null}
+      {shown.map(({ group, ids }) =>
+        ids === mine || group === "In your life now" ? (
+          <section key={group} className="mine">
+            <h4>{group}</h4>
+            {ids.map((id) => (
+              <div key={id} style={colour(groupOf(id))}>
+                <Icon group={groupOf(id)} />
+                {buttons([id])}
+              </div>
+            ))}
+          </section>
+        ) : (
+          <section key={group} className="group" style={colour(group)}>
+            <h4>
+              {styles[group] && (
+                <span className="badge">
+                  <Icon group={group} />
+                </span>
+              )}
+              {group}
+            </h4>
+            {buttons(ids)}
+          </section>
+        ),
+      )}
+      {!term && s.football && <p>{footballStory(s)}</p>}
+      {!term && s.age >= 5 && <ActivityProgress life={s} />}
       <label>
         <input
           type="checkbox"
@@ -369,22 +494,6 @@ export function ActivityFinder({
         />{" "}
         Show unavailable activities
       </label>
-      {!term && tip && <p className="contact-update">{tip}</p>}
-      {!term && (s.age < 5 ? children : <ActivityProgress life={s} />)}
-      {term && (
-        <p aria-live="polite">
-          {sections.length
-            ? sections.reduce((n, row) => n + row.ids.length, 0) + " available"
-            : "No available matches"}
-        </p>
-      )}
-      {sections.map(({ group, ids }) => (
-        <section key={group}>
-          <h4>{group}</h4>
-          {buttons(ids)}
-        </section>
-      ))}
-      {!term && s.football && <p>{footballStory(s)}</p>}
       {locked.length > 0 && (
         <section>
           <h4>Unavailable</h4>

@@ -6,13 +6,20 @@ import { away, cast as crimeCast, offences, onRun } from "../crime/state";
 import { beneficiaryId } from "../laterLife";
 import { homeYears } from "../homeLife/state";
 import { heartFacts, heartMourners } from "../loveLife/story";
+import { beliefFacts, beliefMourners, beliefRites } from "../belief/story";
+import { mateFacts, mateMourners, mateRites } from "../friends/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
 import { raisingFacts, rites } from "../raising/story";
+import {
+  history as abroadStories,
+  location as abroadLocation,
+} from "../abroad/state";
 import { married } from "../relationships/romance";
 import { city } from "../relationships/shared";
 import { asRole, branches, isBranch, rankName } from "../service/state";
+import { workMourners, workNotice } from "../working/story";
 import { wordsFor } from "./ending";
 import {
   cast,
@@ -77,7 +84,7 @@ export function lateDeath(s: Life) {
     sea: "in a room by the sea, a little after the tide turned",
     ward: "in hospital, with the machines doing exactly what they should",
     crowd: "in a room full of people, halfway through somebody else’s song",
-    none: "in " + city(s),
+    none: "in " + (abroadLocation(s) ?? city(s)),
   }[l.wishes.where ?? (l.place ? "home" : "none")];
   const said = l.wishes.words && wordsFor(s, l.wishes.words);
   return (
@@ -103,17 +110,20 @@ export function mourners(s: Life) {
     grandchildren(s).length +
     (s.dating ? 1 : 0) +
     Math.round(s.people.friend.closeness / 25) +
+    mateMourners(s) +
     (long ? 40 : 0) +
     [0, 12, 25, 60, 240][s.politics?.best ?? 0] +
     (s.crime?.seen.includes("boss") ? 35 : 0) +
     (s.empire ? 12 : 0) +
+    beliefMourners(s) +
     Math.round((s.homeLife?.standing ?? 0) / 5) +
     Math.round((l.place?.standing ?? 0) / 6) +
     2 * (l.ways.head ?? 0) +
     2 * (l.ways.rebel ?? 0) +
     (l.ways.menace ?? 0) +
     (did(s, "saved library") ? 30 : 0) +
-    (did(s, "comic") ? 15 : 0) -
+    (did(s, "comic") ? 15 : 0) +
+    workMourners(s) -
     2 * l.deeds.filter((d) => d.key === "lost").length -
     3 * alone;
   return Math.max(0, Math.round(n * (l.wishes.send === "party" ? 1.4 : 1)));
@@ -165,6 +175,8 @@ export function funeral(s: Life) {
     );
   const rows = heartMourners(s);
   if (rows && send !== "secret" && n >= 6) lines.push(rows);
+  if (send !== "secret" && n) lines.push(...beliefRites(s));
+  if (send !== "secret" && n > 0) lines.push(...mateRites(s));
   if (best && warmth(s, best.id) >= 30 && send !== "secret")
     lines.push(
       warmth(s, best.id) >= 65
@@ -302,6 +314,8 @@ function facts(s: Life) {
           ? `served in ${branches[stint.branch].name} for ${years(stint.to - stint.from)} and left as ${asRole(rankName(stint.branch, stint.rank))}`
           : working(s);
   lines.push(lead + ".");
+  const job = workNotice(s);
+  if (job) lines.push(job);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3
@@ -342,7 +356,9 @@ function facts(s: Life) {
       }[b.kind],
     );
   lines.push(...raisingFacts(s));
-  lines.push(...heartFacts(s));
+  lines.push(...abroadStories(s, true));
+  lines.push(...heartFacts(s), ...beliefFacts(s));
+  lines.push(...mateFacts(s));
   lines.push(...pastimeFacts(s));
   const l = s.late!;
   const late: [string, string][] = [

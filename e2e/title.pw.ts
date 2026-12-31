@@ -1,0 +1,66 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ storageState: { cookies: [], origins: [] } });
+test("open the game, start a named life, change its look and come back to it", async ({
+  page,
+}) => {
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await expect(
+    page.getByRole("heading", { name: "Years Between" }),
+  ).toBeVisible();
+  await expect(button("Start a life")).toBeFocused();
+  await button("Start a life").press("Enter");
+  await expect(page.getByRole("dialog")).not.toContainText("This replaces");
+  await page.getByLabel("Your name").fill("Wren");
+  await button("Start this life").click();
+  await button(/^Wren 0 /).click();
+  await button("Change your look").click();
+  const face = page.getByRole("dialog").locator("img");
+  const before = await face.getAttribute("src");
+  await page.getByLabel("Hair or headwear").selectOption("turban");
+  await expect(face).not.toHaveAttribute("src", before!);
+  await button("Use this look").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // A reload stays in the life. Opening the game again shows the title.
+  await page.reload();
+  await expect(button("Turn 1")).toBeVisible();
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await expect(button("Continue as Wren, 0")).toBeVisible();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await button("Settings").click();
+  await page.getByLabel("Appearance").selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await button("Art credits").click();
+  await expect(page.getByRole("dialog")).toContainText("Pablo Stanley");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+test("turning the screen sideways shows your stats, activities and people", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  await button("Start a life").click();
+  await button("Close").click();
+  for (const name of ["Skip to 18", "Choose your path", "Work at the café"])
+    await button(name).click();
+  const more = page.getByRole("region", { name: "Shortcuts" });
+  await expect(more).toHaveCount(0);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.getByText("Fitness")).toBeVisible();
+  await expect(more).toContainText("Closest to you");
+  await more.getByRole("button", { name: "Sport" }).click();
+  await expect(button("Go running")).toBeVisible();
+  await expect(button("Love life")).toHaveCount(0);
+  await button("Only Sport").click();
+  await expect(button("Health and routines")).toBeVisible();
+});

@@ -39,9 +39,9 @@ test("resume the houseboat story offline at 320px", async ({
   await click("Work");
   await expect(dialog).toContainText("Check your journal at 34.");
   await click("Close");
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 34 /)).toBeVisible();
   await expect(page.getByText(/taped above the sink/)).toBeVisible();
   await click("Work", "Gil and Odette report back");

@@ -20,7 +20,7 @@ test("keep a first achievement when replacing a life offline and separate the sa
     "Draw a treasure map together",
   ])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   await button("Settings").click();
   await button("New life").click();
   await page.getByLabel("Your name").fill("Miro");

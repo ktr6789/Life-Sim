@@ -151,7 +151,7 @@ export function degreePlan(s: Life, selection?: Field): Choice {
     ". ";
   if (track === "law")
     text +=
-      "Law students can take a case at the community legal clinic in Activities each year. " +
+      "Law students can take a case at the community legal clinic in Things to do each year. " +
       (hasBursary(s) ? "Your clinic bursary is included below. " : "");
   if (d?.credits === 3) {
     text +=

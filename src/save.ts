@@ -32,6 +32,7 @@ import { validLoft } from "./loft";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
 import { validLiving } from "./lifestyle/state";
+import { validWorking } from "./working/state";
 import { validBirthright } from "./birthright/state";
 import { validYouth } from "./youth";
 import { validDropout } from "./dropout/state";
@@ -43,6 +44,10 @@ import { validService } from "./service";
 import { validLate } from "./lateLife";
 import { validRaising } from "./raising";
 import { validLoveLife } from "./loveLife";
+import { validLook } from "./look/drawing";
+import { validBelief } from "./belief";
+import { validAbroad } from "./abroad/state";
+import { validFriends } from "./friends";
 import { validLovers } from "./relationships/affair";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
@@ -175,10 +180,15 @@ function valid(s: Life | null): s is Life {
     validCrime(s) &&
     validLovers(s) &&
     validLoveLife(s) &&
+    validLook(s) &&
+    validBelief(s) &&
+    validAbroad(s) &&
+    validFriends(s) &&
     validHabits(s) &&
     validBirthright(s) &&
     validYouth(s) &&
     validLiving(s) &&
+    validWorking(s) &&
     validDropout(s) &&
     validPolitics(s) &&
     validHome(s) &&
@@ -316,7 +326,16 @@ export async function resume(): Promise<{ slot: Slot; message: string }> {
   return db.transaction("rw", slots, async () => {
     const row = await slots.get(1);
     if (!row) {
-      const current = mixStories(start(42, "Arun Das"));
+      const current = {
+        ...mixStories(start(42, "Arun Das")),
+        look: {
+          hair: "short5",
+          skin: "d08b5b",
+          dye: "2c1b18",
+          beard: "none",
+          lens: "none",
+        } as const,
+      };
       const initial = {
         id: 1,
         revision: 1,

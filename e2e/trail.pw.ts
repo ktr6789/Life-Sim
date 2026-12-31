@@ -7,9 +7,9 @@ test("buy the map and resume the first stretch offline", async ({
 }) => {
   const { click, button } = await at24(page, context);
   const main = page.getByRole("main");
-  await click("Activities", "The Long Edge", "Buy the map");
+  await click("Things to do", "The Long Edge", "Buy the map");
   await expect(main).toContainText("Unfolded, it covered the table");
-  await click("Activities", "The Long Edge");
+  await click("Things to do", "The Long Edge");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("You are 0 stretches along, out of 12");
   await page.reload();

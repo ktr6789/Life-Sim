@@ -12,7 +12,7 @@ test("search across activities offline, show future requirements and open a resu
   const button = (name: string | RegExp) =>
     page.getByRole("button", { name, exact: typeof name === "string" });
   const dialog = page.getByRole("dialog");
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   const search = page.getByRole("searchbox", { name: "Find an activity" });
   await expect(search).toBeVisible({ timeout: 2500 });
   await search.fill("tour");
@@ -23,10 +23,10 @@ test("search across activities offline, show future requirements and open a resu
   await button("Close").click();
   for (const label of ["Skip to 18", "Choose your path", "Work at the café"])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await expect(button("Close")).toBeFocused();
   await search.fill("  rentAL   properties ");
   await page.getByLabel("Show unavailable activities").check();
@@ -45,7 +45,7 @@ test("search across activities offline, show future requirements and open a resu
   await expect(dialog).toHaveAccessibleName("Banking");
   await expect(button("Close")).toBeFocused();
   await button("Back to life").click();
-  await expect(button("Age +1")).toBeFocused();
-  await button("Activities").click();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
+  await button("Things to do").click();
   await expect(search).toHaveValue("");
 });

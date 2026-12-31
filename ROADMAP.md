@@ -33,7 +33,7 @@ People includes a small inbox for unsolicited offers and favours. Couples can sh
 
 From five, hobbies and school choices shape interests, preferred company and shared interests with new contacts. Personal priorities count fulfilling years separately from mood.
 
-Activities offers a games festival, a running club and a community workshop. Players can change or drop ambitions, use previous accomplishments and choose a small or public event. The life story includes outcomes and unfinished plans.
+Things to do offers a games festival, a running club and a community workshop. Players can change or drop ambitions, use previous accomplishments and choose a small or public event. The life story includes outcomes and unfinished plans.
 
 Adults can prepare to adopt a school-age child or teenager alone or with a partner. Care, costs and the final story reflect who adopted the child.
 
@@ -49,7 +49,7 @@ Friends and adult children can ask for help a year in advance. The inbox tracks 
 
 Two banks offer savings targets, interest, automatic transfers and emergency loans. Deposits cover living shortfalls and estates settle bank debt before inheritance.
 
-From 24, players can buy a fixed-price flat, pay down a mortgage, sell or return to renting. Rental studios use regional prices and support multiple tenants, renovations, repairs, delegated management and sale. An optional inspection can uncover a balcony leak and let the buyer negotiate a repair credit. Rental studios also come up at auction once a year, with a spending limit and a kitchen to repair. After two years in one home, a neighbour with a cuckoo clock asks what you think and remembers your answer until one of you moves. Assets also tracks net worth, monthly market prices, a broad fund and employer shares that can drop when the workplace closes.
+From 24, players can buy a fixed-price flat, pay down a mortgage, sell or return to renting. Rental studios use regional prices and support multiple tenants, renovations, repairs, delegated management and sale. An optional inspection can uncover a balcony leak and let the buyer negotiate a repair credit. Rental studios also come up at auction once a year, with a spending limit and a kitchen to repair. After two years in one home, a neighbour with a cuckoo clock asks what you think and remembers your answer until one of you moves. Money also tracks net worth, monthly market prices, a broad fund and employer shares that can drop when the workplace closes.
 
 Local news rotates regional hiring conditions, event shifts, volunteering and cleaning contracts. Relocation between Sydney and Newcastle now changes pay, rent, family life and business demand. Players can visit Wellington, move overseas, qualify for dual citizenship and return to Sydney. A licence unlocks a car or van with financing, servicing, resale and paid delivery routes.
 
@@ -79,7 +79,7 @@ Street life is a whole criminal path. It runs from shoplifting to leading a crew
 
 ## Proposed sports sequence within and beyond M4
 
-1. Playable in Activities. A local six-match season covers contracts, training, selection, injuries and career totals. Tests compare balanced match choices with a season skip.
+1. Playable in Things to do. A local six-match season covers contracts, training, selection, injuries and career totals. Tests compare balanced match choices with a season skip.
 2. Local results unlock a tougher National League with transfers, renewals and a return to local play. Both leagues end with a derby. Selected players choose where to shoot in the 89th minute, and Life story remembers each rivalry. International competition remains planned. Measure phone performance and save growth before expanding coverage.
 3. Basketball now offers a 3x3 knockout cup with junior grants, adult prizes and a Coast Tour. The same rules resolve manual and simulated possessions.
 4. Extend towards [the full sporting design](GAME_DESIGN.md) with more leagues, coaching, ownership, optional 2D presentation and other sports. Verify that switching clubs preserves history. No 3D work is planned.

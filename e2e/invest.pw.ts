@@ -15,7 +15,7 @@ test("an offline order survives reload and can be sold at the quoted price", asy
     "Skip to 18",
     "Choose your path",
     "Work at the café",
-    "Assets",
+    "Money",
     "Investments",
     /Buy 10 Harbour/,
   ])
@@ -33,6 +33,6 @@ test("an offline order survives reload and can be sold at the quoted price", asy
   await button(/Invest up to/).press("Enter");
   await expect(dialog).toContainText("Automatic fund purchases are on");
   await button("Back to life").click();
-  await button("Assets").click();
+  await button("Money").click();
   await expect(dialog).toContainText("Net worth · $2,400");
 });

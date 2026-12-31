@@ -7,9 +7,9 @@ test("open a rescue and resume its first year offline", async ({
 }) => {
   const { click, button } = await at24(page, context);
   const main = page.getByRole("main");
-  await click("Activities", "Animal rescue", /^Open a rescue/);
+  await click("Things to do", "Animal rescue", /^Open a rescue/);
   await expect(main).toContainText("Gravy the goat ate the ribbon");
-  await click("Activities", "Animal rescue");
+  await click("Things to do", "Animal rescue");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("You have 2 animals and room for 6");
   await page.reload();

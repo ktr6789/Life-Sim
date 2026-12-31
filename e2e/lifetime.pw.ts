@@ -16,7 +16,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   };
   const ageTo = async (from: number, to: number) => {
     for (let age = from + 1; age <= to; age++) {
-      await button("Age +1").click();
+      await button(/^Turn \d+$/).click();
       await expect(
         page.getByRole("button", { name: new RegExp("Arun Das " + age + " ") }),
       ).toBeVisible();
@@ -86,7 +86,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Work").click();
   await expect(button("Return to the bakery")).toHaveCount(0);
   await button("Close").click();
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Join the community 5K").press("Enter");
   await expect(page.getByRole("dialog")).toHaveAccessibleName(
     "Five kilometres by the bay",
@@ -95,7 +95,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await page.reload();
   await button("Decide").press("Enter");
   await choose("Run together with Maya", /crossed the line together/);
-  await button("Activities").click();
+  await button("Things to do").click();
   await expect(button("Go running")).toHaveCount(0);
   await button("Close").click();
   await button("People").click();
@@ -110,7 +110,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("People").click();
   await peer.click();
   await choose("Team up for trivia", /octopus/);
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Plan a group dinner").press("Enter", { timeout: 3000 });
   await expect(page.getByRole("dialog")).toHaveAccessibleName(
     "Dinner for three",
@@ -119,7 +119,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").press("Enter");
   await expect(page.getByRole("dialog")).toContainText("Maya and Jamie");
   await choose("Host a potluck · 40 energy", /three different desserts/);
-  await button("Activities").click();
+  await button("Things to do").click();
   await expect(button("Plan a group dinner")).toHaveCount(0);
   await button("Close").click();
   await ageTo(19, 20);
@@ -132,7 +132,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await page.getByRole("button", { name: /School friend/ }).click();
   await expect(button("Run a relay in the park")).toBeVisible();
   await choose("Meet for an early breakfast", /first night in weeks/);
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Plan a group dinner").click();
   await expect(page.getByRole("dialog")).toContainText("left in savings");
   await choose("Book a table · $180 · 20 energy", /dinner tradition/);
@@ -176,7 +176,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await share.press("Enter");
   await expect(page.getByRole("main")).toContainText("settled into");
   await largeText.evaluate((el) => el.remove());
-  await button("Assets").click();
+  await button("Money").click();
   await expect(page.getByRole("dialog")).toContainText(
     "$1,280 left each month",
   );
@@ -194,14 +194,14 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").press("Enter");
   await choose("Make a washing-up roster", /fridge door/);
   await ageTo(23, 24);
-  await button("Assets").click();
+  await button("Money").click();
   await button("Compare homes").press("Enter");
   await expect(page.getByRole("dialog")).toHaveAccessibleName("Compare homes");
   await expect(share).toHaveCount(0);
   await page.reload();
   await button("Decide").press("Enter");
   await choose("Rent a studio · $1,800/mo", /Monthly living costs are \$3,500/);
-  await button("Assets").click();
+  await button("Money").click();
   await expect(page.getByRole("dialog")).toContainText("$480 left each month");
   await expect(button("Compare homes")).toHaveCount(0);
   await button("Close").click();
@@ -231,7 +231,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
     /on a roof/,
     /released a game/,
   ].entries()) {
-    await button("Activities").click();
+    await button("Things to do").click();
     await choose(`Work on your game (${index + 1}/3)`, detail);
     await ageTo(25 + index, 26 + index);
   }
@@ -335,7 +335,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await expect(button("Return to work")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toContainText("$2,740 per month");
   await button("Close").click();
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Plan a group dinner").click();
   await expect(page.getByRole("dialog")).toContainText("offered to host");
   await page.reload();
@@ -382,7 +382,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Decide").click();
   await expect(page.getByRole("dialog")).toContainText("kids you coached");
   await choose("Go back with Maya", /class roll/);
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Plan a trip with Maya").press("Enter", { timeout: 3000 });
   await expect(page.getByRole("dialog")).toHaveAccessibleName(
     "A trip together",
@@ -399,7 +399,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
   await button("Overnight train · $800").press("Enter");
   await expect(page.getByRole("main")).toContainText("sleeper cabin");
   await tripText.evaluate((el) => el.remove());
-  await button("Activities").click();
+  await button("Things to do").click();
   await expect(button("Plan a trip with Maya")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toContainText("Melbourne");
   await button("Close").click();

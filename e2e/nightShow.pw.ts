@@ -36,9 +36,9 @@ test("resume the two o'clock slot offline at 320px", async ({
   expect(await fits()).toBe(true);
   await button(/lost property/).press("Enter");
   await expect(page.getByText(/single brown glove/)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 34 /)).toBeVisible();
   await expect(page.getByText(/looking on level two/)).toBeVisible();
   await click("Work", "A better hour");

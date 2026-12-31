@@ -8,7 +8,7 @@ test("a private entry is hidden after changing settings, including after reload"
   await click("Skip to 18");
   await click("Choose your path");
   await click("Train as an electrician");
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await click("People");
   await page.getByRole("button", { name: /Jamie/ }).click();
   await page.getByRole("button", { name: /Ask out/ }).click();
@@ -25,7 +25,7 @@ test("a private entry is hidden after changing settings, including after reload"
   await page.getByRole("checkbox").click();
   await expect(page.getByRole("checkbox")).not.toBeChecked();
   await page.keyboard.press("Escape");
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(page.getByText("A spare key")).toBeVisible();
   await page.reload();
   await expect(page.getByText("A spare key")).toBeVisible();

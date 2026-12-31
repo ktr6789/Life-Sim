@@ -7,9 +7,9 @@ test("take the spare ticket and resume the first season offline", async ({
 }) => {
   const { click, button } = await at24(page, context);
   const main = page.getByRole("main");
-  await click("Activities", "Follow Marrow Town", "Take the ticket");
+  await click("Things to do", "Follow Marrow Town", "Take the ticket");
   await expect(main).toContainText("lose four–nil");
-  await click("Activities", "Follow Marrow Town");
+  await click("Things to do", "Follow Marrow Town");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("are in the fourth division");
   await page.reload();

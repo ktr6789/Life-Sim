@@ -19,7 +19,7 @@ test("a twin stays in a single-parent household after skipping school offline", 
   await page.getByLabel("Your name").fill("Jo");
   await page.getByLabel("Siblings").selectOption("twin");
   await page.getByLabel("Who raises you?").selectOption("mum");
-  await button("Replace and start again").press("Enter");
+  await button("Start this life").press("Enter");
   await expect(page.getByRole("main")).toContainText("your twin");
   await page.reload();
   for (const name of [

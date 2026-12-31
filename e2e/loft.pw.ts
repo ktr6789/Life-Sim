@@ -7,9 +7,9 @@ test("take on the loft and resume Gerald’s first year offline", async ({
 }) => {
   const { click, button } = await at24(page, context);
   const main = page.getByRole("main");
-  await click("Activities", "Racing pigeons", /^Take the loft and Gerald/);
+  await click("Things to do", "Racing pigeons", /^Take the loft and Gerald/);
   await expect(main).toContainText("he landed on your head");
-  await click("Activities", "Racing pigeons");
+  await click("Things to do", "Racing pigeons");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Gerald is 1 and in fair form");
   await page.reload();

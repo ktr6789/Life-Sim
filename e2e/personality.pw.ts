@@ -13,14 +13,14 @@ test("set a priority, resume a shared hobby offline and check the profile", asyn
     page.getByRole("button", { name, exact: typeof name === "string" });
   for (const label of ["Skip to 18", "Choose your path", "Work at the café"])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   for (const label of [
-    "Activities",
+    "Things to do",
     "Interests and values",
     /Prioritise Connection/,
   ])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   for (const label of [/Arun/, "Interests and values", "Go birdwatching"])
     await button(label).click();
   const dialog = page.getByRole("dialog");
@@ -33,8 +33,8 @@ test("set a priority, resume a shared hobby offline and check the profile", asyn
     true,
   );
   await button(/Invite Maya/).press("Enter");
-  await expect(button("Age +1")).toBeFocused();
-  await button("Age +1").click();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
+  await button(/^Turn \d+$/).click();
   await button(/Arun.*19/).click();
   await expect(dialog).toContainText("1 fulfilling year");
   await expect(dialog).toContainText("Outdoors");

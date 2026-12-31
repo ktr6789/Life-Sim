@@ -2,6 +2,7 @@ import type { Life } from "../life";
 import { away } from "../crime/state";
 import { serving } from "../politics/state";
 import { placeName } from "../lateLife/state";
+import { beliefHome } from "../belief/state";
 import { changeHome } from "../neighbours";
 import { clamp, familyParents, city, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
@@ -41,7 +42,7 @@ export const labels = {
 // with the school friend. Store the temporary category and display the actual bed.
 export function home(s: Life) {
   const d = s.dropout;
-  if (!d) return placeName(s) ?? s.home;
+  if (!d) return beliefHome(s) ?? placeName(s) ?? s.home;
   switch (d.path) {
     case "street":
       return {

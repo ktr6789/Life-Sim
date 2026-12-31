@@ -166,8 +166,7 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
     return true;
   }
   const { place, home, pay, movingCost } = offer(s, overseas);
-  if (seated(s) && s.parliament) s.parliament.resigned = true;
-  if (inOffice(s) && s.civic) s.civic.resigned = true;
+  leaveDistrict(s);
   s.cash -= movingCost;
   s.energy -= 20;
   s.used.push("move");
@@ -188,7 +187,6 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
     );
     if (!s.memories.includes(returned)) s.memories.push(returned);
   }
-  if (s.business) s.business.lost = true;
   const dependents = children(s).filter((c) => c.monthly);
   let text = overseas
     ? "You moved to Wellington. The wind took your shopping list all the way down the hill on your first morning."
@@ -208,4 +206,10 @@ export function changeCity(s: Life, id: string, otherCosts: number) {
   movePolitics(s);
   changeHome(s);
   return true;
+}
+
+export function leaveDistrict(s: Life) {
+  if (seated(s) && s.parliament) s.parliament.resigned = true;
+  if (inOffice(s) && s.civic) s.civic.resigned = true;
+  if (s.business) s.business.lost = true;
 }

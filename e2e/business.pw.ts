@@ -25,7 +25,7 @@ test("run a cleaning round offline and recover a pending payroll decision", asyn
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Tideway needs $1,150");
   await button("Back to life").click();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(button("Decide")).toBeVisible();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
@@ -37,7 +37,7 @@ test("run a cleaning round offline and recover a pending payroll decision", asyn
   await button(/End Mina/).press("Enter");
   await expect(dialog).toContainText("Closing cash $2,750");
   await button("Back to life").click();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByText(/Harbour Flats switched/).first()).toBeVisible();
   const press = async (...names: (string | RegExp)[]) => {
     for (const name of names) await button(name).press("Enter");
@@ -47,7 +47,7 @@ test("run a cleaning round offline and recover a pending payroll decision", asyn
   await expect(button(/Pitch to local shops/)).toHaveCount(0);
   await press("Back to life");
   await expect(dialog).toBeHidden();
-  await press("Age +1", "Decide", "Offer the spare room");
+  await press(/^Turn \d+$/, "Decide", "Offer the spare room");
   await expect(dialog).toBeHidden();
   await press("Work", "Manage Tideway");
   await expect(dialog).toContainText("Bristle Bay");
@@ -59,7 +59,7 @@ test("run a cleaning round offline and recover a pending payroll decision", asyn
   await expect(button(/Book a service visit/)).toHaveCount(0);
   await press("Back to life");
   await expect(dialog).toBeHidden();
-  await press("Age +1");
+  await press(/^Turn \d+$/);
   await expect(
     page.getByText(/service visit kept the arcade/).first(),
   ).toBeVisible();
@@ -84,7 +84,7 @@ test("resume an investment offer and delegate Tideway by keyboard", async ({
   await button("Choose your path").press("Enter");
   await expect(button("Close")).toBeFocused();
   await button("Work at the café").press("Enter");
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   await button("Work").press("Enter");
   await expect(button("Close")).toBeFocused();
   await button("Start a business").press("Enter");
@@ -106,7 +106,7 @@ test("resume an investment offer and delegate Tideway by keyboard", async ({
   await button("Back to life").press("Enter");
   await expect(dialog).not.toBeVisible();
   await page.reload();
-  await button("Assets").click();
+  await button("Money").click();
   await expect(dialog).toContainText("Net worth · $2,680");
   await expect(dialog).toContainText("60% ownership");
 });

@@ -111,7 +111,7 @@ export function rentYear(s: Life) {
           (u.wear === 3
             ? "The kitchen needs repairs before the next tenant. "
             : "") +
-          "Review Rental properties in Assets.",
+          "Review Rental properties in Money.",
       });
       u.tenant = "";
     }

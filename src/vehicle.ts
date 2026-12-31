@@ -108,7 +108,7 @@ export function vehicleYear(s: Life) {
   if (v.sinceService === 3)
     s.log.push({
       age: s.age,
-      text: "Your vehicle needs a service before the next delivery route. See Assets.",
+      text: "Your vehicle needs a service before the next delivery route. See Money.",
     });
 }
 function purchase(model: Model, finance: boolean): Vehicle {
@@ -189,7 +189,7 @@ export function garageAction(s: Life, id: string, surplus: number) {
     s.cash -= 400;
     s.memories.push(id);
     text =
-      "You earned your driving licence. Check Transport in Assets for vehicles.";
+      "You earned your driving licence. Check Transport in Money for vehicles.";
   } else if (!v) {
     const model = id.endsWith("Van") ? "Van" : "Small";
     s.vehicle = purchase(model, id.startsWith("car:finance"));

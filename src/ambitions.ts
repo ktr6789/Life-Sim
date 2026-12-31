@@ -143,7 +143,7 @@ export function finishAmbition(s: Life, id: string) {
     s.memories.push(id);
     const goal = activeAmbition(s)!;
     note(
-      `You set yourself a goal to ${goal.title.toLowerCase()}. ${goal.next(s) ?? "You can start in Activities."}`,
+      `You set yourself a goal to ${goal.title.toLowerCase()}. ${goal.next(s) ?? "You can start in Things to do."}`,
     );
   }
   return true;

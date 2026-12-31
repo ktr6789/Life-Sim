@@ -163,7 +163,7 @@ export function filmAction(s: Life, id: string, subject?: Subject) {
     log(
       "You finished editing “" +
         f.cut.title +
-        "”. Choose a release in Activities.",
+        "”. Choose a release in Things to do.",
     );
     return true;
   }

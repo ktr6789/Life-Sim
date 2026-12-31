@@ -13,8 +13,8 @@ test("keep a duo master offline and check royalties after a live show", async ({
     page.getByRole("button", { name, exact: typeof name === "string" });
   for (const label of ["Skip to 18", "Choose your path", "Work at the café"])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
-  for (const label of ["Activities", "Music career", /Record with Maya/])
+  await expect(button(/^Turn \d+$/)).toBeFocused();
+  for (const label of ["Things to do", "Music career", /Record with Maya/])
     await button(label).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Release a single");
@@ -31,10 +31,10 @@ test("keep a duo master offline and check royalties after a live show", async ({
   await expect(button(/Play in Sydney/)).toHaveCount(0);
   await button("Back to life").click();
   await expect(dialog).not.toBeVisible();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("in royalties");
   await page.reload();
-  for (const label of ["Activities", "Music career", "Discography"])
+  for (const label of ["Things to do", "Music career", "Discography"])
     await button(label).click();
   await expect(dialog).toContainText("Shared master.");
   await expect(dialog).toContainText("with Maya");

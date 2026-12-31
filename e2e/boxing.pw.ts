@@ -7,9 +7,9 @@ test("join the gym and resume a first fight offline", async ({
 }) => {
   const { click, button } = await at24(page, context);
   const main = page.getByRole("main");
-  await click("Activities", "Boxing gym", "Pick up a broom and join");
+  await click("Things to do", "Boxing gym", "Pick up a broom and join");
   await expect(main).toContainText("swept it twice");
-  await click("Activities", "Boxing gym", "Take a fight");
+  await click("Things to do", "Boxing gym", "Take a fight");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Fight night");
   await page.reload();

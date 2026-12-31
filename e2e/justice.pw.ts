@@ -6,17 +6,17 @@ test("resume visiting day offline and find work after release", async ({
 }) => {
   const { click, button } = await at24(page, context);
   await click(
-    "Activities",
+    "Things to do",
     "Community fundraiser",
     "Consider taking the money",
     /Confirm theft/,
   );
   await expect(page.getByRole("main")).toContainText("You took $4,800");
   await click(
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Keep the weekend free",
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Have the solicitor present my case",
     "Begin the sentence",
@@ -34,17 +34,17 @@ test("resume visiting day offline and find work after release", async ({
   await expect(page.getByRole("main")).toContainText("bus pass");
   await click("Work", "Apply for work");
   await expect(button(/Arun Das 25 .*Barista/)).toBeVisible();
-  await click("Activities", "Rebuilding after court");
+  await click("Things to do", "Rebuilding after court");
   await expect(button(/Ask a facilitator/)).toBeVisible();
   await page.reload();
   await button("Decide").press("Enter");
   await expect(button("Close")).toBeFocused();
   await button(/Ask a facilitator/).press("Enter");
   await expect(page.getByRole("main")).toContainText("phone number");
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText(
     "committee would like to meet",
   );
-  await click("Activities", "Rebuilding after court", "Attend the meeting");
+  await click("Things to do", "Rebuilding after court", "Attend the meeting");
   await expect(page.getByRole("main")).toContainText("test the new lift");
 });

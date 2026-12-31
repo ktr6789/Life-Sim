@@ -17,8 +17,8 @@ test("a rental loan survives offline and settles before the housing decision", a
     "Skip to 18",
     "Choose your path",
     /Work at the caf/,
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
   ])
     await button(name).click();
@@ -27,14 +27,14 @@ test("a rental loan survives offline and settles before the housing decision", a
   await loan.press("Enter");
   await expect(page.getByRole("main")).toContainText("lent Maya");
   await page.reload();
-  await button("Assets").click();
+  await button("Money").click();
   await expect(page.getByRole("dialog")).toContainText("owes you $1,200");
   await button("Close").click();
   await button("People").click();
   await button(/School friend/).click();
   await expect(page.getByRole("dialog")).toContainText("owes you $1,200");
   await button("Close").click();
-  for (let i = 0; i < 3; i++) await button("Age +1").click();
+  for (let i = 0; i < 3; i++) await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("The rent money");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
@@ -60,8 +60,8 @@ test("a rental loan survives offline and settles before the housing decision", a
   await panel.getByText("Shared memories").click();
   await expect(panel).toContainText("turned the loan into a gift");
   await button("Close").click();
-  await button("Age +1").click();
-  await button("Assets").click();
+  await button(/^Turn \d+$/).click();
+  await button("Money").click();
   await expect(panel).toContainText("Maya used your gift");
   await button("Close").click();
   await button("People").click();
@@ -94,13 +94,13 @@ test("housing guidance tracks trust after hosting a school friend", async ({
     /School friend/,
     "Have a heart-to-heart",
     "Show someone your favourite page anyway",
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
     "Offer the spare room",
-    "Age +1",
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
   );
   const panel = page.getByRole("dialog");
@@ -115,8 +115,8 @@ test("housing guidance tracks trust after hosting a school friend", async ({
     "People",
     /School friend/,
     "Catch up with Maya",
-    "Age +1",
-    "Assets",
+    /^Turn \d+$/,
+    "Money",
   );
   await expect(panel).toContainText("51/60 trust");
   await click(
@@ -124,7 +124,7 @@ test("housing guidance tracks trust after hosting a school friend", async ({
     "People",
     /School friend/,
     "Catch up with Maya",
-    "Assets",
+    "Money",
   );
   await expect(panel).toContainText("Maya is open to sharing");
   await click("Compare homes");
@@ -143,10 +143,10 @@ test("a friend returns interview help after a failed promotion review offline", 
     "Help prepare for a job interview",
     "Work",
     "Ask for a promotion",
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Keep the weekend free",
-    "Age +1",
+    /^Turn \d+$/,
   );
   await expect(page.getByRole("main")).toContainText("A practice run");
   await page.reload();
@@ -221,7 +221,7 @@ test("family permission choices survive offline and preserve keyboard focus", as
   await button("Draw a treasure map together").click();
   await expect(page.getByText(/buried a biscuit/)).toBeVisible();
   for (let age = 6; age <= 8; age++) {
-    await button("Age +1").click();
+    await button(/^Turn \d+$/).click();
     await expect(
       page.getByRole("heading", { name: "Age " + age }),
     ).toBeVisible();
@@ -255,7 +255,7 @@ test("family permission choices survive offline and preserve keyboard focus", as
   await expect(button(/night market/)).toHaveCount(0);
   await button("Ask for help with school").click();
   await expect(page.getByRole("main")).toContainText("kitchen chairs");
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await button("Decide").click();
   await button("Share the job with Maya").click();
   await expect(page.getByRole("main")).toContainText("Market season");

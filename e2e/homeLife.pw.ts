@@ -44,12 +44,12 @@ test("leave work, run a household and start a sideline", async ({ page }) => {
   await expect(dialog).toHaveAccessibleName("Spend a day on something");
   await click(/Cook for whoever/);
   await expect(main).toContainText(/soup|thirds|crumble/);
-  await click("Activities", "Life at home");
+  await click("Things to do", "Life at home");
   await expect(dialog).toHaveAccessibleName("Life at home");
   await click("Start a sideline");
   await expect(dialog).toHaveAccessibleName("Start a sideline");
   await click(/Jam and pickles/);
   await expect(main).toContainText("You sold your first six jars");
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
 });

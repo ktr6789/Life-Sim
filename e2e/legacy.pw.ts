@@ -43,7 +43,7 @@ test("continue as an adult child and archive the original life", async ({
     .toBeLessThanOrEqual(1);
   await button("Begin as Kit").press("Enter");
   await expect(button(/Kit 52 .*Presenter/)).toBeVisible();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   await page.reload();
   await expect(button("$50,400")).toBeVisible();
   await button("People").click();

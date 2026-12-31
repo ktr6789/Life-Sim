@@ -26,7 +26,7 @@ test("resume Ivo's ward review offline at 320px", async ({ page, context }) => {
   await expect(dialog).toHaveAccessibleName("Sunday lunch with Ivo");
   await click(/Draw up a family rota/);
   await expect(page.getByText(/kept the ladle/)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
   await click("Work", /Ivo at the ward review/);
   await expect(dialog).toHaveAccessibleName("Ivo at the ward review");

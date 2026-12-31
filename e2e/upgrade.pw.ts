@@ -19,7 +19,7 @@ test("a v2 school decision and previous friendship survive the contact upgrade",
 });
 
 async function installSave(page: Page, row: unknown) {
-  await page.goto("./book.svg");
+  await page.goto("./icon.svg");
   await page.evaluate(
     (data) =>
       new Promise<void>((resolve, reject) => {
@@ -48,7 +48,7 @@ test("a damaged v1 current life recovers the previous adult year", async ({
   await installSave(page, { ...v1, current: null });
   await expect(page.getByRole("alert")).toContainText("Recovered");
   await expect(page.getByText(/You met Jamie/)).toBeVisible();
-  await page.getByRole("button", { name: "Age +1" }).click();
+  await page.getByRole("button", { name: /^Turn \d+$/ }).click();
   await expect(page.getByText("A spare key")).toBeVisible();
 });
 
@@ -85,7 +85,7 @@ test("an old spare key decision can lead to the book visit", async ({
   await button("Help look for another place").click();
   await expect(page.getByRole("main")).toContainText("short-term rental");
   await page.reload();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await button("People").click();
   await expect(button(/School friend/)).toContainText("Sort through old books");
   await button(/School friend/).click();
@@ -99,7 +99,7 @@ test("an old spare key decision can lead to the book visit", async ({
   await page.getByText("Shared memories", { exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("bookmarked");
   await button("Close").click();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await button("People").click();
   await expect(button(/School friend/)).not.toContainText(
     "Sort through old books",

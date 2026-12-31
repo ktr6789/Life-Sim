@@ -25,7 +25,7 @@ test("resume Magda's cuckoo clock offline at 320px", async ({
   await click("Replace and restore");
   await expect(button(/Jo 32 /)).toBeVisible();
   const dialog = page.getByRole("dialog");
-  await click("Assets", "A cuckoo next door");
+  await click("Money", "A cuckoo next door");
   await expect(dialog).toHaveAccessibleName("A cuckoo next door");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
@@ -38,13 +38,13 @@ test("resume Magda's cuckoo clock offline at 320px", async ({
   await button(/Ask her to stop it at ten/).press("Enter");
   await expect(page.getByText(/last word in at 9:59/)).toBeVisible();
   for (const age of [33, 34]) {
-    await click("Age +1");
+    await click(/^Turn \d+$/);
     await expect(button(new RegExp("Jo " + age + " "))).toBeVisible();
   }
   await expect(page.getByText(/until you’ve knocked back/)).toBeVisible();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await click("Assets");
+  await click("Money");
   await expect(dialog).toContainText("until you’ve knocked back");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,

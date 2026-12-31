@@ -34,7 +34,7 @@ test("back a sibling's plan and settle the debt offline at 320px", async ({
   await button("Lend $3,000").press("Enter");
   await expect(page.getByRole("main")).toContainText("receipt on a napkin");
   for (const age of [39, 40]) {
-    await click("Age +1");
+    await click(/^Turn \d+$/);
     await expect(button(new RegExp("Jo " + age + " "))).toBeVisible();
   }
   await click(/People/, /still owes you/);

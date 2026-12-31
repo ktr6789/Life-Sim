@@ -89,7 +89,7 @@ export function laterChoice(s: Life, id: string): Choice {
     if (supportPlan(s)) options["support:later"] = "Keep my arrangement";
     return {
       title: "A little help at home",
-      text: "Shopping, cooking and laundry are taking up more of the week. How would you like to handle them? Your new energy allowance starts next birthday. Review support in Assets each year.",
+      text: "Shopping, cooking and laundry are taking up more of the week. How would you like to handle them? Your new energy allowance starts next birthday. Review support in Money each year.",
       options,
     };
   }
@@ -104,7 +104,7 @@ export function laterChoice(s: Life, id: string): Choice {
     title: "Putting things in order",
     text:
       (current ? `You named ${current}. ` : "") +
-      "Who should receive your remaining savings? Naming someone costs nothing. The choice stands even after a separation. You can revise it in Assets.",
+      "Who should receive your remaining savings? Naming someone costs nothing. The choice stands even after a separation. You can revise it in Money.",
     options,
   };
 }
@@ -158,7 +158,7 @@ export function finishLater(s: Life, id: string) {
   const plan = supportPlan(s);
   const text =
     type === "will"
-      ? `You named ${beneficiary(s)} in your will. You can change it in Assets.`
+      ? `You named ${beneficiary(s)} in your will. You can change it in Money.`
       : `${plan!.story} Your next birthday starts with ${plan!.energy} energy.`;
   s.log.push({ age: s.age, text });
   return true;

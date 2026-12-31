@@ -21,7 +21,7 @@ test("resume a 3x3 semi-final offline and collect the city prize", async ({
     "Skip to 18",
     "Choose your path",
     "Work at the café",
-    "Activities",
+    "Things to do",
     "3x3 basketball",
     /Practise with Maya/,
     /Enter city cup/,
@@ -41,7 +41,7 @@ test("resume a 3x3 semi-final offline and collect the city prize", async ({
   await expect(dialog).toHaveAccessibleName(/Final/);
   await button("Drive to the basket").press("Enter");
   await expect(dialog).toContainText("Prize money $300");
-  await click("Back to life", "Activities", "Local news");
+  await click("Back to life", "Things to do", "Local news");
   await expect(dialog).toContainText("3x3 basketball final");
 });
 
@@ -67,7 +67,7 @@ test("resume a junior coaching decision offline at 320px", async ({
   });
   await click("Replace and restore");
   await expect(button(/Jo 30 /)).toBeVisible();
-  await click("Activities", "3x3 basketball", /Coach a junior team/);
+  await click("Things to do", "3x3 basketball", /Coach a junior team/);
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Junior 3x3");
   await page.reload();

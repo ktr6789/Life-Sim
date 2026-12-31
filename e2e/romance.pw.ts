@@ -15,19 +15,19 @@ test("the deadline to reconnect survives offline and recognises a conversation",
     "Skip to 18",
     "Choose your path",
     "Train as an electrician",
-    "Age +1",
+    /^Turn \d+$/,
     "People",
     /Jamie/,
     "Ask out Jamie",
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Offer the spare room",
-    "Age +1",
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
     /Move in with Maya/,
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     /Promise to make time/,
   ])
@@ -47,7 +47,7 @@ test("the deadline to reconnect survives offline and recognises a conversation",
   );
   await click("Talk about your future");
   await expect(page.getByRole("main")).toContainText("You made time for Jamie");
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(page.getByRole("main")).toContainText("kept your promise");
   await expect(page.getByRole("main")).toContainText("Back at the fair");
 });
@@ -67,11 +67,11 @@ test("planned dates and a partner's return invitation resume offline", async ({
     "Skip to 18",
     "Choose your path",
     "Train as an electrician",
-    "Age +1",
+    /^Turn \d+$/,
     "People",
     /Jamie/,
     "Ask out Jamie",
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Offer the spare room",
     "People",
@@ -84,7 +84,7 @@ test("planned dates and a partner's return invitation resume offline", async ({
   await button("Decide").click();
   await button("Take a pottery class ($60)").click();
   await expect(page.getByRole("main")).toContainText("lopsided mug");
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("My turn to plan");
   await page.reload();
   await button("Decide").press("Enter");
@@ -116,7 +116,7 @@ test("a player can cancel or confirm a breakup offline and keep in touch", async
     "Skip to 18",
     "Choose your path",
     "Train as an electrician",
-    "Age +1",
+    /^Turn \d+$/,
   ])
     await button(label).click();
   await jamie();
@@ -178,11 +178,11 @@ test("an anniversary remains a shared memory after separation", async ({
     "Skip to 18",
     "Choose your path",
     "Train as an electrician",
-    "Age +1",
+    /^Turn \d+$/,
     "People",
     /Jamie/,
     "Ask out Jamie",
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Offer the spare room",
   ])
@@ -232,11 +232,11 @@ test("plan an offline wedding, move together and see the cost of divorce", async
     "Skip to 18",
     "Choose your path",
     "Train as an electrician",
-    "Age +1",
+    /^Turn \d+$/,
     "People",
     /Jamie/,
     "Ask out Jamie",
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Offer the spare room",
     "People",
@@ -257,9 +257,9 @@ test("plan an offline wedding, move together and see the cost of divorce", async
   await button(/Exchange vows/).press("Enter");
   await expect(page.getByRole("main")).toContainText("You married Jamie");
   await choose(
-    "Age +1",
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
     /Share a studio with Jamie/,
     "People",
@@ -269,7 +269,7 @@ test("plan an offline wedding, move together and see the cost of divorce", async
   await expect(page.getByRole("dialog")).toContainText("$1,800");
   await button("Confirm divorce").press("Enter");
   await expect(page.getByRole("main")).toContainText("finalised the divorce");
-  await choose("Assets");
+  await choose("Money");
   await expect(page.getByRole("dialog")).toContainText("Studio · $1,800");
   await choose("Close", "People", /Former spouse/);
   await page.getByText("Shared memories", { exact: true }).click();

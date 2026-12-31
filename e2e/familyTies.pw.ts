@@ -31,7 +31,7 @@ test("settle custody and get help on a narrow screen", async ({ page }) => {
   await expect(main).toContainText("You got weekends");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Drink and drugs").press("Enter");
   await expect(dialog).toHaveAccessibleName("Drink and drugs");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(

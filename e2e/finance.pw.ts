@@ -37,8 +37,8 @@ test("resume the lantern festival budget offline at 320px", async ({
   );
   await button(/Book coaches home/).press("Enter");
   await expect(page.getByText(/Six acts agreed/)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(page.getByText(/paper moons/)).toBeVisible();
 });

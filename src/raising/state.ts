@@ -189,6 +189,8 @@ export const wounds: Record<string, string> = {
   prison: "went to prison",
   cutoff: "stopped speaking to them",
   sued: "sent a solicitor’s letter about their book",
+  field: "moved them in with people who gave them a new name",
+  dragged: "put them in the front row in a dressing gown",
 };
 export const gifts: Record<string, string> = {
   came: "came to the recital in your work shoes",

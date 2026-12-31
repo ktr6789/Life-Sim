@@ -4,9 +4,9 @@ import { at24 } from "./at24";
 test("resume a first audition offline", async ({ page, context }) => {
   const { click, button } = await at24(page, context);
   const main = page.getByRole("main");
-  await click("Activities", "Acting", "Have your photo taken");
+  await click("Things to do", "Acting", "Have your photo taken");
   await expect(main).toContainText("You look surprised");
-  await click("Activities", "Acting");
+  await click("Things to do", "Acting");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Acting");
   await page.reload();

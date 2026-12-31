@@ -43,7 +43,7 @@ test("win a national election, pass a law and step down", async ({ page }) => {
 
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button("Politics · Prime minister").press("Enter");
   await expect(dialog).toHaveAccessibleName("Prime minister");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
@@ -53,7 +53,7 @@ test("win a national election, pass a law and step down", async ({ page }) => {
   await expect(dialog).toHaveAccessibleName("This year’s law");
   await button(/Hire more nurses/).press("Enter");
   await expect(main).toContainText("Parliament passed the new nurses");
-  await click("Activities", "Politics · Prime minister");
+  await click("Things to do", "Politics · Prime minister");
   await expect(button("Choose this year’s law")).toHaveCount(0);
   await click("Step down as leader");
   await expect(main).toContainText("You stepped down on a Tuesday");

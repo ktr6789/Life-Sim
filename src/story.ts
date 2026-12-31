@@ -64,8 +64,15 @@ import { politicsStories } from "./politics";
 import { homeStories } from "./homeLife";
 import { serviceStories } from "./service";
 import { lateStories } from "./lateLife";
+import { workingStories } from "./working";
 import { raisedGuests, raisedMemories, raisingStories } from "./raising";
 import { heartStories } from "./loveLife";
+import { beliefStories } from "./belief";
+import {
+  history as abroadStories,
+  location as abroadLocation,
+} from "./abroad/state";
+import { mateStories } from "./friends";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -141,7 +148,8 @@ export function storyDetails(life: Life) {
   if (record) work.push(record);
   work.push(...serviceStories(life));
   work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
-  work.push(...heartStories(life));
+  work.push(...heartStories(life), ...beliefStories(life));
+  work.push(...mateStories(life));
   work.push(...dropoutStories(life), ...birthStories(life));
   work.push(...youthStories(life));
   const books = bookStory(life);
@@ -187,6 +195,7 @@ export function storyDetails(life: Life) {
     );
   if (life.memories.includes("unit:sold"))
     work.push("You sold your Wattle Street flat and returned to renting.");
+  work.push(...workingStories(life));
   work.push(...lifestyleStories(life));
   if (life.memories.includes("housing:temporary"))
     work.push(
@@ -251,6 +260,7 @@ export function storyDetails(life: Life) {
   const estate = estateStory(life);
   if (estate) work.push(estate);
   work.push(...raisingStories(life), ...lateStories(life));
+  work.push(...abroadStories(life));
 
   const people: {
     id: string;
@@ -329,7 +339,7 @@ export function storyDetails(life: Life) {
     name: life.name,
     lifespan:
       (life.sandbox ? "Sandbox · " : "") +
-      city(life) +
+      (abroadLocation(life) ?? city(life)) +
       " · " +
       life.age +
       " years",

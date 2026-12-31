@@ -36,9 +36,9 @@ test("resume the Quill Street sofa offline at 320px", async ({
   expect(await fits()).toBe(true);
   await button(/build it a roof/).press("Enter");
   await expect(page.getByText(/drawing was a joke/)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 34 /)).toBeVisible();
   await expect(page.getByText(/has started pulling in/)).toBeVisible();
   await click("Work", /Word from Quill Street/);

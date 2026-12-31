@@ -49,7 +49,7 @@ test("share credit and ask for a workplace reference offline", async ({
   await button("Share credit with Inez").press("Enter");
   await expect(page.getByRole("main")).toContainText("You named Inez first");
   await click(
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Keep the weekend free",
     "Work",

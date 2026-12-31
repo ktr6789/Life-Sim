@@ -7,6 +7,16 @@ export default defineConfig({
     channel: "chrome",
     baseURL: `http://127.0.0.1:${port || 4173}/Life-Sim/`,
     viewport: { width: 360, height: 760 },
+    // Start inside a life. title.pw.ts covers the opening screen.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://127.0.0.1:${port || 4173}`,
+          localStorage: [{ name: "years-title", value: "off" }],
+        },
+      ],
+    },
   },
   webServer: port
     ? undefined

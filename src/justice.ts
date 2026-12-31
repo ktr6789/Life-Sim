@@ -155,7 +155,7 @@ export function resolveCase(s: Life, id: string, confirm: boolean) {
     s.energy -= 20;
     s.incident = { age: s.age, stage: "pending" };
     note(
-      "You took $4,800 from the hall fund. You can still return it in Activities.",
+      "You took $4,800 from the hall fund. You can still return it in Things to do.",
     );
     return true;
   }
@@ -356,7 +356,7 @@ export function mediationReply(s: Life) {
   s.log.push({
     age: s.age,
     text: invite
-      ? "The facilitator called. The hall committee would like to meet. You can respond in Activities."
+      ? "The facilitator called. The hall committee would like to meet. You can respond in Things to do."
       : "The committee declined a meeting. The facilitator suggested an access project at another venue instead.",
   });
 }

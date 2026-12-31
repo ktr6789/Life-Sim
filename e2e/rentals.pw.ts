@@ -5,12 +5,12 @@ test("rent a second property offline without moving home", async ({
   context,
 }) => {
   const { click, button } = await at24(page, context, 260000);
-  await click("Age +1", "Decide", "Keep the weekend free");
+  await click(/^Turn \d+$/, "Decide", "Keep the weekend free");
   for (let age = 26; age <= 28; age++) {
-    await click("Age +1");
+    await click(/^Turn \d+$/);
     await expect(button(new RegExp("Arun Das " + age + " "))).toBeVisible();
   }
-  await click("Assets", "Rental properties", /Buy Sydney studio/);
+  await click("Money", "Rental properties", /Buy Sydney studio/);
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Sydney studio 1");
   await page.reload();
@@ -25,7 +25,7 @@ test("rent a second property offline without moving home", async ({
   await button("Back to life").click();
   await expect(dialog).not.toBeVisible();
   await page.reload();
-  await click("Assets");
+  await click("Money");
   await expect(dialog).toContainText("Net rental income · $1,200");
   await expect(dialog).toContainText("Family home");
   await click("Rental properties", /Sydney studio 1 ·/, "Sell studio");
