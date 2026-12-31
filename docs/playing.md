@@ -1,5 +1,7 @@
 # Playing Years Between
 
+From 18, **Activities → Somewhere else** compares fares and visas. Plan one thing each year abroad. Check the expiry age before skipping years. Your fare includes a ticket back.
+
 **Growing up.** From 5, open **School → Growing up** to work towards a quiet room for the school. At 10 you can trade sweets or take on a rival. At 13 you can ask Darcy out for chips or run a disco without permission. One plan costs 20 energy each year. The Life story remembers what you were known for.
 
 **Born into it.** In **New life**, leave **Family background** on Random for a mostly ordinary start, or choose Ordinary, Old money, Royalty, Hard up or A famous parent. Play school for the early decisions. From 18, look in **Activities → Born into it** for work, family money and ways out. Personal savings still pass through **People** when a parent dies.

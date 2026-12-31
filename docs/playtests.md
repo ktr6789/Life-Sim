@@ -1,5 +1,7 @@
 # Playtest routes
 
+At 18 with $1,200 saved, use **Activities → Somewhere else → Port Vela → Adventure**. Save, reload and skip a birthday. Try for a permit or risk overstaying, then return and check Life story and Compare cities (from 24).
+
 | Try this | Expected outcome | Where to look |
 | --- | --- | --- |
 | Start school at 5, draw the map, then choose **School → Growing up**. Pitch the quiet room. Reload and try again next year. | A setback leaves the pitch open. Success takes you to signatures, then the board. Look for your school reputation at 18. | School, journal and Life story |

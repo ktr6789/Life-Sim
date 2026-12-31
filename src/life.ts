@@ -374,6 +374,12 @@ import {
 } from "./basketball";
 import { canSign, footballPlan, playFootball, type Football } from "./football";
 import { relocation, changeCity, localPay } from "./relocation";
+import { abroadPlan, abroadAction, abroadBirthday, abroadYear } from "./abroad";
+import {
+  current as overseasStay,
+  location as abroadLocation,
+  type Stay,
+} from "./abroad/state";
 import {
   branchClosure,
   closureAge,
@@ -620,6 +626,7 @@ export type Life = {
   shadow?: Shadow;
   lovers?: Lovers;
   loveLife?: LoveLife;
+  abroad?: Stay[];
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -881,7 +888,12 @@ function housingOptions(s: Life) {
     !s.memories.includes("peer:promise")
   )
     options.together = `Share a studio with ${s.people.peer.name} · ${money(cost(s, "together"))}/mo`;
-  if (city(s) === "Sydney" && current !== "share" && canShare(s))
+  if (
+    !overseasStay(s) &&
+    city(s) === "Sydney" &&
+    current !== "share" &&
+    canShare(s)
+  )
     options.share = `Move in with ${s.people.friend.name} · ${money(cost(s, "share"))}/mo`;
   if (current !== "studio")
     options.studio = `Rent a studio · ${money(cost(s, "studio"))}/mo`;
@@ -889,6 +901,7 @@ function housingOptions(s: Life) {
     (id) => s.age < s.people[id].lostAt,
   );
   if (
+    !overseasStay(s) &&
     city(s) === "Sydney" &&
     (s.age === 23 || (current !== "stay" && familyAvailable))
   )
@@ -1181,6 +1194,7 @@ function advance(s: Life, housingConfirmed = false) {
   serviceYear(s);
   birthYear(s);
   raisingYear(s);
+  abroadYear(s);
   lateYear(s);
   lifestyleYear(s, style);
   s.used = [];
@@ -1195,7 +1209,11 @@ function advance(s: Life, housingConfirmed = false) {
           ? "You died from an overdose at " + s.age + "."
           : (crimeDeath(s) ??
             lateDeath(s) ??
-            "You died peacefully in " + city(s) + " at " + s.age + "."),
+            "You died peacefully in " +
+              (abroadLocation(s) ?? city(s)) +
+              " at " +
+              s.age +
+              "."),
     );
     funeral(s);
     return;
@@ -1237,7 +1255,7 @@ function advance(s: Life, housingConfirmed = false) {
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
-  } else if (!away(s) && !s.dropout) {
+  } else if (!away(s) && !s.dropout && !overseasStay(s)) {
     const lines = [
       "You and " +
         s.people.friend.name +
@@ -1286,7 +1304,7 @@ function advance(s: Life, housingConfirmed = false) {
   grandchildYear(s);
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
-  if (s.age === 20 && !s.lineage) {
+  if (s.age === 20 && !s.lineage && !overseasStay(s)) {
     const canLend = s.cash >= rentLoan;
     s.choice = {
       title: "A spare key",
@@ -1302,7 +1320,7 @@ function advance(s: Life, housingConfirmed = false) {
     };
     if (canLend) s.choice.options.lendRent = `Lend ${money(rentLoan)} for rent`;
   }
-  if (s.age === 23 && !s.lineage) {
+  if (s.age === 23 && !s.lineage && (!overseasStay(s) || rentOutstanding(s))) {
     s.choice = rentOutstanding(s)
       ? {
           title: "The rent money",
@@ -1390,6 +1408,7 @@ function advance(s: Life, housingConfirmed = false) {
       birthBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
+      abroadBirthday(s, wait) ??
       loveBirthday(s) ??
       exBirthday(s) ??
       // Love and children take turns at going first.
@@ -1530,6 +1549,7 @@ function applyAction(prev: Life, id: string): Life {
   if (prev.choice) {
     s.choice = null;
     if (id.startsWith("birth:")) return birthAction(s, id) ? s : prev;
+    if (id.startsWith("away:abroad:")) return abroadAction(s, id) ? s : prev;
     if (id.startsWith("youth:")) return youthAction(s, id) ? s : prev;
     if (id.startsWith("life:"))
       return lifestyleAction(s, id, left(s)) ? s : prev;
@@ -1820,7 +1840,7 @@ function applyAction(prev: Life, id: string): Life {
             `You told ${s.people.friend.name} to keep the money for a deposit. “You know I still have that kettle?”`,
           );
         }
-        s.choice = movingOut(s);
+        if (!overseasStay(s)) s.choice = movingOut(s);
         break;
       case "decline":
         s.memories.push("friend:rentalSearch");
@@ -1949,6 +1969,10 @@ function applyAction(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "abroad") {
+      s.choice = abroadPlan(s);
+      return s;
+    }
     if (id === "terrace") {
       s.choice = terracePlan(s);
       return s;
@@ -2474,6 +2498,7 @@ function available(s: Life) {
   if (inside(s)) return prisonActions(s);
   if (canRescue(s)) options.rescue = "Animal rescue";
   if (onRun(s)) return runActions(s);
+  if (s.age >= 18) options.abroad = "Somewhere else";
   const family = birthLabel(s);
   if (family) options["birth:family"] = family;
   const living = lifestyleLabel(s, left(s));
@@ -2576,7 +2601,7 @@ function available(s: Life) {
   if (canEnter(s)) options.politics = politicsLabel(s);
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
-  if (s.age >= 24) options.relocate = "Compare cities";
+  if (s.age >= 24 && !overseasStay(s)) options.relocate = "Compare cities";
   if (s.age >= 24) options.rentals = "Rental properties";
   if (s.age >= 18) options.bank = "Banking";
   if (s.age >= 18) options.invest = "Investments";

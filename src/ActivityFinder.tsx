@@ -35,6 +35,7 @@ const groups = {
     "gossip",
   ],
   Community: [
+    "abroad",
     "drift",
     "news",
     "publicLife",
@@ -80,6 +81,7 @@ function takenUp(s: Life) {
     loft: s.loft && s.loft.ended === undefined,
     habit: s.habits,
     heart: s.loveLife?.way,
+    abroad: s.abroad?.length,
   };
   return Object.keys(mine).filter((id) => mine[id]);
 }
@@ -121,6 +123,8 @@ const shortcuts = {
   ],
 };
 const keywords: Record<string, string> = {
+  abroad:
+    "abroad emigrate migration visa citizenship language move country overseas passport",
   "birth:family": "family trust inheritance royal debt famous parent crown",
   kids: "children child parent parenting raise bring up foster stepchild family estranged school teenager strict spoil",
   late: "old age elderly care home carer will inheritance funeral obituary letters heist runaway confession last words dementia",
@@ -231,6 +235,7 @@ const later: Record<string, [string, number]> = {
   publicLife: ["Public life", 18],
   politics: ["Politics", 18],
   holiday: ["Plan a holiday", 18],
+  abroad: ["Somewhere else", 18],
   health: ["Health and routines", 18],
   mind: ["Emotional wellbeing", 18],
   shelter: ["Visit the animal shelter", 18],

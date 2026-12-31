@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { location as abroadLocation } from "./abroad/state";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChallengeLibrary } from "./ChallengeLibrary";
@@ -495,6 +496,7 @@ function App() {
             id.startsWith("bank:") ||
             id === "interests" ||
             id.startsWith("self:") ||
+            id === "abroad" ||
             id === "holiday" ||
             id.startsWith("away:") ||
             id === "trip" ||
@@ -638,7 +640,7 @@ function App() {
               {s.name}
             </strong>
             <small>
-              {s.age} · {city(s)} ·{" "}
+              {s.age} · {abroadLocation(s) ?? city(s)} ·{" "}
               {ended
                 ? "Deceased"
                 : inside(s)
