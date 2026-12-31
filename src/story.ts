@@ -87,6 +87,7 @@ import { questStories } from "./quest/story";
 import { goodStories } from "./good/state";
 import { richStories } from "./rich/story";
 import { nightStories } from "./nights/story";
+import { medicStories } from "./medic/state"
 import { orbitStories } from "./orbit/story";
 import { roomsStories } from "./rooms";
 import { loveStories } from "./relationships/affair";
@@ -186,6 +187,7 @@ export function storyDetails(life: Life) {
   work.push(...goodStories(life));
   work.push(...crossStories(life), ...richStories(life));
   work.push(...nightStories(life));
+  work.push(...medicStories(life));
   work.push(...orbitStories(life));
   work.push(...roomsStories(life));
   work.push(...roofStories(life));

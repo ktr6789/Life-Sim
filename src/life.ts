@@ -622,6 +622,9 @@ import {
   reconcileOrbit,
   type Orbit,
 } from "./orbit";
+import { medicAction,medicPlan } from "./medic"
+import { canMedic,medicYear,reconcileMedic,onRounds,type Medic } from "./medic/state"
+import { medicBirthday } from "./medic/events"
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -882,6 +885,7 @@ export type Life = {
   nights?: Nights;
   // An astronaut’s life, and the ice.
   orbit?: Orbit;
+  medic?: Medic;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1069,7 +1073,7 @@ export function nextRole(s: Life) {
   if (overseasStay(s)) return null;
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
-  if (vocation(s) || onStaff(s)) return null;
+  if (vocation(s) || onStaff(s) || onRounds(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
   const [title, pay] = next;
@@ -1585,6 +1589,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   if (!abroad) workingYear(s);
   nightYear(s);
   orbitYear(s);
+  medicYear(s);
   richYear(s, netWorth(s));
   s.used = [];
   if (fallen(s)) {
@@ -1620,6 +1625,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   if (
     !abroad &&
     s.age === qualificationAge(s) &&
+    !onRounds(s) &&
     (s.track === "tech" || s.track === "trade") &&
     !away(s) &&
     !atHome(s)
@@ -1821,6 +1827,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     !s.dropout &&
     !isBranch(s.track) &&
     !onStaff(s) &&
+    !onRounds(s) &&
     !serving(s)
   ) {
     s.choice = {
@@ -1861,6 +1868,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
       eyeBirthday(s) ??
+      medicBirthday(s) ??
       pressBirthday(s) ??
       marketBirthday(s) ??
       spyBirthday(s) ??
@@ -2037,6 +2045,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.rich) reconcileRich(prev, next, id);
   if (next !== prev && next.nights && id !== "toggle") reconcileNights(next);
   if (next !== prev && next.orbit) reconcileOrbit(next);
+  if (next !== prev && next.medic) reconcileMedic(next);
   if (next !== prev) reconcileRooms(prev, next);
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
@@ -2189,6 +2198,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
+    if (id.startsWith("medic:")) return medicAction(s,id)?s:prev;
     if (id.startsWith("newsroom:")) return pressAction(s, id) ? s : prev;
     if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
     if (id.startsWith("market:")) return marketAction(s, id) ? s : prev;
@@ -3003,6 +3013,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = goodPlan(s);
       return s;
     }
+    if(id==="medic:home"&&canMedic(s)){s.choice=medicPlan(s);return s}
     if (id === "newsroom:home" && canPress(s)) {
       s.choice = pressPlan(s);
       return s;
@@ -3260,12 +3271,12 @@ const dayJob = [
 ];
 export function actions(s: Life) {
   const options = available(s);
-  if (serving(s) || atSea(s) || offWorld(s) || onStaff(s))
+  if (serving(s) || atSea(s) || offWorld(s) || onStaff(s) || onRounds(s))
     for (const id of dayJob) delete options[id];
   // The Office has your weekdays, and it isn’t the job in your career record.
-  if (onStaff(s))
+  if (onStaff(s)||onRounds(s))
     for (const id of ["hours", "relocate", "empire"]) delete options[id];
-  if (atSea(s) || offWorld(s) || onStaff(s))
+  if (atSea(s) || offWorld(s) || onStaff(s)||onRounds(s))
     for (const id of ["apply", "assignment", "raise", "working", "service"])
       delete options[id];
   return beliefOptions(s, atDistance(s, options));
@@ -3316,6 +3327,7 @@ function available(s: Life) {
   if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canSail(s)) options["sea:home"] = "At sea";
+  if(canMedic(s))options["medic:home"]="Medicine"
   if (canPress(s)) options["newsroom:home"] = "Reporter";
   if (canEye(s)) options["eye:home"] = "Private eye";
   if (canMarket(s)) options["market:home"] = "Playing the markets";

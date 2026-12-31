@@ -58,15 +58,16 @@ export function decide(s:Life,key:string){
  }
  const right=key==="call:0", refer=key==="refer", court=c[0]==="court"
  const good=right&&chance(s,"result:"+f.id)<skill(s)
- const lost=!court&&!refer&&!good&&chance(s,"loss:"+f.id)<(right?8:32)&&![6,13,17,3].includes(f.id)
+ const serious=[0,1,2,8,9,10,15,16,19].includes(f.id)
+ const lost=serious&&!refer&&!good&&chance(s,"loss:"+f.id)<(right?8:32)
  const result=refer?"refer":lost?"lost":right?"right":"miss"
  m.cases.push({id:f.id,age:s.age,result})
  delete m.file
  m.fatigue=clamp(m.fatigue+(refer?1:7))
  m.trust=clamp(m.trust+(refer?0:good?8:right?1:-9))
  m.board=clamp(m.board+(refer?-2:good?4:-4))
- const outcome=refer?"You handed over.":good?"You got it right.":right?"You were right. The team was too late for a clean result.": "You missed it."
- note(s,`${c[1]} · ${outcome} ${c[6]} confirmed. ${lost?"The patient died. The next appointment stayed in the book.":court&&!good&&!refer?"The family demanded a second inquest.":c[9]}`,lost?-15:good?5:refer?0:-5)
+ const outcome=refer?"You handed over.":good?"":right?court?"Correct, but challenged.":lost?"Right call, too late.":"Right call, difficult recovery.": "You missed it."
+ note(s,`${c[1]} · ${outcome?outcome+" ":""}${c[6]} confirmed. ${lost?"The patient died. The next appointment stayed in the book.":court&&!good&&!refer?"The family demanded a second inquest.":c[9]}`,lost?-15:good?5:refer?0:-5)
  if(lost)queue(s,"chair",12)
  if(!right&&!refer)queue(s,"error",1)
  if(good&&m.cases.filter(x=>x.result==="right").length===4)queue(s,"pupil",2)

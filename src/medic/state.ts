@@ -70,7 +70,7 @@ export function reconcileMedic(s:Life){
  leave(s)
  note(s,"You left the roster. The switchboard has your number if you want to come back.")
 }
-export const ending=(m:Medic):End=>m.barred?"barred":m.route==="fake"?"fraud":!m.route?"out":!m.lastPost?"school":m.lastPost==="chief"?"chief":m.lastPost==="gp"?"town":m.fatigue>=85?"burnt":"retired"
+export const ending=(m:Medic):End=>m.barred?"barred":m.route==="fake"?"fraud":!m.route?"out":!m.lastPost?"school":m.lastPost==="chief"?"chief":m.fatigue>=85?"burnt":m.lastPost==="gp"?"town":"retired"
 export function medicYear(s:Life){
  const m=s.medic
  if(!m||m.end||!here(s))return
@@ -81,7 +81,7 @@ export function medicYear(s:Life){
  if(m.debt){
  const payment=Math.min(6000,m.debt)
  s.cash-=payment;m.debt-=payment
- if(!m.debt)note(s,"Your last tuition payment cleared. It cost you more than the house in the anatomy textbook.")
+ if(!m.debt)note(s,"Your last tuition payment cleared. You kept the receipt inside the anatomy textbook.")
  }
  m.fatigue=clamp(m.fatigue+(m.post==="emergency"||m.post==="chief"?5:2))
  if(m.fatigue>=75){
@@ -106,7 +106,8 @@ export function medicStories(s:Life){
  if(m.end)lines.push("You "+ends[m.end]+".")
  return lines
 }
+export const medicTrade=(s:Life)=>s.medic&&s.medic.years>=5?"worked in medicine for "+s.medic.years+" years":null
 export function medicNotice(s:Life){
  const m=s.medic
- return !m?.lastPost?null:m.barred?"Was struck off the medical register.":m.route==="fake"?"Practised medicine on the strength of an excellent printer.":m.seen.some(d=>d.key==="forty")?"Nell sent forty appointment cards tied up in a shoelace.":`${posts[m.lastPost][0]}. Years on the roster · ${m.years}.`
+ return !m?.lastPost?null:m.route==="fake"?"Practised medicine on the strength of an excellent printer.":m.barred?"Was struck off the medical register.":m.seen.some(d=>d.key==="forty")?"Nell sent forty appointment cards tied up in a shoelace.":`${posts[m.lastPost][0]}.`
 }
