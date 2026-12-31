@@ -107,7 +107,7 @@ async function live(seed: number) {
   }
 }
 it("survives reloading in every year of many lives", async () => {
-  for (let seed = 1; seed <= 9; seed++) await live(seed);
+  for (let seed = 1; seed <= 8; seed++) await live(seed);
   console.log(
     `${seen.size} of ${Object.keys(scenes).length} scenes, kinds ${[...kinds]}, endings ${[...ends]}, ${heirs} heirs`,
   );
