@@ -450,6 +450,8 @@ function App() {
             id.startsWith("hire:") ||
             id === "retrain" ||
             id === "hours" ||
+            id === "acting" ||
+            id.startsWith("role:") ||
             id === "university" ||
             id === "repayTuition" ||
             id.startsWith("uni:") ||

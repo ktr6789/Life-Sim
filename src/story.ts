@@ -10,6 +10,7 @@ import { contacts, known, city, parentLabel } from "./relationships/shared";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
+import { actingStory } from "./acting";
 import { menuStories } from "./menu";
 import { festivalStories } from "./finance";
 import { nightShowStories } from "./nightShow";
@@ -146,6 +147,8 @@ export function storyDetails(life: Life) {
     work.push("You moved from Sydney to Newcastle.");
   else if (life.memories.includes("city:returned"))
     work.push("You came back to Sydney after living in Newcastle.");
+  const acted = actingStory(life);
+  if (acted) work.push(acted);
   if (city(life) === "Wellington") work.push("You made a home in Wellington.");
   else if (life.memories.includes("city:backFromNZ"))
     work.push("You returned to Australia after living in Wellington.");

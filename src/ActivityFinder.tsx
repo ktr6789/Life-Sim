@@ -17,6 +17,7 @@ const groups = {
   ],
   Sports: ["fiveK", "run", "football", "basketball"],
   "Creative projects": ["game", "film", "books", "music", "social"],
+  "Stage and screen": ["acting"],
   Community: [
     "drift",
     "news",
@@ -110,6 +111,7 @@ const keywords: Record<string, string> = {
   fiveK: "running race volunteer",
   run: "jog fitness exercise",
   basketball: "sport hoop court junior scholarship coast tour cup",
+  acting: "film movie television series audition fame agent",
   football: "soccer league club transfer",
   game: "developer release project",
   books: "write author novel story memoir royalties publishing fantasy mystery",
@@ -169,6 +171,7 @@ const later: Record<string, [string, number]> = {
   drift: ["Dropping out", 24],
   late: ["Growing old", 60],
   interests: ["Interests and values", 5],
+  acting: ["Acting", 18],
   crime: ["Street life", 14],
   heart: ["Love life", 19],
   night: ["A night out", 19],

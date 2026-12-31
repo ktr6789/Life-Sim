@@ -208,6 +208,13 @@ import {
   payrollRisk,
   tradeYear,
 } from "./business";
+import {
+  actingPlan,
+  actingYear,
+  canAct,
+  playPart,
+  type Acting,
+} from "./acting";
 import { weekendOffer, finishWeekend } from "./weekendWork";
 import {
   chooseCare,
@@ -581,6 +588,7 @@ export type Life = {
   homeLife?: HomeLife;
   service?: Service;
   pastJobs?: PastJob[];
+  acting?: Acting;
   report?: Report;
   sibling?: Sibling;
   vehicle?: Vehicle;
@@ -1120,6 +1128,7 @@ function advance(s: Life, housingConfirmed = false) {
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
   parliamentYear(s);
+  actingYear(s);
   politicsYear(s);
   healthYear(s);
   wellbeingYear(s);
@@ -1490,6 +1499,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("hours:")) return setHours(s, id) ? s : prev;
     if (id.startsWith("rent:"))
       return manageRental(s, id, prev.choice) ? s : prev;
+    if (id.startsWith("role:")) return playPart(s, id) ? s : prev;
     if (id.startsWith("campus:")) return enrolSchool(s, id) ? s : prev;
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
@@ -1958,6 +1968,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "university" || id === "repayTuition") {
       s.choice = id === "university" ? degreePlan(s) : debtPlan(s);
+      return s;
+    }
+    if (id === "acting") {
+      s.choice = actingPlan(s);
       return s;
     }
     if (id === "clinic") {
@@ -2449,6 +2463,7 @@ function available(s: Life) {
   if (university) options.university = university;
   if (s.tuitionDebt && s.cash >= s.tuitionDebt)
     options.repayTuition = "Clear tuition debt";
+  if (canAct(s)) options.acting = "Acting";
   if (s.age >= 18) options.news = "Local news";
   if (s.age >= 18) options.mind = "Emotional wellbeing";
   if (s.age >= 18) options.health = "Health and routines";

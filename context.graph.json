@@ -61,6 +61,8 @@
     ["@activities", "covers", "src/social.ts#socialAction"],
     ["@public-life", "covers", "src/social.ts#socialYear"],
     ["@activities", "covers", "src/music.ts#musicPlan"],
+    ["@activities", "covers", "src/acting.ts#actingPlan"],
+    ["@activities", "covers", "src/acting.ts#playPart"],
     ["@activities", "covers", "src/music.ts#perform"],
     ["@public-life", "covers", "src/music.ts#musicYear"],
     ["@activities", "covers", "src/books.ts#bookPlan"],
