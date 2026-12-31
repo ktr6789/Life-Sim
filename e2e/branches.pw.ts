@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { pinSeed } from "./pinSeed";
 
 const button = (p: Page, name: string | RegExp) =>
   p.getByRole("button", { name, exact: typeof name === "string" });
@@ -19,6 +20,7 @@ test("two branches keep separate offline choices and a reusable checkpoint", asy
   context,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await pinSeed(page);
   await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -64,6 +66,7 @@ test("two branches keep separate offline choices and a reusable checkpoint", asy
 test("a new life leaves a named branch and its pending decision intact", async ({
   page,
 }) => {
+  await pinSeed(page);
   await page.goto("./");
   await checkpoint(page);
   await button(page, /Branch from After school/).click();
@@ -88,6 +91,7 @@ test("a stale tab cannot fork over another tab's progress", async ({
   page,
   context,
 }) => {
+  await pinSeed(page);
   await page.goto("./");
   await checkpoint(page);
   await button(page, /Branch from After school/).click();
@@ -108,6 +112,7 @@ test("a sandbox copy changes cash and a promotion without touching the original"
   context,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await pinSeed(page);
   await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

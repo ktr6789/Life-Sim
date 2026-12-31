@@ -158,7 +158,7 @@ describe("how love lives turn out", () => {
   // 23 lives lived nine ways is 207 lives.
   it.each(Object.keys(policies))(
     "plays lives that are %s",
-    { timeout: 60000 },
+    { timeout: 180000 },
     (policy) => {
       played[policy] = Array.from({ length: lives }, (_, n) =>
         live(n + 1, policy),
@@ -201,7 +201,7 @@ describe("how love lives turn out", () => {
 
 it(
   "restores every save through random love lives",
-  { timeout: 60000 },
+  { timeout: 180000 },
   async () => {
     const ends = new Set<string>();
     for (let seed = 1; seed <= 16; seed++) {

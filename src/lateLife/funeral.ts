@@ -1,4 +1,6 @@
 import type { Life } from "../life";
+import { reputation } from "../youth/state";
+import { pastimeFacts } from "./pastimes";
 import { careerPath } from "../careers";
 import { away, cast as crimeCast, offences, onRun } from "../crime/state";
 import { beneficiaryId } from "../laterLife";
@@ -256,6 +258,7 @@ export function obituary(s: Life) {
   if (l.wishes.notice === "lies") lines.push(...tallTales(s));
   else {
     const all = facts(s);
+    if (s.youth?.length) all.push("At school they were " + reputation(s) + ".");
     lines.push(...(l.wishes.notice === "short" ? all.slice(0, 1) : all));
   }
   const intro =
@@ -340,6 +343,7 @@ function facts(s: Life) {
     );
   lines.push(...raisingFacts(s));
   lines.push(...heartFacts(s));
+  lines.push(...pastimeFacts(s));
   const l = s.late!;
   const late: [string, string][] = [
     ["job:caught", "Was arrested in old age beside a pork pie."],
