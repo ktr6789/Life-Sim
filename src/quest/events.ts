@@ -42,7 +42,8 @@ function fill(s: Life, key: string, line: string) {
   const people = cast(s, scenes[key].kind ?? s.quest!.on!.kind);
   return line.replace(/@([rap])/g, (_, k: keyof typeof people) => people[k]);
 }
-export function questBirthday(s: Life): Choice | null {
+// `back` only asks about old projects that have come round again.
+export function questBirthday(s: Life, back = false): Choice | null {
   const q = s.quest;
   if (
     !q ||
@@ -56,6 +57,7 @@ export function questBirthday(s: Life): Choice | null {
   let key = pool.find((k) => scenes[k].when === "later");
   if (!key) {
     if (
+      back ||
       !pool.length ||
       quietYear(s, !!q.on) ||
       yearRoll(s, "quest:pace") >= 0.73
@@ -67,7 +69,9 @@ export function questBirthday(s: Life): Choice | null {
   const old = q.past.find((h) => h.kind === scene.kind);
   const memory = old
     ? `You were ${old.age} when you ${endings[old.end]}. ` +
-      (old.stole ? `${cast(s, old.kind).r} still wants the credit. ` : "")
+      (old.stole && ["won", "bluff", "sold"].includes(old.end)
+        ? `${cast(s, old.kind).r} still wants the credit. `
+        : "")
     : "";
   return {
     title: scene.kind ? "Twenty years on" : projects[q.on!.kind].title,

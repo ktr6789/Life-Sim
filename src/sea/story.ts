@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { ends, ranks, ship } from "./state";
+import { ends, post, ship } from "./state";
 import { scenes } from "./scenes";
 
 export function seaNotice(s: Life) {
@@ -9,7 +9,7 @@ export function seaNotice(s: Life) {
     "Sailed aboard " +
     ship(q) +
     " as " +
-    ranks[q.rank] +
+    post(q.rank) +
     (q.end ? " and " + ends[q.end] : "") +
     "."
   );

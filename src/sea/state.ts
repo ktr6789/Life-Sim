@@ -23,7 +23,7 @@ export const berths = {
     "Cargo ship hand",
     "Good Credit",
     "There’s a whole tram welded into the mess. Nobody ever came for it.",
-    "The long run pays double freight.",
+    "The long run pays a quarter more.",
     5400,
     10,
   ],
@@ -31,7 +31,7 @@ export const berths = {
     "Salvage crew",
     "Second Opinion",
     "The brass bell came off the tug that used to tow her.",
-    "A good find can treble your pay. Heavy wear.",
+    "One trip in five can treble your pay. Heavy wear.",
     4600,
     19,
   ],
@@ -69,6 +69,7 @@ export const ranks = [
   "captain",
   "owner",
 ];
+export const post = (rank: number) => (rank < 2 ? "a " : "the ") + ranks[rank];
 export const ends = {
   wreck: "lost the ship",
   fleet: "put a fleet to sea",
@@ -94,11 +95,15 @@ export type Sea = {
   charged: boolean;
   end: End | null;
   until: number;
+  // The last year you spent nine months away.
+  away?: number;
   seen: { key: string; age: number; answer: number }[];
 };
 export const ship = (q: Sea) => berths[q.kind][1];
 export const canSail = (s: Life) =>
   s.age >= 16 && s.age < s.end && !elsewhere(s) && !s.sea?.end;
+// Nine months at sea leaves no room for a job, a cause or a pursuit on land.
+export const atSea = (s: Life) => s.sea?.away === s.age;
 export function note(s: Life, text: string, mood = 0) {
   s.log.push({ age: s.age, text });
   s.mood = clamp(s.mood + mood);

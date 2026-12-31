@@ -121,7 +121,15 @@ it("can hand over, retire, burn out, take control or lose the cause through negl
       s.energy = 95;
     }
     const g = s.good!;
-    if (move === "statue") g.reach = 80;
+    if (move === "statue") {
+      g.reach = 80;
+      expect(pick(s, "home").choice?.options["good:statue"]).toBeUndefined();
+      for (let i = 0; i < 2; i++) {
+        s = pick(s, "home", "work");
+        s.age++;
+        s.energy = 95;
+      }
+    }
     if (move === "boss") g.dirt = 55;
     if (move === "push") g.strain = 85;
     if (move === "rest") g.reach = 5;

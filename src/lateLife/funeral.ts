@@ -11,6 +11,7 @@ import { mateFacts, mateMourners, mateRites } from "../friends/story";
 import { studentFacts } from "../student/story";
 import { conFacts } from "../mask/story";
 import { landFacts } from "../land/story";
+import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
 import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
@@ -331,6 +332,8 @@ function facts(s: Life) {
   if (quest) lines.push(quest);
   const good = goodNotice(s);
   if (good) lines.push(good);
+  const crossed = crossNotice(s);
+  if (crossed) lines.push(crossed);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3
