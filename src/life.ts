@@ -369,12 +369,35 @@ import {
   type Friends,
 } from "./friends";
 import {
+  canStudy,
+  studentAction,
+  studentBirthday,
+  studentLabel,
+  studentPlan,
+  studentYear,
+  type Student,
+} from "./student";
+import {
   loveAction,
   loveBirthday,
   loveYear,
   nightPlan,
   type Lovers,
 } from "./relationships/affair";
+import {
+  flirtBirthday,
+  flirtYear,
+  intimateChoice,
+  wanted,
+  type Sparks,
+} from "./relationships/flirting";
+import { bedAction, startBed, type Bed } from "./relationships/bedroom";
+import {
+  canShop,
+  shopAction,
+  shopPlan,
+  type Toy,
+} from "./relationships/afterDark";
 import {
   filmPlan,
   filmAction,
@@ -436,6 +459,16 @@ import {
   serving,
   type Politics,
 } from "./politics";
+import {
+  canRoof,
+  reconcileRoof,
+  roofAction,
+  roofBirthday,
+  roofCost,
+  roofPlan,
+  roofYear,
+  type Roof,
+} from "./roof";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -611,6 +644,7 @@ export type Life = {
   youth?: Youth;
   // Spending, tax and slower careers. Lives begun before those rules don’t have it.
   living?: Living;
+  roof?: Roof;
   working?: Working;
   dropout?: Dropout;
   terrace?: Terrace;
@@ -663,11 +697,17 @@ export type Life = {
   crime?: Crime;
   shadow?: Shadow;
   lovers?: Lovers;
+  sparks?: Sparks;
+  // Detailed loving mode, on top of the NSFW switch.
+  frank?: true;
+  toys?: Toy[];
+  bed?: Bed;
   loveLife?: LoveLife;
   look?: Look;
   belief?: Belief;
   abroad?: Stay[];
   friends?: Friends;
+  student?: Student;
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -875,12 +915,14 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
     : s.age < 18 || communal(s)
       ? 0
       : housing === "owned"
-        ? ownershipCost(s, s.mortgage ?? 0) + placeCost(s)
+        ? ownershipCost(s, s.mortgage ?? 0) +
+          placeCost(s) +
+          roofCost(s, housing)
         : s.late?.place
           ? placeCost(s)
           : away(s) || s.dropout
             ? 0
-            : rentIn(s, housing);
+            : rentIn(s, housing) + roofCost(s, housing);
 
 const otherExpenses = (s: Life) =>
   repayment(s) +
@@ -989,7 +1031,7 @@ export function housingReview(s: Life): Choice | null {
   const gap = shortfall(s);
   if (s.dropout) return gap ? reviewOptions(s, gap) : null;
   if (s.late?.place) return lateReview(s, gap);
-  const renewing = currentHousing(s) === "temporary";
+  const renewing = s.home === "Temporary room";
   if (!gap && !renewing) return null;
   const trim: Record<string, string> =
     s.living?.style && s.living.style !== "scrape"
@@ -1221,10 +1263,12 @@ function advance(s: Life, housingConfirmed = false) {
   const afterBank = bankYear(s, 12 * net);
   workloadYear(s);
   rentYear(s);
+  roofYear(s);
   if (trading) tradeYear(s);
   if (!abroad) empireYear(s);
   crimeYear(s);
   loveYear(s);
+  flirtYear(s);
   exYear(s);
   habitYear(s);
   if (!abroad) homeYear(s);
@@ -1265,6 +1309,7 @@ function advance(s: Life, housingConfirmed = false) {
   lateYear(s);
   beliefYear(s);
   lifestyleYear(s, style);
+  if (!abroad) studentYear(s);
   if (!abroad) workingYear(s);
   s.used = [];
   if (fallen(s)) return;
@@ -1503,9 +1548,17 @@ function advance(s: Life, housingConfirmed = false) {
       birthBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
+      // A course and a home that both want the year take turns at going first.
+      (s.roof?.active && yearRoll(s, "home:campus") < 0.4
+        ? roofBirthday(s)
+        : null) ??
+      studentBirthday(s, wait) ??
+      (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
+      flirtBirthday(s) ??
       exBirthday(s) ??
       closeToHome(s, wait) ??
+      (s.roof?.active ? null : roofBirthday(s)) ??
       beliefBirthday(s) ??
       habitBirthday(s) ??
       homeBirthday(s) ??
@@ -1584,6 +1637,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.dropout) reconcile(next);
   if (next !== prev && next.late) reconcileLate(next);
   if (next !== prev && next.belief) reconcileBelief(next);
+  if (next !== prev && next.roof) reconcileRoof(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
 }
@@ -1618,14 +1672,22 @@ function applyAction(prev: Life, id: string): Life {
       mood: prev.mood,
       log: [...prev.log, ...next.log.filter((entry) => entry.age > 0)],
       nsfw: prev.nsfw,
+      ...(prev.frank ? { frank: true as const } : {}),
     };
   }
   if (id === "toggle")
     return {
       ...prev,
       nsfw: !prev.nsfw,
-      choice: prev.choice?.options.sex ? null : prev.choice,
+      choice: intimateChoice(prev.choice) ? null : prev.choice,
     };
+  if (id === "frank") {
+    if (!prev.nsfw) return prev;
+    const next = { ...prev };
+    if (prev.frank) delete next.frank;
+    else next.frank = true;
+    return next;
+  }
   if (
     prev.age >= prev.end ||
     (prev.choice && !Object.hasOwn(prev.choice.options, id))
@@ -1656,6 +1718,10 @@ function applyAction(prev: Life, id: string): Life {
   }
   if (prev.choice) {
     s.choice = null;
+    if (["roof:move", "roof:property", "roof:rentals"].includes(id))
+      return applyAction(s, id.slice(5));
+    if (id.startsWith("roof:"))
+      return roofAction(s, id, id === "roof:back" ? actions(s) : {}) ? s : prev;
     if (id.startsWith("birth:")) return birthAction(s, id) ? s : prev;
     if (id.startsWith("abroad:")) return abroadAction(s, id) ? s : prev;
     if (id.startsWith("youth:")) return youthAction(s, id) ? s : prev;
@@ -1699,6 +1765,13 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("heart:")) return heartAction(s, id) ? s : prev;
     if (id.startsWith("faith:")) return beliefAction(s, id) ? s : prev;
     if (id.startsWith("mate:")) return mateAction(s, id) ? s : prev;
+    if (id.startsWith("quad:")) return studentAction(s, id, appoint) ? s : prev;
+    if (id === "quadCourse") {
+      s.choice = degreePlan(s);
+      return s;
+    }
+    if (id.startsWith("bed:")) return bedAction(s, id) ? s : prev;
+    if (id.startsWith("dark:")) return shopAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
     if (id.startsWith("hearth:"))
@@ -2054,6 +2127,10 @@ function applyAction(prev: Life, id: string): Life {
         break;
 
       case "sex":
+        if (s.frank) {
+          startBed(s, "peer");
+          return s;
+        }
         s.log.push({
           age: s.age,
           text:
@@ -2230,6 +2307,14 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = matesPlan(s);
       return s;
     }
+    if (id === "student") {
+      s.choice = studentPlan(s);
+      return s;
+    }
+    if (id === "afterdark") {
+      s.choice = shopPlan(s);
+      return s;
+    }
     if (id === "heart") {
       s.choice = heartPlan(s);
       return s;
@@ -2392,6 +2477,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "roof:home") {
+      s.choice = roofPlan(s, actions(s));
+      return s;
+    }
     if (id === "working") {
       s.choice = workingPlan(s);
       return s;
@@ -2460,7 +2549,8 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = datePlans(s);
       return s;
     }
-    if (id !== "peer:breakup") {
+    // Flirting takes its own, smaller amount of energy.
+    if (id !== "peer:breakup" && !id.startsWith("flirt:")) {
       s.used.push(id);
       s.energy -= 20;
     }
@@ -2484,7 +2574,7 @@ function applyAction(prev: Life, id: string): Life {
         );
         break;
       case "ask":
-        if (s.people.peer.closeness < 40 + (s.seed % 3) * 10)
+        if (s.people.peer.closeness < 40 + (s.seed % 3) * 10 && !wanted(s))
           s.log.push({
             age: s.age,
             text:
@@ -2644,10 +2734,13 @@ function available(s: Life) {
   Object.assign(options, crimeActions(s));
   if (canGossip(s)) options.gossip = "Anonymous account";
   if (s.age >= 19) options.night = "A night out";
+  if (canShop(s)) options.afterdark = "After Dark, the adult shop";
   if (canLove(s)) options.heart = heartLabel(s);
   const faith = beliefLabel(s);
   if (faith) options.faith = faith;
+  if (canRoof(s)) options["roof:home"] = "Under one roof";
   if (canMeet(s)) options.mates = matesLabel(s);
+  if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));

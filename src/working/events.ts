@@ -12,6 +12,7 @@ import { officeStories } from "./office";
 import { peopleStories } from "./people";
 import { careStories } from "./trades/care";
 import { deskStories } from "./trades/desk";
+import { campusStories } from "./trades/campus";
 import { handStories } from "./trades/hands";
 import {
   arises,
@@ -125,6 +126,7 @@ export type Story = {
 const tables = (): Record<string, Story> => ({
   ...careStories,
   ...deskStories,
+  ...campusStories,
   ...handStories,
   ...officeStories,
   ...peopleStories,

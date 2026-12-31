@@ -84,6 +84,12 @@ Street life is a whole criminal path. It runs from shoplifting to leading a crew
 3. Basketball now offers a 3x3 knockout cup with junior grants, adult prizes and a Coast Tour. The same rules resolve manual and simulated possessions.
 4. Extend towards [the full sporting design](GAME_DESIGN.md) with more leagues, coaching, ownership, optional 2D presentation and other sports. Verify that switching clubs preserves history. No 3D work is planned.
 
+## The owner’s ideas, 31 December 2026
+
+No fixed date. Everything here involves adults only. The love and lust bars, flirting, seducing and nights without a relationship are built (D141). So are Detailed loving mode, its choices and the adult shop (D142).
+
+- **How far to go.** GitHub’s [rules](https://docs.github.com/en/site-policy/acceptable-use-policies/github-sexually-obscene-content) don’t allow content that is mainly there to arouse, and they cover the code as well as the published game. The owner is happy to move the game off GitHub if that gets in the way. Until it moves, keep scenes frank and sensual, about these two people, and short of pornographic. It’s words only, with no sexual pictures. D142 records the current limit.
+
 ## Career expansion after the prototype
 
 The agreed direction for a substantial release is roughly 100 occupations including 10-15 deeply developed paths. Eventually aim for 300-500 occupations, counting junior and senior roles together. These targets do not expand M1. See [career decisions D55-D58](DECISIONS.md).

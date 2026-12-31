@@ -1,9 +1,9 @@
+import { useEffect } from "react";
 import { CircleHelp, Settings, Sprout } from "lucide-react";
 import type { Life } from "../life";
 import { Person } from "./Person";
-import { stages } from "./stage";
+import { stageOf } from "./stage";
 
-const ages = [7, 15, 27, 48, 76];
 export function TitleScreen({
   life,
   fresh,
@@ -16,61 +16,56 @@ export function TitleScreen({
   // Where to go next. Nothing means straight back to your life.
   go: (panel: string) => void;
 }) {
-  const band = (i: number) => (
-    <div
-      className="band"
-      key={stages[i].name}
-      style={{ background: stages[i].colour }}
-    >
-      <span>{stages[i].name}</span>
-      {life && <Person life={life} age={ages[i]} mood={70} />}
-    </div>
-  );
+  const next = fresh ? "New life" : "";
+  // The whole screen is the button, so Enter and Space work before anything has focus.
+  useEffect(() => {
+    if (!life) return;
+    const press = (e: KeyboardEvent) => {
+      if (e.target !== document.body || !["Enter", " "].includes(e.key)) return;
+      e.preventDefault();
+      go(next);
+    };
+    addEventListener("keydown", press);
+    return () => removeEventListener("keydown", press);
+  });
+  // Before you’ve started, it’s the colour and face of somebody grown.
+  const age = !life || fresh ? 25 : life.age;
   return (
-    <div className="title">
-      <div className="bands">
-        {[0, 1].map(band)}
-        <div className="name-gap">
-          <h1>Years Between</h1>
-          <p>One life, a year at a time. Do what you like with it.</p>
-        </div>
-        {[2, 3, 4].map(band)}
-      </div>
-      <div className="title-menu">
-        {life ? (
-          <>
-            <button
-              className="act"
-              autoFocus
-              onClick={() => go(fresh ? "New life" : "")}
-            >
-              {fresh
-                ? "Start a life"
-                : life.age >= life.end
-                  ? `Look back on ${life.name}`
-                  : `Continue as ${life.name}, ${life.age}`}
+    <div className="title" style={{ background: stageOf(age).colour }}>
+      <h1>Years Between</h1>
+      {life ? (
+        <>
+          <Person life={life} age={age} mood={fresh ? 70 : life.mood} />
+          <button className="tap" onClick={() => go(next)}>
+            <span className="flash">
+              {fresh ? "Tap to start" : "Tap to continue"}
+            </span>
+            {!fresh && (
+              <span className="whose">
+                {life.name}, {life.age}
+              </span>
+            )}
+          </button>
+          <div className="title-links">
+            {!fresh && (
+              <button onClick={() => go("New life")}>
+                <Sprout />
+                New life
+              </button>
+            )}
+            <button onClick={() => go("How to play")}>
+              <CircleHelp />
+              How to play
             </button>
-            <div className="title-links">
-              {!fresh && (
-                <button onClick={() => go("New life")}>
-                  <Sprout />
-                  New life
-                </button>
-              )}
-              <button onClick={() => go("How to play")}>
-                <CircleHelp />
-                How to play
-              </button>
-              <button onClick={() => go("Settings")}>
-                <Settings />
-                Settings
-              </button>
-            </div>
-          </>
-        ) : (
-          <p role="status">{message || "Opening your journal…"}</p>
-        )}
-      </div>
+            <button onClick={() => go("Settings")}>
+              <Settings />
+              Settings
+            </button>
+          </div>
+        </>
+      ) : (
+        <p role="status">{message || "Opening your journal…"}</p>
+      )}
     </div>
   );
 }

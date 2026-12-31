@@ -8,6 +8,7 @@ import { homeYears } from "../homeLife/state";
 import { heartFacts, heartMourners } from "../loveLife/story";
 import { beliefFacts, beliefMourners, beliefRites } from "../belief/story";
 import { mateFacts, mateMourners, mateRites } from "../friends/story";
+import { studentFacts } from "../student/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
@@ -19,6 +20,7 @@ import {
 import { married } from "../relationships/romance";
 import { city } from "../relationships/shared";
 import { asRole, branches, isBranch, rankName } from "../service/state";
+import { roofNotice } from "../roof/story";
 import { workMourners, workNotice } from "../working/story";
 import { wordsFor } from "./ending";
 import {
@@ -316,6 +318,8 @@ function facts(s: Life) {
   lines.push(lead + ".");
   const job = workNotice(s);
   if (job) lines.push(job);
+  const roof = roofNotice(s);
+  if (roof) lines.push(roof);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3
@@ -359,6 +363,7 @@ function facts(s: Life) {
   lines.push(...abroadStories(s, true));
   lines.push(...heartFacts(s), ...beliefFacts(s));
   lines.push(...mateFacts(s));
+  lines.push(...studentFacts(s));
   lines.push(...pastimeFacts(s));
   const l = s.late!;
   const late: [string, string][] = [

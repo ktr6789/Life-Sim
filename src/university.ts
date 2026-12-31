@@ -101,6 +101,8 @@ function fee(s: Life, track: Field) {
 function eligible(s: Life, track: Field) {
   return (
     !s.memories.includes("degree:" + track) &&
+    // A course that threw you out won’t have you back for a while.
+    !(s.student?.shut?.track === track && s.age < s.student.shut.until) &&
     (track === "nursing" || mark(s, track) >= 70 || s.skill >= 40)
   );
 }

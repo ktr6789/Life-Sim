@@ -32,6 +32,7 @@ import { validLoft } from "./loft";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
 import { validLiving } from "./lifestyle/state";
+import { validRoof } from "./roof/state";
 import { validWorking } from "./working/state";
 import { validBirthright } from "./birthright/state";
 import { validYouth } from "./youth";
@@ -48,7 +49,11 @@ import { validLook } from "./look/drawing";
 import { validBelief } from "./belief";
 import { validAbroad } from "./abroad/state";
 import { validFriends } from "./friends";
+import { validStudent } from "./student";
 import { validLovers } from "./relationships/affair";
+import { validToys } from "./relationships/afterDark";
+import { validBed } from "./relationships/bedroom";
+import { intimateChoice, validSparks } from "./relationships/flirting";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
 import { validLineage } from "./legacy";
@@ -179,15 +184,20 @@ function valid(s: Life | null): s is Life {
     validIncident(s) &&
     validCrime(s) &&
     validLovers(s) &&
+    validSparks(s) &&
+    validToys(s) &&
+    validBed(s) &&
     validLoveLife(s) &&
     validLook(s) &&
     validBelief(s) &&
     validAbroad(s) &&
     validFriends(s) &&
+    validStudent(s) &&
     validHabits(s) &&
     validBirthright(s) &&
     validYouth(s) &&
     validLiving(s) &&
+    validRoof(s) &&
     validWorking(s) &&
     validDropout(s) &&
     validPolitics(s) &&
@@ -503,7 +513,7 @@ export async function openPath(
     const current = path.current;
     if (!row.current.nsfw) {
       current.nsfw = false;
-      if (current.choice?.options.sex) current.choice = null;
+      if (intimateChoice(current.choice)) current.choice = null;
     }
     let branch = { id: path.id, label: path.label };
     if (path.kind === "checkpoint") {

@@ -59,6 +59,8 @@ const news: Record<string, (c: Context) => string> = {
     "A girl of about twelve gave you an envelope outside the shop. It had the price of four tins in it, and a school photo. Her mother was waiting by the trolleys. She nodded.",
   "n:torch": () =>
     "The big yellow painting turned up in a bishop’s bathroom. The bishop says that he’d no idea. He says it was given to him by a brave young guard.",
+  "n:floor": () =>
+    "The student who’d copied, and then wrote it again on your floor, has got a first. There was a card under your door. It said “Oh. Oh, I see.”",
   "n:fern": () =>
     "A building in the middle of town won a prize for its stairs. The architect couldn’t be found. You know which fern he’s behind, or you knew.",
   "n:howard": ({ s }) =>

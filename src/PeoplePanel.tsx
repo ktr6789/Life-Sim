@@ -17,6 +17,8 @@ import {
 } from "./relationships/grandchildren";
 import { teenActions } from "./relationships/teenager";
 import { portrait, raised } from "./raising";
+import { likes } from "./relationships/bedroom";
+import { bars } from "./relationships/flirting";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
 import { pendingMoney, moneyMemory } from "./relationships/sharedMoney";
@@ -241,6 +243,8 @@ export function PeoplePanel({ life, buttons }: Props) {
   const plan = selected === "peer" && pendingMoney(life);
   const memories = sharedMemories(life, selected);
   const update = contactUpdate(life, selected);
+  const loving =
+    selected === "friend" || selected === "peer" ? likes(life, selected) : "";
   return (
     <>
       <button ref={back} className="back" onClick={() => select(null)}>
@@ -249,9 +253,15 @@ export function PeoplePanel({ life, buttons }: Props) {
       <strong>
         {person.name} · {role(selected)}
       </strong>
-      <p>
-        Trust {person.trust} · Closeness {person.closeness}
-      </p>
+      <div className="bonds">
+        {bars(life, selected).map(({ label, value }) => (
+          <div className={"meter " + label.toLowerCase()} key={label}>
+            <span>{label}</span> <b>{value}</b>
+            <i style={{ width: value + "%" }} />
+          </div>
+        ))}
+      </div>
+      {loving && <p>Enjoys: {loving}.</p>}
       {plan && <p className="contact-update">{moneyMemory(plan)}</p>}
       {update && <p className="contact-update">{update}</p>}
       {memories.length > 0 && (

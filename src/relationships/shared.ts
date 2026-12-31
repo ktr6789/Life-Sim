@@ -51,7 +51,8 @@ export function rentIn(
 export function currentHousing(s: Life) {
   if (s.mortgage !== undefined) return "owned";
   if (s.home === "Studio with " + s.people.peer.name) return "together";
-  if (s.home === "Temporary room") return "temporary";
+  if (s.home === "Temporary room" || s.home === "Printworks squat")
+    return "temporary";
   if (s.home === "Family home") return "stay";
   if (s.home === "Studio") return "studio";
   return "share";
