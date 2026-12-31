@@ -94,6 +94,7 @@ export const guestStories: Record<string, Story> = {
     },
   },
   leftover: {
+    soon: true,
     gone: true,
     ages: [5, 30],
     odds: 1,
@@ -186,6 +187,7 @@ export const guestStories: Record<string, Story> = {
     }),
   },
   papers: {
+    soon: true,
     odds: 1,
     yearly: 0.45,
     ages: [8, 17],

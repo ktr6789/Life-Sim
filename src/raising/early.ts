@@ -524,6 +524,7 @@ export const earlyStories: Record<string, Story> = {
     }),
   },
   sink: {
+    soon: true,
     ages: [6, 16],
     odds: 0.95,
     yearly: 0.5,
@@ -693,6 +694,7 @@ export const earlyStories: Record<string, Story> = {
     },
   },
   owed: {
+    soon: true,
     ages: [5, 12],
     odds: 0.9,
     yearly: 0.5,

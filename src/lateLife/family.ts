@@ -178,6 +178,7 @@ export const familyStories: Record<string, Story> = {
     },
   },
   contest: {
+    idle: true,
     forced: true,
     when: (s) => grown(s).length > 0,
     scene: (s) => {

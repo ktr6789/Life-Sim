@@ -303,8 +303,9 @@ it("measures scenes in ordinary active and unattended lives", async () => {
       expect(await restore(s)).toEqual(s);
     }
     console.log({ active, count, years, rate: count / years });
-    expect(sets.size).toBeGreaterThan(18);
-    expect(count / years).toBeGreaterThan(active ? 0.38 : 0.08);
+    // About three scenes a life when nobody asks, so a few lives share a short history.
+    expect(sets.size).toBeGreaterThan(active ? 18 : 14);
+    expect(count / years).toBeGreaterThan(active ? 0.38 : 0.05);
     expect(count / years).toBeLessThan(active ? 0.6 : 0.18);
   }
 }, 60000);

@@ -560,6 +560,7 @@ export const coupleStories: Record<string, Story> = {
     },
   },
   prenup: {
+    soon: true,
     each: true,
     odds: 0.7,
     yearly: 0.5,
@@ -626,6 +627,7 @@ export const coupleStories: Record<string, Story> = {
     },
   },
   eve: {
+    soon: true,
     each: true,
     odds: 1,
     yearly: 0.6,

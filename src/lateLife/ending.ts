@@ -25,6 +25,7 @@ import {
   warmth,
   wins,
   type Wishes,
+  mixed,
 } from "./state";
 
 // Telling the truth while you’re still here to see what it does.
@@ -434,7 +435,12 @@ export const endingStories: Record<string, Story> = {
               const alive = chance(s, "enemy") < 0.5;
               cheer(s, alive ? -6 : 14);
               deed(s, "grudge", nemesis(s).name);
-              deed(s, "grudge:kept", nemesis(s).name);
+              // The dead don’t send a card.
+              deed(
+                s,
+                mixed(s) && !alive ? "grudge:outlived" : "grudge:kept",
+                nemesis(s).name,
+              );
               note(
                 s,
                 alive

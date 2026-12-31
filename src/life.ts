@@ -75,6 +75,8 @@ import {
   interests,
 } from "./personality";
 import { leftOut, yearRoll, paces } from "./storyMix";
+import { ordinaryYear } from "./ordinary";
+import { owed, rememberYear, restYear, takeTurns, type Turn } from "./turns";
 import { lately, vary } from "./wording";
 import {
   bigWorth,
@@ -810,6 +812,8 @@ export type Life = {
   frank?: true;
   // How often everyday surprises interrupt a birthday.
   pace?: "quiet" | "busy";
+  // The last few birthdays that wanted a decision, by age.
+  asked?: number[];
   toys?: Toy[];
   bed?: Bed;
   loveLife?: LoveLife;
@@ -1373,6 +1377,13 @@ function appoint(s: Life) {
   );
 }
 function advance(s: Life, housingConfirmed = false) {
+  const was = s.age;
+  turnYear(s, housingConfirmed);
+  if (s.age === was || s.age >= s.end) return;
+  if (!s.choice) ordinaryYear(s);
+  rememberYear(s);
+}
+function turnYear(s: Life, housingConfirmed: boolean) {
   const abroad = overseasStay(s);
   if (caseDue(s)) {
     s.choice = casePlan(s);
@@ -1613,6 +1624,8 @@ function advance(s: Life, housingConfirmed = false) {
   grandchildYear(s);
   if (abroad) {
     const wait = packed(s);
+    const { love, kids } = homely(s, wait);
+    const near = abroad.family === "apart" ? [] : [kids, love];
     s.choice = crimeBirthday(s);
     if (!s.choice && !away(s) && overseasStay(s)) {
       s.choice =
@@ -1620,10 +1633,9 @@ function advance(s: Life, housingConfirmed = false) {
         (wait ? null : roomsBirthday(s)) ??
         crossBirthday(s) ??
         abroadBirthday(s, wait) ??
-        (abroad.family === "apart"
-          ? null
-          : (raisingBirthday(s) ?? heartBirthday(s, wait))) ??
-        habitBirthday(s);
+        owed(near) ??
+        habitBirthday(s) ??
+        takeTurns(s, near);
     }
     return;
   }
@@ -1741,6 +1753,7 @@ function advance(s: Life, housingConfirmed = false) {
   }
   s.choice = crimeBirthday(s);
   const wait = packed(s);
+  const { love, kids, mates, work, street, living, late } = homely(s, wait);
   if (!s.choice && !away(s))
     s.choice =
       // The last scenes can’t wait for another year.
@@ -1764,12 +1777,11 @@ function advance(s: Life, housingConfirmed = false) {
       loveBirthday(s) ??
       flirtBirthday(s) ??
       exBirthday(s) ??
-      closeToHome(s, wait) ??
-      (s.roof?.active ? null : roofBirthday(s)) ??
+      closeToHome(s, love, kids, mates) ??
       beliefBirthday(s) ??
       habitBirthday(s) ??
       homeBirthday(s) ??
-      lateBirthday(s) ??
+      lateBirthday(s, "owed") ??
       laterBirthday(s) ??
       (wait ? null : youthBirthday(s)) ??
       familyRequest(s) ??
@@ -1782,17 +1794,17 @@ function advance(s: Life, housingConfirmed = false) {
           activityInvitation(s))) ??
       reviewOffer(s) ??
       playerFeedback(s) ??
-      workBirthday(s) ??
-      lifestyleBirthday(s) ??
-      (wait
+      owed([work]) ??
+      lifestyleBirthday(s, "owed") ??
+      (wait ? null : (wrongedBirthday(s) ?? notice(s))) ??
+      // Everything above is owed to you, or can’t wait. What’s left takes turns.
+      takeTurns(s, [love, kids, mates, work, street, living, late]) ??
+      (wait || restYear(s)
         ? null
-        : (calling(s) ??
-          wrongedBirthday(s) ??
-          notice(s) ??
-          conBrush(s) ??
-          landBrush(s)));
+        : (calling(s) ?? conBrush(s) ?? landBrush(s)));
   // Letters still get through.
-  if (!s.choice && inside(s)) s.choice = heartBirthday(s) ?? mateBirthday(s);
+  if (!s.choice && inside(s))
+    s.choice = owed([love, mates]) ?? takeTurns(s, [love, mates]);
 }
 // What reaches you in a house with a gate, for the years when somebody would have asked you out.
 function postbag(s: Life) {
@@ -1823,20 +1835,49 @@ function postbag(s: Life) {
       `They’ve opened the time capsule at your old school. ${name} posted you the thing that you’d put in it. You keep it on the shelf, next to the regulation candle.`,
     );
 }
-// Love, children and friends take turns at going first.
-function closeToHome(s: Life, wait: boolean) {
+// The parts of a life that share one place in the year. A full year holds back the ones you haven’t taken up.
+const homely = (s: Life, wait: boolean) =>
+  ({
+    love: {
+      last: s.loveLife?.last,
+      close: (s.dating ? 4 : 0) + (s.loveLife?.way ? 4 : 0),
+      ask: (pass) => heartBirthday(s, wait, pass),
+    },
+    kids: {
+      last: s.raising?.last,
+      close: !s.raising
+        ? 0
+        : children(s).some((c) => c.age >= 0 && c.age < 18)
+          ? 12
+          : children(s).length,
+      ask: (pass) => raisingBirthday(s, pass),
+    },
+    mates: {
+      last: s.friends?.last,
+      close: s.friends?.way ? 5 : 2,
+      ask: (pass) => mateBirthday(s, wait, pass),
+    },
+    work: {
+      last: s.working?.last,
+      close: s.working?.way ? 4 : 0,
+      ask: (pass) => workBirthday(s, pass),
+    },
+    street: {
+      last: s.roof?.seen.at(-1)?.age,
+      ask: (pass) =>
+        pass === "owed" || s.roof?.active ? null : roofBirthday(s, pass),
+    },
+    late: { last: s.late?.last, ask: (pass) => lateBirthday(s, pass) },
+    living: { last: s.age - 1, ask: (pass) => lifestyleBirthday(s, pass) },
+  }) satisfies Record<string, Turn>;
+// What love, children and friends have already promised. They take turns at going first.
+function closeToHome(s: Life, love: Turn, kids: Turn, mates: Turn) {
   const far = s.missing && s.seed !== 42 ? farBirthday(s) : null;
   if (far) return far;
-  const turns = [() => heartBirthday(s, wait), () => raisingBirthday(s)];
+  const turns = [love, kids];
   if (yearRoll(s, "home:first") < 0.5) turns.reverse();
-  turns.splice(Math.floor(yearRoll(s, "home:friends") * 3), 0, () =>
-    mateBirthday(s, wait),
-  );
-  for (const turn of turns) {
-    const choice = turn();
-    if (choice) return choice;
-  }
-  return null;
+  turns.splice(Math.floor(yearRoll(s, "home:friends") * 3), 0, mates);
+  return owed(turns);
 }
 // A seat, a uniform, a crew or a company fills the year. Invitations that keep wait for a gap about half the time.
 const packed = (s: Life) =>

@@ -454,12 +454,24 @@ export const wardAge = (s: Life) => {
   const w = s.friends?.ward;
   return w ? w.was + s.age - w.since : 0;
 };
+// A child left while their parent’s in prison still has a parent.
+export const living = (s: Life, name: string) =>
+  pals(s).some((m) => m.name === name);
+// As old as the baby you were told about, in years.
+export const leftAt = (s: Life, m?: Mate) => {
+  const born = m && mixed(s) ? has(m, "kid")?.age : undefined;
+  return born === undefined ? 7 : Math.max(4, Math.min(14, s.age - born));
+};
 export const wardName = (s: Life) => {
   const used = taken(s);
   return wards.find((n) => !used.has(n)) ?? "Edwin";
 };
 export function wed(s: Life, m: Mate) {
   const used = new Set([...taken(s), ...begin(s).mates.map((x) => x.spouse)]);
+  // Nobody meets the same person twice by reversing into them.
+  if (mixed(s))
+    for (const n of spouses)
+      if (s.log.some((x) => x.text.includes(n))) used.add(n);
   const free = spouses.filter((n) => !used.has(n));
   m.spouse = pickBy(s, "spouse:" + m.id, free.length ? free : spouses);
 }

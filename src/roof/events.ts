@@ -1,6 +1,7 @@
 import type { Choice, Life } from "../life";
 import { clamp } from "../relationships/shared";
 import { quietYear, roll, yearRoll } from "../storyMix";
+import type { Pass } from "../turns";
 import {
   available,
   begin,
@@ -156,14 +157,14 @@ export function answer(s: Life, id: string) {
   note(s, after, e === "row" || e === "warn" ? -1 : e === "rest" ? 3 : 1);
   return true;
 }
-export function roofBirthday(s: Life) {
+export function roofBirthday(s: Life, pass?: Pass) {
   if (
     s.missing === undefined ||
     s.seed === 42 ||
     (!s.roof?.active && s.age < 21) ||
     !available(s) ||
     s.late?.due.length ||
-    quietYear(s, !!s.roof?.active)
+    (!pass && quietYear(s, !!s.roof?.active))
   )
     return null;
   reconcileRoof(s);

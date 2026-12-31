@@ -5,6 +5,7 @@ import { employers } from "../invest";
 import { loseJob } from "../justice";
 import type { Life } from "../life";
 import { serving as inOffice } from "../politics/state";
+import { inlaw } from "../loveLife/state";
 import { children } from "../relationships/parenting";
 import { clamp } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
@@ -310,6 +311,11 @@ export function workplace(s: Life) {
     ? others[(s.seed + moves) % others.length]
     : (employers[s.track] ?? "work");
 }
+// Years worked, unless you’ve changed employer and only spent the last of them here.
+export const given = (s: Life, firm: string) =>
+  mixed(s) && others.includes(firm)
+    ? "the last of your working years"
+    : `${s.working!.served} years`;
 export const who = (s: Life, role: Role) =>
   s.working?.people.find((p) => p.role === role && p.now === "here");
 export function hire(s: Life, role: Role): Colleague {
@@ -325,6 +331,15 @@ export function hire(s: Life, role: Role): Colleague {
       ...w.people.map((p) => p.name),
     ].map(first),
   );
+  // Work doesn’t borrow a name from your in-laws, your friends or the couple you have dinner with.
+  const met = new Set(taken);
+  if (mixed(s))
+    for (const n of [
+      ...(s.dating ? [inlaw(s)] : []),
+      ...(s.friends?.mates ?? []).map((m) => m.name),
+      "Philippa",
+    ])
+      met.add(first(n));
   // The boss in Workplace team is the first one you meet.
   const opening = teams[s.track]?.[1];
   const known =
@@ -341,7 +356,9 @@ export function hire(s: Life, role: Role): Colleague {
     name:
       known && !taken.has(known)
         ? known
-        : (order.find((n) => !taken.has(first(n))) ?? order[0]),
+        : (order.find((n) => !met.has(first(n))) ??
+          order.find((n) => !taken.has(first(n))) ??
+          order[0]),
     track: s.track,
     from: s.age,
     bond: { boss: 45, rival: 25, mate: 60, kid: 50 }[role],

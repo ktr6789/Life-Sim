@@ -35,6 +35,7 @@ import {
   settle,
   short,
   tie,
+  living,
   wardAge,
   wardCost,
   wed,
@@ -226,7 +227,8 @@ const fates: Record<string, Fate> = {
     ],
   },
   away: {
-    when: (s, m) => !m.place && s.age - m.met >= 2,
+    // Nobody this ill is moving abroad.
+    when: (s, m) => !m.place && s.age - m.met >= 2 && !(mixed(s) && m.ill),
     weight: 2,
     act: (_s, m) => {
       m.place = "away";
@@ -327,6 +329,12 @@ function lives(s: Life) {
     open.find(([, f]) => (at -= f.weight) < 0) ?? open[0] ?? [];
   if (!key || !fate) return false;
   const was = { ...m };
+  // The boat only comes back into it if there was one.
+  const boat = s.log.some((x) =>
+    x.text.startsWith(m.name + " has moved to the far side"),
+  );
+  const lines =
+    mixed(s) && key === "back" && !boat ? fate.lines.slice(0, 1) : fate.lines;
   fate.act?.(s, m);
   mark(s, m, key);
   note(
@@ -336,12 +344,18 @@ function lives(s: Life) {
       : fill(
           vary(
             s,
-            fate.lines.map((x) => fill(x, key === "split" ? was : m)),
+            lines.map((x) => fill(x, key === "split" ? was : m)),
           ),
           m,
         ),
   );
   if (key === "inside") leftBehind(s, m);
+  const w = begin(s).ward;
+  if (key === "out" && mixed(s) && w && !w.left && w.from === m.name)
+    note(
+      s,
+      `${w.name} goes to ${m.name}’s on Sundays now. Nobody has suggested moving the frog.`,
+    );
   return true;
 }
 function dies(s: Life) {
@@ -397,6 +411,7 @@ function leftBehind(s: Life, m: Mate) {
     did(s, "godparent") ||
     !k ||
     s.age - k.age > 14 ||
+    s.age - k.age < 4 ||
     s.age > 64 ||
     m.bond < 30 ||
     inside(s) ||
@@ -644,7 +659,7 @@ function raiseWard(s: Life) {
     note(
       s,
       age === 10
-        ? `${w.name} had to draw their family. You’re in it, slightly to one side, holding a pan. ${w.from} is in it as well, in the sky, holding a pan.`
+        ? `${w.name} had to draw their family. You’re in it, slightly to one side, holding a pan. ${w.from} is in it as well, ${mixed(s) && living(s, w.from) ? "over the page" : "in the sky"}, holding a pan.`
         : `${w.name} shouted that you’re not their real anything. Then there was a silence on the stairs, and ${w.name} came down and asked what was for tea.`,
     );
 }

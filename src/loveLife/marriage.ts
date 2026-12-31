@@ -23,6 +23,7 @@ import {
   them,
   together,
   wins,
+  mixed,
 } from "./state";
 
 const settled = (s: Life) => s.dating && them(s).nature !== "grip";
@@ -185,7 +186,7 @@ export const marriageStories: Record<string, Story> = {
               so(
                 s,
                 { cheer: -3, close: -3, strain: 4 },
-                `“It’s got a ten-year guarantee,” you said. “Eleven,” said ${n}. You both felt slightly better. ${pal} says this is what love is. ${pal} lives alone.`,
+                `“It’s got a ten-year guarantee,” you said. “Eleven,” said ${n}. You both felt slightly better. ${pal} says this is what love is. ${mixed(s) && did(s, "kept quiet") ? `${pal} has the same boiler.` : `${pal} lives alone.`}`,
               ),
           ],
         },

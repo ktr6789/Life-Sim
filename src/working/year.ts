@@ -182,7 +182,17 @@ export function workingYear(s: Life) {
     if (!lately(s, "car park", 6))
       note(
         s,
-        "You’ve started sitting in the car park until the very last minute. There are a few of you. You nod.",
+        mixed(s)
+          ? vary(
+              s,
+              [
+                "You’ve started sitting in the car park until the very last minute. There are a few of you. You nod.",
+                "You ate your lunch in the car park, facing the hedge. You know the hedge quite well now.",
+                "You drove into the car park at work, and once round it, and out again. Then you went back in, because it was Tuesday.",
+              ],
+              0,
+            )
+          : "You’ve started sitting in the car park until the very last minute. There are a few of you. You nod.",
       );
   }
   // Nobody leaves while something’s about to happen to them.

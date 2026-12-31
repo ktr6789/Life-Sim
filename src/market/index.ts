@@ -855,18 +855,36 @@ function crashNews(s: Life) {
   const { friend } = s.people;
   const mine = s.market && !s.market.end;
   const work = s.pay > 0 && s.age < retirementAge && !cutOff(s);
-  const line = s.empire?.firm
-    ? "Everything fell in one week in October. Three of your firm’s customers stopped answering the telephone."
+  const lines = s.empire?.firm
+    ? [
+        "Everything fell in one week in October. Three of your firm’s customers stopped answering the telephone.",
+        "The markets fell off a shelf again. Your firm’s biggest customer paid in instalments, and then in apologies.",
+      ]
     : s.land?.on
-      ? "Everything fell in one week in October. The cows, or whatever you’ve got up there, didn’t notice."
+      ? [
+          "Everything fell in one week in October. The cows, or whatever you’ve got up there, didn’t notice.",
+          "The markets came down in the spring. It took the news a week to get up your lane, and it left again when it saw the mud.",
+        ]
       : s.mortgage !== undefined
-        ? "Everything fell in one week in October. The flat next door has been for sale ever since, in smaller and smaller print."
+        ? [
+            "Everything fell in one week in October. The flat next door has been for sale ever since, in smaller and smaller print.",
+            "The markets came down over a long weekend. Two houses on your road have signs up, and both signs say “reduced”.",
+          ]
         : s.age >= retirementAge
-          ? "Everything fell in one week in October. The man on the news stood in front of a red arrow. You’ve seen that arrow before."
+          ? [
+              "Everything fell in one week in October. The man on the news stood in front of a red arrow. You’ve seen that arrow before.",
+              "The markets came down again. The bank sent a leaflet about staying calm, with a photo of a heron.",
+            ]
           : work
-            ? "Everything fell in one week in October. There were four empty desks at work by Christmas, and nobody ate the biscuits."
-            : "Everything fell in one week in October. The café on the corner stopped doing the good sandwiches.";
-  note(s, line);
+            ? [
+                "Everything fell in one week in October. There were four empty desks at work by Christmas, and nobody ate the biscuits.",
+                "The markets came down again. Somebody at work was asked to bring a box in, and then so was the person who’d lent them the tape.",
+              ]
+            : [
+                "Everything fell in one week in October. The café on the corner stopped doing the good sandwiches.",
+                "The markets came down again. Three shops on the high street are now the same shop, and it sells phone covers.",
+              ];
+  note(s, vary(s, lines, 0));
   if (!mine) return;
   s.mood = clamp(s.mood - 3);
   if (work) {

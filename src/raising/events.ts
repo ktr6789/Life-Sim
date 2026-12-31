@@ -1,4 +1,5 @@
 import type { Choice, Life } from "../life";
+import type { Pass } from "../turns";
 import { away } from "../crime/state";
 import { quietYear, roll } from "../storyMix";
 import { clamp, money } from "../relationships/shared";
@@ -58,6 +59,8 @@ export type Story = {
   ages?: [number, number];
   odds?: number;
   yearly?: number;
+  // Follows from something already under way, so it never waits for a turn.
+  soon?: boolean;
   // About you and your own parent, not about a child.
   self?: boolean;
   // Children who came with a partner or an agency are left out unless a scene says otherwise.
@@ -162,7 +165,8 @@ const arises = (s: Life, key: string, x: Story, c: Ctx) =>
   chance(s, key + ":" + c.id) < (x.yearly ?? 0.25);
 
 // Called on a birthday with nothing else waiting.
-export function raisingBirthday(s: Life): Choice | null {
+// Without a pass, it decides for itself whether the year is quiet.
+export function raisingBirthday(s: Life, pass?: Pass): Choice | null {
   if (s.age < 18 || s.age >= s.end || away(s)) return null;
   // Something later life has already promised comes first.
   if (s.late?.due.length) return null;
@@ -191,13 +195,15 @@ export function raisingBirthday(s: Life): Choice | null {
     r.last = s.age;
     return show(s, key, c);
   }
-  if (!mixed(s) || s.age >= s.end - 1 || quietYear(s, true)) return null;
+  if (!mixed(s) || s.age >= s.end - 1) return null;
+  const now = pass === "owed";
+  if (!pass && quietYear(s, true)) return null;
   const family = brood(s);
   // Children at home take up more of your life than children who’ve left it.
   const gap = family.some((c) => c.age < 18) ? 2 : s.age < 60 ? 3 : 4;
-  if (r.last !== undefined && s.age - r.last < gap) return null;
+  if (!now && r.last !== undefined && s.age - r.last < gap) return null;
   const list = Object.entries(all).flatMap(([key, x]) =>
-    x.forced
+    x.forced || (now && !x.soon)
       ? []
       : (x.self ? (r.past ? [self(s)] : []) : family)
           .filter((c) => fits(s, x, c) && arises(s, key, x, c))
