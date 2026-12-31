@@ -456,6 +456,7 @@ function App() {
             id === "subjects" ||
             id === "schools" ||
             id === "classmates" ||
+            id === "youth:menu" ||
             id.startsWith("case:") ||
             id.startsWith("film:") ||
             id.startsWith("civic:") ||
@@ -1229,6 +1230,7 @@ function App() {
                 {buttons([
                   "schools",
                   "classmates",
+                  "youth:menu",
                   "study",
                   "subjects",
                   "extras",

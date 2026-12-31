@@ -1,4 +1,5 @@
 import type { Life } from "../life";
+import { reputation } from "../youth/state";
 import { careerPath } from "../careers";
 import { away, cast as crimeCast, offences, onRun } from "../crime/state";
 import { beneficiaryId } from "../laterLife";
@@ -256,6 +257,7 @@ export function obituary(s: Life) {
   if (l.wishes.notice === "lies") lines.push(...tallTales(s));
   else {
     const all = facts(s);
+    if (s.youth?.length) all.push("At school they were " + reputation(s) + ".");
     lines.push(...(l.wishes.notice === "short" ? all.slice(0, 1) : all));
   }
   const intro =
