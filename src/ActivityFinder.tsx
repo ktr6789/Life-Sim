@@ -38,6 +38,7 @@ const groups: Record<string, string[]> = {
   ],
   "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
+    "eye:home",
     "good:home",
     "sea:home",
     "land:home",
@@ -119,6 +120,7 @@ function takenUp(s: Life) {
     "mask:home": s.con?.on,
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
+    "eye:home": s.eye && !s.eye.end,
     "quest:home": s.quest?.on,
     "good:home": s.good && !s.good.end,
     ambition: activeAmbition(s),
@@ -245,6 +247,8 @@ const keywords: Record<string, string> = {
     "sail sailor ship boat captain trawler fishing cargo freight cruise yacht smuggler stowaway salvage voyage deckhand fleet ocean harbour",
   "good:home":
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
+  "eye:home":
+    "private detective investigator agency mystery clues cases murder gnome suspects cold case",
   "quest:home":
     "obsession quest inventor invention scientist experiment explorer caves treasure hunter monster lake giant record breaker collector keys aliens signal fridge jellyfish cards",
   "land:home":
@@ -297,6 +301,7 @@ const later: Record<string, [string, number]> = {
   "mask:home": ["The con", 18],
   "land:home": ["On the land", 18],
   "sea:home": ["At sea", 16],
+  "eye:home": ["Private eye", 18],
   "quest:home": ["A life’s work", 16],
   "good:home": ["Doing good", 16],
   heart: ["Love life", 19],

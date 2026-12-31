@@ -12,6 +12,7 @@ import { studentFacts } from "../student/story";
 import { conFacts } from "../mask/story";
 import { landFacts } from "../land/story";
 import { seaNotice } from "../sea/story";
+import { eyeNotice } from "../eye/story";
 import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { coParent } from "../relationships/connections";
@@ -327,6 +328,8 @@ function facts(s: Life) {
   if (roof) lines.push(roof);
   const sea = seaNotice(s);
   if (sea) lines.push(sea);
+  const eye = eyeNotice(s);
+  if (eye) lines.push(eye);
   const quest = questNotice(s);
   if (quest) lines.push(quest);
   const good = goodNotice(s);

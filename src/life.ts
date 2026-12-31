@@ -511,6 +511,15 @@ import {
   type Quest,
 } from "./quest";
 import {
+  canEye,
+  eyePlan,
+  eyeAction,
+  eyeYear,
+  eyeBirthday,
+  reconcileEye,
+  type Eye,
+} from "./eye";
+import {
   canGood,
   goodPlan,
   goodAction,
@@ -764,6 +773,7 @@ export type Life = {
   land?: Land;
   sea?: Sea;
   quest?: Quest;
+  eye?: Eye;
   good?: Good;
   habits?: Habits;
   exes?: Ex[];
@@ -1377,6 +1387,7 @@ function advance(s: Life, housingConfirmed = false) {
   conYear(s);
   landYear(s);
   questYear(s);
+  eyeYear(s);
   goodYear(s);
   if (!abroad) workingYear(s);
   s.used = [];
@@ -1629,6 +1640,7 @@ function advance(s: Life, housingConfirmed = false) {
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
       seaBirthday(s) ??
+      eyeBirthday(s) ??
       questBirthday(s) ??
       goodBirthday(s) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
@@ -1724,6 +1736,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.roof) reconcileRoof(next);
   if (next !== prev && next.con) reconcileCon(next);
   if (next !== prev && next.sea?.charged) reconcileSea(next);
+  if (next !== prev && next.eye?.charged) reconcileEye(next);
   if (next !== prev && next.good?.charged) reconcileGood(next);
   if (next !== prev && next.land) reconcileLand(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
@@ -1870,6 +1883,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
+    if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
     if (id.startsWith("quest:")) return questAction(s, id, appoint) ? s : prev;
     if (id.startsWith("good:")) return goodAction(s, id) ? s : prev;
     if (id === "quadCourse") {
@@ -2591,6 +2605,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = goodPlan(s);
       return s;
     }
+    if (id === "eye:home" && canEye(s)) {
+      s.choice = eyePlan(s);
+      return s;
+    }
     if (id === "quest:home") {
       s.choice = questPlan(s);
       return s;
@@ -2872,6 +2890,7 @@ function available(s: Life) {
   if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canSail(s)) options["sea:home"] = "At sea";
+  if (canEye(s)) options["eye:home"] = "Private eye";
   if (canQuest(s)) options["quest:home"] = "A life’s work";
   if (canGood(s)) options["good:home"] = "Doing good";
   if (canMeet(s)) options.mates = matesLabel(s);
