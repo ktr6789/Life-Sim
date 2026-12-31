@@ -536,6 +536,7 @@ function App() {
             id.startsWith("land:") ||
             id.startsWith("cross:") ||
             id.startsWith("sea:") ||
+            id.startsWith("newsroom:") ||
             id.startsWith("eye:") ||
             id.startsWith("market:") ||
             id.startsWith("spy:") ||
@@ -543,6 +544,7 @@ function App() {
             id.startsWith("good:") ||
             id.startsWith("rich:") ||
             id.startsWith("nights:") ||
+            id.startsWith("orbit:") ||
             id.startsWith("rooms:") ||
             id === "afterdark" ||
             id === "sex" ||

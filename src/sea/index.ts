@@ -10,6 +10,7 @@ import { retirementAge } from "../retirementWork";
 import { startAfresh } from "../working/state";
 import { fieldsOf } from "../land/state";
 import { serving } from "../politics/state";
+import { offWorld, onStaff, whereabouts } from "../orbit/state";
 import { yearRoll } from "../storyMix";
 import { vary } from "../wording";
 import { answer, customs, damage } from "./events";
@@ -62,6 +63,10 @@ const drafted = (s: Life) => s.track === "army" && s.pay > 0;
 function ashore(s: Life) {
   if (s.crime?.case) return "You can’t leave the country with a case open.";
   if (serving(s)) return "Parliament won’t let you go for nine months.";
+  if (offWorld(s))
+    return `You’ve been ${whereabouts(s)} for most of this year.`;
+  if (onStaff(s))
+    return "Your job won’t keep for nine months. Hand in your pass first.";
   if (s.age >= 75) return "No doctor will sign you off for nine months.";
   if (s.good && !s.good.end && s.good.worked === s.age)
     return "You’ve given this year to your cause, so you can’t go for nine months.";

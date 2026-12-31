@@ -5,6 +5,7 @@ import { retirementAge } from "../retirementWork";
 import { fedByMarket } from "../habits";
 import { clamp, money, spendEnergy } from "../relationships/shared";
 import { atSea } from "../sea/state";
+import { offWorld, whereabouts } from "../orbit/state";
 import { current as overseas } from "../abroad/state";
 import { roll } from "../storyMix";
 import { vary } from "../wording";
@@ -161,6 +162,8 @@ function idle(s: Life) {
   const m = s.market!;
   if (atSea(s))
     return "You’ve been at sea for most of this year. The prices went on without you.";
+  if (offWorld(s))
+    return `You’ve been ${whereabouts(s)} for most of this year. The prices went on without you.`;
   if (m.short)
     return `Nobody will take a bet from you until you’ve settled the ${money(m.short)}.`;
   if (since(s, "default") >= 0 && since(s, "default") < 3)
@@ -761,6 +764,7 @@ function desk(s: Life, m: Market) {
     s.age >= retirementAge ||
     overseas(s) ||
     atSea(s) ||
+    offWorld(s) ||
     (since(s, "bad") === 0 && chance(s, "desk") < 0.5)
   ) {
     m.desk = false;

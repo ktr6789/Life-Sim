@@ -22,6 +22,7 @@ import { enrolled } from "./student";
 import { projects } from "./quest/projects";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
+import { orbitNote } from "./orbit/story";
 import { post, ship } from "./sea/state";
 
 // Which part of life each activity belongs to, with its colour and icon.
@@ -43,12 +44,14 @@ const groups: Record<string, string[]> = {
   ],
   "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
+    "newsroom:home",
     "eye:home",
     "market:home",
     "spy:home",
     "good:home",
     "rich:home",
     "sea:home",
+    "orbit:home",
     "land:home",
     "student",
     "faith",
@@ -93,8 +96,10 @@ const styles: Record<string, [colour: string, icon: LucideIcon]> = {
 // The ones you could spend a whole life on, with a line for anybody who hasn’t tried them.
 const paths: Record<string, string> = {
   "sea:home": "Ships, storms, salvage and smuggling",
+  "orbit:home": "Astronauts, an Antarctic winter and long odds",
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
+  "newsroom:home": "Chase a lead or run a paper",
   "eye:home": "Clients, clues and three suspects",
   "rich:home": "A house, an island and an enemy",
   "market:home": "Bets on prices, clients and a rival",
@@ -117,6 +122,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "spy:home" && s.spy)
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
+  if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   const on = s.quest?.on;
   if (id === "sea:home" && sea)
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
@@ -170,6 +176,7 @@ function takenUp(s: Life) {
     "mask:home": s.con?.on,
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
+    "newsroom:home": s.press && !s.press.end,
     "eye:home": s.eye && !s.eye.end,
     "market:home": s.market && !s.market.end,
     "spy:home": s.spy && !s.spy.end,
@@ -177,6 +184,7 @@ function takenUp(s: Life) {
     "good:home": s.good && !s.good.end,
     "rich:home": s.rich && !s.rich.end,
     "nights:home": s.nights && !s.nights.end,
+    "orbit:home": s.orbit && !s.orbit.end,
     ambition: activeAmbition(s),
     film: s.studio,
     books: s.books,
@@ -304,8 +312,12 @@ const keywords: Record<string, string> = {
   // Only searchable with NSFW content on.
   "nights:home":
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
+  "orbit:home":
+    "astronaut space rocket station cosmonaut nasa mission control launch moon orbit antarctica antarctic winter ice polar south pole scientist penguin pilot",
   "good:home":
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
+  "newsroom:home":
+    "journalist journalism press newspaper media dispatch reporter television newsroom editor scoop source libel news",
   "eye:home":
     "private detective investigator agency mystery clues cases murder gnome suspects cold case",
   "spy:home":
@@ -364,6 +376,7 @@ const later: Record<string, [string, number]> = {
   "mask:home": ["The con", 18],
   "land:home": ["On the land", 18],
   "sea:home": ["At sea", 16],
+  "newsroom:home": ["Reporter", 18],
   "eye:home": ["Private eye", 18],
   "market:home": ["Playing the markets", 18],
   "spy:home": ["Spies and diplomats", 18],
@@ -371,6 +384,7 @@ const later: Record<string, [string, number]> = {
   "good:home": ["Doing good", 16],
   heart: ["Love life", 19],
   "nights:home": ["Working nights", 21],
+  "orbit:home": ["The long way up", 18],
   faith: ["Something to believe in", 18],
   mates: ["Friends and enemies", 19],
   student: ["Student life", 18],

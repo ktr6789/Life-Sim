@@ -7,6 +7,7 @@ import { clamp, money, spendEnergy } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
 import { vary } from "../wording";
 import { atSea } from "../sea/state";
+import { offWorld, whereabouts } from "../orbit/state";
 import {
   advance,
   available,
@@ -156,6 +157,8 @@ export function questPlan(s: Life): Choice {
       text +=
         "One try a year. Costs can put you in debt. At −$10,000 the project folds.";
       if (atSea(s)) text += " You’ve been at sea for most of this year.";
+      else if (offWorld(s))
+        text += ` You’ve been ${whereabouts(s)} for most of this year.`;
       else if (o.last !== s.age) {
         for (const m of methods(s, o))
           options["quest:" + m.key] =
@@ -177,7 +180,7 @@ export function questPlan(s: Life): Choice {
       if (!o.viral)
         options["quest:viral"] =
           "Go viral as a crank · collect $800 and lose support";
-      if (o.doubt && o.last !== s.age && !atSea(s))
+      if (o.doubt && o.last !== s.age && !atSea(s) && !offWorld(s))
         options["quest:correct"] =
           "Retract the suspect work · lose all progress";
     }

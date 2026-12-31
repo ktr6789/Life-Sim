@@ -1,6 +1,8 @@
 import type { Life } from "../life";
 import { away } from "../crime/state";
 import { communal } from "../belief/state";
+import { offWorld } from "../orbit/state";
+import { atSea } from "../sea/state";
 import { clamp } from "../relationships/shared";
 import { roll } from "../storyMix";
 import { scenes } from "./scenes";
@@ -87,6 +89,8 @@ export function queue(p: Spy, key: string, age: number) {
   if (!Object.hasOwn(h.seen, key) && !h.due.some((d) => d.key === key))
     h.due.push({ key, age });
 }
+// On a ship, in orbit or on the ice. The desk can wait.
+export const gone = (s: Life) => atSea(s) || offWorld(s);
 export const canSpy = (s: Life) =>
   s.age >= 18 && s.age < s.end && !away(s) && !communal(s) && !s.dropout;
 export function join(s: Life, way: Way) {
