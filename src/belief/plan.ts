@@ -1,3 +1,4 @@
+import { current as overseas } from "../abroad/state";
 import type { Choice, Life } from "../life";
 import { away } from "../crime/state";
 import { children } from "../relationships/parenting";
@@ -58,7 +59,7 @@ const set = "faith:set";
 const n = (x: number) => x.toLocaleString("en-AU");
 
 export const beliefOpen = (s: Life) =>
-  s.age >= 18 && !!s.track && s.age < s.end && !away(s);
+  s.age >= 18 && !!s.track && s.age < s.end && !away(s) && !overseas(s);
 export function beliefLabel(s: Life) {
   if (!beliefOpen(s)) return null;
   const { road } = s.belief ?? {};

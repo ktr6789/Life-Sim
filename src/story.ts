@@ -68,6 +68,10 @@ import { workingStories } from "./working";
 import { raisedGuests, raisedMemories, raisingStories } from "./raising";
 import { heartStories } from "./loveLife";
 import { beliefStories } from "./belief";
+import {
+  history as abroadStories,
+  location as abroadLocation,
+} from "./abroad/state";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -254,6 +258,7 @@ export function storyDetails(life: Life) {
   const estate = estateStory(life);
   if (estate) work.push(estate);
   work.push(...raisingStories(life), ...lateStories(life));
+  work.push(...abroadStories(life));
 
   const people: {
     id: string;
@@ -332,7 +337,7 @@ export function storyDetails(life: Life) {
     name: life.name,
     lifespan:
       (life.sandbox ? "Sandbox · " : "") +
-      city(life) +
+      (abroadLocation(life) ?? city(life)) +
       " · " +
       life.age +
       " years",

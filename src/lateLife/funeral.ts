@@ -11,6 +11,10 @@ import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
 import { raisingFacts, rites } from "../raising/story";
+import {
+  history as abroadStories,
+  location as abroadLocation,
+} from "../abroad/state";
 import { married } from "../relationships/romance";
 import { city } from "../relationships/shared";
 import { asRole, branches, isBranch, rankName } from "../service/state";
@@ -79,7 +83,7 @@ export function lateDeath(s: Life) {
     sea: "in a room by the sea, a little after the tide turned",
     ward: "in hospital, with the machines doing exactly what they should",
     crowd: "in a room full of people, halfway through somebody else’s song",
-    none: "in " + city(s),
+    none: "in " + (abroadLocation(s) ?? city(s)),
   }[l.wishes.where ?? (l.place ? "home" : "none")];
   const said = l.wishes.words && wordsFor(s, l.wishes.words);
   return (
@@ -349,6 +353,7 @@ function facts(s: Life) {
       }[b.kind],
     );
   lines.push(...raisingFacts(s));
+  lines.push(...abroadStories(s, true));
   lines.push(...heartFacts(s), ...beliefFacts(s));
   lines.push(...pastimeFacts(s));
   const l = s.late!;
