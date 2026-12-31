@@ -41,6 +41,7 @@ const groups = {
   "After dark": ["night", "substances", "gamble", "habit"],
   "Live music": ["band"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
+  Supporting: ["terrace"],
 };
 // Things you've already taken up. They come first once there are any.
 function takenUp(s: Life) {
@@ -138,6 +139,7 @@ const keywords: Record<string, string> = {
   trail: "walk hike holiday travel path coast lighthouse",
   athome:
     "homemaker housewife househusband stay parent quit resign house garden cooking committee sideline allowance benefits",
+  terrace: "football fan supporter club season ticket sport",
   rebuild: "court mentor",
   crime:
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
@@ -181,6 +183,7 @@ const keywords: Record<string, string> = {
 // Hints are descriptive only. The simulation supplies every playable button.
 const later: Record<string, [string, number]> = {
   drift: ["Dropping out", 24],
+  terrace: ["Follow Marrow Town", 18],
   late: ["Growing old", 60],
   interests: ["Interests and values", 5],
   acting: ["Acting", 18],

@@ -80,6 +80,8 @@
     ["@activities", "covers", "src/trail.ts#trailPlan"],
     ["@activities", "covers", "src/trail.ts#walkTrail"],
     ["@activities", "covers", "src/film.ts#filmPlan"],
+    ["@activities", "covers", "src/terrace.ts#terracePlan"],
+    ["@activities", "covers", "src/terrace.ts#followTerrace"],
     ["@activities", "covers", "src/film.ts#filmAction"],
     ["@public-life", "covers", "src/film.ts#filmYear"],
     ["@activities", "covers", "src/childhood.ts#playOptions"],

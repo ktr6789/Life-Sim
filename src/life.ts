@@ -27,6 +27,13 @@ import {
   reconcile,
   reviewOptions,
 } from "./dropout";
+import {
+  canSupport,
+  followTerrace,
+  terracePlan,
+  terraceYear,
+  type Terrace,
+} from "./terrace";
 import { exYear, exBirthday, exAction, type Ex } from "./relationships/exes";
 import { canTrail, trailPlan, trailYear, walkTrail, type Trail } from "./trail";
 import { babyAction } from "./relationships/pregnancy";
@@ -561,6 +568,7 @@ export type Life = {
   // Spending, tax and slower careers. Lives begun before those rules don’t have it.
   living?: Living;
   dropout?: Dropout;
+  terrace?: Terrace;
   late?: Late;
   raising?: Raising;
   sandbox?: Sandbox;
@@ -1143,6 +1151,7 @@ function advance(s: Life, housingConfirmed = false) {
   vehicleYear(s);
   siblingYear(s);
   bookYear(s);
+  terraceYear(s);
   filmYear(s);
   musicYear(s);
   socialYear(s);
@@ -1547,6 +1556,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("news:")) return respondToNews(s, id) ? s : prev;
     if (id.startsWith("trek:")) return walkTrail(s, id) ? s : prev;
     if (id.startsWith("mind:")) return supportAction(s, id) ? s : prev;
+    if (id.startsWith("fan:")) return followTerrace(s, id) ? s : prev;
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
@@ -1935,6 +1945,10 @@ function applyAction(prev: Life, id: string): Life {
   } else if (id === "age") advance(s);
   else {
     if (!Object.hasOwn(actions(s), id)) return prev;
+    if (id === "terrace") {
+      s.choice = terracePlan(s);
+      return s;
+    }
     if (id === "birth:family") {
       s.choice = birthPlan(s);
       return s;
@@ -2495,6 +2509,7 @@ function available(s: Life) {
   if (course) options.retrain = course;
   const uniform = serviceOption(s);
   if (uniform) options.service = uniform;
+  if (canSupport(s)) options.terrace = "Follow Marrow Town";
   if (canBrowse(s)) options.jobs = "Local job board";
   const menu = menuOffer(s);
   if (menu) options.menu = menu.title;

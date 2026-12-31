@@ -398,6 +398,8 @@ function App() {
         open(
           (panel === "People" ||
             id === "move" ||
+            id === "terrace" ||
+            id.startsWith("fan:") ||
             id === "property" ||
             id === "neighbour" ||
             id.startsWith("unit:") ||

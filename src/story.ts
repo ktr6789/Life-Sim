@@ -1,6 +1,7 @@
 import { lifestyleStories } from "./lifestyle";
 import { rivalStory } from "./business";
 import { empireStory } from "./empire/state";
+import { terraceStory } from "./terrace";
 import { partnerStories } from "./cofounder";
 import { productStories } from "./product";
 import { careerPath, money, type Life } from "./life";
@@ -112,6 +113,8 @@ export function storyDetails(life: Life) {
   const bandLine = bandStory(life);
   if (bandLine) work.push(bandLine);
   const record = caseStory(life);
+  const followed = terraceStory(life);
+  if (followed) work.push(followed);
   work.push(...degreeStory(life));
   const clinic = clinicStory(life);
   if (clinic) work.push(clinic);
