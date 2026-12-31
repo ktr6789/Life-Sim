@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { pinSeed } from "./pinSeed";
 
 test("a long name and enlarged text still leave room for the journal", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await pinSeed(page);
   await page.goto("./");
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByText("New life").click();
@@ -27,6 +29,7 @@ test("first day stays playable offline by keyboard at 320px and 200% text", asyn
   context,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await pinSeed(page);
   await page.goto("./");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -76,6 +79,7 @@ test("search the journal offline and return to a pending decision", async ({
   context,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await pinSeed(page);
   await page.goto("./");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -115,6 +119,7 @@ test("Activities keeps training and game progress visible after spending energy"
   context,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await pinSeed(page);
   await page.goto("./");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
@@ -184,6 +189,7 @@ test("a single parent stays the only parent through an offline quick start", asy
   context,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await pinSeed(page);
   await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

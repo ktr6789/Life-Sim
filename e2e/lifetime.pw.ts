@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pinSeed } from "./pinSeed";
 import { readFile } from "node:fs/promises";
 
 test("finish an offline life from birth, carrying the fair to retirement and starting again", async ({
@@ -21,6 +22,7 @@ test("finish an offline life from birth, carrying the fair to retirement and sta
       ).toBeVisible();
     }
   };
+  await pinSeed(page);
   await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

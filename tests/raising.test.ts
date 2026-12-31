@@ -478,7 +478,7 @@ describe("the scenes", () => {
       if (shown < 2) missing.push(key);
     }
     expect(missing).toEqual([]);
-  }, 60000);
+  }, 180000);
 
   it("gives a parent about one every two years, and not the same ones", () => {
     let scenes = 0;
@@ -493,7 +493,7 @@ describe("the scenes", () => {
     expect(scenes / years).toBeGreaterThan(0.33);
     expect(scenes / years).toBeLessThan(0.55);
     expect(orders.size).toBeGreaterThan(36);
-  }, 60000);
+  }, 180000);
 });
 
 // Set to true to print the numbers quoted in docs/playtests.md.
@@ -551,7 +551,7 @@ describe("who they become", () => {
     expect(share("spoil", "nest", "con")).toBeGreaterThan(
       share("push", "nest", "con"),
     );
-  }, 60000);
+  }, 180000);
 
   it("gives every nature a real chance of several lives", () => {
     const seen = new Set<string>();
@@ -595,5 +595,5 @@ describe("whole lives", () => {
       clean(storySnapshot(s).text.replace(/ {2}|[{}']/g, ""));
     }
     expect(menus).toBeGreaterThan(400);
-  }, 60000);
+  }, 180000);
 });

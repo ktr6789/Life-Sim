@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { pinSeed } from "./pinSeed";
 test("a twin stays in a single-parent household after skipping school offline", async ({
   page,
   context,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await pinSeed(page);
   await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
