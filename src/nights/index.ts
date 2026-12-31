@@ -14,7 +14,7 @@ export function nightAction(
   id: string,
   appoint: (s: Life) => void,
 ): boolean {
-  if (id.startsWith("night:ev:")) return answer(s, id);
-  if (id === "night:close") return true;
+  if (id.startsWith("nights:ev:")) return answer(s, id);
+  if (id === "nights:close") return true;
   return !!nightLabel(s) && act(s, id, appoint);
 }

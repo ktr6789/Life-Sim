@@ -3,6 +3,7 @@ import { act, start, type Choice, type Life } from "../src/life";
 import { storyOf as mateStory } from "../src/friends/events";
 import { storyOf as loveStory } from "../src/loveLife/events";
 import { story as kidStory } from "../src/raising/events";
+import { begin } from "../src/raising/state";
 import { ordinaryLines, ordinaryYear } from "../src/ordinary";
 import { exportBackup, readBackup } from "../src/save";
 import { mixStories } from "../src/storyMix";
@@ -122,6 +123,27 @@ describe("whose turn it is", () => {
     expect(held).toBeGreaterThan(20);
     expect(due).toBeGreaterThan(3);
   }, 60000);
+
+  it("lets a child who’s been overlooked for four years go before a path", () => {
+    const asked = (last: number) =>
+      seeds.slice(0, 60).filter((seed) => {
+        let s = life(seed, { age: 18, cash: 50000, energy: 95, used: [] });
+        for (const id of ["quest:home", "quest:start:beast"]) s = act(s, id);
+        s = act(
+          {
+            ...s,
+            age: 36,
+            choice: null,
+            dating: true,
+            memories: [...s.memories, "child:arrival:28"],
+            raising: { ...begin(structuredClone(s)), last },
+          },
+          "age",
+        );
+        return Object.keys(s.choice?.options ?? {})[0]?.startsWith("kid:");
+      }).length;
+    expect(asked(31)).toBeGreaterThan(asked(35) + 20);
+  });
 
   it("remembers four birthdays, survives a save and rejects nonsense", async () => {
     const s = life(100, { asked: [35, 37, 39], choice: scene("x") });

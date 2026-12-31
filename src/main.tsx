@@ -490,7 +490,7 @@ function App() {
             id.startsWith("quest:") ||
             id.startsWith("good:") ||
             id.startsWith("rich:") ||
-            id.startsWith("night:") ||
+            id.startsWith("nights:") ||
             id.startsWith("rooms:") ||
             id === "afterdark" ||
             id === "sex" ||

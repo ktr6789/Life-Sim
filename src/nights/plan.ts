@@ -550,7 +550,7 @@ const hiring = (s: Life) =>
 export function deals(s: Life, appoint?: (s: Life) => void): Map<string, Deal> {
   const n = s.nights!;
   const all = new Map<string, Deal>();
-  const offer = (key: string, deal: Deal) => all.set("night:do:" + key, deal);
+  const offer = (key: string, deal: Deal) => all.set("nights:do:" + key, deal);
   for (const who of unaware(s)) {
     if (!n.years && who === "town") continue;
     if (s.energy < 5) break;
@@ -973,16 +973,16 @@ export function nightPlan(s: Life): Choice {
   if (!n) {
     for (const kind of kindIds)
       if (starts(s, kind))
-        options["night:start:" + kind] =
+        options["nights:start:" + kind] =
           kinds[kind].label + ". " + kinds[kind].terms;
-    options["night:close"] = "Close";
+    options["nights:close"] = "Close";
     return { title: "Working nights", text: kindsText, options };
   }
   const open = [...deals(s).values()].filter((d) => s.nsfw || d.plain);
   for (const id of Object.keys(sections) as Section[])
     if (open.some((d) => d.section === id))
-      options["night:open:" + id] = sections[id][s.nsfw ? 0 : 1];
-  options["night:close"] = "Close";
+      options["nights:open:" + id] = sections[id][s.nsfw ? 0 : 1];
+  options["nights:close"] = "Close";
   const pay = n.end
     ? ""
     : n.hours
@@ -1057,14 +1057,14 @@ function section(s: Life, id: Section): Choice | null {
       ...Object.fromEntries(
         open.map(([key, d]) => [key, s.nsfw ? d.label : d.plain!]),
       ),
-      "night:open:home": "Back",
-      "night:close": "Close",
+      "nights:open:home": "Back",
+      "nights:close": "Close",
     },
   };
 }
 export function act(s: Life, id: string, appoint: (s: Life) => void): boolean {
   const [, verb, a, b, c] = id.split(":");
-  if (id === "night:close") return true;
+  if (id === "nights:close") return true;
   if (verb === "start" || verb === "why" || verb === "as") {
     if (
       s.nights ||
@@ -1081,11 +1081,11 @@ export function act(s: Life, id: string, appoint: (s: Life) => void): boolean {
         options: {
           ...Object.fromEntries(
             (Object.keys(whys) as Why[]).map((w) => [
-              `night:why:${kind}:${w}`,
+              `nights:why:${kind}:${w}`,
               `${whys[w].label} · ${whys[w].terms}`,
             ]),
           ),
-          "night:close": "Close",
+          "nights:close": "Close",
         },
       };
       return true;
@@ -1098,11 +1098,11 @@ export function act(s: Life, id: string, appoint: (s: Life) => void): boolean {
         options: {
           ...Object.fromEntries(
             (Object.keys(aliases) as Alias[]).map((k) => [
-              `night:as:${kind}:${b}:${k}`,
+              `nights:as:${kind}:${b}:${k}`,
               k === "own" ? "Your own name · more exposure" : aliases[k],
             ]),
           ),
-          "night:close": "Close",
+          "nights:close": "Close",
         },
       };
       return true;

@@ -50,10 +50,10 @@ const go = (s: Life, ...ids: string[]) =>
 const begin = (kind: Kind = "floor", s = adult()) =>
   go(
     s,
-    "night:home",
-    "night:start:" + kind,
-    `night:why:${kind}:curious`,
-    `night:as:${kind}:curious:tuesday`,
+    "nights:home",
+    "nights:start:" + kind,
+    `nights:why:${kind}:curious`,
+    `nights:as:${kind}:curious:tuesday`,
   );
 const reload = async (s: Life) => {
   const back = await readBackup(new File([await exportBackup(s)], "jo.json"));
@@ -74,14 +74,14 @@ const telling =
 
 describe("taking it up", () => {
   it("needs the switch, and somebody of 21", () => {
-    expect(actions(adult())["night:home"]).toBe("Working nights");
-    expect(actions(adult(77, 20))["night:home"]).toBeUndefined();
+    expect(actions(adult())["nights:home"]).toBe("Working nights");
+    expect(actions(adult(77, 20))["nights:home"]).toBeUndefined();
     const off = Object.assign(adult(), { nsfw: false });
-    expect(actions(off)["night:home"]).toBeUndefined();
-    expect(act(off, "night:start:floor")).toBe(off);
-    expect(act(off, "night:as:floor:curious:tuesday")).toBe(off);
+    expect(actions(off)["nights:home"]).toBeUndefined();
+    expect(act(off, "nights:start:floor")).toBe(off);
+    expect(act(off, "nights:as:floor:curious:tuesday")).toBe(off);
     const young = adult(77, 20);
-    expect(act(young, "night:as:floor:curious:tuesday")).toBe(young);
+    expect(act(young, "nights:as:floor:curious:tuesday")).toBe(young);
   });
   it("offers five kinds of work that pay differently", async () => {
     const pay = new Set<number>();
@@ -94,7 +94,7 @@ describe("taking it up", () => {
     expect(pay.size).toBe(5);
     expect(begin("house").cash).toBe(10000);
     const poor = Object.assign(adult(), { cash: 100 });
-    expect(act(poor, "night:start:house")).toBe(poor);
+    expect(act(poor, "nights:start:house")).toBe(poor);
   });
   it("does nothing to a life that never takes it up", () => {
     const s = adult();
@@ -120,11 +120,11 @@ describe("the job", () => {
     const without = structuredClone(s);
     without.nights!.wage = 0;
     expect(monthlyBalance(s) - monthlyBalance(without)).toBe(before);
-    s = go(s, "night:home", "night:open:rules");
-    for (const id of ruleIds) s = go(s, "night:do:rule:" + id);
+    s = go(s, "nights:home", "nights:open:rules");
+    for (const id of ruleIds) s = go(s, "nights:do:rule:" + id);
     expect(Object.keys(s.nights!.rules)).toHaveLength(ruleIds.length);
     expect(s.nights!.wage).toBeLessThan(before);
-    s = go(s, "night:do:rule:clock");
+    s = go(s, "nights:do:rule:clock");
     expect(s.nights!.rules.clock).toBeUndefined();
   });
   it("charges for keeping a rule and for bending one", () => {
@@ -155,21 +155,21 @@ describe("the job", () => {
   it("lets you go full time by leaving a job, and come back to one", () => {
     let s = begin();
     expect(s.pay).toBeGreaterThan(0);
-    s = go(s, "night:home", "night:open:hours", "night:do:hours:3");
+    s = go(s, "nights:home", "nights:open:hours", "nights:do:hours:3");
     expect(s.pay).toBe(0);
     s.nights!.years = 2;
-    s = go(s, "night:home", "night:open:out", "night:do:out:truth");
+    s = go(s, "nights:home", "nights:open:out", "nights:do:out:truth");
     expect(s.nights!.end?.how).toBe("straight");
     expect(s.pay).toBeGreaterThan(0);
     expect(s.nights!.knows.some((k) => k.who === "boss")).toBe(true);
   });
   it("lets undeclared tax grow until it’s paid", async () => {
     let s = begin("line");
-    s = go(s, "night:home", "night:open:money", "night:do:books:cash");
+    s = go(s, "nights:home", "nights:open:money", "nights:do:books:cash");
     s.nights!.owed = 4000;
     await reload(s);
     const cash = s.cash;
-    s = go(s, "night:home", "night:open:money", "night:do:pay");
+    s = go(s, "nights:home", "nights:open:money", "nights:do:pay");
     expect(s.nights!.owed).toBe(0);
     expect(s.cash).toBe(cash - 4000);
   });
@@ -179,11 +179,11 @@ describe("the job", () => {
       s.nights!.years = 3;
       s.nights!.mates = 90;
       s.nights!.name = 90;
-      s = go(s, "night:home", "night:open:bigger", "night:do:big:" + id);
+      s = go(s, "nights:home", "nights:open:bigger", "nights:do:big:" + id);
       for (let i = 0; i < 60 && s.nights!.big; i++) {
         Object.assign(s, { age: s.age + 1, energy: 100, cash: 50000 });
         s.end = 200;
-        s = go(s, "night:home", "night:open:bigger", "night:do:step");
+        s = go(s, "nights:home", "nights:open:bigger", "nights:do:step");
       }
       expect(s.nights!.deeds.map((d) => d.key)).toContain(id);
     }
@@ -257,7 +257,7 @@ describe("every scene", () => {
             /undefined|\bnull\b|NaN|\[object|\{name\}/,
           );
           if (!nsfw) expect(text, key).not.toMatch(telling);
-          expect(answer(s, `night:ev:${key}:${i}`), key + i).toBe(true);
+          expect(answer(s, `nights:ev:${key}:${i}`), key + i).toBe(true);
           s.choice = null;
           expect(validNights(s), key + i).toBe(true);
           expect(s.log.every((e) => e.text.trim())).toBe(true);
@@ -282,10 +282,10 @@ describe("every scene", () => {
 
 describe("turning the switch off", () => {
   it("closes the ways in", () => {
-    let s = go(adult(), "night:home", "night:start:floor");
+    let s = go(adult(), "nights:home", "nights:start:floor");
     s = go(s, "toggle");
     expect(s.choice).toBeNull();
-    expect(actions(s)["night:home"]).toBeUndefined();
+    expect(actions(s)["nights:home"]).toBeUndefined();
     expect(shown(s)).not.toMatch(telling);
   });
   it.each(kindIds)(
@@ -296,18 +296,18 @@ describe("turning the switch off", () => {
       Object.assign(s.nights!, { years: 4, owed: 3000 });
       setWage(s);
       const wage = nightIncome(s);
-      s = go(s, "night:home", "night:open:rules", "toggle");
+      s = go(s, "nights:home", "nights:open:rules", "toggle");
       expect(s.choice).toBeNull();
       expect(nightIncome(s)).toBe(wage);
-      expect(actions(s)["night:home"]).toBe("Private work");
-      s = go(s, "night:home");
+      expect(actions(s)["nights:home"]).toBe("Private work");
+      s = go(s, "nights:home");
       expect(Object.keys(s.choice!.options)).toEqual([
-        "night:open:hours",
-        "night:open:work",
-        "night:open:knows",
-        "night:open:money",
-        "night:open:out",
-        "night:close",
+        "nights:open:hours",
+        "nights:open:work",
+        "nights:open:knows",
+        "nights:open:money",
+        "nights:open:out",
+        "nights:close",
       ]);
       for (const id of Object.keys(s.choice!.options)) {
         const page = go(s, id);
@@ -316,16 +316,16 @@ describe("turning the switch off", () => {
           expect(shown(go(page, deal)), deal).not.toMatch(telling);
       }
       // What it doesn’t show it doesn’t do either.
-      expect(act(s, "night:do:rule:face")).toBe(s);
-      expect(act(s, "night:do:big:law")).toBe(s);
+      expect(act(s, "nights:do:rule:face")).toBe(s);
+      expect(act(s, "nights:do:big:law")).toBe(s);
       await reload(s);
-      s = go(s, "night:open:out");
-      s = go(s, "night:do:out:" + (kind === "house" ? "sold" : "quiet"));
+      s = go(s, "nights:open:out");
+      s = go(s, "nights:do:out:" + (kind === "house" ? "sold" : "quiet"));
       expect(s.nights!.end).toBeTruthy();
       // Still there while tax is owed, and gone once it’s paid.
-      expect(actions(s)["night:home"]).toBe("Private work");
-      s = go(s, "night:home", "night:open:money", "night:do:pay");
-      expect(actions(s)["night:home"]).toBeUndefined();
+      expect(actions(s)["nights:home"]).toBe("Private work");
+      s = go(s, "nights:home", "nights:open:money", "nights:do:pay");
+      expect(actions(s)["nights:home"]).toBeUndefined();
       expect(shown(s)).not.toMatch(telling);
       await reload(s);
       expect(shown(go(s, "toggle"))).toMatch(/Nightjar|agency|page|nights/i);
@@ -361,7 +361,7 @@ describe("turning the switch off", () => {
       later(s, key, 0);
       s.age = 25;
       const choice = nightBirthday(s);
-      expect(Object.keys(choice!.options)[0], key).toBe(`night:ev:${key}:0`);
+      expect(Object.keys(choice!.options)[0], key).toBe(`nights:ev:${key}:0`);
       expect(choice!.text).not.toMatch(telling);
     }
   });

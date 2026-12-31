@@ -1784,6 +1784,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       birthBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
+      (overlooked(s) ? raisingBirthday(s, "fresh") : null) ??
       // A course and a home that both want the year take turns at going first.
       (s.roof?.active && yearRoll(s, "home:campus") < 0.4
         ? roofBirthday(s)
@@ -1859,6 +1860,15 @@ function postbag(s: Life) {
       `They’ve opened the time capsule at your old school. ${name} posted you the thing that you’d put in it. You keep it on the shelf, next to the regulation candle.`,
     );
 }
+// A child at home who’s heard nothing from you in four years. A path can fill every birthday, and it’ll keep.
+// They only grow up once, so they go first this year, and whatever was promised is still there next year.
+const overlooked = (s: Life) =>
+  s.seed !== 42 &&
+  s.missing !== undefined &&
+  !!s.raising &&
+  children(s).some(
+    (c) => c.age < 18 && Math.min(c.age, s.age - (s.raising?.last ?? 0)) >= 4,
+  );
 // The parts of a life that share one place in the year. A full year holds back the ones you haven’t taken up.
 const homely = (s: Life, wait: boolean) =>
   ({
@@ -2112,7 +2122,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("good:")) return goodAction(s, id) ? s : prev;
     if (id.startsWith("rich:"))
       return richAction(s, id, netWorth(s)) ? s : prev;
-    if (id.startsWith("night:")) return nightAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("nights:")) return nightAction(s, id, appoint) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
       return s;
@@ -2901,7 +2911,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = richPlan(s, netWorth(s));
       return s;
     }
-    if (id === "night:home") {
+    if (id === "nights:home") {
       s.choice = nightsMenu(s);
       return s;
     }
@@ -3208,7 +3218,7 @@ function available(s: Life) {
   if (canGood(s)) options["good:home"] = "Doing good";
   if (canRich(s, netWorth(s))) options["rich:home"] = "Filthy rich";
   const nights = nightLabel(s);
-  if (nights) options["night:home"] = nights;
+  if (nights) options["nights:home"] = nights;
   if (canMeet(s)) options.mates = matesLabel(s);
   if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));

@@ -24,8 +24,8 @@ function play(kind: Kind | "none", full: boolean, seed: number) {
     return moved;
   };
   const visit = (page: string, id: string) => {
-    if (s.choice || !press("night:home")) return false;
-    const ok = press("night:open:" + page) && press(id);
+    if (s.choice || !press("nights:home")) return false;
+    const ok = press("nights:open:" + page) && press(id);
     s.choice = null;
     return ok;
   };
@@ -34,7 +34,7 @@ function play(kind: Kind | "none", full: boolean, seed: number) {
     for (let i = 0; i < 60 && s.age === age; i++) {
       if (s.choice) {
         const ids = Object.keys(s.choice.options);
-        const mine = ids[0].startsWith("night:ev:");
+        const mine = ids[0].startsWith("nights:ev:");
         if (mine) scenes++;
         const id = mine
           ? ids[0]
@@ -50,17 +50,17 @@ function play(kind: Kind | "none", full: boolean, seed: number) {
           if (s.age === 21 && !s.nights) {
             // Somebody who saved up, or was left the money, and then has to earn it back.
             if (kind === "house") s.cash += 40000;
-            press("night:home");
-            press("night:start:" + kind);
-            press(`night:why:${kind}:curious`);
-            press(`night:as:${kind}:curious:tuesday`);
+            press("nights:home");
+            press("nights:start:" + kind);
+            press(`nights:why:${kind}:curious`);
+            press(`nights:as:${kind}:curious:tuesday`);
             for (const r of ["clock", "no", "face"])
-              visit("rules", "night:do:rule:" + r);
+              visit("rules", "nights:do:rule:" + r);
           }
           if (s.nights) {
             const want = s.nights.strain > 72 ? 1 : full ? 3 : 2;
             if (s.nights.hours !== want)
-              visit("hours", "night:do:hours:" + want);
+              visit("hours", "nights:do:hours:" + want);
             const best = {
               floor: ["friday", "lesson"],
               company: ["meet", "papers"],
@@ -68,10 +68,10 @@ function play(kind: Kind | "none", full: boolean, seed: number) {
               line: ["three", "train"],
               house: ["hire", "open"],
             }[kind];
-            if (s.nights.strain > 60) visit("work", "night:do:push:rest");
+            if (s.nights.strain > 60) visit("work", "nights:do:push:rest");
             else
               for (const id of best)
-                if (visit("work", "night:do:push:" + id)) break;
+                if (visit("work", "nights:do:push:" + id)) break;
           }
         }
         press("practice");

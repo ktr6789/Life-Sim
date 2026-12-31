@@ -64,7 +64,7 @@ const groups: Record<string, string[]> = {
   ],
   "After dark": [
     "night",
-    "night:home",
+    "nights:home",
     "afterdark",
     "substances",
     "gamble",
@@ -97,7 +97,7 @@ const paths: Record<string, string> = {
   "eye:home": "Clients, clues and three suspects",
   "rich:home": "A house, an island and an enemy",
   "market:home": "Bets on prices, clients and a rival",
-  "night:home": "Your own rules, and who gets to know",
+  "nights:home": "Your own rules, and who gets to know",
   "land:home": "Fields, animals and a feud next door",
   student: "Lectures, housemates and a degree",
   politics: "Join a party and stand for something",
@@ -112,7 +112,7 @@ const allPaths = "Whole paths";
 // What a path is, or how far you’ve got with it.
 export function pathNote(s: Life, id: string) {
   const { sea, good } = s;
-  if (id === "night:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
+  if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   const on = s.quest?.on;
   if (id === "sea:home" && sea)
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
@@ -171,7 +171,7 @@ function takenUp(s: Life) {
     "quest:home": s.quest?.on,
     "good:home": s.good && !s.good.end,
     "rich:home": s.rich && !s.rich.end,
-    "night:home": s.nights && !s.nights.end,
+    "nights:home": s.nights && !s.nights.end,
     ambition: activeAmbition(s),
     film: s.studio,
     books: s.books,
@@ -297,7 +297,7 @@ const keywords: Record<string, string> = {
   "rich:home":
     "filthy rich wealth fortune millionaire mansion island yacht private jet plane art collection newspaper staff butler driver foundation offshore prenup will money manager",
   // Only searchable with NSFW content on.
-  "night:home":
+  "nights:home":
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
   "good:home":
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
@@ -362,7 +362,7 @@ const later: Record<string, [string, number]> = {
   "quest:home": ["A life’s work", 16],
   "good:home": ["Doing good", 16],
   heart: ["Love life", 19],
-  "night:home": ["Working nights", 21],
+  "nights:home": ["Working nights", 21],
   faith: ["Something to believe in", 18],
   mates: ["Friends and enemies", 19],
   student: ["Student life", 18],
@@ -407,7 +407,7 @@ const later: Record<string, [string, number]> = {
 function unavailable(s: Life) {
   const hints: Record<string, string> = {};
   for (const [id, [label, age]] of Object.entries(later))
-    if (s.age < age && (id !== "night:home" || s.nsfw))
+    if (s.age < age && (id !== "nights:home" || s.nsfw))
       hints[id] = label + " · From age " + age;
   if (s.age >= 5) {
     if (!raceMemory(s))
@@ -479,7 +479,7 @@ export function ActivityFinder({
           " " +
           group +
           " " +
-          (id === "night:home" && !s.nsfw ? "" : (keywords[id] ?? ""))
+          (id === "nights:home" && !s.nsfw ? "" : (keywords[id] ?? ""))
         )
           .toLowerCase()
           .includes(word),
@@ -506,7 +506,7 @@ export function ActivityFinder({
     .filter((row) => row.ids.length);
   const chips = term ? [] : sections.filter((row) => styles[row.group]);
   const whole = Object.keys(paths).filter(
-    (id) => options[id] && (id !== "night:home" || s.nsfw),
+    (id) => options[id] && (id !== "nights:home" || s.nsfw),
   );
   const shown =
     !term && only === allPaths

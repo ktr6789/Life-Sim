@@ -50,7 +50,7 @@ async function live(seed: number) {
           continue;
         }
         const ids = Object.keys(shown());
-        const mine = ids[0]?.startsWith("night:ev:");
+        const mine = ids[0]?.startsWith("nights:ev:");
         if (mine) seen.add(ids[0].slice(9, ids[0].lastIndexOf(":")));
         const quiet = ids.filter((k) =>
           /(:back|:later|:keep|:no|:leave|:refuse|:pass|:decline|:wait|:close)$/.test(
@@ -63,26 +63,26 @@ async function live(seed: number) {
       }
       if (!s.nsfw && yearRoll(s, "night:test:on" + n) < 0.3) press("toggle");
       // A few visits a year. Endings are left until later so that there’s something to end.
-      if (n < 4 && actions(s)["night:home"]) {
-        press("night:home");
+      if (n < 4 && actions(s)["nights:home"]) {
+        press("nights:home");
         for (let deep = 0; deep < 4 && s.choice; deep++) {
           const finishing = turn > 12 + ((seed * 7) % 45);
           const ids = Object.entries(shown())
             .filter(
               ([k, text]) =>
-                !/night:(close|open:home)$/.test(k) &&
+                !/nights:(close|open:home)$/.test(k) &&
                 (finishing || !/ · finish|for good/.test(text)),
             )
             .map(([k]) => k);
           if (!ids.length) break;
           const kind = kindIds[seed % kindIds.length];
           press(
-            ids.find((k) => k === "night:start:" + kind) ??
+            ids.find((k) => k === "nights:start:" + kind) ??
               pick(ids, "b" + n + deep),
           );
-          if (Object.keys(shown())[0]?.startsWith("night:do:rule")) break;
+          if (Object.keys(shown())[0]?.startsWith("nights:do:rule")) break;
         }
-        if (Object.hasOwn(shown(), "night:close")) press("night:close");
+        if (Object.hasOwn(shown(), "nights:close")) press("nights:close");
         continue;
       }
       press("age");

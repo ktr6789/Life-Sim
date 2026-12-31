@@ -4,7 +4,7 @@ import { affordable, apply, terms } from "./effects";
 import { context, say, scenes } from "./scenes";
 import { chance, deed, elsewhere, mixed, tell, working } from "./state";
 
-const prefix = "night:ev:";
+const prefix = "nights:ev:";
 // How long before somebody leans on the same rule again.
 const rest = 4;
 export function ready(s: Life, key: string) {
@@ -109,7 +109,7 @@ export function nightBirthday(s: Life): Choice | null {
 // that matters stays, in neutral words, with the same answers behind it.
 export function nightChoice(s: Life): Life {
   const id = Object.keys(s.choice?.options ?? {}).find((k) =>
-    k.startsWith("night:"),
+    k.startsWith("nights:"),
   );
   if (!id) return s;
   const [key] = keyOf(id);
