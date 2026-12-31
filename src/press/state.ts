@@ -130,8 +130,10 @@ export const wrong = (s: Life, r: Clip) =>
 export const printed = (q: Press) => q.clips.filter((r) => !buried(r));
 export const onPaper = (q: Press) =>
   ["local", "police", "spy", "prison", "editor"].includes(q.desk);
+// Some sentences only turn up now and then, and leave their spaces behind.
+export const tidy = (text: string) => text.replace(/ {2,}/g, " ").trim();
 export function note(s: Life, text: string, mood = 0, readers = 0) {
-  s.log.push({ age: s.age, text });
+  s.log.push({ age: s.age, text: tidy(text) });
   s.mood = clamp(s.mood + mood);
   s.press!.readers = clamp(s.press!.readers + readers);
 }

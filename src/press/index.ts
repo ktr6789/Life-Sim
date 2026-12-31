@@ -13,6 +13,7 @@ import {
   printed,
   ratings,
   run,
+  tidy,
   wrong,
   type Clip,
   type Desk,
@@ -236,7 +237,7 @@ export function pressPlan(s: Life): Choice {
     add("retired", "Stop reporting");
   }
   add("close", "Close notebook");
-  return { title, text, options };
+  return { title, text: tidy(text), options };
 }
 
 function fileStory(s: Life, method: Method) {
