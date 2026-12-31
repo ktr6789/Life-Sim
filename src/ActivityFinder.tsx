@@ -275,7 +275,7 @@ const keywords: Record<string, string> = {
   books: "write author novel story memoir royalties publishing fantasy mystery",
   film: "movie cinema director video",
   social: "Dayline followers livestream post creator photo",
-  music: "tour band song live royalties recording duo",
+  music: "tour band song live royalties recording duo album",
   news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",

@@ -55,6 +55,8 @@ From age 5, open your profile or **Things to do → Interests and values**. Try 
 
 From 13, open **Things to do → Social media**. Send a private photo to your friend to build trust. At 18, you can use that year’s post for a public Dayline clip or livestream instead. Check the trend for double growth. Clips earn ad money from 300 followers. Streams earn tips, but open chat lets a ticket bot in. Block it before the next post to restore growth. After posting publicly, hire an editor for $600 to cover the next three birthdays. You can cancel without a refund.
 
+Every four singles can become an album for 40 energy. Raw takes cost $1,000 and win more fans. Strings cost $800 more and improve the sound and your chance of an award. Pocket Sky charges $200 for each recording it owns. Album sales arrive next birthday.
+
 At 18, open **Things to do → Music career**. Record alone or with a trusted friend for 20 energy. Release one single per year for another 20. Pay $600 to keep the master and earn royalties for five birthdays, or take a $1,500 Pocket Sky advance and double your initial audience. The label owns that master. Your 30% share repays the advance from that single before you receive more cash. Duos split costs and earnings equally. Play locally or tour once a year. After two consecutive duo tours your friend takes a year off.
 
 From 18, open **Things to do → Book publishing**. Draft a mystery, fantasy or memoir for 40 energy. A memoir draws on a public journal entry from a previous year. Spend 20 energy to revise once for higher sales and 20 to publish. Each title can be published once, with one release per year.
