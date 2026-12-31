@@ -1840,7 +1840,7 @@ const homely = (s: Life, wait: boolean) =>
   ({
     love: {
       last: s.loveLife?.last,
-      close: s.dating ? 4 : 0,
+      close: (s.dating ? 4 : 0) + (s.loveLife?.way ? 4 : 0),
       ask: (pass) => heartBirthday(s, wait, pass),
     },
     kids: {
@@ -1848,15 +1848,20 @@ const homely = (s: Life, wait: boolean) =>
       close: !s.raising
         ? 0
         : children(s).some((c) => c.age >= 0 && c.age < 18)
-          ? 8
+          ? 12
           : children(s).length,
       ask: (pass) => raisingBirthday(s, pass),
     },
     mates: {
       last: s.friends?.last,
+      close: s.friends?.way ? 5 : 2,
       ask: (pass) => mateBirthday(s, wait, pass),
     },
-    work: { last: s.working?.last, ask: (pass) => workBirthday(s, pass) },
+    work: {
+      last: s.working?.last,
+      close: s.working?.way ? 4 : 0,
+      ask: (pass) => workBirthday(s, pass),
+    },
     street: {
       last: s.roof?.seen.at(-1)?.age,
       ask: (pass) =>

@@ -11,13 +11,15 @@ export type Turn = {
   last?: number;
   // Somebody is there to be neglected, so their waiting counts for more and a long silence ends
   // whatever sort of year it is. Children only grow up once, so they count for most.
+  // Choosing how to love, work or be a friend is asking to hear more about it.
   close?: number;
   ask: (pass: Pass) => Choice | null;
 };
 const memory = 4;
-const patience = 24;
-// The share of birthdays each setting steers towards. Something every year never rests.
-const aims = { quiet: 0.35, normal: 0.8 };
+// The share of birthdays each setting steers towards, and how long a silence it puts up with.
+// Something every year never rests.
+const aims = { quiet: 0.35, normal: 0.75 };
+const patience = { quiet: 48, normal: 24 };
 const mixed = (s: Life) => s.missing !== undefined && s.seed !== 42;
 
 // How full life has been lately: 0 when nobody’s asked for anything, 1 when every birthday did.
@@ -41,14 +43,14 @@ export function takeTurns(s: Life, turns: Turn[]) {
   if (!mixed(s)) return null;
   const waited = (t: Turn) => s.age - (t.last ?? 0);
   const rest = restYear(s);
+  const limit = patience[s.pace === "quiet" ? "quiet" : "normal"];
   const list = turns
     .map((t, i) => ({
       t,
-
-      wait: waited(t) * (t.close || 1) + yearRoll(s, "turn:" + i),
+      silence: waited(t) * (t.close || 1) + yearRoll(s, "turn:" + i),
     }))
-    .filter(({ t }) => !rest || (t.close && waited(t) * t.close >= patience))
-    .sort((a, b) => b.wait - a.wait);
+    .filter(({ t, silence }) => !rest || (t.close && silence >= limit))
+    .sort((a, b) => b.silence - a.silence);
   for (const { t } of list) {
     const choice = t.ask("fresh");
     if (choice) return choice;

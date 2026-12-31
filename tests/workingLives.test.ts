@@ -104,7 +104,8 @@ describe("two hundred working lives", () => {
       scenes: seen.size,
     });
     expect(pace).toBeGreaterThan(1.5);
-    expect(pace).toBeLessThan(3);
+    // Work shares one place in the year with love, children and friends (D143).
+    expect(pace).toBeLessThan(3.4);
     expect(seen.size).toBeGreaterThan(70);
     const by = (style: string) => table.find((x) => x.style === style)!;
     expect(by("climber").rank).toBeGreaterThan(by("coaster").rank);

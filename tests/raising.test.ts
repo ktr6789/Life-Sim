@@ -89,6 +89,8 @@ function seeded(make: (seed: number) => Life, ok: (s: Life) => boolean) {
 function bringUp(seed: number, style: Style | null, time: boolean, to = 59) {
   let s = mixedParent(seed);
   s.end = Math.max(s.end, to + 3);
+  // Other people’s questions go unanswered here, and a neglected partner would ask every year.
+  s.memories.push("peer:ritual");
   let scenes = 0;
   let home = 0;
   begin(s);
@@ -480,7 +482,7 @@ describe("the scenes", () => {
     expect(missing).toEqual([]);
   }, 180000);
 
-  it("gives a parent about one every two years, and not the same ones", () => {
+  it("gives a parent about one every three years, and not the same ones", () => {
     let scenes = 0;
     let years = 0;
     const orders = new Set<string>();
@@ -490,7 +492,8 @@ describe("the scenes", () => {
       years += run.home;
       orders.add(run.s.raising!.seen.slice(0, 4).join());
     }
-    expect(scenes / years).toBeGreaterThan(0.33);
+    // Children go first, but a year can rest and a partner’s promises come before them (D143).
+    expect(scenes / years).toBeGreaterThan(0.27);
     expect(scenes / years).toBeLessThan(0.55);
     expect(orders.size).toBeGreaterThan(36);
   }, 180000);

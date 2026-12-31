@@ -166,7 +166,8 @@ describe("how love lives turn out", () => {
       const pace = mean(policy, (o) => o.scenes / o.years);
       if (policy === "quiet") expect(pace).toBeLessThan(0.25);
       else {
-        expect(pace).toBeGreaterThan(0.3);
+        // Love shares one place in the year with children, work and friends (D143).
+        expect(pace).toBeGreaterThan(0.2);
         expect(pace).toBeLessThan(1.1);
       }
       // The same policy never means the same life.
