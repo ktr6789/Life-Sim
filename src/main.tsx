@@ -482,6 +482,7 @@ function App() {
             id.startsWith("mask:") ||
             id.startsWith("land:") ||
             id.startsWith("sea:") ||
+            id.startsWith("eye:") ||
             id.startsWith("quest:") ||
             id.startsWith("good:") ||
             id.startsWith("rooms:") ||

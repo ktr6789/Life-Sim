@@ -136,6 +136,8 @@ After two years in the same home, open **Money → A cuckoo next door** to meet 
 
 From 18, open **Things to do → Under one roof** to set house rules, take in a housemate or start a campaign. Check the price and odds before each annual attempt. Moving ends unfinished plans and sharing arrangements.
 
+From 18, open **Things to do → Private eye**. Take a case and follow one lead a year, or two if you split the fee with Dulcie. Pick a suspect and decide what to put in writing before the third year ends. The tram archive opens in stages over twenty years.
+
 From 16, open **Things to do → A life’s work**. Chase the lake giant, find a lost payroll or try one of six other pursuits. Check your rival’s progress before spending another year on a lead. A patron can cover the bills for a share of the sale. False evidence can land you in court.
 
 From 16, open **Things to do → At sea**. Pick a berth and sail once a year. From 18 you can smuggle or leave shore work for a longer voyage. Watch the hull and take a season in dry dock before it reaches zero. Earn the crew’s backing to take command, buy the ship and build a fleet, or turn down promotion for good.

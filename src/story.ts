@@ -78,6 +78,7 @@ import { studentStories } from "./student";
 import { conStories } from "./mask";
 import { landStories } from "./land";
 import { seaStories } from "./sea/story";
+import { eyeStories } from "./eye/story";
 import { questStories } from "./quest/story";
 import { goodStories } from "./good/state";
 import { roomsStories } from "./rooms";
@@ -170,6 +171,7 @@ export function storyDetails(life: Life) {
   work.push(...conStories(life));
   work.push(...landStories(life));
   work.push(...seaStories(life));
+  work.push(...eyeStories(life));
   work.push(...questStories(life));
   work.push(...goodStories(life));
   work.push(...landStories(life), ...roomsStories(life));
