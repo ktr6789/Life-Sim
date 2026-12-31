@@ -8,6 +8,7 @@ import { homeYears } from "../homeLife/state";
 import { heartFacts, heartMourners } from "../loveLife/story";
 import { beliefFacts, beliefMourners, beliefRites } from "../belief/story";
 import { mateFacts, mateMourners, mateRites } from "../friends/story";
+import { studentFacts } from "../student/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
@@ -359,6 +360,7 @@ function facts(s: Life) {
   lines.push(...abroadStories(s, true));
   lines.push(...heartFacts(s), ...beliefFacts(s));
   lines.push(...mateFacts(s));
+  lines.push(...studentFacts(s));
   lines.push(...pastimeFacts(s));
   const l = s.late!;
   const late: [string, string][] = [

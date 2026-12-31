@@ -70,6 +70,13 @@ export const careers: Record<string, [string, number][]> = {
     ["Café manager", 5200],
     ["Area manager", 6700],
   ],
+  // Opens with a doctorate. See student/.
+  academic: [
+    ["Associate lecturer", 4300],
+    ["Lecturer", 5600],
+    ["Senior lecturer", 7100],
+    ["Professor", 9300],
+  ],
   // Uniformed careers start with a year of training. See service/.
   police: [
     ["Police recruit", 3300],
@@ -113,8 +120,15 @@ export const careers: Record<string, [string, number][]> = {
 
 // These careers need a university degree instead of part-time college.
 export const graduateTracks = ["nursing", "planning", "law"] as const;
-// Recruitment and life after the uniform open these, never part-time college.
-const ownEntry = ["police", "army", "fire", "ambulance", "security"];
+// Recruitment, a doctorate and life after the uniform open these, never part-time college.
+const ownEntry = [
+  "police",
+  "army",
+  "fire",
+  "ambulance",
+  "security",
+  "academic",
+];
 
 export type Course = {
   track: string;

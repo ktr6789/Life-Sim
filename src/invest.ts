@@ -18,6 +18,7 @@ export const employers: Record<string, string> = {
   radio: "Morning Tides Radio",
   boats: "Heron Boatworks",
   marine: "Breakwater Research",
+  academic: "Marram University",
   // Nobody sells shares in the police, so these trade the firm that makes the boots.
   police: "Tillerman Boots",
   army: "Tillerman Boots",

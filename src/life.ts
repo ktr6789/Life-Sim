@@ -369,6 +369,15 @@ import {
   type Friends,
 } from "./friends";
 import {
+  canStudy,
+  studentAction,
+  studentBirthday,
+  studentLabel,
+  studentPlan,
+  studentYear,
+  type Student,
+} from "./student";
+import {
   loveAction,
   loveBirthday,
   loveYear,
@@ -668,6 +677,7 @@ export type Life = {
   belief?: Belief;
   abroad?: Stay[];
   friends?: Friends;
+  student?: Student;
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -1265,6 +1275,7 @@ function advance(s: Life, housingConfirmed = false) {
   lateYear(s);
   beliefYear(s);
   lifestyleYear(s, style);
+  if (!abroad) studentYear(s);
   if (!abroad) workingYear(s);
   s.used = [];
   if (fallen(s)) return;
@@ -1503,6 +1514,7 @@ function advance(s: Life, housingConfirmed = false) {
       birthBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
+      studentBirthday(s, wait) ??
       loveBirthday(s) ??
       exBirthday(s) ??
       closeToHome(s, wait) ??
@@ -1699,6 +1711,11 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("heart:")) return heartAction(s, id) ? s : prev;
     if (id.startsWith("faith:")) return beliefAction(s, id) ? s : prev;
     if (id.startsWith("mate:")) return mateAction(s, id) ? s : prev;
+    if (id.startsWith("quad:")) return studentAction(s, id, appoint) ? s : prev;
+    if (id === "quadCourse") {
+      s.choice = degreePlan(s);
+      return s;
+    }
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
     if (id.startsWith("hearth:"))
@@ -2230,6 +2247,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = matesPlan(s);
       return s;
     }
+    if (id === "student") {
+      s.choice = studentPlan(s);
+      return s;
+    }
     if (id === "heart") {
       s.choice = heartPlan(s);
       return s;
@@ -2648,6 +2669,7 @@ function available(s: Life) {
   const faith = beliefLabel(s);
   if (faith) options.faith = faith;
   if (canMeet(s)) options.mates = matesLabel(s);
+  if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));

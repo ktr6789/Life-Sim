@@ -101,6 +101,14 @@ export const works: Record<string, Work> = {
     ],
     done: "There’s a queue round the corner for soup. A critic cried in it. You’ve been asked for the recipe and you’ve said onions, which is true.",
   },
+  academic: {
+    name: "the book on nearly",
+    steps: [
+      "You read everything that had ever been written about “nearly”. It took four years, and there was nearly enough.",
+      "You wrote it in a shed. You came out in April with six hundred pages and a beard of some kind.",
+    ],
+    done: "It’s a book, and people have bought it on purpose. A woman was reading it on the tram. She missed her stop, and swore, and turned back a page.",
+  },
   security: {
     name: "the building nobody’s ever broken into",
     steps: [

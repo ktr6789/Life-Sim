@@ -17,6 +17,7 @@ import { parseCode } from "./challenges";
 import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
 import { activeAmbition } from "./ambitions";
+import { enrolled } from "./student";
 
 // Which part of life each activity belongs to, with its colour and icon.
 const groups: Record<string, string[]> = {
@@ -36,6 +37,7 @@ const groups: Record<string, string[]> = {
   ],
   "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
+    "student",
     "faith",
     "news",
     "publicLife",
@@ -122,6 +124,7 @@ function takenUp(s: Life) {
     habit: s.habits,
     heart: s.loveLife?.way,
     faith: s.belief?.road,
+    student: enrolled(s),
     abroad: s.abroad?.length,
     mates: s.friends?.way || (s.friends?.mates.length ?? 0) > 1,
   };
@@ -229,6 +232,8 @@ const keywords: Record<string, string> = {
   extras: "pocket money lessons graduation savings",
   schools: "education high school",
   classmates: "project referral",
+  student:
+    "university campus degree halls housemates tutor lecture essay union protest occupation doctorate phd lecturer academic mature drop out",
   "youth:menu": "growing up school crush hustle rivalry rebellion quiet room",
   hours: "burnout overtime schedule",
   business: "company Tideway cleaning",
@@ -263,6 +268,7 @@ const later: Record<string, [string, number]> = {
   heart: ["Love life", 19],
   faith: ["Something to believe in", 18],
   mates: ["Friends and enemies", 19],
+  student: ["Student life", 18],
   band: ["Band", 16],
   night: ["A night out", 19],
   rescue: ["Animal rescue", 18],

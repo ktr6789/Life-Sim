@@ -474,6 +474,8 @@ function App() {
             id.startsWith("faith:") ||
             id === "mates" ||
             id.startsWith("mate:") ||
+            id === "student" ||
+            id.startsWith("quad") ||
             id === "substances" ||
             id === "gamble" ||
             id === "habit" ||
