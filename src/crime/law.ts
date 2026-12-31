@@ -97,7 +97,7 @@ function convict(s: Life, kind: Offence, served: number) {
   reputation(s);
   if (served) imprison(s, kind, served);
 }
-function imprison(s: Life, kind: Offence, served: number) {
+export function imprison(s: Life, kind: Offence, served: number) {
   const c = s.crime!;
   c.inside = { from: s.age, until: s.age + served, kind, conduct: 40 };
   c.seen = c.seen.filter((k) => !k.startsWith("in:"));

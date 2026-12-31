@@ -44,6 +44,7 @@ const groups: Record<string, string[]> = {
   ],
   "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
+    "newsroom:home",
     "eye:home",
     "market:home",
     "spy:home",
@@ -98,6 +99,7 @@ const paths: Record<string, string> = {
   "orbit:home": "Astronauts, an Antarctic winter and long odds",
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
+  "newsroom:home": "Chase a lead or run a paper",
   "eye:home": "Clients, clues and three suspects",
   "rich:home": "A house, an island and an enemy",
   "market:home": "Bets on prices, clients and a rival",
@@ -174,6 +176,7 @@ function takenUp(s: Life) {
     "mask:home": s.con?.on,
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
+    "newsroom:home": s.press && !s.press.end,
     "eye:home": s.eye && !s.eye.end,
     "market:home": s.market && !s.market.end,
     "spy:home": s.spy && !s.spy.end,
@@ -313,6 +316,8 @@ const keywords: Record<string, string> = {
     "astronaut space rocket station cosmonaut nasa mission control launch moon orbit antarctica antarctic winter ice polar south pole scientist penguin pilot",
   "good:home":
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
+  "newsroom:home":
+    "journalist journalism press newspaper media dispatch reporter television newsroom editor scoop source libel news",
   "eye:home":
     "private detective investigator agency mystery clues cases murder gnome suspects cold case",
   "spy:home":
@@ -371,6 +376,7 @@ const later: Record<string, [string, number]> = {
   "mask:home": ["The con", 18],
   "land:home": ["On the land", 18],
   "sea:home": ["At sea", 16],
+  "newsroom:home": ["Reporter", 18],
   "eye:home": ["Private eye", 18],
   "market:home": ["Playing the markets", 18],
   "spy:home": ["Spies and diplomats", 18],

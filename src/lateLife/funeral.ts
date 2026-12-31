@@ -13,6 +13,7 @@ import { conFacts } from "../mask/story";
 import { landFacts } from "../land/story";
 import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
+import { pressNotice } from "../press/story";
 import { eyeNotice } from "../eye/story";
 import { marketNotice } from "../market/story";
 import { spyNotice } from "../spy/state";
@@ -334,6 +335,8 @@ function facts(s: Life) {
   if (roof) lines.push(roof);
   const sea = seaNotice(s);
   if (sea) lines.push(sea);
+  const press = pressNotice(s);
+  if (press) lines.push(press);
   const eye = eyeNotice(s);
   if (eye) lines.push(eye);
   const market = marketNotice(s);
