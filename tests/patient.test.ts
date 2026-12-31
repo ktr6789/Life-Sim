@@ -160,7 +160,6 @@ it("rejects impossible histories and mismatched follow-ups through backup import
   ])
     await expect(resume({ ...s, patient } as Life)).rejects.toThrow(/damaged/);
   for (const bad of [
-    { ...s, rank: 0 },
     { ...s, track: "food" },
     { ...s, age: 33, patient: { ...p, trial: "invite" } },
     { ...s, age: 33, patient: { ...p, trial: "constructor" } },

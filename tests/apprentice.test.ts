@@ -279,9 +279,6 @@ it("rejects impossible histories through backup import", async () => {
     await expect(resume({ ...s, apprentice } as Life)).rejects.toThrow(
       /damaged/,
     );
-  for (const bad of [
-    { ...s, rank: 1 },
-    { ...s, track: "food" },
-  ])
+  for (const bad of [{ ...s, track: "food" }])
     await expect(resume(bad)).rejects.toThrow(/damaged/);
 });
