@@ -1,3 +1,11 @@
+import {
+  canSail,
+  seaPlan,
+  seaAction,
+  seaBirthday,
+  reconcileSea,
+  type Sea,
+} from "./sea";
 import type { Look } from "./look/drawing";
 import {
   canGossip,
@@ -745,6 +753,7 @@ export type Life = {
   student?: Student;
   con?: Con;
   land?: Land;
+  sea?: Sea;
   quest?: Quest;
   habits?: Habits;
   exes?: Ex[];
@@ -1292,7 +1301,11 @@ function advance(s: Life, housingConfirmed = false) {
     const year = schoolYear(s);
     note(s, year.text);
     s.choice =
-      year.choice ?? marketCheckIn(s) ?? birthBirthday(s) ?? youthBirthday(s);
+      year.choice ??
+      marketCheckIn(s) ??
+      birthBirthday(s) ??
+      seaBirthday(s) ??
+      youthBirthday(s);
     return;
   }
   const net = monthlyBalance(s);
@@ -1602,6 +1615,7 @@ function advance(s: Life, housingConfirmed = false) {
       studentBirthday(s, wait) ??
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
+      seaBirthday(s) ??
       questBirthday(s) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
@@ -1695,6 +1709,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.belief) reconcileBelief(next);
   if (next !== prev && next.roof) reconcileRoof(next);
   if (next !== prev && next.con) reconcileCon(next);
+  if (next !== prev && next.sea?.charged) reconcileSea(next);
   if (next !== prev && next.land) reconcileLand(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
@@ -1839,6 +1854,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("quad:")) return studentAction(s, id, appoint) ? s : prev;
     if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
     if (id.startsWith("quest:")) return questAction(s, id, appoint) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
@@ -2551,6 +2567,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "sea:home") {
+      s.choice = seaPlan(s);
+      return s;
+    }
     if (id === "quest:home") {
       s.choice = questPlan(s);
       return s;
@@ -2831,6 +2851,7 @@ function available(s: Life) {
   if (canRoof(s)) options["roof:home"] = "Under one roof";
   if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canFarm(s)) options["land:home"] = landLabel(s);
+  if (canSail(s)) options["sea:home"] = "At sea";
   if (canQuest(s)) options["quest:home"] = "A life’s work";
   if (canMeet(s)) options.mates = matesLabel(s);
   if (canStudy(s)) options.student = studentLabel(s);
