@@ -114,7 +114,8 @@ const allPaths = "Whole paths";
 // What a path is, or how far you’ve got with it.
 export function pathNote(s: Life, id: string) {
   const { sea, good } = s;
-  if (id === "spy:home" && s.spy) return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
+  if (id === "spy:home" && s.spy)
+    return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   const on = s.quest?.on;
   if (id === "sea:home" && sea)
@@ -307,7 +308,8 @@ const keywords: Record<string, string> = {
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
   "eye:home":
     "private detective investigator agency mystery clues cases murder gnome suspects cold case",
-  "spy:home": "spy espionage intelligence embassy diplomat ambassador secrets agent mole source defection trade",
+  "spy:home":
+    "spy espionage intelligence embassy diplomat ambassador secrets agent mole source defection trade",
   "market:home":
     "trading trader stocks shares bet speculate gamble hedge fund clients broker currency crop bubble crash short insider pyramid",
   "quest:home":

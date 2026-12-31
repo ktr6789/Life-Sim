@@ -558,7 +558,14 @@ import {
   reconcileMarket,
   type Market,
 } from "./market";
-import {canSpy,spyAction,spyBirthday,spyPlan,spyYear,type Spy} from "./spy";
+import {
+  canSpy,
+  spyAction,
+  spyBirthday,
+  spyPlan,
+  spyYear,
+  type Spy,
+} from "./spy";
 import {
   canGood,
   goodPlan,
