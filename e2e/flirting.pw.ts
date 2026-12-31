@@ -56,3 +56,67 @@ test("see love and lust bars, flirt and spend the night without dating", async (
   await button(/^Spend the night together/).press("Enter");
   await expect(page.getByRole("main")).toContainText(name);
 });
+
+test("find detailed loving mode, buy something and choose what happens", async ({
+  page,
+}) => {
+  const s = act(start(42, "Jo", 18), "food");
+  Object.assign(s, { age: 26, energy: 100, used: [], cash: 5000 });
+  Object.assign(s, {
+    dating: true,
+    memories: [...s.memories, "peer:since:25"],
+  });
+  s.people.peer.closeness = 90;
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  const button = (label: string | RegExp) =>
+    page.getByRole("button", {
+      name: label,
+      exact: typeof label === "string",
+    });
+  const dialog = page.getByRole("dialog");
+  await button("Settings").click();
+  await button("Backups").click();
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "jo.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(s)),
+  });
+  await button("Replace and restore").click();
+  await expect(dialog).toBeHidden();
+
+  await button("Settings").click();
+  const nsfw = page.getByLabel("NSFW content");
+  const mode = page.getByRole("checkbox", { name: "Detailed loving mode" });
+  for (const on of [true, false, true, false, true]) {
+    await expect(mode).toBeHidden();
+    await nsfw.press("Space");
+    if (on) await expect(nsfw.or(button("No, go back"))).toBeVisible();
+    else await expect(nsfw).not.toBeChecked();
+  }
+  await expect(dialog).toHaveAccessibleName("Detailed loving mode");
+  await button(/^I’m 18 or over/).press("Enter");
+  await expect(mode).toBeChecked();
+  await button("Close").click();
+
+  await button("Things to do").click();
+  await page.getByLabel("Find an activity").fill("toys");
+  await button(/^After Dark/).press("Enter");
+  await button(/^A silk blindfold/).press("Enter");
+  await expect(page.getByRole("main")).toContainText("silk blindfold");
+
+  await button("People").click();
+  await button(new RegExp("^" + s.people.peer.name)).press("Enter");
+  await button("Talk about sex").press("Enter");
+  await button("Have sex").press("Enter");
+  await expect(dialog).toHaveAccessibleName("With " + s.people.peer.name);
+  if (process.env.SHOT)
+    await page.screenshot({ path: process.env.SHOT + "-bed.png" });
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await button("Use a silk blindfold").press("Enter");
+  await button("Stop here and stay close").press("Enter");
+  await expect(page.getByRole("main")).toContainText("feet tangled up");
+});

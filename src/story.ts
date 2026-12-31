@@ -75,6 +75,7 @@ import {
 import { roofStories } from "./roof/story";
 import { mateStories } from "./friends";
 import { loveStories } from "./relationships/affair";
+import { toyStories } from "./relationships/afterDark";
 import { flirtStories } from "./relationships/flirting";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -153,6 +154,7 @@ export function storyDetails(life: Life) {
     ...crimeStories(life),
     ...loveStories(life),
     ...flirtStories(life),
+    ...toyStories(life),
     ...habitStories(life),
   );
   work.push(...heartStories(life), ...beliefStories(life));

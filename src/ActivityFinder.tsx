@@ -48,7 +48,7 @@ const groups: Record<string, string[]> = {
     "launch",
     "ambition",
   ],
-  "After dark": ["night", "substances", "gamble", "habit"],
+  "After dark": ["night", "afterdark", "substances", "gamble", "habit"],
   "Outside the law": ["crime", "crime:office", "crime:run", "prison"],
 };
 const styles: Record<string, [colour: string, icon: LucideIcon]> = {
@@ -216,6 +216,7 @@ const keywords: Record<string, string> = {
   mates:
     "friend friendship enemy enemies feud rival revenge lonely loneliness group pact road trip reunion gossip",
   loft: "pigeon bird race pet animal sport",
+  afterdark: "sex shop toys lingerie adult store",
   night: "bar party cheat affair fling hookup open relationship dancing",
   substances: "drink drugs alcohol addiction help recovery",
   gamble: "casino bet poker cards races addiction",

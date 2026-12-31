@@ -9,6 +9,9 @@ import { TitleScreen } from "./look/TitleScreen";
 import { namesIn, pattern, Words } from "./look/Words";
 import {
   applyTheme,
+  findFrank,
+  fiveTaps,
+  frankFound,
   setTheme,
   showTitle,
   theme,
@@ -425,7 +428,7 @@ function App() {
         );
       set(saved);
       notify("");
-      if (id !== "toggle")
+      if (id !== "toggle" && id !== "frank")
         open(
           (panel === "People" ||
             id === "move" ||
@@ -465,6 +468,10 @@ function App() {
             id.startsWith("late:") ||
             id === "working" ||
             id.startsWith("roof:") ||
+            id === "afterdark" ||
+            id === "sex" ||
+            id.startsWith("bed:") ||
+            id.startsWith("flirt:") ||
             id.startsWith("work:") ||
             id === "service" ||
             id.startsWith("svc:") ||
@@ -989,10 +996,46 @@ function App() {
                 <input
                   type="checkbox"
                   checked={s.nsfw}
-                  onChange={() => play("toggle")}
+                  onChange={async () => {
+                    const on = !s.nsfw;
+                    await play("toggle");
+                    if (fiveTaps() && on) open("Detailed loving mode");
+                  }}
                 />{" "}
                 NSFW content
               </label>
+              {s.nsfw && (s.frank || frankFound()) && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={!!s.frank}
+                    onChange={() => play("frank")}
+                  />{" "}
+                  Detailed loving mode
+                </label>
+              )}
+            </>
+          )}
+          {panel === "Detailed loving mode" && (
+            <>
+              <p>
+                You found it. Nights together get longer, franker and up to you,
+                one moment at a time. It’s all in words.
+              </p>
+              <p>This is for adults. Are you 18 or over?</p>
+              <button
+                className="row"
+                onClick={async () => {
+                  findFrank();
+                  if (!s.frank) await play("frank");
+                  open("Settings");
+                }}
+              >
+                I’m 18 or over. Turn it on <ArrowRight />
+              </button>
+              <button className="row" onClick={() => open("Settings")}>
+                No, go back <ArrowRight />
+              </button>
             </>
           )}
           {panel === "Art credits" && <Credits />}

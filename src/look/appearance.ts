@@ -44,3 +44,19 @@ export function titleSeen() {
     // It’ll show again after a reload.
   }
 }
+
+// Five quick presses of the NSFW switch find the hidden mode. This device remembers.
+const taps: number[] = [];
+export function fiveTaps() {
+  taps.push(Date.now());
+  if (taps.length < 5) return false;
+  return taps[taps.length - 1] - taps[taps.length - 5] < 15000;
+}
+export const frankFound = () => read("years-frank") === "found";
+export function findFrank() {
+  try {
+    localStorage.setItem("years-frank", "found");
+  } catch {
+    // The switch still works for this life.
+  }
+}
