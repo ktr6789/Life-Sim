@@ -302,6 +302,15 @@ import {
   type Raising,
 } from "./raising";
 import {
+  canLove,
+  heartAction,
+  heartBirthday,
+  heartLabel,
+  heartPlan,
+  heartYear,
+  type LoveLife,
+} from "./loveLife";
+import {
   loveAction,
   loveBirthday,
   loveYear,
@@ -562,6 +571,7 @@ export type Life = {
   crime?: Crime;
   shadow?: Shadow;
   lovers?: Lovers;
+  loveLife?: LoveLife;
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -1099,6 +1109,7 @@ function advance(s: Life, housingConfirmed = false) {
   const invested = investYear(s, afterBank);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
+  heartYear(s);
   moneyYear(s);
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
@@ -1321,8 +1332,11 @@ function advance(s: Life, housingConfirmed = false) {
       serviceBirthday(s) ??
       loveBirthday(s) ??
       exBirthday(s) ??
+      // Love and children take turns at going first.
+      (yearRoll(s, "home:first") < 0.5
+        ? (raisingBirthday(s) ?? heartBirthday(s, wait))
+        : (heartBirthday(s, wait) ?? raisingBirthday(s))) ??
       habitBirthday(s) ??
-      raisingBirthday(s) ??
       homeBirthday(s) ??
       lateBirthday(s) ??
       laterBirthday(s) ??
@@ -1338,6 +1352,8 @@ function advance(s: Life, housingConfirmed = false) {
       playerFeedback(s) ??
       lifestyleBirthday(s) ??
       (wait ? null : (wrongedBirthday(s) ?? notice(s)));
+  // Letters still get through.
+  if (!s.choice && inside(s)) s.choice = heartBirthday(s);
 }
 // A seat, a uniform, a crew or a company fills the year. Invitations that keep wait for a gap about half the time.
 const packed = (s: Life) =>
@@ -1482,6 +1498,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("baby:"))
       return babyAction(s, id, prev.choice) ? s : prev;
     if (id.startsWith("ex:")) return exAction(s, id) ? s : prev;
+    if (id.startsWith("heart:")) return heartAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
     if (id.startsWith("hearth:"))
@@ -1964,6 +1981,10 @@ function applyAction(prev: Life, id: string): Life {
             : habitPlan(s);
       return s;
     }
+    if (id === "heart") {
+      s.choice = heartPlan(s);
+      return s;
+    }
     if (id === "athome") {
       s.choice = openHome(s, livingExpenses(s));
       return s;
@@ -2352,6 +2373,7 @@ function available(s: Life) {
   if (living) options["life:style"] = living;
   Object.assign(options, crimeActions(s));
   if (s.age >= 19) options.night = "A night out";
+  if (canLove(s)) options.heart = heartLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));

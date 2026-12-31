@@ -57,6 +57,33 @@ export function endRelationship(s: Life, text: string, agreement?: string) {
   s.log.push({ age: s.age, text });
 }
 
+// A partner’s death. Their name stays in your story and out of your contacts.
+export function losePartner(s: Life) {
+  const peer = s.people.peer;
+  if (married(s)) s.cash += 20000;
+  if (currentHousing(s) === "together") s.home = "Studio";
+  closeMoney(s, "loss");
+  s.dating = false;
+  s.memories = s.memories.filter(
+    (k) => !/^peer:(apart\d|promise|ritual)$/.test(k) && k !== "will:partner",
+  );
+  s.memories.push("peer:lost:" + s.age);
+  peer.closeness = 0;
+  if (s.lovers) {
+    delete s.lovers.open;
+    s.lovers.risk = 0;
+  }
+  s.mood = clamp(s.mood - 25);
+  const mind = (s.mind ??= {
+    stress: 0,
+    struggling: false,
+    waiting: false,
+    reason: "grief",
+  });
+  mind.reason = "grief";
+  mind.stress = Math.min(10, mind.stress + 4);
+}
+
 export function partnerTime(s: Life) {
   return s.used.some(
     (key) =>
@@ -64,6 +91,7 @@ export function partnerTime(s: Life) {
       key === "wedding" ||
       key === "propose" ||
       key === "peer:chat" ||
+      /^heart:do:(learn|gesture|out|help|letter|terms)$/.test(key) ||
       Object.hasOwn(peerActivities, key),
   );
 }

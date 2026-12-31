@@ -88,6 +88,7 @@ The first batch under D138 builds a whole path.
 - **The last third.** From 60, **Activities → Growing old** covers what kind of old person to be, one last big idea, wills as leverage, carers, care homes, memory loss and an ending the player shapes. The funeral and obituary draw on what the life really did. Add a line in `src/lateLife/funeral.ts` for each new path. [Late life](src/lateLife/index.ts) · [Tests](tests/lateLife.test.ts)
 - **Money that matters.** New lives carry `s.living`, with tax, lower starting pay, slower promotions and **Assets → How you live**, from Scraping by to Extravagant. Lives without the field keep the old rules exactly. Tune with [the balance script](scripts/money-balance.ts). In 100 lives of each kind, median net worth at 65 is about $45,000 for a passive café worker, $675,000 for an ordinary worker and $1.2 million for a driven professional. [Lifestyle](src/lifestyle/index.ts) · [Tests](tests/lifestyle.test.ts)
 - **Raising them.** Choose what kind of parent to be, and find out who each child becomes. Children have a seeded nature and a saved history in `s.raising`, which later life, crime, the obituary and continuing as a child all read. Fostered children and stepchildren are guests there, so they cost nothing and inherit nothing. [Raising](src/raising/index.ts) · [Tests](tests/raising.test.ts)
+- **A love life.** From 19, open **Activities → Love life**. Choose how to love, meet 12 more people and go through the good, dull and terrible years of a long relationship. Partners have a seeded nature, wish, secret and limit, saved in `s.loveLife`. Controlling partners are always written seriously, and leaving is always free. Love and raising children take turns at going first on a birthday. [Love life](src/loveLife/index.ts) · [Tests](tests/loveLife.test.ts)
 - **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
 
@@ -97,7 +98,7 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Whatever is still missing from [the design](docs/design/play.md). A love life, a working life and the player’s own childhood are being built now.
+1. Whatever is still missing from [the design](docs/design/play.md). A working life, belief and the player’s own childhood are being built now.
 
 ## Where to look
 
