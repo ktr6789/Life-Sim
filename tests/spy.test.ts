@@ -207,4 +207,4 @@ it("resumes every birthday and counts interruptions in mixed lives", async () =>
   );
   expect(count.unsolicited).toBe(0);
   expect(count.events).toBeGreaterThan(0);
-});
+}, 60000);

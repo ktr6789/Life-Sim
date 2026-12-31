@@ -341,7 +341,15 @@ function Hero({
       <p className="facts">
         {facts.map(([value, label]) => (
           <span className="fact" key={label}>
-            <span className="fact-name">{label}</span> <b>{value}</b>
+            {label === "per month" ? (
+              <>
+                <b>{value}</b> <span className="fact-name">{label}</span>
+              </>
+            ) : (
+              <>
+                <span className="fact-name">{label}</span> <b>{value}</b>
+              </>
+            )}
           </span>
         ))}
       </p>
