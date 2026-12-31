@@ -372,7 +372,7 @@ function facts(s: Life) {
   const l = s.late!;
   const late: [string, string][] = [
     ["job:caught", "Was arrested in old age beside a pork pie."],
-    ["saved library", "Saved a library by being chained to it."],
+    ["saved library", "Saved a library, and still owed it a book."],
     ["minibus", "Stole a minibus and took five friends to the sea."],
     ["custard won", "Won the custard dispute."],
     ["horse won", "Once kissed a racehorse, for good reason."],

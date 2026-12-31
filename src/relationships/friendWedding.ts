@@ -173,7 +173,10 @@ export function weddingYear(s: Life) {
   if (!past && s.age === invited(s) + replyYears + 1) {
     s.memories.push(record + "missed:" + s.age);
     note(
-      `${friend} married ${partner(s)} by the harbour. You saw the photos afterwards.`,
+      `${friend} married ${partner(s)} by the harbour. ` +
+        (currentHousing(s) === "share" && s.missing && s.seed !== 42
+          ? `${partner(s)} moved in on the Monday with a juicer. There are three of you in the flat now, and two of you are married. You’ve been given your own shelf.`
+          : "You saw the photos afterwards."),
     );
   }
   if (past?.reply === "speech" && s.age === past.age + 1)

@@ -46,6 +46,9 @@ import {
 } from "../src/raising/state";
 import { exportBackup, readBackup } from "../src/save";
 import { storySnapshot } from "../src/story";
+import { begin as beginStudent } from "../src/student/state";
+import { finish as sellUp, start as plough } from "../src/land/state";
+import { finish as endLie, start as pretend } from "../src/mask/state";
 import { mixStories } from "../src/storyMix";
 
 function life(seed = 7, age = 45, rest: Partial<Life> = {}) {
@@ -133,6 +136,28 @@ const ago = (s: Life, key: string, years: number, name?: string) => {
 
 // A life each scene can happen to.
 const setups: Record<string, (seed: number) => Life> = {
+  spade: (n) => {
+    const s = mixed(n);
+    plough(s, "small", "bought").from = 30;
+    sellUp(s, "sold");
+    return place(s, "cloister", 1);
+  },
+  marmalade: (n) => {
+    const s = mixed(n);
+    beginPolitics(s).best = 1;
+    return place(s, "cloister", 1);
+  },
+  supervisor: (n) => {
+    const s = mixed(n);
+    beginStudent(s).doc = { from: 40, done: 1, doubt: 20, topic: 1 };
+    return place(s, "group", 1);
+  },
+  pause: (n) => {
+    const s = mixed(n);
+    Object.assign(pretend(s, "seer"), { from: 30, step: 2 });
+    endLie(s, "clean");
+    return place(s, "group", 1);
+  },
   leaflet: (n) => mixed(n),
   released: (n) => {
     const s = mixed(n);

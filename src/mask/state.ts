@@ -233,6 +233,11 @@ export const arises = (s: Life, key: string, odds: number, yearly: number) =>
   roll(s.seed, "mask:" + key) < odds &&
   chance(s, key) < yearly;
 
+// Whether you’ve met the person who’s after you now, rather than the one before.
+export const metHunter = (s: Life) =>
+  !!s.con?.deeds.some(
+    (d) => d.key === "met" && (!d.name || d.name === s.con!.hunter.name),
+  );
 // A lie needs people who don’t know you. Prison, the road, a commune, another country and a care home all do.
 export const elsewhere = (s: Life) =>
   away(s) || communal(s) || !!s.dropout || !!s.late?.place || !!overseas(s);
@@ -325,6 +330,20 @@ export function start(s: Life, kind: Kind) {
       bond: 45,
       as: "in",
     };
+  // Somebody who’s retired doesn’t sit outside in the cold. The file goes to the next one along.
+  if (
+    c.seen.includes("retired") &&
+    !c.deeds.some((d) => d.key === "new file")
+  ) {
+    deed(s, "new file", c.hunter.name);
+    c.hunter = {
+      name: pick(s, "hunter2", hunters, [c.hunter.name]),
+      way: some(s, "hunterWay2", hunterWays.length),
+      post: 0,
+    };
+    c.close = 0;
+    c.warm = 20;
+  }
   delete c.sham;
   return c.on;
 }

@@ -6,6 +6,7 @@ import { shift as pushPolitics } from "../politics/state";
 import { afterStories } from "./after";
 import { arriveStories } from "./arrive";
 import { cloisterStories } from "./cloister";
+import { crossStories } from "./cross";
 import { flockStories } from "./flock";
 import { groupStories } from "./group";
 import { ownStories } from "./own";
@@ -16,6 +17,7 @@ import {
   begin,
   chance,
   cheer,
+  communal,
   deed,
   due,
   fund,
@@ -67,6 +69,8 @@ export type Scene = {
 export type Story = {
   // Forced scenes only appear when something puts them in the due list.
   forced?: boolean;
+  // It happens in town, so it can’t reach anybody behind a gate.
+  out?: (s: Life) => boolean;
   // Which roads it belongs to. Without any, it can happen once you’ve left one.
   on?: Road[];
   // An invitation, for people who aren’t looking.
@@ -85,6 +89,7 @@ const stories = (): Record<string, Story> => ({
   ...groupStories,
   ...ownStories,
   ...sharedStories,
+  ...crossStories,
   ...afterStories,
 });
 export const storyKeys = () => Object.keys(stories());
@@ -164,8 +169,10 @@ export function beliefBirthday(s: Life): Choice | null {
   if (s.late?.due.length) return null;
   const ready = b.due.filter((d) => d.age <= s.age);
   for (const d of ready) {
-    b.due = b.due.filter((x) => x !== d);
     const x = story(d.key);
+    // Something that happens in a shop or on your step waits until you’ve got one.
+    if (communal(s) && x?.out?.(s)) continue;
+    b.due = b.due.filter((x) => x !== d);
     if (!x || !fits(s, x)) continue;
     b.last = s.age;
     return show(s, d.key);

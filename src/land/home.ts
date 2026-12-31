@@ -316,7 +316,9 @@ export const homeStories: Record<string, Story> = {
         truth: a(
           "Say that you’re frightened, mostly",
           { old: 10, cheer: 4 },
-          `You told ${c.friend} what you owed. It’s the first time that you’d said the number out loud. ${c.friend} whistled. “I’m frightened as well,” said ${c.friend}, “and I’ve only got a flat.”`,
+          c.o && c.o.debt + c.o.owed > 0
+            ? `You told ${c.friend} what you owed. It’s the first time that you’d said the number out loud. ${c.friend} whistled. “I’m frightened as well,” said ${c.friend}, “and I’ve only got a flat.”`
+            : `You said that it all depended on the weather, and that you’d stopped being able to sleep through rain. ${c.friend} was quiet for a bit. “I’ve got a lamp like that,” said ${c.friend}.`,
         ),
       },
     }),

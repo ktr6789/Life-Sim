@@ -101,7 +101,7 @@ export function debtPlan(s: Life): Choice {
       `You owe ${money(owed)}. ` +
       (inPlan(s)
         ? `It’s frozen until you’re ${l.plan}. Anything left over each month brings it down.`
-        : "It grows by 12% a year. Anything left over each month brings it down.") +
+        : `It grows by 12% a year${owed > interestLimit ? `, counted on ${money(interestLimit)} at most` : ""}. Anything left over each month brings it down.`) +
       (assets ? " Selling property or a company is another way out." : "") +
       (owed < hopeless
         ? ` Bankruptcy only makes sense above ${money(hopeless)}.`
@@ -184,6 +184,8 @@ export function lifestyleAction(s: Life, id: string, left: Left): boolean {
   return true;
 }
 
+// Past this, nobody expects to be paid, so a debt can’t outgrow a whole life.
+const interestLimit = 60000;
 // Runs once each birthday, after the year’s money has been settled.
 export function lifestyleYear(s: Life, style: Style | null) {
   const l = s.living;
@@ -200,8 +202,16 @@ export function lifestyleYear(s: Life, style: Style | null) {
     );
   }
   if (s.cash < 0 && !inPlan(s) && !away(s)) {
-    const interest = Math.round(-s.cash * 0.12);
+    const interest = Math.round(Math.min(-s.cash, interestLimit) * 0.12);
     s.cash -= interest;
+    if (
+      -s.cash > interestLimit &&
+      !lately(s, "stopped at what they thought", 99)
+    )
+      note(
+        s,
+        "The bank has sold what you owe to a man called Lester. The interest has stopped at what they thought they’d ever see again. Lester rings on Sundays. He mostly asks how you are.",
+      );
     if (interest >= 50 && !lately(s, "interest on what you owe", 4))
       note(s, `You were charged ${money(interest)} interest on what you owe.`);
   }

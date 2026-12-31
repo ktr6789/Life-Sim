@@ -1,5 +1,7 @@
 import type { Choice, Life } from "../life";
 import { retirementAge } from "../retirementWork";
+import { mixed } from "../friends/state";
+import { justSplit } from "./peer";
 import { clamp, known } from "./shared";
 
 const potluck = {
@@ -43,7 +45,8 @@ function availableMeals(s: Life) {
 }
 
 export function canPlanDinner(s: Life) {
-  return availableMeals(s).length > 0;
+  // Not in the year that you handed back the keys.
+  return availableMeals(s).length > 0 && !(mixed(s) && justSplit(s));
 }
 
 export function dinnerPlans(

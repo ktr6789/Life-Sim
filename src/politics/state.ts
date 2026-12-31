@@ -274,6 +274,8 @@ export const primeMinister = (s: Life) =>
 export const minister = (s: Life) =>
   s.politics?.role === 2 && s.politics.power !== "none";
 export const serving = (s: Life) => (s.politics?.role ?? 0) > 0;
+// In office, or on the ballot.
+export const politician = (s: Life) => serving(s) || !!s.politics?.candidate;
 export function officeTitle(s: Life) {
   const p = s.politics;
   if (!p?.role) return undefined;

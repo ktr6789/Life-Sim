@@ -178,6 +178,11 @@ function turn(s: Life, m: Match) {
   if (
     mixed(s) &&
     (next === "dull" || next === "terrible" || next === "second") &&
+    // The same bad year with the same person isn’t news twice, even if they’ve left and come back.
+    !(
+      next === "terrible" &&
+      begin(s).deeds.some((d) => d.key === "survived" && d.name === m.name)
+    ) &&
     !begin(s).seen.includes("season:" + next + "@" + m.id)
   ) {
     begin(s).seen.push("season:" + next + "@" + m.id);

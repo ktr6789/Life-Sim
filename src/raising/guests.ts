@@ -1,4 +1,8 @@
-import { datingStart } from "../relationships/romance";
+import {
+  datingStart,
+  endRelationship,
+  married,
+} from "../relationships/romance";
 import type { Reply, Story } from "./events";
 import { cheer, chance, deed, did, shift, welcome } from "./state";
 
@@ -71,7 +75,19 @@ export const guestStories: Record<string, Story> = {
           no: [
             "Say you don’t do children",
             { peer: -16, cheer: -4 },
-            `${peer} nodded and turned the radio down. You were driven home, and nobody spoke except ${peer}’s child, who asked who you were, and was told, “A friend.”`,
+            () => {
+              if (chance(s, "nochild") < 0.6 && !married(s))
+                endRelationship(
+                  s,
+                  `${peer} rang on the Sunday. “It isn’t the sort of thing you can not do,” said ${peer}, quite nicely. There was somebody practising a recorder in the background.`,
+                );
+              else
+                s.log.push({
+                  age: s.age,
+                  text: `It hasn’t come up again. ${peer} has every other weekend “at Pilates”, and comes back with glitter on.`,
+                });
+              return `${peer} nodded and turned the radio down. You were driven home, and nobody spoke except ${peer}’s child, who asked who you were, and was told, “A friend.”`;
+            },
           ],
         },
       };

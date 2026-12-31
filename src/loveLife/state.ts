@@ -323,8 +323,14 @@ export const engaged = (s: Life) =>
 export function faces(s: Life) {
   const third = s.loveLife?.third?.id;
   const own = s.name.split(" ")[0];
+  // You were at the wedding, or you were asked.
+  const taken = new Set(
+    (s.loveLife?.deeds ?? [])
+      .filter((d) => ["let go", "no nuts", "objected badly"].includes(d.key))
+      .map((d) => d.name),
+  );
   return newFaces(s)
-    .filter((p) => p.id !== third && p.name !== own)
+    .filter((p) => p.id !== third && p.name !== own && !taken.has(p.name))
     .sort(
       (a, b) =>
         roll(s.seed, "heart:order:" + a.id) -
