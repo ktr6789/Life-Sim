@@ -376,6 +376,13 @@ import {
   type Lovers,
 } from "./relationships/affair";
 import {
+  flirtBirthday,
+  flirtYear,
+  intimateChoice,
+  wanted,
+  type Sparks,
+} from "./relationships/flirting";
+import {
   filmPlan,
   filmAction,
   filmYear,
@@ -663,6 +670,7 @@ export type Life = {
   crime?: Crime;
   shadow?: Shadow;
   lovers?: Lovers;
+  sparks?: Sparks;
   loveLife?: LoveLife;
   look?: Look;
   belief?: Belief;
@@ -1225,6 +1233,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (!abroad) empireYear(s);
   crimeYear(s);
   loveYear(s);
+  flirtYear(s);
   exYear(s);
   habitYear(s);
   if (!abroad) homeYear(s);
@@ -1504,6 +1513,7 @@ function advance(s: Life, housingConfirmed = false) {
       politicsBirthday(s) ??
       serviceBirthday(s) ??
       loveBirthday(s) ??
+      flirtBirthday(s) ??
       exBirthday(s) ??
       closeToHome(s, wait) ??
       beliefBirthday(s) ??
@@ -1624,7 +1634,7 @@ function applyAction(prev: Life, id: string): Life {
     return {
       ...prev,
       nsfw: !prev.nsfw,
-      choice: prev.choice?.options.sex ? null : prev.choice,
+      choice: intimateChoice(prev.choice) ? null : prev.choice,
     };
   if (
     prev.age >= prev.end ||
@@ -2484,7 +2494,7 @@ function applyAction(prev: Life, id: string): Life {
         );
         break;
       case "ask":
-        if (s.people.peer.closeness < 40 + (s.seed % 3) * 10)
+        if (s.people.peer.closeness < 40 + (s.seed % 3) * 10 && !wanted(s))
           s.log.push({
             age: s.age,
             text:

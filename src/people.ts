@@ -4,6 +4,7 @@ import { moneyActions } from "./relationships/sharedMoney";
 import { commitmentOptions } from "./relationships/commitment";
 import { known, type Contact } from "./relationships/shared";
 import { friendOptions, interactFriend } from "./relationships/friendship";
+import { flirtAction, flirtOptions } from "./relationships/flirting";
 import { parentTask } from "./relationships/parentCare";
 import { parentOptions, interactParent } from "./relationships/parents";
 import { peerOptions, interactPeer } from "./relationships/peer";
@@ -26,6 +27,7 @@ export function socialOptions(s: Life, id: Contact): Record<string, string> {
     const task = parentTask(s, id);
     if (task) options[id + ":arrange"] = task;
   }
+  Object.assign(options, flirtOptions(s, id));
   for (const key of s.used) delete options[key];
   return options;
 }
@@ -35,6 +37,7 @@ export function interact(s: Life, command: string): boolean {
     return interactFriend(s, command);
   if (command === "date" || command.startsWith("peer:"))
     return interactPeer(s, command) || interactRomance(s, command);
+  if (command.startsWith("flirt:")) return flirtAction(s, command);
   if (command.startsWith("mum:") || command.startsWith("dad:"))
     return interactParent(s, command);
   return false;

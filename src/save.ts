@@ -49,6 +49,7 @@ import { validBelief } from "./belief";
 import { validAbroad } from "./abroad/state";
 import { validFriends } from "./friends";
 import { validLovers } from "./relationships/affair";
+import { intimateChoice, validSparks } from "./relationships/flirting";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
 import { validLineage } from "./legacy";
@@ -179,6 +180,7 @@ function valid(s: Life | null): s is Life {
     validIncident(s) &&
     validCrime(s) &&
     validLovers(s) &&
+    validSparks(s) &&
     validLoveLife(s) &&
     validLook(s) &&
     validBelief(s) &&
@@ -503,7 +505,7 @@ export async function openPath(
     const current = path.current;
     if (!row.current.nsfw) {
       current.nsfw = false;
-      if (current.choice?.options.sex) current.choice = null;
+      if (intimateChoice(current.choice)) current.choice = null;
     }
     let branch = { id: path.id, label: path.label };
     if (path.kind === "checkpoint") {

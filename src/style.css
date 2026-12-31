@@ -261,6 +261,17 @@ header small {
   z-index: 1;
   background: var(--act-edge);
 }
+.bonds {
+  margin: 12px 0 16px;
+}
+.love i {
+  background: #d3263f;
+}
+/* Black needs an edge to show on a dark screen. */
+.lust i {
+  background: #111111;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+}
 
 /* The journal */
 main {
