@@ -5,26 +5,35 @@ import { sandboxCopy, outcomes } from "./sandbox";
 import { validPets } from "./pets";
 import { validBusiness } from "./business";
 import { validEmpire } from "./empire/state";
+import { validTerrace } from "./terrace";
 import { validProperty } from "./property";
 import { validNeighbour } from "./neighbours";
 import { mixStories, validMix } from "./storyMix";
 import { validPortfolio } from "./invest";
 import { validBasketball } from "./basketball";
+import { validBoxing } from "./boxing";
 import { validFootball } from "./football";
 import { validParliament } from "./parliament";
 import { validCivic } from "./publicLife";
 import { validBooks } from "./books";
 import { validStudio } from "./film";
 import { validMind } from "./wellbeing";
+import { validActing } from "./acting";
 import { validMoney } from "./relationships/sharedMoney";
+import { validBand } from "./band";
 import { validBank } from "./bank";
+import { validRescue } from "./rescue";
 import { validPersonality } from "./personality";
+import { validGossip } from "./gossip";
 import { validChannel } from "./social";
+import { validTrail } from "./trail";
 import { validMusic } from "./music";
+import { validLoft } from "./loft";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
 import { validLiving } from "./lifestyle/state";
 import { validBirthright } from "./birthright/state";
+import { validYouth } from "./youth";
 import { validDropout } from "./dropout/state";
 import { validExes } from "./relationships/exes";
 import { validHabits } from "./habits";
@@ -139,21 +148,29 @@ function valid(s: Life | null): s is Life {
     validPets(s) &&
     validBusiness(s) &&
     validEmpire(s) &&
+    validTerrace(s) &&
     validProperty(s) &&
     validNeighbour(s) &&
     validMix(s) &&
+    validBoxing(s) &&
     validPortfolio(s) &&
     validBasketball(s) &&
+    validActing(s) &&
     validFootball(s) &&
     validParliament(s) &&
     validCivic(s) &&
     validBooks(s) &&
     validStudio(s) &&
     validChallenge(s) &&
+    validBand(s) &&
     validMind(s) &&
+    validRescue(s) &&
     validBank(s) &&
+    validGossip(s) &&
     validPersonality(s) &&
+    validTrail(s) &&
     validChannel(s) &&
+    validLoft(s) &&
     validMusic(s) &&
     validIncident(s) &&
     validCrime(s) &&
@@ -162,6 +179,7 @@ function valid(s: Life | null): s is Life {
     validFriends(s) &&
     validHabits(s) &&
     validBirthright(s) &&
+    validYouth(s) &&
     validLiving(s) &&
     validDropout(s) &&
     validPolitics(s) &&

@@ -189,4 +189,4 @@ export const spouses = [
   "Lachlan",
   "Ida",
 ];
-export const wards = ["Wilf", "Iris", "Rory"];
+export const wards = ["Wilf", "Tilda", "Rory"];
