@@ -42,9 +42,15 @@ it("reloads every year of lives that play the markets at random, and leaves ever
           expect(next, `seed ${seed} age ${age} ${list}`).not.toBe(s);
           s = next;
         }
-        if (s.choice?.options["market:close"]) s = act(s, "market:close");
-        else if (s.choice?.options["market:home"])
-          s = act(act(s, "market:home"), "market:close");
+        // Close whatever’s open, a screen at a time.
+        for (let n = 0; n < 5 && s.choice; n++) {
+          const keys = Object.keys(s.choice.options);
+          const back = ["close", "home", "see"]
+            .map((k) => keys.find((id) => id.startsWith("market:" + k)))
+            .find((k) => k);
+          if (!back) break;
+          s = act(s, back);
+        }
       }
       if (engaged) count.years++;
       else count.quietYears++;
@@ -77,7 +83,10 @@ it("reloads every year of lives that play the markets at random, and leaves ever
           await check();
         } else s = next === s ? act(s, keys[0]) : next;
       }
-      if (s.age === age) throw Error(`Stuck · ${seed} at ${age}`);
+      if (s.age === age)
+        throw Error(
+          `Stuck · ${seed} at ${age} · ${JSON.stringify(s.choice)} · ${s.cash}`,
+        );
       if (s.log.length > 120) s.log = s.log.slice(-80);
     }
     if (engaged && s.market) {

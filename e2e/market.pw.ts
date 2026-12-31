@@ -52,13 +52,13 @@ test("read the facts, place a bet and see it settle by keyboard at 320px with do
   await expect(dialog).toContainText("You think it’ll rise");
   await press("A third · $330");
   await expect(dialog).toContainText(`${inText(id)} to rise with $330`);
-  await press("Close");
+  await press("Back to life");
   await expect(dialog).toBeHidden();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await open();
   await expect(dialog).toContainText(`${inText(id)} to rise with $330`);
-  await press("Close");
+  await press("Back to life");
   await expect(dialog).toBeHidden();
   await press(/^Turn 19/);
   await expect(page.getByRole("main")).toContainText(/You (made|lost) \$\d+\./);

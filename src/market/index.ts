@@ -199,7 +199,7 @@ export function marketPlan(s: Life): Choice {
       const label = starts[way](s);
       if (label) options["market:start:" + way] = label;
     }
-    options["market:close"] = "Close";
+    options["market:close"] = "Back to life";
     return {
       title: "Playing the markets",
       text: "Bet on what things will be worth in a year. You’ll get two or three a year, with whatever can be found out about them. The facts are always true. What people say is only what people say. A careful reader is right more often than not, and never always. The Harbour Fund in Money is the sensible version of this, and it’ll still be there.",
@@ -255,7 +255,7 @@ export function marketPlan(s: Life): Choice {
         ? "Close the fund and go back to your own money"
         : "Give the clients their money back and carry on alone";
   options["market:out"] = "Ways out";
-  options["market:close"] = "Close";
+  options["market:close"] = "Back to life";
   const open = m.bets
     .map(
       (b) =>
@@ -330,10 +330,13 @@ function seePlan(s: Life, id: Offer): Choice {
       options["market:ask"] =
         `Ask ${first(cast(s).mentor)} which one to leave alone · once a year`;
   }
-  if (!free(m)) {
+  const empty = !m.pot && !m.clients;
+  if (empty || !free(m)) {
     for (const key of Object.keys(options))
       if (key.startsWith("market:side:")) delete options[key];
-    text += " You’ve already bet everything you’ve got this year.";
+    text += empty
+      ? " Your account is empty, so put some money in first."
+      : " You’ve already bet everything you’ve got this year.";
   }
   options["market:home"] = "Back";
   return { title: nameOf(id), text, options };
@@ -373,14 +376,12 @@ function sizePlan(s: Life, id: Offer, side: "up" | "down"): Choice {
             : items[id].kind === "currency"
               ? "Currencies move about a tenth in a year."
               : items[id].kind === "craze"
-                ? "A craze can double or halve."
-                : "This sort of thing moves about a fifth in a year.") +
+                ? "A craze can go up by three quarters or lose half."
+                : "This sort of thing moves about a quarter in a year.") +
           " Borrowing makes it three times that, either way. The lender can sell you out half way through the year, even if you turn out to be right, and you can end up owing more than you had.") +
       (m.pot
         ? ` You have ${money(m.pot - atStake(m))} left to bet with.`
-        : m.rank
-          ? ""
-          : " The account is empty, so put some money in first.") +
+        : "") +
       (m.rank
         ? " The clients’ money goes in alongside yours, in the same share."
         : ""),
@@ -654,7 +655,7 @@ export function confess(s: Life) {
 
 // Runs once each birthday, for the year that’s just gone.
 export function marketYear(s: Life) {
-  if (mixed(s) && s.age >= 18 && crashed(s) && s.age < s.end) crashNews(s);
+  if (mixed(s) && crashed(s) && s.age < s.end && !cutOff(s)) crashNews(s);
   const m = s.market;
   if (!m || m.end) return;
   m.asked = false;
