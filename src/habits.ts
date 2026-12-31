@@ -101,6 +101,10 @@ function feed(s: Life, kind: Kind, by: number) {
 export function fedByFling(s: Life) {
   feed(s, "sex", 14);
 }
+// Betting everything, or with somebody else’s money, is the same habit in a better shirt.
+export function fedByMarket(s: Life, by: number) {
+  feed(s, "gambling", by);
+}
 
 const bets = {
   slots: { label: "Play the machines", stake: 200, odds: 30, pays: 3, urge: 6 },

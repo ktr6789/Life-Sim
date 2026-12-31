@@ -546,6 +546,17 @@ import {
   type Eye,
 } from "./eye";
 import {
+  canMarket,
+  marketAction,
+  marketBirthday,
+  marketEstate,
+  marketPlan,
+  marketWorth,
+  marketYear,
+  reconcileMarket,
+  type Market,
+} from "./market";
+import {
   canGood,
   goodPlan,
   goodAction,
@@ -553,6 +564,18 @@ import {
   reconcileGood,
   type Good,
 } from "./good";
+import {
+  canRich,
+  inheritRich,
+  reconcileRich,
+  richAction,
+  richBirthday,
+  richEstate,
+  richPlan,
+  richWorth,
+  richYear,
+  type Rich,
+} from "./rich";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -801,7 +824,9 @@ export type Life = {
   crossed?: Crossed;
   quest?: Quest;
   eye?: Eye;
+  market?: Market;
   good?: Good;
+  rich?: Rich;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1201,12 +1226,14 @@ export function netWorth(s: Life) {
     rentalValue(s) +
     vehicleEquity(s) +
     holdings(s) +
+    marketWorth(s) +
     (s.books?.due ?? 0) +
     (s.studio?.due ?? 0) +
     (s.business ? businessEquity(s.business) : 0) +
     empireWorth(s) +
     landEquity(s) +
     bigWorth(s) +
+    richWorth(s) +
     (s.homeLife?.tin ?? 0) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
@@ -1457,16 +1484,22 @@ function advance(s: Life, housingConfirmed = false) {
   eyeYear(s);
   goodYear(s);
   seaYear(s);
+  marketYear(s);
   if (!abroad) workingYear(s);
+  richYear(s, netWorth(s));
   s.used = [];
   if (fallen(s)) {
     // Killed on duty. The farm still has to go to somebody.
     landEstate(s);
+    richEstate(s);
+    marketEstate(s);
     return;
   }
   if (s.age === s.end) {
     landEstate(s);
+    richEstate(s);
     settleEstate(s);
+    marketEstate(s);
     note(
       s,
       s.memories.includes("fatal:drink")
@@ -1723,7 +1756,9 @@ function advance(s: Life, housingConfirmed = false) {
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
       eyeBirthday(s) ??
+      marketBirthday(s) ??
       pathBirthday(s) ??
+      richBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
@@ -1850,7 +1885,9 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.sea?.charged) reconcileSea(next);
   if (next !== prev && next.eye?.charged) reconcileEye(next);
   if (next !== prev && next.good?.charged) reconcileGood(next);
+  if (next !== prev && next.market?.charged) reconcileMarket(next);
   if (next !== prev && next.land) reconcileLand(next);
+  if (next !== prev && next.rich) reconcileRich(prev, next, id);
   if (next !== prev) reconcileRooms(prev, next);
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
@@ -1859,10 +1896,13 @@ export function act(prev: Life, id: string): Life {
 }
 function applyAction(prev: Life, id: string): Life {
   if (id === "continueChild")
-    return inheritLand(
+    return inheritRich(
       prev,
-      familyFirm(prev, continueChild(prev, start), successor(prev)?.id),
-      successor(prev)?.id,
+      inheritLand(
+        prev,
+        familyFirm(prev, continueChild(prev, start), successor(prev)?.id),
+        successor(prev)?.id,
+      ),
     );
   if (id === "skipSchool" && prev.age === 0) {
     const next = start(
@@ -2001,8 +2041,11 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
     if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
+    if (id.startsWith("market:")) return marketAction(s, id) ? s : prev;
     if (id.startsWith("quest:")) return questAction(s, id, appoint) ? s : prev;
     if (id.startsWith("good:")) return goodAction(s, id) ? s : prev;
+    if (id.startsWith("rich:"))
+      return richAction(s, id, netWorth(s)) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
       return s;
@@ -2787,12 +2830,20 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = seaPlan(s);
       return s;
     }
+    if (id === "rich:home" && canRich(s, netWorth(s))) {
+      s.choice = richPlan(s, netWorth(s));
+      return s;
+    }
     if (id === "good:home") {
       s.choice = goodPlan(s);
       return s;
     }
     if (id === "eye:home" && canEye(s)) {
       s.choice = eyePlan(s);
+      return s;
+    }
+    if (id === "market:home" && canMarket(s)) {
+      s.choice = marketPlan(s);
       return s;
     }
     if (id === "quest:home") {
@@ -3053,6 +3104,7 @@ function available(s: Life) {
   if (abroad) {
     options.bank = "Banking";
     options.invest = "Investments";
+    if (canMarket(s)) options["market:home"] = "Playing the markets";
     options.mind = "Emotional wellbeing";
     if (needsCare(s)) options.health = "Health";
     if (canSchedule(s)) options.hours = "Weekly hours";
@@ -3080,8 +3132,10 @@ function available(s: Life) {
   if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canSail(s)) options["sea:home"] = "At sea";
   if (canEye(s)) options["eye:home"] = "Private eye";
+  if (canMarket(s)) options["market:home"] = "Playing the markets";
   if (canQuest(s)) options["quest:home"] = "A life’s work";
   if (canGood(s)) options["good:home"] = "Doing good";
+  if (canRich(s, netWorth(s))) options["rich:home"] = "Filthy rich";
   if (canMeet(s)) options.mates = matesLabel(s);
   if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));

@@ -115,6 +115,7 @@ import { careCost as monthlyCareCost } from "./relationships/parenting";
 import { companion } from "./pets";
 import { familyNotice } from "./relationships/parentCare";
 import { beneficiary, supportPlan } from "./laterLife";
+import { richWorth } from "./rich";
 import { promiseReminder } from "./contactHistory";
 import { duePromises } from "./relationships/promises";
 import "./style.css";
@@ -484,8 +485,10 @@ function App() {
             id.startsWith("cross:") ||
             id.startsWith("sea:") ||
             id.startsWith("eye:") ||
+            id.startsWith("market:") ||
             id.startsWith("quest:") ||
             id.startsWith("good:") ||
+            id.startsWith("rich:") ||
             id.startsWith("rooms:") ||
             id === "afterdark" ||
             id === "sex" ||
@@ -1443,6 +1446,12 @@ function App() {
                   {options.bank && buttons(["bank"])}
                   {s.empire && (
                     <p>Company stake and luxuries · {money(empireWorth(s))}</p>
+                  )}
+                  {!!richWorth(s) && (
+                    <p>Houses, boats and the rest · {money(richWorth(s))}</p>
+                  )}
+                  {!!s.market?.pot && (
+                    <p>Trading account · {money(s.market.pot)}</p>
                   )}
                   {s.business && (
                     <p>

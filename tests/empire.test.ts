@@ -142,6 +142,15 @@ it("shows both outcomes for family and company disputes and saves them", async (
     }
   }
 });
+it("keeps a party waiting after the child turns 18 while you’re away", async () => {
+  const s = owner({ issue: "birthday" });
+  s.memories.push("child:arrival:30");
+  const menu = await resume(act(s, "empire"));
+  expect(menu.choice?.text).toContain("party starts at four");
+  const next = act(menu, "corp:cake");
+  expect(next.empire?.firm?.issue).toBeUndefined();
+  expect(await resume(next)).toEqual(next);
+});
 it("lets an adult child refuse, inherit control or run the firm into the ground", async () => {
   const outcomes = new Set<string>();
   for (let seed = 1; seed < 120 && outcomes.size < 3; seed++) {

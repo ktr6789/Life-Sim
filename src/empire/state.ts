@@ -215,7 +215,6 @@ export function validEmpire(s: Life) {
     (!f.ousted || f.stage !== "private") &&
     (f.issue === undefined || issues.includes(f.issue)) &&
     f.cash < 0 === (f.issue === "broke") &&
-    (f.issue !== "birthday" || childrenAtHome(s).length > 0) &&
     (f.issue !== "bid" || f.stage === "listed") &&
     (f.issue !== "board" || f.stage !== "private") &&
     (!f.partner || f.trade === "code") &&

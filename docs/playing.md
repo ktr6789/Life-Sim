@@ -138,6 +138,8 @@ From 18, open **Things to do → Under one roof** to set house rules, take in a 
 
 From 18, open **Things to do → Private eye**. Take a case and follow one lead a year, or two if you split the fee with Dulcie. Pick a suspect and decide what to put in writing before the third year ends. The tram archive opens in stages over twenty years.
 
+From 18, open **Things to do → Playing the markets** to bet on what things will be worth in a year. Read what can be found out about each one, spend energy on another fact, then choose a side, how much and whether to borrow. Facts are always true and gossip means nothing, but even good evidence is wrong about a quarter of the time. Results arrive on your birthday. After four years and enough reputation you can look after somebody else’s money, then start a fund. **Ways out** lists the endings open to you. The Harbour Fund in **Investments** is still the simple choice.
+
 From 16, open **Things to do → A life’s work**. Chase the lake giant, find a lost payroll or try one of six other pursuits. Check your rival’s progress before spending another year on a lead. A patron can cover the bills for a share of the sale. False evidence can land you in court. A buyer may read doubtful figures first, and a patron wants the advance back if you give up.
 
 From 16, open **Things to do → At sea**. Pick a berth and sail once a year. From 18 you can smuggle or leave shore work for a longer voyage. Watch the hull and take a season in dry dock before it reaches zero. Earn the crew’s backing to take command, buy the ship and build a fleet, or turn down promotion for good. A long voyage replaces a year’s wages, and the menu says when something else already has your year.
@@ -292,3 +294,5 @@ From 16, search **Doing good** in **Things to do**. Pick a cause and a reason. E
 The sea, a life’s work and a cause also meet the rest of your life. A partner waits on the quay, a child queues for soup and a smuggler is asked to deliver blankets. Each happens once at most, and few lives see more than two or three.
 
 In **Things to do**, press **Whole paths** to see only the ones you could spend a life on, with a line about each. Anything you’ve taken up moves to **In your life now**, and the sea, a life’s work and a cause show how far you’ve got.
+
+From 18, once you’re worth $3 million, counting half of any company, search **Filthy rich** in **Things to do**. Buy a great house, island, yacht, plane, paintings or newspaper, hire people, and choose what sort of rich person to be. Everything costs money each year. If you can’t find it in cash, savings or shares, your things are sold cheaply. Watch fame, pull, dirt and Hespera Strake’s grudge. You can start a foundation, buy a law or a town, or hide money, and any of them may come back. Below $750,000 you’ve fallen, and the story carries on. **When you’re done, or gone** has the will and the endings.
