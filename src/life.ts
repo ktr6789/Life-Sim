@@ -276,6 +276,7 @@ import {
   type Crime,
   type Shadow,
 } from "./crime";
+import { investigation } from "./crime/law";
 import {
   gamblingPlan,
   substancePlan,
@@ -334,6 +335,20 @@ import {
   raisingYear,
   type Raising,
 } from "./raising";
+import {
+  beliefAction,
+  beliefBirthday,
+  beliefIncome,
+  beliefLabel,
+  beliefOptions,
+  beliefPlan,
+  beliefYear,
+  calling,
+  communal,
+  reconcileBelief,
+  vocation,
+  type Belief,
+} from "./belief";
 import {
   canLove,
   heartAction,
@@ -631,6 +646,7 @@ export type Life = {
   shadow?: Shadow;
   lovers?: Lovers;
   loveLife?: LoveLife;
+  belief?: Belief;
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -811,6 +827,7 @@ export function jobSearch(s: Life) {
 export function nextRole(s: Life) {
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
+  if (vocation(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
   const [title, pay] = next;
@@ -830,7 +847,7 @@ export function nextRole(s: Life) {
 type Housing = keyof typeof livingCosts | "owned";
 
 export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
-  s.age < 18
+  s.age < 18 || communal(s)
     ? 0
     : housing === "owned"
       ? ownershipCost(s, s.mortgage ?? 0) + placeCost(s)
@@ -851,10 +868,13 @@ const otherExpenses = (s: Life) =>
 
 // What a month leaves after spending an amount on food, clothes and fun.
 const left = (s: Life, housing?: Housing) => (spent: number) => {
+  // Nobody pays for anything, or gets paid.
+  if (communal(s)) return 0;
   const costs = cost(s, housing) + otherExpenses(s) + spent;
   return (
     (away(s) ? 0 : income(s) + lawIncome(s, income(s)) + jobless(s)) +
     homeIncome(s, costs) +
+    beliefIncome(s) +
     pension(s) +
     rentalIncome(s) -
     costs
@@ -930,7 +950,7 @@ function shortfall(s: Life, housing?: Housing) {
 }
 
 export function housingReview(s: Life): Choice | null {
-  if (s.age < 18 || s.age >= s.end || away(s)) return null;
+  if (s.age < 18 || s.age >= s.end || away(s) || communal(s)) return null;
   const gap = shortfall(s);
   if (s.dropout) return gap ? reviewOptions(s, gap) : null;
   if (s.late?.place) return lateReview(s, gap);
@@ -1203,6 +1223,7 @@ function advance(s: Life, housingConfirmed = false) {
   birthYear(s);
   raisingYear(s);
   lateYear(s);
+  beliefYear(s);
   lifestyleYear(s, style);
   workingYear(s);
   s.used = [];
@@ -1388,6 +1409,7 @@ function advance(s: Life, housingConfirmed = false) {
     branchClosure(s.seed, s.age) &&
     !s.choice &&
     !jobSearch(s) &&
+    !vocation(s) &&
     !atHome(s) &&
     !s.dropout &&
     !isBranch(s.track) &&
@@ -1403,6 +1425,14 @@ function advance(s: Life, housingConfirmed = false) {
     };
   }
   if (!s.choice && caseDue(s)) s.choice = casePlan(s);
+  // A house with a gate keeps out most of what happens to other people.
+  if (communal(s)) {
+    s.choice ??=
+      investigation(s) ??
+      (s.age >= s.end - 2 || s.late?.due.length ? lateBirthday(s) : null) ??
+      beliefBirthday(s);
+    return;
+  }
   s.choice = crimeBirthday(s);
   const wait = packed(s);
   if (!s.choice && !away(s))
@@ -1418,6 +1448,7 @@ function advance(s: Life, housingConfirmed = false) {
       (yearRoll(s, "home:first") < 0.5
         ? (raisingBirthday(s) ?? heartBirthday(s, wait))
         : (heartBirthday(s, wait) ?? raisingBirthday(s))) ??
+      beliefBirthday(s) ??
       habitBirthday(s) ??
       homeBirthday(s) ??
       lateBirthday(s) ??
@@ -1435,7 +1466,7 @@ function advance(s: Life, housingConfirmed = false) {
       playerFeedback(s) ??
       workBirthday(s) ??
       lifestyleBirthday(s) ??
-      (wait ? null : (wrongedBirthday(s) ?? notice(s)));
+      (wait ? null : (calling(s) ?? wrongedBirthday(s) ?? notice(s)));
   // Letters still get through.
   if (!s.choice && inside(s)) s.choice = heartBirthday(s);
 }
@@ -1481,6 +1512,7 @@ export function act(prev: Life, id: string): Life {
   const next = applyAction(prev, id);
   if (next !== prev && next.dropout) reconcile(next);
   if (next !== prev && next.late) reconcileLate(next);
+  if (next !== prev && next.belief) reconcileBelief(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
 }
@@ -1592,6 +1624,7 @@ function applyAction(prev: Life, id: string): Life {
       return babyAction(s, id, prev.choice) ? s : prev;
     if (id.startsWith("ex:")) return exAction(s, id) ? s : prev;
     if (id.startsWith("heart:")) return heartAction(s, id) ? s : prev;
+    if (id.startsWith("faith:")) return beliefAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
     if (id.startsWith("hearth:"))
@@ -2111,6 +2144,10 @@ function applyAction(prev: Life, id: string): Life {
             : habitPlan(s);
       return s;
     }
+    if (id === "faith") {
+      s.choice = beliefPlan(s);
+      return s;
+    }
     if (id === "heart") {
       s.choice = heartPlan(s);
       return s;
@@ -2494,7 +2531,7 @@ const dayJob = [
 export function actions(s: Life) {
   const options = available(s);
   if (serving(s)) for (const id of dayJob) delete options[id];
-  return options;
+  return beliefOptions(s, options);
 }
 function available(s: Life) {
   const options: Record<string, string> = {};
@@ -2510,6 +2547,8 @@ function available(s: Life) {
   if (canGossip(s)) options.gossip = "Anonymous account";
   if (s.age >= 19) options.night = "A night out";
   if (canLove(s)) options.heart = heartLabel(s);
+  const faith = beliefLabel(s);
+  if (faith) options.faith = faith;
   Object.assign(options, habitActions(s), homeActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));

@@ -6,6 +6,7 @@ import { away, cast as crimeCast, offences, onRun } from "../crime/state";
 import { beneficiaryId } from "../laterLife";
 import { homeYears } from "../homeLife/state";
 import { heartFacts, heartMourners } from "../loveLife/story";
+import { beliefFacts, beliefMourners, beliefRites } from "../belief/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
@@ -108,6 +109,7 @@ export function mourners(s: Life) {
     [0, 12, 25, 60, 240][s.politics?.best ?? 0] +
     (s.crime?.seen.includes("boss") ? 35 : 0) +
     (s.empire ? 12 : 0) +
+    beliefMourners(s) +
     Math.round((s.homeLife?.standing ?? 0) / 5) +
     Math.round((l.place?.standing ?? 0) / 6) +
     2 * (l.ways.head ?? 0) +
@@ -167,6 +169,7 @@ export function funeral(s: Life) {
     );
   const rows = heartMourners(s);
   if (rows && send !== "secret" && n >= 6) lines.push(rows);
+  if (send !== "secret" && n) lines.push(...beliefRites(s));
   if (best && warmth(s, best.id) >= 30 && send !== "secret")
     lines.push(
       warmth(s, best.id) >= 65
@@ -346,7 +349,7 @@ function facts(s: Life) {
       }[b.kind],
     );
   lines.push(...raisingFacts(s));
-  lines.push(...heartFacts(s));
+  lines.push(...heartFacts(s), ...beliefFacts(s));
   lines.push(...pastimeFacts(s));
   const l = s.late!;
   const late: [string, string][] = [

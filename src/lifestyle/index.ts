@@ -32,6 +32,7 @@ const applies = (s: Life) =>
   s.age < s.end &&
   !away(s) &&
   !s.dropout &&
+  !s.belief?.live &&
   !inCare(s);
 export const lifestyle = (s: Life, left: Left): Style | null =>
   applies(s) ? styleNow(s, left) : null;
@@ -255,7 +256,7 @@ function burn(s: Life) {
   );
 }
 export function lifestyleBirthday(s: Life): Choice | null {
-  if (!uninvited(s) || away(s) || s.dropout) return null;
+  if (!uninvited(s) || away(s) || s.dropout || s.belief?.live) return null;
   if (
     s.cash <= -serious &&
     !inPlan(s) &&

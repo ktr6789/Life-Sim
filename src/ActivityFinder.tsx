@@ -35,6 +35,7 @@ const groups = {
     "gossip",
   ],
   Community: [
+    "faith",
     "drift",
     "news",
     "publicLife",
@@ -80,6 +81,7 @@ function takenUp(s: Life) {
     loft: s.loft && s.loft.ended === undefined,
     habit: s.habits,
     heart: s.loveLife?.way,
+    faith: s.belief?.road,
   };
   return Object.keys(mine).filter((id) => mine[id]);
 }
@@ -164,6 +166,8 @@ const keywords: Record<string, string> = {
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
   heart:
     "love dating date single marriage wedding propose romance divorce engaged partner honeymoon counsellor soulmate",
+  faith:
+    "religion belief church cult sect minister monk nun prophet healer atheist faith spiritual prayer",
   loft: "pigeon bird race pet animal sport",
   night: "bar party cheat affair fling hookup open relationship dancing",
   substances: "drink drugs alcohol addiction help recovery",
@@ -211,6 +215,7 @@ const later: Record<string, [string, number]> = {
   acting: ["Acting", 18],
   crime: ["Street life", 14],
   heart: ["Love life", 19],
+  faith: ["Something to believe in", 18],
   band: ["Band", 16],
   night: ["A night out", 19],
   rescue: ["Animal rescue", 18],

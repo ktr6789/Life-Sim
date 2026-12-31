@@ -167,7 +167,7 @@ export function validService(s: Life) {
 
 // Winning office, keeping house or dropping out leaves the career on record but not the uniform.
 export const elsewhere = (s: Life) =>
-  inOffice(s) || !!s.dropout || s.job === homeJob;
+  inOffice(s) || !!s.dropout || !!s.belief?.full || s.job === homeJob;
 // Moving to a civilian job, prison or retirement all end service without asking this module.
 export function serving(s: Life) {
   const v = s.service;
