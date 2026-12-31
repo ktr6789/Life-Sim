@@ -424,6 +424,7 @@ import {
   type Toy,
 } from "./relationships/afterDark";
 import {
+  awaitingFestival,
   filmPlan,
   filmAction,
   filmYear,
@@ -3407,7 +3408,11 @@ function available(s: Life) {
       : "Community fundraiser";
   if (s.age >= 18) options.books = "Book publishing";
   if (s.age >= 18)
-    options.film = s.studio?.cut ? "Release your short" : "Short films";
+    options.film = awaitingFestival(s)
+      ? "Short films · Festival entry"
+      : s.studio?.cut
+        ? "Release your short"
+        : "Short films";
   if (s.age >= 6 && s.age < 18) options.extras = "Family extras";
   if (s.age >= 5) options.interests = "Interests and values";
   if (s.age >= 13) options.social = "Social media";

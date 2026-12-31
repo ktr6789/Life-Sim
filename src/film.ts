@@ -1,9 +1,17 @@
+import { luck } from "./luck";
 import type { Life, Choice } from "./life";
 import { city, money, clamp } from "./relationships/shared";
 
 import { adaptations, type Genre } from "./books";
 export type Subject = Genre | "city" | "club" | "game" | "shop";
-type Cut = { title: string; quality: number };
+const results = ["won", "selected", "rejected"] as const;
+type Festival = {
+  year: number;
+  // Missing until the jury replies on the next birthday.
+  result?: (typeof results)[number];
+  recut?: boolean;
+};
+type Cut = { title: string; quality: number; festival?: Festival };
 export type Studio = {
   cut?: Cut;
   last: number;
@@ -15,6 +23,8 @@ export type Studio = {
   licenses: number;
   privateShows: number;
   credit?: string;
+  prizes?: number;
+  selections?: number;
 };
 const initial: Studio = {
   last: 0,
@@ -29,6 +39,34 @@ const initial: Studio = {
 const crew = 600,
   license = 800;
 const back = { "film:back": "Back to life" };
+const entryFee = 80,
+  prize = 1500,
+  recutGain = 15;
+const awaiting = (cut: Cut) => !!cut.festival && !cut.festival.result;
+export const awaitingFestival = (s: Life) =>
+  !!s.studio?.cut && awaiting(s.studio.cut);
+// The top prize is part of the overall chance of selection.
+const winChance = (quality: number) =>
+  Math.min(quality, 40, Math.max(5, quality - 50));
+const reputation = (cut: Cut) =>
+  cut.festival?.result === "won"
+    ? 2
+    : cut.festival?.result === "selected"
+      ? 1.5
+      : 1;
+function validFestival(s: Life, entry?: Festival) {
+  if (entry === undefined) return true;
+  return (
+    !!entry &&
+    Number.isInteger(entry.year) &&
+    entry.year >= 18 &&
+    (entry.result === undefined
+      ? entry.year === s.age
+      : entry.year < s.age && results.includes(entry.result)) &&
+    (entry.recut === undefined ||
+      (entry.recut === true && entry.result === "rejected"))
+  );
+}
 
 export function validStudio(s: Life) {
   const f = s.studio;
@@ -47,13 +85,17 @@ export function validStudio(s: Life) {
       f.privateShows,
     ].every((n) => Number.isSafeInteger(n) && n >= 0) &&
     f.last <= s.age &&
+    [f.prizes, f.selections].every(
+      (n) => n === undefined || (Number.isSafeInteger(n) && n > 0),
+    ) &&
     (f.credit === undefined || typeof f.credit === "string") &&
     (f.cut === undefined ||
       (!!f.cut &&
         typeof f.cut.title === "string" &&
         Number.isInteger(f.cut.quality) &&
         f.cut.quality >= 0 &&
-        f.cut.quality <= 100))
+        f.cut.quality <= 100 &&
+        validFestival(s, f.cut.festival)))
   );
 }
 function subjects(s: Life) {
@@ -72,9 +114,23 @@ function subjects(s: Life) {
   if (s.business?.years) list.shop = "Before Opening · A year at Tideway";
   return { ...list, ...adaptations(s) };
 }
+function festivalRecord(f: Studio) {
+  const honours = [];
+  if (f.prizes)
+    honours.push(f.prizes + (f.prizes === 1 ? " prize" : " prizes"));
+  if (f.selections)
+    honours.push(
+      f.selections + (f.selections === 1 ? " selection" : " selections"),
+    );
+  return honours.length
+    ? "Tin Roof Festival · " + honours.join(" · ") + "."
+    : "";
+}
 export function filmStory(s: Life) {
   const f = s.studio;
-  if (!f?.credit) return null;
+  if (!f) return null;
+  const festival = festivalRecord(f);
+  if (!f.credit) return festival || null;
   return (
     "Your latest public film was “" +
     f.credit +
@@ -88,16 +144,40 @@ export function filmStory(s: Life) {
     money(f.income) +
     " · Production costs " +
     money(f.spent) +
-    "."
+    "." +
+    (festival && " " + festival)
   );
 }
 export function filmPlan(s: Life, subject?: Subject): Choice {
   const f = s.studio ?? initial;
   const options: Record<string, string> = {};
+  if (f.cut && awaiting(f.cut))
+    return {
+      title: "At the Tin Roof Festival",
+      text:
+        "The jury has “" +
+        f.cut.title +
+        "”. Their answer arrives on your next birthday. You can release the film after that.",
+      options: back,
+    };
   if (f.cut) {
+    const { festival, quality } = f.cut;
+    const next = !festival
+      ? `Or spend ${money(entryFee)} and 20 energy on a festival entry first. You have a ${quality}% chance of selection, including a ${winChance(quality)}% chance of the top prize. Either raises the licence fee and online audience. The answer takes a year.`
+      : festival.result !== "rejected"
+        ? "Its festival screening raises the licence fee and online audience."
+        : festival.recut
+          ? "You have already used the jury’s notes."
+          : "The jury suggested a shorter opening. You can use their notes to improve the film once.";
+    if (!festival && s.energy >= 20 && s.cash >= entryFee)
+      options["film:festival"] =
+        "Enter the Tin Roof Festival · " + money(entryFee);
+    if (festival?.result === "rejected" && !festival.recut && s.energy >= 20)
+      options["film:recut"] = "Recut with the jury’s notes · 20 energy";
     if (s.energy >= 20) {
       options["film:stream"] = "Publish on Lantern Reel";
-      options["film:license"] = "License exclusively · " + money(license);
+      options["film:license"] =
+        "License exclusively · " + money(license * reputation(f.cut));
       options["film:private"] = "Screen for " + s.people.friend.name + " only";
     }
     return {
@@ -105,7 +185,8 @@ export function filmPlan(s: Life, subject?: Subject): Choice {
       text:
         "“" +
         f.cut.title +
-        "” is ready. Spend 20 energy to release it. Grow a following with uncertain royalties next year, take a fixed fee now or keep it between friends. You can save the cut for later.",
+        "” is ready. Spend 20 energy to release it. Grow a following with uncertain royalties next year, take a fixed fee now or keep it between friends. You can save the cut for later. " +
+        next,
       options: { ...options, ...back },
     };
   }
@@ -168,7 +249,27 @@ export function filmAction(s: Life, id: string, subject?: Subject) {
     return true;
   }
   if (!f.cut) return false;
+  if (id === "film:festival") {
+    s.cash -= entryFee;
+    f.spent += entryFee;
+    s.energy -= 20;
+    f.cut.festival = { year: s.age };
+    log("You entered “" + f.cut.title + "” in the Tin Roof Festival.");
+    return true;
+  }
+  if (id === "film:recut") {
+    s.energy -= 20;
+    f.cut.quality = clamp(f.cut.quality + recutGain);
+    f.cut.festival!.recut = true;
+    log(
+      "You cut the first minute of “" +
+        f.cut.title +
+        "”. The film now starts with the door already open.",
+    );
+    return true;
+  }
   const { title, quality } = f.cut;
+  const boost = reputation(f.cut);
   delete f.cut;
   f.last = s.age;
   s.energy -= 20;
@@ -184,19 +285,20 @@ export function filmAction(s: Life, id: string, subject?: Subject) {
   f.credit = title;
   if (id === "film:license") {
     f.licenses++;
-    s.cash += license;
-    f.income += license;
+    const fee = license * boost;
+    s.cash += fee;
+    f.income += fee;
     log(
       "The neighbourhood cinema licensed “" +
         title +
         "” for " +
-        money(license) +
+        money(fee) +
         ".",
     );
   } else {
     f.streams++;
     const reach = 10 + ((s.seed * 17 + s.age * 29) % 90);
-    const views = quality * reach + f.followers * 2;
+    const views = Math.floor(quality * reach * boost) + f.followers * 2;
     f.followers += Math.floor(views / 15);
     f.due = Math.floor(views / 4);
     log(
@@ -213,8 +315,38 @@ export function filmAction(s: Life, id: string, subject?: Subject) {
   }
   return true;
 }
+function juryReply(s: Life, f: Studio, cut: Cut) {
+  const roll = luck(s, 5);
+  const result =
+    roll < winChance(cut.quality)
+      ? "won"
+      : roll < cut.quality
+        ? "selected"
+        : "rejected";
+  cut.festival!.result = result;
+  if (result === "won") {
+    s.cash += prize;
+    f.income += prize;
+    f.prizes = (f.prizes ?? 0) + 1;
+  } else if (result === "selected") f.selections = (f.selections ?? 0) + 1;
+  s.log.push({
+    age: s.age,
+    text:
+      "“" +
+      cut.title +
+      "” " +
+      (result === "won"
+        ? "won the top prize at the Tin Roof Festival. Rain drowned out your speech. You earned " +
+          money(prize) +
+          "."
+        : result === "selected"
+          ? "screened at the Tin Roof Festival. Someone in the third row laughed in all the right places."
+          : "missed out on the Tin Roof Festival. The jury sent back a page of careful notes."),
+  });
+}
 export function filmYear(s: Life) {
   const f = s.studio;
+  if (f?.cut && awaiting(f.cut)) juryReply(s, f, f.cut);
   if (!f?.due) return;
   s.cash += f.due;
   f.income += f.due;
