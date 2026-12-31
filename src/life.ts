@@ -494,6 +494,14 @@ import {
   reconcileLand,
   type Land,
 } from "./land";
+import {
+  canQuest,
+  questAction,
+  questPlan,
+  questYear,
+  questBirthday,
+  type Quest,
+} from "./quest";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -737,6 +745,7 @@ export type Life = {
   student?: Student;
   con?: Con;
   land?: Land;
+  quest?: Quest;
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -1342,6 +1351,7 @@ function advance(s: Life, housingConfirmed = false) {
   if (!abroad) studentYear(s);
   conYear(s);
   landYear(s);
+  questYear(s);
   if (!abroad) workingYear(s);
   s.used = [];
   if (fallen(s)) {
@@ -1592,6 +1602,7 @@ function advance(s: Life, housingConfirmed = false) {
       studentBirthday(s, wait) ??
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
+      questBirthday(s) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
@@ -1828,6 +1839,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("quad:")) return studentAction(s, id, appoint) ? s : prev;
     if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("quest:")) return questAction(s, id, appoint) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
       return s;
@@ -2539,6 +2551,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "quest:home") {
+      s.choice = questPlan(s);
+      return s;
+    }
     if (id === "land:home") {
       s.choice = landPlan(s);
       return s;
@@ -2811,6 +2827,7 @@ function available(s: Life) {
   if (canRoof(s)) options["roof:home"] = "Under one roof";
   if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canFarm(s)) options["land:home"] = landLabel(s);
+  if (canQuest(s)) options["quest:home"] = "A life’s work";
   if (canMeet(s)) options.mates = matesLabel(s);
   if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));
