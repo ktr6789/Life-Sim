@@ -24,6 +24,7 @@ const groups = {
   "Stage and screen": ["acting"],
   Community: [
     "drift",
+    "loft",
     "news",
     "publicLife",
     "politics",
@@ -145,6 +146,7 @@ const keywords: Record<string, string> = {
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
   heart:
     "love dating date single marriage wedding propose romance divorce engaged partner honeymoon counsellor soulmate",
+  loft: "pigeon bird race pet animal sport",
   night: "bar party cheat affair fling hookup open relationship dancing",
   substances: "drink drugs alcohol addiction help recovery",
   gamble: "casino bet poker cards races addiction",
@@ -195,6 +197,7 @@ const later: Record<string, [string, number]> = {
   substances: ["Drink and drugs", 18],
   gossip: ["Anonymous account", 18],
   service: ["Join a uniformed service", 18],
+  loft: ["Racing pigeons", 18],
   gamble: ["Gambling", 18],
   extras: ["Family extras", 6],
   schools: ["Compare high schools", 10],

@@ -22,6 +22,7 @@ import { gossipStory } from "./gossip";
 import { classroomStories } from "./classroom";
 import { trailStory } from "./trail";
 import { patientStories } from "./patient";
+import { loftStory } from "./loft";
 import { cornerStories } from "./planning";
 import { houseboatStories } from "./lawStory";
 import { specialityStories } from "./speciality";
@@ -116,6 +117,8 @@ export function storyDetails(life: Life) {
   const followed = terraceStory(life);
   if (followed) work.push(followed);
   work.push(...degreeStory(life));
+  const raced = loftStory(life);
+  if (raced) work.push(raced);
   const clinic = clinicStory(life);
   if (clinic) work.push(clinic);
   if (life.rentals)

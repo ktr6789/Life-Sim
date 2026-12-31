@@ -401,6 +401,8 @@ function App() {
             id === "terrace" ||
             id.startsWith("fan:") ||
             id === "property" ||
+            id === "loft" ||
+            id.startsWith("loft:") ||
             id === "neighbour" ||
             id.startsWith("unit:") ||
             id === "relocate" ||

@@ -126,6 +126,7 @@ import {
   type Living,
 } from "./lifestyle";
 import { continueChild, successor, type Lineage } from "./legacy";
+import { canLoft, loftPlan, loftYear, runLoft, type Loft } from "./loft";
 import { empirePlan, empireAction } from "./empire";
 import { empireWorth, type Empire } from "./empire/state";
 import { empireYear, settleEstate, familyFirm } from "./empire/year";
@@ -573,6 +574,7 @@ export type Life = {
   raising?: Raising;
   sandbox?: Sandbox;
   pets?: Pet[];
+  loft?: Loft;
   business?: Business;
   empire?: Empire;
   mortgage?: number;
@@ -1153,6 +1155,7 @@ function advance(s: Life, housingConfirmed = false) {
   bookYear(s);
   terraceYear(s);
   filmYear(s);
+  loftYear(s);
   musicYear(s);
   socialYear(s);
   advanceLoan(s);
@@ -1560,6 +1563,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("well:")) return chooseCare(s, id) ? s : prev;
     if (id.startsWith("case:"))
       return resolveCase(s, id, !!prev.choice.options["case:take"]) ? s : prev;
+    if (id.startsWith("loft:")) return runLoft(s, id) ? s : prev;
     if (id.startsWith("crime:")) return crimeAction(s, id) ? s : prev;
     if (id.startsWith("baby:"))
       return babyAction(s, id, prev.choice) ? s : prev;
@@ -1992,6 +1996,10 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("switch:")) return switchContact(s, id) ? s : prev;
     if (id === "transport") {
       s.choice = garage(s, affordable(s));
+      return s;
+    }
+    if (id === "loft") {
+      s.choice = loftPlan(s);
       return s;
     }
     if (id === "sibling") {
@@ -2544,6 +2552,7 @@ function available(s: Life) {
   if (s.age >= 18) options.news = "Local news";
   if (canBand(s)) options.band = "Band";
   if (s.age >= 18) options.mind = "Emotional wellbeing";
+  if (canLoft(s)) options.loft = "Racing pigeons";
   if (s.age >= 18) options.health = "Health and routines";
   if (canVisitClinic(s)) options.clinic = "Community legal clinic";
   if (rebuilding(s)) options.rebuild = "Rebuilding after court";

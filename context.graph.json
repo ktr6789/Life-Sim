@@ -85,6 +85,8 @@
     ["@activities", "covers", "src/film.ts#filmAction"],
     ["@public-life", "covers", "src/film.ts#filmYear"],
     ["@activities", "covers", "src/childhood.ts#playOptions"],
+    ["@activities", "covers", "src/loft.ts#loftPlan"],
+    ["@activities", "covers", "src/loft.ts#runLoft"],
     ["@activities", "covers", "src/childhood.ts#playTogether"],
     ["@relationship-priority", "covers", "src/childhood.ts#shareGame"],
     ["@relationship-priority", "covers", "src/childhood.ts#schoolYear"],
