@@ -1,0 +1,64 @@
+import type {Life} from "../life";
+import {away} from "../crime/state";
+import {communal} from "../belief/state";
+import {clamp} from "../relationships/shared";
+import {roll} from "../storyMix";
+
+export const ways=["desk","college","uniform","con","language","forced","eye"] as const;
+export type Way=typeof ways[number];
+export const posts=["junior diplomat","station chief","ambassador","head of the service","basement clerk"] as const;
+export const ends=["","retired","defected","burned","handed on","resigned","charged","leaked"] as const;
+export const names=["Brinna","Vasko","Elset"];
+export const suspects=["Torven","Issel","Neris","Velden"];
+export const mole=(s:Life)=>Math.floor(roll(s.seed,"spy:mole")*4);
+const states=["unknown","working","frightened","in love","safe","dead","walked","exposed"] as const;
+export type Source={state:typeof states[number],trust:number,risk:number,reports:number};
+export type Spy={
+from:number;way:Way;post:typeof posts[number];end:typeof ends[number];
+worked:number;official:number;briefs:number;heat:number;sales:number;
+side:"home"|"both"|"confessed";hunt:"open"|"right"|"wrong";
+book:boolean;pass:boolean;photo:boolean;crisis:"waiting"|"settled"|"failed";
+archive:number;inquiry:number;family:number;lies:number;sources:Source[];
+};
+export const canSpy=(s:Life)=>s.age>=18&&s.age<s.end&&!away(s)&&!communal(s)&&!s.dropout;
+export function join(s:Life,way:Way){
+const forced=way==="forced";
+const p:Spy={from:s.age,way,post:"junior diplomat",end:"",worked:0,
+official:way==="language"?2:0,briefs:way==="uniform"?1:0,heat:forced?2:0,sales:0,
+side:forced?"both":"home",hunt:"open",book:false,pass:way==="eye",photo:false,
+crisis:"waiting",archive:s.age+25,inquiry:0,family:0,lies:0,
+sources:names.map(()=>({state:"unknown",trust:way==="con"?2:1,risk:0,reports:0}))};
+s.spy=p;
+note(s,forced?"They had the file on you. You agreed to work for both offices. Neither would put it in writing.":"You took a part-time posting with the Orvela desk. Your first official duty was to find a flag that would fit in a taxi.");
+}
+export function note(s:Life,text:string,mood=0){
+s.log.push({age:s.age,text});s.mood=clamp(s.mood+mood);
+}
+export const alive=(a:Source)=>["working","frightened","in love"].includes(a.state);
+export function validSpy(s:Life){
+const p=s.spy;
+if(p===undefined)return true;
+const shape=(v:unknown,keys:string)=>!!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(" ")===keys.split(" ").sort().join(" ");
+const count=(v:number,max=1000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+return shape(p,"from way post end worked official briefs heat sales side hunt book pass photo crisis archive inquiry family lies sources")&&
+ways.includes(p.way)&&posts.includes(p.post)&&ends.includes(p.end)&&
+["home","both","confessed"].includes(p.side)&&["open","right","wrong"].includes(p.hunt)&&["waiting","settled","failed"].includes(p.crisis)&&
+[p.pass,p.photo,p.book].every(v=>typeof v==="boolean")&&
+count(p.from,s.age)&&p.from>=18&&count(p.worked,s.age)&&
+[p.archive,p.inquiry,p.family,p.official,p.briefs,p.heat,p.sales,p.lies].every(n=>count(n))&&
+Array.isArray(p.sources)&&p.sources.length===names.length&&p.sources.every(a=>shape(a,"state trust risk reports")&&states.includes(a.state)&&count(a.trust,5)&&count(a.risk,5)&&count(a.reports));
+}
+export function spyStories(s:Life){
+const p=s.spy;if(!p)return [];
+const lines=[`You joined the Orvela desk at ${p.from}. Your last post was ${p.post}. ${p.official} agreements went on the record. ${p.briefs} briefings stayed off it.`];
+if(p.hunt!=="open")lines.push(p.hunt==="right"?`You caught ${suspects[mole(s)]} passing the embassy minutes to Kestane.`:"You named the wrong person. The minutes kept getting out.");
+p.sources.forEach((a,i)=>{if(a.state!=="unknown")lines.push(`${names[i]} gave you ${a.reports} reports. ${a.state==="dead"?"You sent them back once too often. They were killed.":a.state==="safe"?"You got them out.":a.state==="walked"?"They left on their own terms.":a.state==="exposed"?"They worked for both sides.":"Their file stayed open."}`)});
+if(p.sales)lines.push(`You sold ${p.sales} confidential papers to Kestane.`);
+if(p.end)lines.push(`The last entry on your file read “${p.end}”.`);
+if(p.book)lines.push("Your memoir ran to forty pages after clearance.");
+return lines;
+}
+export function spyNotice(s:Life){
+const p=s.spy;
+return !p?null:p.end==="defected"?"Two papers printed the same photograph under different names.":p.end==="leaked"?"The dock families sent a wreath. The embassy didn’t.":p.post==="ambassador"?"Ambassador to Orvela. The rest of the entry is blank.":"Worked in trade. The notice had been cleared in advance.";
+}
