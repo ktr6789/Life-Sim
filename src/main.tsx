@@ -5,10 +5,17 @@ import { contacts, known } from "./relationships/shared";
 import { Credits } from "./look/Credits";
 import { LookPicker } from "./look/LookPicker";
 import { Person } from "./look/Person";
+import { Changes } from "./look/Changes";
+import { Face, looks } from "./look/Face";
+import { Glyph, glyphOf } from "./look/Glyph";
+import { Label, Prose } from "./look/Label";
+import { Line, MoneyTop } from "./look/Ledger";
+import { menuPicture } from "./look/menuPictures";
+import { isStat, Meters, StatPanel } from "./look/StatPanel";
 import { Tips } from "./look/Tips";
 import { startTips } from "./look/tipList";
 import { TitleScreen } from "./look/TitleScreen";
-import { namesIn, pattern, Words } from "./look/Words";
+import { kindsOf, namesIn, pattern, Words } from "./look/Words";
 import {
   applyTheme,
   findFrank,
@@ -321,6 +328,42 @@ function WorkOutlook({ life }: { life: Life }) {
   );
 }
 
+function Hero({
+  title,
+  facts,
+}: {
+  title: string;
+  facts: [value: string, label: string][];
+}) {
+  return (
+    <section className="hero">
+      <strong>{title}</strong>
+      <p className="facts">
+        {facts.map(([value, label]) => (
+          <span className="fact" key={label}>
+            <span className="fact-name">{label}</span> <b>{value}</b>
+          </span>
+        ))}
+      </p>
+    </section>
+  );
+}
+// Each of these takes the whole window, in a colour of its own.
+const screens: Record<string, string> = {
+  Work: "work",
+  School: "work",
+  People: "people",
+  Money: "money",
+  "Things to do": "todo",
+};
+const covers: Record<string, string> = {
+  Work: "briefcase",
+  School: "graduation-cap",
+  People: "users-three",
+  Money: "wallet",
+  "Things to do": "compass",
+};
+
 function App() {
   const updates = useUpdates();
   const [slot, set] = useState<Awaited<ReturnType<typeof resume>>["slot"]>();
@@ -628,22 +671,25 @@ function App() {
     return available.length ? (
       available.map((k) => {
         const preview = actionPreview(s, k) ?? pathNote(s, k);
+        const icon =
+          labels === c?.options ? menuPicture(k, labels[k]) : glyphOf(k);
         return (
           <button
-            className="row"
+            className={icon ? "row pictured" : "row"}
             key={k}
             onClick={() => play(k)}
-            aria-label={preview === null ? undefined : labels[k]}
+            aria-label={labels[k]}
             aria-describedby={preview === null ? undefined : "preview-" + k}
           >
-            {preview === null ? (
-              labels[k]
-            ) : (
-              <span>
-                {labels[k]}
-                <small id={"preview-" + k}>{preview}</small>
-              </span>
-            )}
+            <Glyph name={icon} />
+            <span>
+              <Label text={labels[k]} />
+              {preview !== null && (
+                <small id={"preview-" + k}>
+                  <Label text={preview} />
+                </small>
+              )}
+            </span>
             <ArrowRight size={17} />
           </button>
         );
@@ -694,20 +740,7 @@ function App() {
   }
   const stage = stageOf(s.age);
   const names = pattern(namesIn(s));
-  const meters = (
-    [
-      ["Energy", s.energy],
-      ["Mood", s.mood],
-      ["Skills", s.skill],
-      ["Fitness", s.fitness],
-    ] as const
-  ).map(([label, value]) => (
-    <div className="meter" key={label}>
-      <span>{label}</span>
-      <b>{value}</b>
-      <i style={{ width: value + "%" }} />
-    </div>
-  ));
+  const kinds = kindsOf(s);
   const closest = contacts
     .filter((id) => {
       const who = s.people[id];
@@ -753,11 +786,16 @@ function App() {
         <button className="balance" onClick={() => open("Money")}>
           {money(onRun(s) ? s.crime!.stash : s.cash)}
         </button>
-        {!ended && <div className="meters">{meters}</div>}
-        <span className="numeral" aria-hidden="true">
+        {!ended && (
+          <div className="meters">
+            <Meters life={s} pick={open} />
+          </div>
+        )}
+        <span className="numeral" aria-hidden="true" key={s.age}>
           {s.age}
         </span>
       </header>
+      <Changes life={s} />
       {updates.update && panel !== "Settings" && (
         <aside role="status">{updates.update}</aside>
       )}
@@ -780,7 +818,7 @@ function App() {
             </h2>
             {lines.map((line, i) => (
               <p key={i} id={"entry-" + index + "-" + i} tabIndex={-1}>
-                <Words text={line} find={names} />
+                <Words text={line} find={names} kinds={kinds} />
               </p>
             ))}
           </article>
@@ -930,7 +968,13 @@ function App() {
           <>
             <h2>Closest to you</h2>
             {closest.map((id) => (
-              <button key={id} onClick={() => open("People")}>
+              <button key={id} onClick={() => open("People", id)}>
+                <Face
+                  life={s}
+                  name={s.people[id].name}
+                  {...looks(s, id)}
+                  warmth={s.people[id].closeness}
+                />
                 <span>{s.people[id].name}</span>
                 <span className="close-bar" aria-hidden="true">
                   <i style={{ width: s.people[id].closeness + "%" }} />
@@ -942,6 +986,7 @@ function App() {
       </section>
       <dialog
         ref={modal}
+        className={screens[panel] ? "screen " + screens[panel] : undefined}
         aria-labelledby="title"
         onCancel={() => open("")}
         onClick={(e) => {
@@ -950,6 +995,7 @@ function App() {
       >
         <section className={panel === "Decision" ? "sheet deciding" : "sheet"}>
           <div className="top">
+            {screens[panel] && <Glyph name={covers[panel]} />}
             <h3 id="title">{panel === "Decision" ? c?.title : panel}</h3>
             <button
               ref={closeButton}
@@ -960,6 +1006,14 @@ function App() {
             </button>
           </div>
           {message && panel && <aside role="alert">{message}</aside>}
+          {isStat(panel) && (
+            <StatPanel
+              life={s}
+              stat={panel}
+              options={options}
+              buttons={buttons}
+            />
+          )}
           {panel === "Search journal" && (
             <JournalSearch
               history={history}
@@ -971,7 +1025,7 @@ function App() {
           )}
           {panel === "Decision" && c && (
             <>
-              <p>{c.text}</p>
+              <Prose text={c.text} />
               {buttons(Object.keys(c.options), c.options)}
             </>
           )}
@@ -1300,9 +1354,9 @@ function App() {
               <strong>
                 {s.name}, {s.age}
               </strong>
-              <p>
-                Fitness {s.fitness} · Mood {s.mood} · Skills {s.skill}
-              </p>
+              <div className="bonds">
+                <Meters life={s} pick={open} />
+              </div>
               <button className="row" onClick={() => open("Your look")}>
                 Change your look <ArrowRight size={17} />
               </button>
@@ -1311,7 +1365,6 @@ function App() {
                   {challengeSummary(s)}
                 </button>
               )}
-              <p>Energy {s.energy} / 100</p>
               {s.age >= 5 && (
                 <>
                   <p>
@@ -1337,11 +1390,16 @@ function App() {
           )}
           {panel === "Money" && (
             <>
-              <p>
+              <MoneyTop
+                life={s}
+                monthly={child ? null : monthlyIncome}
+                spent={child ? 0 : monthlyIncome - monthlyBalance(s)}
+              />
+              <Line>
                 {s.cash < 0
                   ? "Amount owed · " + money(-s.cash)
                   : "Savings · " + money(s.cash)}
-              </p>
+              </Line>
               {child ? (
                 <>
                   <p>Your family covers living costs until you turn 18.</p>
@@ -1354,61 +1412,63 @@ function App() {
                 </>
               ) : (
                 <>
-                  <p>
+                  <Line>
                     {homeLabel(s)} · {money(cost(s))} monthly costs
-                  </p>
+                  </Line>
                   {careCost > 0 && (
-                    <p>Child expenses · {money(careCost)} per month</p>
+                    <Line>Child expenses · {money(careCost)} per month</Line>
                   )}
-                  <p>Income · {money(monthlyIncome)} per month</p>
+                  <Line>Income · {money(monthlyIncome)} per month</Line>
                   {taxPaid(s) > 0 && (
-                    <p>Tax already taken out · {money(taxPaid(s))} per month</p>
+                    <Line>
+                      Tax already taken out · {money(taxPaid(s))} per month
+                    </Line>
                   )}
                   {!abroadLocation(s) && jobless(s) > 0 && !nightIncome(s) && (
-                    <p>
+                    <Line>
                       Support while you look for work · {money(jobless(s))} per
                       month
-                    </p>
+                    </Line>
                   )}
                   {options["life:style"] && buttons(["life:style"])}
                   {pension(s) > 0 && (
-                    <p>Service pension · {money(pension(s))} per month</p>
+                    <Line>Service pension · {money(pension(s))} per month</Line>
                   )}
                   {!abroadLocation(s) && lawIncome(s, income(s)) !== 0 && (
-                    <p>
+                    <Line>
                       Laws you passed · {money(lawIncome(s, income(s)))} per
                       month
-                    </p>
+                    </Line>
                   )}
                   {!!s.rentals?.units.length && (
-                    <p>
+                    <Line>
                       Net rental income · {money(rentalIncome(s))} per month
-                    </p>
+                    </Line>
                   )}
                   {!!s.tuitionDebt && (
                     <>
-                      <p>
+                      <Line>
                         Tuition debt · {money(s.tuitionDebt)} ·{" "}
                         {money(repayment(s))} per month
-                      </p>
+                      </Line>
                       {options.repayTuition && buttons(["repayTuition"])}
                     </>
                   )}
                   {healthCost(s) > 0 && (
-                    <p>
+                    <Line>
                       Health and routines · {money(healthCost(s))} per month
-                    </p>
+                    </Line>
                   )}
                   {pet && (
-                    <p>
+                    <Line>
                       Care for {pet.name} · {money(pet.monthly)} per month
-                    </p>
+                    </Line>
                   )}
                   {support && !ended && (
-                    <p>
+                    <Line>
                       Home support · {money(support.cost)} per month ·{" "}
                       {support.energy} energy next birthday
-                    </p>
+                    </Line>
                   )}
                   {abroadLocation(s) && <p>{localBudget(s)}</p>}
                   {(abroadLocation(s) ||
@@ -1434,51 +1494,54 @@ function App() {
                   {options.neighbour && buttons(["neighbour"])}
                   {options.move && buttons(["move"])}
                   {s.mortgage !== undefined && (
-                    <p>
-                      Home equity · {money(equity(s))}
-                      <br />
-                      Mortgage · {money(s.mortgage)}
-                    </p>
+                    <>
+                      <Line>Home equity · {money(equity(s))}</Line>
+                      <Line>Mortgage · {money(s.mortgage)}</Line>
+                    </>
                   )}
                   {options.property && buttons(["property"])}
                   {options.rentals && buttons(["rentals"])}
                   {options.relocate && buttons(["relocate"])}
                   {s.vehicle && (
-                    <p>Vehicle · {money(vehicleCost(s))} per month</p>
+                    <Line>Vehicle · {money(vehicleCost(s))} per month</Line>
                   )}
                   {options.transport && buttons(["transport"])}
-                  <p>Net worth · {money(netWorth(s))}</p>
+                  <Line>Net worth · {money(netWorth(s))}</Line>
                   {!!s.crime?.stash && (
-                    <p>Hidden money · {money(s.crime.stash)}</p>
+                    <Line>Hidden money · {money(s.crime.stash)}</Line>
                   )}
                   {s.bank && <p>{bankSummary(s.bank)}</p>}
                   {options.bank && buttons(["bank"])}
                   {s.empire && (
-                    <p>Company stake and luxuries · {money(empireWorth(s))}</p>
+                    <Line>
+                      Company stake and luxuries · {money(empireWorth(s))}
+                    </Line>
                   )}
                   {!!richWorth(s) && (
-                    <p>Houses, boats and the rest · {money(richWorth(s))}</p>
+                    <Line>
+                      Houses, boats and the rest · {money(richWorth(s))}
+                    </Line>
                   )}
                   {!!s.market?.pot && (
-                    <p>Trading account · {money(s.market.pot)}</p>
+                    <Line>Trading account · {money(s.market.pot)}</Line>
                   )}
                   {s.business && (
-                    <p>
+                    <Line>
                       Business assets · {money(businessEquity(s.business))}
                       {ownership(s.business) < 100 &&
                         " · " + ownership(s.business) + "% ownership"}
-                    </p>
+                    </Line>
                   )}
                   {s.portfolio && (
-                    <p>
+                    <Line>
                       Portfolio · {money(holdings(s))}
                       {s.portfolio.auto ? " · Auto-investing" : ""}
-                    </p>
+                    </Line>
                   )}
                   {options.invest && buttons(["invest"])}
                   {options.support && buttons(["support"])}
                   {beneficiary(s) && (
-                    <p>Named in your will · {beneficiary(s)}</p>
+                    <Line>Named in your will · {beneficiary(s)}</Line>
                   )}
                   {options.will && buttons(["will"])}
                 </>
@@ -1493,13 +1556,12 @@ function App() {
               </>
             ) : (
               <>
-                <strong>{s.job}</strong>
+                <Hero title={s.job} facts={[[`${s.skill}/100`, "Skills"]]} />
                 <p>
                   {s.age < 12
                     ? "High school starts at 12."
                     : "You finish school at 18."}
                 </p>
-                <p>Skills {s.skill}/100</p>
                 {s.age >= 12 && <p>{schoolSummary(s)}</p>}
                 {highSchool && (
                   <p>
@@ -1518,10 +1580,13 @@ function App() {
             ))}
           {panel === "Work" && (
             <>
-              <strong>{officeTitle(s) ?? landTitle(s) ?? s.job}</strong>
-              <p>
-                {money(monthlyIncome)} per month · Skills {s.skill}/100
-              </p>
+              <Hero
+                title={officeTitle(s) ?? landTitle(s) ?? s.job}
+                facts={[
+                  [money(monthlyIncome), "per month"],
+                  [`${s.skill}/100`, "Skills"],
+                ]}
+              />
               <WorkOutlook life={s} />
               {options.athome && buttons(["athome"])}
               {abroadLocation(s) ? (
@@ -1610,7 +1675,9 @@ function App() {
                 </>
               </ActivityFinder>
             ))}
-          {panel === "People" && <PeoplePanel life={s} buttons={buttons} />}
+          {panel === "People" && (
+            <PeoplePanel key={group} life={s} buttons={buttons} start={group} />
+          )}
           {["School", "Work", "People", "Things to do"].includes(panel) &&
             !(
               panel === "Work" &&

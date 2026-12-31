@@ -14,6 +14,9 @@ writeFileSync(
   [
     notices,
     readFileSync("node_modules/dexie/NOTICE", "utf8"),
+    // Pictures are read in as text, so Vite doesn’t list them either.
+    "## phosphor-icons\n\n" +
+      readFileSync("node_modules/@phosphor-icons/core/LICENSE", "utf8"),
     // Fonts reach the build through CSS, so Vite doesn’t list them.
     ...["bricolage-grotesque", "atkinson-hyperlegible-next"].map(
       (font) =>
