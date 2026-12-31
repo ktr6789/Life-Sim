@@ -363,7 +363,14 @@ const past: Record<string, string[]> = {
   minister: ["minister"],
   software: ["got off"],
 };
+// Building a life takes far longer than reading a scene, so each is built once and copied.
+const built = new Map<string, Life>();
 function setting(key: string, seed: number): Life {
+  const id = key + seed;
+  if (!built.has(id)) built.set(id, build(key, seed));
+  return structuredClone(built.get(id)!);
+}
+function build(key: string, seed: number): Life {
   const x = stories()[key];
   const at =
     x.forced && !["hearing", "president", "occupation"].includes(key)
