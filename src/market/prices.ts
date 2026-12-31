@@ -32,9 +32,9 @@ function rot(s: Life, age: number): "early" | "late" | null {
 // Out of 10,000. How far each kind of thing moves in a year, up or down.
 export const moves: Record<Kind, [up: number, down: number]> = {
   bond: [500, 600],
-  currency: [1100, 1100],
-  crop: [2000, 1900],
-  firm: [2200, 2200],
+  currency: [1200, 1200],
+  crop: [2700, 2600],
+  firm: [3000, 3000],
   craze: [5500, 5000],
 };
 // How often the price goes where the facts point, and how much the facts show.
@@ -67,7 +67,7 @@ export function nature(s: Life, id: ItemId, age: number) {
   // Borrowed money can be right about the year and wrong about March.
   const shaken =
     r(s, tag + "shaken") <
-    { bond: 0.04, currency: 0.12, crop: 0.25, firm: 0.25, craze: 0.5 }[
+    { bond: 0.03, currency: 0.08, crop: 0.16, firm: 0.16, craze: 0.4 }[
       item.kind
     ];
   return { facts, strength, right: up === facts, up, move, fall, shaken };
@@ -110,9 +110,10 @@ export function chatter(s: Life, id: ItemId, age: number) {
 export function board(s: Life, m: Market, age = s.age): Offer[] {
   const place = (age - 18) * 3;
   const lap = Math.floor(place / ids.length);
-  const order = [...ids].sort(
-    (a, b) => r(s, "lap:" + lap + ":" + a) - r(s, "lap:" + lap + ":" + b),
-  );
+  const order = ids
+    .map((id): [number, ItemId] => [r(s, "lap:" + lap + ":" + id), id])
+    .sort((a, b) => a[0] - b[0])
+    .map(([, id]) => id);
   const at = place % ids.length;
   let list: Offer[] = order.slice(
     at,
@@ -157,7 +158,7 @@ export type Outcome = {
   text: string;
 };
 const cost = 200;
-const interest = 1400;
+const interest = 1000;
 export function outcome(s: Life, b: Bet): Outcome {
   if (b.id === "homes") {
     const won = crashed(s, b.age + 1);

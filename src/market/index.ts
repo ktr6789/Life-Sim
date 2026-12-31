@@ -64,6 +64,10 @@ const wage = 6000;
 const deskEnergy = 20;
 const setup = 40000;
 const lookEnergy = 15;
+const rent = 25000;
+const fee = (m: Market) => Math.floor(m.clients / (m.dull ? 150 : 100));
+const bills = (m: Market) =>
+  m.rank === 2 ? rent + Math.floor(m.clients / 500) : 0;
 const nameOf = (id: Offer) => (id === "homes" ? homes.name : items[id].name);
 const signed = (n: number) => (n < 0 ? "down " : "up ") + money(Math.abs(n));
 
@@ -228,10 +232,10 @@ export function marketPlan(s: Life): Choice {
     !overseas(s)
   )
     options["market:rank:1"] =
-      `Look after ${cast(s).client}’s money · 1% a year and a tenth of the gains`;
+      `Look after ${cast(s).client}’s money · 1% a year and a twentieth of the gains`;
   if (
     m.rank === 1 &&
-    m.name >= 45 &&
+    m.name >= 60 &&
     since(s, "clients") >= 3 &&
     !m.hole &&
     !why &&
@@ -239,11 +243,16 @@ export function marketPlan(s: Life): Choice {
   )
     if (s.cash >= setup)
       options["market:rank:2"] =
-        `Start a fund with your name on the door · ${money(setup)}`;
+        `Start a fund with your name on the door · ${money(setup)}, then at least ${money(rent)} a year in rent and wages`;
   if (m.rank && !m.hole)
     options["market:dull"] = m.dull
       ? "Start making bets with it again"
       : "Run it as the dull fund · hold everything, promise nothing";
+  if (m.rank && !m.hole)
+    options["market:shut"] =
+      m.rank === 2
+        ? "Close the fund and go back to your own money"
+        : "Give the clients their money back and carry on alone";
   options["market:out"] = "Ways out";
   options["market:close"] = "Close";
   const open = m.bets
@@ -260,6 +269,9 @@ export function marketPlan(s: Life): Choice {
       result ? `Overall you’re ${signed(result)}.` : "",
       m.rank
         ? `You look after ${money(m.clients)} for ${m.rank === 2 ? "the fund’s clients" : "other people"}.`
+        : "",
+      m.rank === 2
+        ? `Rent and wages come to ${money(bills(m))} a year, and the fee brings in ${money(fee(m))}.`
         : "",
       m.hole ? `${money(m.hole)} of that is only on the statements.` : "",
       m.desk ? `The night desk pays ${money(wage)} a year.` : "",
@@ -520,6 +532,17 @@ export function marketAction(s: Life, id: string) {
       }
       s.choice = marketPlan(s);
       return true;
+    case "shut":
+      sendClientsHome(m);
+      m.bets = m.bets.filter((b) => b.stake > 0);
+      deed(s, "gave back");
+      note(
+        s,
+        `You gave everybody their money back, with a letter. ${cast(s).client} rang to ask if it was something they’d done.`,
+        2,
+      );
+      s.choice = marketPlan(s);
+      return true;
     case "out":
       s.choice = outPlan(s);
       return true;
@@ -604,7 +627,7 @@ function climb(s: Life, rank: number) {
     );
   } else {
     s.cash -= setup;
-    m.clients += 1500000;
+    m.clients += 800000;
     deed(s, "fund");
     note(
       s,
@@ -709,7 +732,7 @@ function settle(s: Life, m: Market) {
             ]),
       );
     note(s, lines.join(" "), yours > 0 ? 2 : yours < 0 ? -2 : 0);
-    rate(m, Math.max(-8, Math.min(6, Math.round(year / 40000))) + 1);
+    rate(m, Math.max(-8, Math.min(6, Math.round(year / 40000))));
   }
   if (m.rank && !m.dull) {
     const change = Math.max(
@@ -719,7 +742,7 @@ function settle(s: Life, m: Market) {
     m.clients += change;
     believe(m, played ? Math.max(-30, Math.min(10, year / 10000)) : -4);
     if (change > 0 && !m.hole)
-      pay(s, m, Math.min(250000, Math.floor(change / 10)));
+      pay(s, m, Math.min(50000, Math.floor(change / 20)));
     if (year <= -150000) deed(s, "bad");
     if (year <= -250000 && !did(s, "burned")) deed(s, "burned");
   } else if (m.desk && year <= -150000) deed(s, "bad");
@@ -778,7 +801,7 @@ function runFund(s: Life, m: Market) {
         Math.round(
           (m.trust - 40) *
             m.name *
-            (m.rank === 2 ? 250 : 6) *
+            (m.rank === 2 ? 50 : 5) *
             (m.hole ? 1.5 : 1),
         ),
     );
@@ -809,10 +832,18 @@ function runFund(s: Life, m: Market) {
     );
     return;
   }
-  const fee = Math.floor(m.clients / (m.dull ? 150 : 100));
-  const bills = m.rank === 2 ? 30000 + Math.floor(m.clients / 400) : 0;
-  pay(s, m, fee);
-  s.cash -= bills;
+  pay(s, m, fee(m));
+  s.cash -= bills(m);
+  if (m.rank === 2 && !m.hole && s.cash < -20000) {
+    sendClientsHome(m);
+    deed(s, "locked out");
+    note(
+      s,
+      "You couldn’t pay the rent on the fund. The landlord changed the locks and kept the plant. The clients got everything back, and a card.",
+      -6,
+    );
+    return;
+  }
   spendEnergy(s, m.rank === 2 ? 15 : 5);
   if (overseas(s)) believe(m, -5);
 }

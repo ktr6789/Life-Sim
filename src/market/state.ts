@@ -63,7 +63,7 @@ export type Market = {
   to: number;
 };
 export const most = 250000;
-export const mostClients = [0, 800000, 20000000];
+export const mostClients = [0, 600000, 6000000];
 const keepCalls = 120;
 const keepDeeds = 120;
 

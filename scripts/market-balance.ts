@@ -1,7 +1,8 @@
 // What playing the markets does to $20,000 over forty years, against leaving it in the Harbour Fund.
 // npx esbuild scripts/market-balance.ts --bundle --platform=node --outfile=.balance.cjs
-// node .balance.cjs          the betting alone, 2,000 lives of each kind of player
+// node .balance.cjs          the betting alone, 1,000 lives of each kind of player
 // node .balance.cjs lives    whole lives through the real actions, with clients, scenes and endings
+// node .balance.cjs lives careful 30   one kind of player, thirty lives
 // Delete .balance.cjs afterwards.
 import { act, actions, netWorth, start, type Life } from "../src/life";
 import { mixStories, roll } from "../src/storyMix";
@@ -71,9 +72,12 @@ const players: Record<string, (s: Life, m: Market) => Chosen[]> = {
     ].filter((b) => b.id !== "homes"),
 };
 function betting() {
-  const seeds = 2000;
+  const seeds = Number(process.argv[3] ?? 1000);
   const save: number[] = [];
   const result: Record<string, number[]> = {};
+  // Years that lost money, and the worst fall from a high point.
+  const bad: Record<string, number[]> = {};
+  const fall: Record<string, number[]> = {};
   for (let seed = 1; seed <= seeds; seed++) {
     const s = {
       ...start(seed * 7919, "Jo", 18),
@@ -85,6 +89,9 @@ function betting() {
     save.push((20000 * fundPrice({ ...s, age: 65 })) / buy);
     for (const [name, play] of Object.entries(players)) {
       let pot = 20000;
+      let lost = 0,
+        high = pot,
+        worst = 0;
       for (let age = 25; age < 65 && pot > 100; age++) {
         const now = { ...s, age };
         let gain = 0;
@@ -95,8 +102,13 @@ function betting() {
           );
         }
         pot = Math.max(0, pot + gain);
+        if (gain < 0) lost++;
+        high = Math.max(high, pot);
+        worst = Math.max(worst, 1 - pot / high);
       }
       (result[name] ??= []).push(pot);
+      (bad[name] ??= []).push(lost / 40);
+      (fall[name] ??= []).push(worst);
     }
   }
   console.log("$20,000 from 25 to 65".padEnd(24), "10%, 25%, 50%, 75%, 90%");
@@ -107,6 +119,7 @@ function betting() {
       show(list),
       `· below $20,000 ${Math.round((100 * list.filter((n) => n < 20000).length) / seeds)}%`,
       `· beats the fund ${Math.round((100 * list.filter((n, i) => n > save[i]).length) / seeds)}%`,
+      `· losing years ${Math.round(100 * at(bad[name], 0.5))}% · worst fall ${Math.round(100 * at(fall[name], 0.5))}%`,
     );
   // Luck is what’s left when a careless player happens to be right.
   console.log(
@@ -120,8 +133,13 @@ function lives() {
     /(:back|:later|:keep|:no|:leave|:refuse|:pass|:defer|:decline|:wait|:quiet|:drop|:close)$|^(rest|passFair|passLunch|advise|letter|keepPrivate|decline|transfer|wait|takeRepayment)$/;
   const never =
     /^(drift|corp|svc:|hearth:begin|city|unit:sell|cancelMove|land:do)/;
-  const seeds = 60;
-  for (const kind of ["none", "fund", "careful", "careless"]) {
+  const seeds = Number(process.argv[4] ?? 30);
+  for (const kind of process.argv[3]?.split(",") ?? [
+    "none",
+    "fund",
+    "careful",
+    "careless",
+  ]) {
     const worth: number[] = [];
     const over: Record<string, number> = {};
     let years = 0,
@@ -129,7 +147,11 @@ function lives() {
       after = 0,
       blocked = 0,
       fund = 0;
-    for (let seed = 1; seed <= seeds; seed++) {
+    for (
+      let seed = 1 + Number(process.argv[5] ?? 0);
+      seed <= seeds + Number(process.argv[5] ?? 0);
+      seed++
+    ) {
       let s: Life = act(mixStories(start(seed * 104729, "Jo", 18)), "food");
       const settle = () => {
         for (let i = 0; s.choice && i < 40; i++) {
@@ -140,6 +162,7 @@ function lives() {
             "share",
             "stay",
             "studio",
+            "temporary",
           ].find((k) => all.includes(k));
           const open = all.filter((k) => !never.test(k));
           const list = open.length ? open : all;
@@ -223,6 +246,10 @@ function lives() {
           if (s.choice) settle();
           else s = act(s, "age");
         }
+        if (s.age === was)
+          throw Error(
+            `Stuck · seed ${seed} at ${was} · ${s.choice?.title} · ${Object.keys(s.choice?.options ?? {})} · ${s.crime?.case?.kind}`,
+          );
         years++;
         if (
           Object.keys(s.choice?.options ?? {}).some(
