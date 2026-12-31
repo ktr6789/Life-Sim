@@ -19,6 +19,7 @@ import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { richNotice } from "../rich/story";
 import { nightNotice } from "../nights/story";
+import { orbitNotice } from "../orbit/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
@@ -346,6 +347,8 @@ function facts(s: Life) {
   if (rich) lines.push(rich);
   const nights = nightNotice(s);
   if (nights) lines.push(nights);
+  const orbit = orbitNotice(s);
+  if (orbit) lines.push(orbit);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3

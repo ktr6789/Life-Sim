@@ -5,6 +5,7 @@ import { inCare } from "./lateLife/state";
 import { apart, brood, isOwn, present } from "./raising/state";
 import { currentHousing, faraway, sharesHome } from "./relationships/shared";
 import { current as overseas } from "./abroad/state";
+import { offWorld } from "./orbit/state";
 import { atSea } from "./sea/state";
 import { yearRoll } from "./storyMix";
 import { vary } from "./wording";
@@ -15,7 +16,7 @@ import { onJob } from "./working/state";
 export function ordinaryLines(s: Life): string[] {
   const { peer, friend } = s.people;
   const housing = currentHousing(s);
-  const settled = !overseas(s) && !inCare(s) && !atSea(s);
+  const settled = !overseas(s) && !inCare(s) && !atSea(s) && !offWorld(s);
   const lines = [
     "It rained on eleven Saturdays in a row. You counted, which was something to do on Saturdays.",
     "You read the same book twice, because you’d forgotten you’d read it. You guessed the ending and felt clever for an evening.",

@@ -12,6 +12,7 @@ import { loseJob } from "../justice";
 import { retirementAge } from "../retirementWork";
 import { vary } from "../wording";
 import { atSea } from "../sea/state";
+import { offWorld, whereabouts } from "../orbit/state";
 import { answer } from "./events";
 import {
   canGood,
@@ -235,15 +236,18 @@ export function goodPlan(s: Life): Choice {
       "/100. At zero reach it folds. At 100 strain you burn out. At 100 scandal the books go public. Miss a year and reach falls by 5. After three shifts Glynis can take over with 55 trust." +
       (k === "secret" ? "" : " After five, 80 reach gets you a statue.");
     if (g.last !== s.age) {
+      const gone = atSea(s) || offWorld(s);
       if (atSea(s)) text += " You’ve been at sea for nine months of this year.";
+      else if (gone)
+        text += ` You’ve been ${whereabouts(s)} for most of this year.`;
       if (
-        !atSea(s) &&
+        !gone &&
         g.years >= 2 &&
         (needs[k][0] === 0 || s.cash >= needs[k][0]) &&
         s.energy >= needs[k][1]
       )
         options["good:special"] = special[k][0] + " · " + special[k][1];
-      if (atSea(s)) {
+      if (gone) {
         // Nobody can hold a ladle from there.
       } else if (
         available(s, k) &&
@@ -283,7 +287,7 @@ export function goodPlan(s: Life): Choice {
             : k === "room"
               ? " You need a place to stay."
               : "");
-      if (!atSea(s))
+      if (!gone)
         options["good:rest"] =
           "Take the year off · reach −6, strain −35, see family";
       if (g.dirt)

@@ -3,6 +3,7 @@ import type { Choice, Life } from "../life";
 import { clamp, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
 import { serving } from "../politics/state";
+import { onStaff } from "../orbit/state";
 import { vary } from "../wording";
 import { roll, yearRoll } from "../storyMix";
 import { arrest } from "./law";
@@ -136,6 +137,7 @@ const working = (s: Life) =>
   s.rank > 0 &&
   !away(s) &&
   !serving(s) &&
+  !onStaff(s) &&
   Object.hasOwn(trades, s.track);
 const rates = { skim: [0.06, 0.15], bills: [0.15, 0.35] };
 const yields = (s: Life, kind: Scheme["kind"], bold: boolean) =>

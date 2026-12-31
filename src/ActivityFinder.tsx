@@ -22,6 +22,7 @@ import { enrolled } from "./student";
 import { projects } from "./quest/projects";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
+import { orbitNote } from "./orbit/story";
 import { post, ship } from "./sea/state";
 
 // Which part of life each activity belongs to, with its colour and icon.
@@ -48,6 +49,7 @@ const groups: Record<string, string[]> = {
     "good:home",
     "rich:home",
     "sea:home",
+    "orbit:home",
     "land:home",
     "student",
     "faith",
@@ -92,6 +94,7 @@ const styles: Record<string, [colour: string, icon: LucideIcon]> = {
 // The ones you could spend a whole life on, with a line for anybody who hasn’t tried them.
 const paths: Record<string, string> = {
   "sea:home": "Ships, storms, salvage and smuggling",
+  "orbit:home": "Astronauts, an Antarctic winter and long odds",
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
   "eye:home": "Clients, clues and three suspects",
@@ -113,6 +116,7 @@ const allPaths = "Whole paths";
 export function pathNote(s: Life, id: string) {
   const { sea, good } = s;
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
+  if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   const on = s.quest?.on;
   if (id === "sea:home" && sea)
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
@@ -172,6 +176,7 @@ function takenUp(s: Life) {
     "good:home": s.good && !s.good.end,
     "rich:home": s.rich && !s.rich.end,
     "nights:home": s.nights && !s.nights.end,
+    "orbit:home": s.orbit && !s.orbit.end,
     ambition: activeAmbition(s),
     film: s.studio,
     books: s.books,
@@ -299,6 +304,8 @@ const keywords: Record<string, string> = {
   // Only searchable with NSFW content on.
   "nights:home":
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
+  "orbit:home":
+    "astronaut space rocket station cosmonaut nasa mission control launch moon orbit antarctica antarctic winter ice polar south pole scientist penguin pilot",
   "good:home":
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
   "eye:home":
@@ -363,6 +370,7 @@ const later: Record<string, [string, number]> = {
   "good:home": ["Doing good", 16],
   heart: ["Love life", 19],
   "nights:home": ["Working nights", 21],
+  "orbit:home": ["The long way up", 18],
   faith: ["Something to believe in", 18],
   mates: ["Friends and enemies", 19],
   student: ["Student life", 18],

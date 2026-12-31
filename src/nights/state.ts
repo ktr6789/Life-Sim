@@ -9,6 +9,7 @@ import { canSwap } from "../mask/state";
 import { serving } from "../politics/state";
 import { clamp } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
+import { offWorld } from "../orbit/state";
 import { atSea } from "../sea/state";
 import { roll, yearRoll } from "../storyMix";
 
@@ -354,7 +355,11 @@ export const elsewhere = (s: Life) =>
   away(s) || communal(s) || !!s.dropout || !!s.late?.place || !!overseas(s);
 // Years that already belong to somebody else.
 export const paused = (s: Life) =>
-  elsewhere(s) || atSea(s) || serving(s) || (isBranch(s.track) && s.pay > 0);
+  elsewhere(s) ||
+  atSea(s) ||
+  offWorld(s) ||
+  serving(s) ||
+  (isBranch(s.track) && s.pay > 0);
 export const working = (s: Life) =>
   !!s.nights && !s.nights.end && s.nights.hours > 0 && !paused(s);
 export const canFull = (s: Life) =>
