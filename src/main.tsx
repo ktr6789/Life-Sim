@@ -443,6 +443,8 @@ function App() {
             id.startsWith("anon:") ||
             id === "rebuild" ||
             id === "clinic" ||
+            id === "trail" ||
+            id.startsWith("trek:") ||
             id === "news" ||
             id.startsWith("news:") ||
             id === "mind" ||

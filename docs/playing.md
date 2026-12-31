@@ -23,6 +23,8 @@ In **Settings → Challenges**, choose a goal and budget, or paste a code such a
 
 Every new life has its own mix of optional stories, such as a neighbour with a cuckoo clock or a partner’s job offer far away. Stories your last life left out are more likely to turn up in the next. The mix is set when a life begins, so reloading never changes it. School, promotions, homes and anything you start yourself are always there. Lives saved before this change and challenge runs include every story.
 
+From 18 to 80, choose **Activities → The Long Edge** to walk 900 kilometres of cliffs in twelve stretches. Walk one a year, risk two at once, or take the bus and miss one. The menu shows the chance of being turned back or rescued. Walking wears out your knees, and a physio helps. Olwen may join you after three stretches. At the last lighthouse, decide what to write in the book. You can go back later for anything you missed or help mend the path. Two stretches at once cost you skills at a full-time job. After five stretches, whoever is closest to you has something to say about it.
+
 Open **Activities** and type a label or topic such as “loan”, “band” or “council”. Search includes shortcuts from School, Work and Assets. Choose **Show unavailable activities** for age and training hints. Clear your search to see activity progress and groups again.
 
 Open **Settings → Achievements** to see badges and the age at which each was first recorded. They stay on this device across branches and new lives. A downloaded backup contains one life and leaves the wider collection on the device. Switch to sandbox records to see practice runs. Badges are cosmetic.

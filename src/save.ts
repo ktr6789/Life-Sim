@@ -25,6 +25,7 @@ import { validRescue } from "./rescue";
 import { validPersonality } from "./personality";
 import { validGossip } from "./gossip";
 import { validChannel } from "./social";
+import { validTrail } from "./trail";
 import { validMusic } from "./music";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
@@ -163,6 +164,7 @@ function valid(s: Life | null): s is Life {
     validBank(s) &&
     validGossip(s) &&
     validPersonality(s) &&
+    validTrail(s) &&
     validChannel(s) &&
     validMusic(s) &&
     validIncident(s) &&

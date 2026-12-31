@@ -27,6 +27,7 @@ const groups = {
     "news",
     "publicLife",
     "politics",
+    "trail",
     "incident",
     "rebuild",
     "clinic",
@@ -134,6 +135,7 @@ const keywords: Record<string, string> = {
     "election party minister prime minister parliament leader government law march protest vote scandal",
   gossip: "social media rumour secret post followers news",
   incident: "volunteer justice",
+  trail: "walk hike holiday travel path coast lighthouse",
   athome:
     "homemaker housewife househusband stay parent quit resign house garden cooking committee sideline allowance benefits",
   rebuild: "court mentor",
@@ -199,6 +201,7 @@ const later: Record<string, [string, number]> = {
   boxing: ["Boxing gym", 16],
   football: ["Play local football", 16],
   game: ["Work on your game", 18],
+  trail: ["The Long Edge", 18],
   music: ["Music career", 18],
   books: ["Book publishing", 18],
   film: ["Short films", 18],
