@@ -1,5 +1,6 @@
 import type { Choice, Life } from "../life";
 import { elsewhere } from "../land/state";
+import { atSea } from "../sea/state";
 import { begin, remember, inside } from "../crime/state";
 import { arrest } from "../crime/law";
 import { money, spendEnergy } from "../relationships/shared";
@@ -96,7 +97,9 @@ function desk(s: Life, q: Eye, options: Record<string, string>) {
       else text += " You need 8 energy for the archive.";
     }
   }
-  if (q.reports.at(-1)?.age === s.age) text += " Take another case next year.";
+  if (atSea(s)) text += " You’ve been at sea for most of this year.";
+  else if (q.reports.at(-1)?.age === s.age)
+    text += " Take another case next year.";
   else
     for (const id of ids) {
       if (q.reports.some((r) => r.id === id) || (id === "cold" && q.cold < 3))
@@ -147,7 +150,8 @@ export function eyePlan(s: Life): Choice {
       "." +
       notebook(f.id, f.leads);
     if (f.pick < 0) {
-      if (f.year !== s.age || f.count < (q.partner === "in" ? 2 : 1)) {
+      if (atSea(s)) text += " You’ve been at sea for most of this year.";
+      else if (f.year !== s.age || f.count < (q.partner === "in" ? 2 : 1)) {
         c.leads.forEach(([label], i) => {
           if (f.leads.includes(i)) return;
           const effort = cost(s, f, i);

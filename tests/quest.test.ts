@@ -136,3 +136,25 @@ it("offers both answers to every scene and saves their consequences", async () =
   }
   expect([...seen].sort()).toEqual(Object.keys(scenes).sort());
 });
+
+it("pays less for doubtful work, and sometimes sends the buyer to the police", async () => {
+  const honest = complete("sky");
+  expect(pick(honest, "home", "sell").cash).toBe(honest.cash + 16000);
+  const ends = new Set();
+  for (let seed = 1; seed < 40 && ends.size < 2; seed++) {
+    const s = complete("sky", "fake", seed);
+    expect(pick(s, "home").choice!.options["quest:sell"]).toMatch(
+      /\$8,000 · \d+% chance of fraud charges/,
+    );
+    const next = pick(s, "home", "sell");
+    ends.add(next.quest?.past[0].end);
+    expect(!!next.crime?.case).toBe(next.quest?.past[0].end === "caught");
+    expect(await restore(next)).toEqual(next);
+  }
+  expect(ends).toEqual(new Set(["sold", "caught"]));
+});
+it("pays the patron back when you give up", () => {
+  const s = pick(life(), "home", "start:lab", "home", "patron");
+  expect(pick(s, "home").choice!.options["quest:quit"]).toContain("$4,000");
+  expect(pick(s, "home", "quit").cash).toBe(s.cash - 4000);
+});

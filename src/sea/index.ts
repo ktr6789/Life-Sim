@@ -8,7 +8,10 @@ import { changeHome } from "../neighbours";
 import { canSwap } from "../mask/state";
 import { retirementAge } from "../retirementWork";
 import { startAfresh } from "../working/state";
+import { fieldsOf } from "../land/state";
+import { serving } from "../politics/state";
 import { yearRoll } from "../storyMix";
+import { vary } from "../wording";
 import { answer, customs, damage } from "./events";
 import {
   berths,
@@ -17,12 +20,13 @@ import {
   finish,
   kinds,
   note,
+  post,
   ranks,
   ship,
   type Berth,
   type Sea,
 } from "./state";
-export { canSail, type Sea } from "./state";
+export { atSea, canSail, type Sea } from "./state";
 export { seaBirthday, reconcileSea } from "./events";
 
 function voyage(q: Sea, long: boolean) {
@@ -42,9 +46,30 @@ function voyage(q: Sea, long: boolean) {
   return { energy, wear, risk, base, terms };
 }
 function pay(q: Sea, long: boolean) {
-  const base = berths[q.kind][4] + [0, 1500, 4000, 8000, 14000][q.rank];
   if (q.kind === "run" && !q.trips) return 0;
-  return base * (long ? (q.kind === "freight" ? 8 : 4) : 1);
+  const base = berths[q.kind][4];
+  // Nine months has to replace a year’s wages. Six weeks goes on top of them.
+  return long
+    ? base * (q.kind === "freight" ? 5 : 4) +
+        [0, 5000, 13000, 24000, 36000][q.rank]
+    : base + [0, 800, 2000, 3500, 5000][q.rank];
+}
+const relief = 4000;
+const worth = (q: Sea) => 400 * q.hull;
+// A soldier’s year belongs to somebody else.
+const drafted = (s: Life) => s.track === "army" && s.pay > 0;
+// Whatever already has your year. You can’t be on the bridge and there as well.
+function ashore(s: Life) {
+  if (s.crime?.case) return "You can’t leave the country with a case open.";
+  if (serving(s)) return "Parliament won’t let you go for nine months.";
+  if (s.age >= 75) return "No doctor will sign you off for nine months.";
+  if (s.good && !s.good.end && s.good.worked === s.age)
+    return "You’ve given this year to your cause, so you can’t go for nine months.";
+  if (s.eye?.file?.count && s.eye.file.year === s.age)
+    return "You’ve given this year to a case, so you can’t go for nine months.";
+  if (s.quest?.on?.last === s.age)
+    return "You’ve given this year to your life’s work, so you can’t go for nine months.";
+  return null;
 }
 const leavesRoom = (s: Life) =>
   !s.dating &&
@@ -73,7 +98,7 @@ export function seaPlan(s: Life): Choice {
       " " +
       terms +
       " You’re " +
-      ranks[q.rank] +
+      post(q.rank) +
       (q.stay ? " by choice" : "") +
       ". Trips " +
       q.trips +
@@ -87,15 +112,23 @@ export function seaPlan(s: Life): Choice {
         : "Keziah has stopped waiting. ") +
       (q.rank < 3 ? "Captain Vale has the bridge. " : "You have the bridge. ") +
       "Wenna is your mate. Skeggs wants your place. At zero hull you lose the ship.";
+    if (q.last && s.age - q.last >= 5)
+      text +=
+        " You haven’t sailed for " +
+        (s.age - q.last) +
+        " years. Skeggs has been telling people you drowned.";
     if (q.last !== s.age) {
       text +=
         " One trip a year. Repairs take the season. A storm can cost another 22 hull.";
       const coast = voyage(q, false),
         long = voyage(q, true);
-      if (s.energy >= coast.energy)
+      if (drafted(s)) text += " The army has other plans for you this year.";
+      else if (s.energy >= coast.energy)
         options["sea:short"] = "Sail the coast · " + coast.terms;
       else text += " Rest before sailing.";
-      if (
+      const busy = ashore(s);
+      if (busy) text += " " + busy;
+      else if (
         s.age >= 18 &&
         (s.age >= retirementAge || canSwap(s)) &&
         s.energy >= long.energy
@@ -104,7 +137,10 @@ export function seaPlan(s: Life): Choice {
           "Nine months away · " +
           long.terms +
           " · " +
-          (s.age < retirementAge ? "leave shore work, " : "") +
+          (s.age < retirementAge
+            ? "leave shore work until your next birthday, "
+            : "") +
+          (fieldsOf(s) ? "pay " + money(relief) + " for a relief hand, " : "") +
           (leavesRoom(s) ? "give up your lease, " : "pay $1,200 for upkeep, ") +
           "strain family ties";
       if (q.hull < 100)
@@ -130,16 +166,17 @@ export function seaPlan(s: Life): Choice {
       }
       if (q.rank === 4) {
         text +=
-          " Two sister ships cost $180,000. You need 70 support to crew them.";
+          " Two sister ships cost $180,000 and send home about $9,000 a year. You need 70 support to crew them.";
         if (q.crew >= 70 && s.cash >= 180000)
           options["sea:fleet"] = "Run a fleet from shore · $180,000";
       }
     } else text += " You’ve had your turn this year.";
+    const sale = q.rank === 4 ? " · sell the ship for " + money(worth(q)) : "";
     if (q.trips && s.dating)
-      options["sea:love"] = "Stay ashore for " + s.people.peer.name;
+      options["sea:love"] = "Stay ashore for " + s.people.peer.name + sale;
     if (q.trips && s.age >= 55)
-      options["sea:harbour"] = "Retire to the harbour";
-    options["sea:quit"] = "Leave the sea for good";
+      options["sea:harbour"] = "Retire to the harbour" + sale;
+    options["sea:quit"] = "Leave the sea for good" + sale;
   }
   options["sea:close"] = "Close";
   return { title: "At sea", text, options };
@@ -166,15 +203,57 @@ function ties(s: Life, away: boolean) {
       );
   }
   if (children(s).length) begin(s);
-  for (const c of brood(s).filter((c) => present(s, c))) {
+  const kids = brood(s).filter((c) => present(s, c));
+  for (const c of kids)
     shift(s, c, away ? { warm: -12, trust: -8 } : { warm: 8, trust: 5 });
-    note(
-      s,
-      away
-        ? c.name + " had to be reminded which day you were coming back."
-        : "You let " + c.name + " steer the tender round the pier.",
-    );
+  if (kids.length) note(s, vary(s, childLines(s, kids, away)));
+}
+function childLines(
+  s: Life,
+  kids: { name: string; age: number }[],
+  away: boolean,
+) {
+  const names = kids.map((c) => c.name).join(" and ");
+  const [one] = [...kids].sort((a, b) => b.age - a.age);
+  if (away) {
+    const minded = s.dating
+      ? []
+      : [
+          names +
+            " stayed with " +
+            s.people.friend.name +
+            " while you were gone, and came home with somebody else’s jokes.",
+        ];
+    if (one.age < 4)
+      return [
+        ...minded,
+        one.name + " had learned to walk away from you by the time you docked.",
+        one.name + " cried when you came in, and then cried when you went out.",
+      ];
+    return [
+      ...minded,
+      names + " had to be reminded which day you were coming back.",
+      "You’d brought " +
+        names +
+        (kids.length > 1 ? " a jumper each. They’d" : " a jumper. They’d") +
+        " grown out of it on the way.",
+      names + " kept a chart of where you were. It was two oceans out.",
+      "There was a school concert. You’ve seen the back of it, on somebody’s phone.",
+    ];
   }
+  if (one.age < 4)
+    return [
+      one.name + " fell asleep on you every afternoon. You didn’t move.",
+      "You learned " + one.name + "’s whole bedtime. There were eleven parts.",
+    ];
+  return [
+    "You let " + names + " steer the tender round the pier.",
+    "You did the school run for a term. " +
+      one.name +
+      " asked if you’d been sacked.",
+    "You taught " + names + " a bowline. It’s been used on the cat flap.",
+    "You were home for a whole birthday, including the washing up.",
+  ];
 }
 function leave(s: Life) {
   if (s.age < retirementAge) {
@@ -199,7 +278,39 @@ function leave(s: Life) {
       "You handed back the keys. You had to find a temporary room when you got back.",
     );
   } else s.cash -= 1200;
+  if (fieldsOf(s)) s.cash -= relief;
   ties(s, true);
+}
+
+function sellShip(s: Life, q: Sea) {
+  if (q.rank < 4) return;
+  s.cash += worth(q);
+  note(
+    s,
+    "You sold " +
+      ship(q) +
+      " for " +
+      money(worth(q)) +
+      ". The new owner asked what the noise was. You said, “Which one?”",
+  );
+}
+// A fleet sends its money home every five years, with a letter.
+export function seaYear(s: Life) {
+  const q = s.sea;
+  if (q?.end !== "fleet" || s.missing === undefined || s.seed === 42) return;
+  const years = s.age - q.until;
+  if (!years || years % 5) return;
+  s.cash += 45000;
+  note(
+    s,
+    vary(s, [
+      "Five years of your fleet came to $45,000. Wenna had taken the biscuits off it, itemised.",
+      "Your fleet sent home $45,000. Skeggs had signed the letter “the management”.",
+      "The three ships made you $45,000 in five years. One of them had also won a raffle.",
+      "The fleet’s money came in, all $45,000. Wenna writes that nobody’s sunk, and to stop asking.",
+    ]),
+    3,
+  );
 }
 
 function trip(s: Life, q: Sea, long: boolean) {
@@ -215,14 +326,14 @@ function trip(s: Life, q: Sea, long: boolean) {
       wages += q.crew * 35;
       break;
     case "dive":
-      if (luck < 0.27) wages *= 3;
+      if (luck < 0.2) wages *= 3;
       break;
     case "yacht":
       if (q.hull >= 85) wages += 4000;
       break;
   }
-  if (long) leave(s);
   q.sailed = s.age;
+  if (long) q.away = s.age;
   q.trips++;
   const storm = yearRoll(s, "sea:storm") * 100 < route.risk;
   const wear = route.wear + (storm ? 22 : 0);
@@ -241,6 +352,7 @@ function trip(s: Life, q: Sea, long: boolean) {
     storm ? -5 : 3,
   );
   s.cash += wages;
+  if (long) leave(s);
   damage(s, wear);
   if (q.end) return;
   crew(s, storm ? -10 : 5);
@@ -321,6 +433,7 @@ export function seaAction(s: Life, id: string) {
       );
       break;
     case "love":
+      sellShip(s, q);
       ties(s, false);
       finish(
         s,
@@ -332,6 +445,7 @@ export function seaAction(s: Life, id: string) {
       );
       break;
     case "harbour":
+      sellShip(s, q);
       finish(
         s,
         "harbour",
@@ -340,6 +454,7 @@ export function seaAction(s: Life, id: string) {
       );
       break;
     case "quit":
+      sellShip(s, q);
       finish(
         s,
         "quit",

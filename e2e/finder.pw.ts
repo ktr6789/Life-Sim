@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { pinSeed } from "./pinSeed";
 test("search across activities offline, show future requirements and open a result", async ({
   page,
   context,
@@ -48,4 +49,43 @@ test("search across activities offline, show future requirements and open a resu
   await expect(button(/^Turn \d+$/)).toBeFocused();
   await button("Things to do").click();
   await expect(search).toHaveValue("");
+});
+
+test("find a whole path, take it up and see where you are with it at 320px", async ({
+  page,
+}) => {
+  await pinSeed(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const dialog = page.getByRole("dialog");
+  const fits = () => dialog.evaluate((el) => el.scrollWidth <= el.clientWidth);
+  for (const label of ["Skip to 18", "Choose your path", "Work at the café"])
+    await button(label).click();
+  await expect(dialog).toBeHidden();
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button("Things to do").press("Enter");
+  const paths = button("Whole paths");
+  await expect(paths).toHaveAttribute("aria-pressed", "false");
+  await paths.press("Enter");
+  await expect(paths).toHaveAttribute("aria-pressed", "true");
+  await expect(paths).toBeFocused();
+  await expect(button("At sea")).toHaveAccessibleDescription(
+    "Ships, storms, salvage and smuggling",
+  );
+  await expect(button("Go running")).toHaveCount(0);
+  expect(await fits()).toBe(true);
+  await button("At sea").press("Enter");
+  await expect(dialog).toHaveAccessibleName("At sea");
+  await dialog
+    .getByRole("button", { name: /^Deckhand on a trawler/ })
+    .press("Enter");
+  await expect(dialog).toBeHidden();
+  await button("Things to do").press("Enter");
+  await expect(button("Whole paths")).toHaveAttribute("aria-pressed", "false");
+  await expect(button("At sea")).toHaveAccessibleDescription(
+    "You’re a new hand on Little Mercy",
+  );
+  expect(await fits()).toBe(true);
 });

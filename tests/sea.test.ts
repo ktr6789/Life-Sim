@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { act, actions, start, type Life } from "../src/life";
-import { seaBirthday } from "../src/sea";
+import { seaBirthday, seaYear } from "../src/sea";
 import { seaNotice, seaStories } from "../src/sea/story";
 import { scenes } from "../src/sea/scenes";
 import { type End } from "../src/sea/state";
@@ -206,4 +206,23 @@ it("can leave the sea while a smuggling charge is still open", async () => {
   const left = pick({ ...s, choice: null }, "home", "quit");
   expect(left.sea?.end).toBe("quit");
   expect(await restore(left)).toEqual(left);
+});
+
+it("pays a sensible wage, buys the ship back and keeps the fleet’s letters coming", async () => {
+  const s = Object.assign(pick(life(), "home", "join:freight"), { age: 40 });
+  Object.assign(s.sea!, { trips: 9, last: 39, sailed: 39, rank: 4, crew: 90 });
+  expect(await restore(s)).toEqual(s);
+  const menu = pick(s, "home").choice!.options;
+  expect(menu["sea:long"]).toContain("$63,000");
+  expect(menu["sea:quit"]).toContain("$38,000");
+  expect(pick(s, "home", "quit").cash).toBe(s.cash + 38000);
+  const fleet = pick(s, "home", "fleet");
+  const cash = fleet.cash;
+  seaYear(fleet);
+  expect(fleet.cash).toBe(cash);
+  fleet.age += 5;
+  seaYear(fleet);
+  expect(fleet.cash).toBe(cash + 45000);
+  seaYear({ ...fleet, missing: undefined });
+  expect(await restore(fleet)).toEqual(fleet);
 });

@@ -7,6 +7,7 @@ import {
   Medal,
   MoonStar,
   Palette,
+  Route,
   TentTree,
   VenetianMask,
   type LucideIcon,
@@ -18,6 +19,9 @@ import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
 import { activeAmbition } from "./ambitions";
 import { enrolled } from "./student";
+import { projects } from "./quest/projects";
+import { causes } from "./good/state";
+import { post, ship } from "./sea/state";
 
 // Which part of life each activity belongs to, with its colour and icon.
 const groups: Record<string, string[]> = {
@@ -75,6 +79,34 @@ const styles: Record<string, [colour: string, icon: LucideIcon]> = {
   "After dark": ["#4a3f8f", MoonStar],
   "Outside the law": ["#4b5563", VenetianMask],
 };
+// The ones you could spend a whole life on, with a line for anybody who hasn’t tried them.
+const paths: Record<string, string> = {
+  "sea:home": "Ships, storms, salvage and smuggling",
+  "quest:home": "One big idea, a rival and a prize",
+  "good:home": "A soup kitchen, a mask or a clinic",
+  "eye:home": "Clients, clues and three suspects",
+  "land:home": "Fields, animals and a feud next door",
+  student: "Lectures, housemates and a degree",
+  politics: "Join a party and stand for something",
+  faith: "A church, a cult, a quiet house or your own",
+  abroad: "Pack up and live in another country",
+  athome: "Run the house instead of going to work",
+  drift: "No lease, no job and no fixed address",
+  "mask:home": "Be somebody you aren’t",
+  crime: "Small jobs, then bigger ones",
+};
+const allPaths = "Whole paths";
+// What a path is, or how far you’ve got with it.
+export function pathNote(s: Life, id: string) {
+  const { sea, good } = s;
+  const on = s.quest?.on;
+  if (id === "sea:home" && sea)
+    return `You’re ${post(sea.rank)} on ${ship(sea)}`;
+  if (id === "quest:home" && on)
+    return `Step ${Math.min(5, on.step + 1)} of 5 on ${projects[on.kind].subject}`;
+  if (id === "good:home" && good) return `You run ${causes[good.kind][1]}`;
+  return takenUp(s).includes(id) ? null : (paths[id] ?? null);
+}
 const groupOf = (id: string) =>
   Object.keys(groups).find((name) => groups[name].includes(id)) ?? "";
 const colour = (group: string) =>
@@ -440,10 +472,13 @@ export function ActivityFinder({
     }))
     .filter((row) => row.ids.length);
   const chips = term ? [] : sections.filter((row) => styles[row.group]);
+  const whole = Object.keys(paths).filter((id) => options[id]);
   const shown =
-    !term && chips.some((row) => row.group === only)
-      ? chips.filter((row) => row.group === only)
-      : sections;
+    !term && only === allPaths
+      ? [{ group: allPaths, ids: whole }]
+      : !term && chips.some((row) => row.group === only)
+        ? chips.filter((row) => row.group === only)
+        : sections;
   const locked = show
     ? Object.entries(unavailable(s)).filter(
         ([id, label]) => !options[id] && match(id, label),
@@ -489,6 +524,16 @@ export function ActivityFinder({
       )}
       {chips.length > 2 || only ? (
         <div className="chips" role="group" aria-label="Show">
+          {whole.length > 2 && (
+            <button
+              style={colour("")}
+              aria-pressed={only === allPaths}
+              onClick={() => setOnly(only === allPaths ? "" : allPaths)}
+            >
+              <Route size={20} aria-hidden="true" />
+              {allPaths}
+            </button>
+          )}
           {(only ? Object.keys(styles) : chips.map((row) => row.group))
             .filter((name) => groups[name].some((id) => options[id]))
             .map((name) => (

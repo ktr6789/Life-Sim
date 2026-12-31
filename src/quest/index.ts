@@ -6,7 +6,9 @@ import { begin, remember } from "../crime/state";
 import { clamp, money, spendEnergy } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
 import { vary } from "../wording";
+import { atSea } from "../sea/state";
 import {
+  advance,
   available,
   cast,
   finish,
@@ -22,6 +24,8 @@ export { available as canQuest, type Quest } from "./state";
 
 const title = "A life’s work";
 const risk = (o: Attempt) => Math.min(95, o.doubt + (o.help === 0 ? 15 : 0));
+// A buyer pays less than the prize, and less again for figures that don’t add up.
+const price = (o: Attempt) => (o.doubt ? 80 : 160) * (100 - o.strings);
 function methods(s: Life, o: Attempt) {
   const { cost } = projects[o.kind];
   const { r } = cast(s, o.kind);
@@ -140,12 +144,19 @@ export function questPlan(s: Life): Choice {
         ? "Claim the $20,000 prize · " + risk(o) + "% chance of fraud charges"
         : "Demonstrate it for the $20,000 prize";
       options["quest:sell"] =
-        "Sell to " + patron + " · keep " + money(300 * (100 - o.strings));
+        "Sell to " +
+        patron +
+        " · keep " +
+        money(price(o)) +
+        (o.doubt
+          ? " · " + Math.ceil(risk(o) / 2) + "% chance of fraud charges"
+          : "");
       options["quest:hide"] = "Tell nobody";
     } else {
       text +=
         "One try a year. Costs can put you in debt. At −$10,000 the project folds.";
-      if (o.last !== s.age) {
+      if (atSea(s)) text += " You’ve been at sea for most of this year.";
+      else if (o.last !== s.age) {
         for (const m of methods(s, o))
           options["quest:" + m.key] =
             m.label +
@@ -166,11 +177,15 @@ export function questPlan(s: Life): Choice {
       if (!o.viral)
         options["quest:viral"] =
           "Go viral as a crank · collect $800 and lose support";
-      if (o.doubt && o.last !== s.age)
+      if (o.doubt && o.last !== s.age && !atSea(s))
         options["quest:correct"] =
           "Retract the suspect work · lose all progress";
     }
-    options["quest:quit"] = "Give it up for good";
+    options["quest:quit"] =
+      "Give it up for good" +
+      (o.strings && o.step < 5
+        ? " · repay " + money(advance(o)) + " to " + patron
+        : "");
   }
   options["quest:close"] = "Close";
   return { title, text, options };
@@ -203,15 +218,30 @@ export function questAction(s: Life, id: string, appoint: (s: Life) => void) {
       viral: false,
     };
     const { r, a } = cast(s, kind);
+    const before = q.past;
     note(
       s,
       "You set out to " +
         projects[kind].title.toLowerCase() +
         ". " +
-        a +
-        " offered to help. " +
-        r +
-        " had already started.",
+        (before.some((h) => cast(s, h.kind).a === a && !h.help)
+          ? vary(s, [
+              a + " came back to help, and brought a separate kettle. ",
+              a +
+                " came back, on the understanding that nobody makes anything up. ",
+            ])
+          : before.some((h) => cast(s, h.kind).a === a)
+            ? a + " had kept the same chair. "
+            : a + " offered to help. ") +
+        (before.some((h) => cast(s, h.kind).r === r)
+          ? vary(s, [
+              r + " was at it already. It’s always " + r + ".",
+              r + " had already started, and sent you a card.",
+              "Somebody was already at it. You didn’t need to ask. It was " +
+                r +
+                ".",
+            ])
+          : r + " had already started."),
       3,
     );
     return true;
@@ -221,23 +251,39 @@ export function questAction(s: Life, id: string, appoint: (s: Life) => void) {
     { a, r, p: patron } = cast(s, o.kind);
   const hadHelp = o.help > 0;
   switch (key) {
-    case "quit":
+    case "quit": {
+      const back = o.step < 5 ? advance(o) : 0;
+      s.cash -= back;
       finish(
         s,
         "quit",
-        "You packed up the work on " +
-          p.subject +
-          ". The first Sunday seemed to last a week.",
+        vary(s, [
+          "You packed up the work on " +
+            p.subject +
+            ". The first Sunday seemed to last a week.",
+          "You put " +
+            p.subject +
+            " in a box and the box under the stairs. You’ve been walking round it since.",
+        ]) +
+          (back
+            ? " " + patron + " had " + money(back) + " back, and counted it."
+            : ""),
         2,
       );
       break;
+    }
     case "patron":
       s.cash += 4000;
       o.strings = 50;
       note(
         s,
-        patron +
-          " paid $4,000. The bit about editorial control was on the back.",
+        vary(s, [
+          patron +
+            " paid $4,000. The bit about editorial control was on the back.",
+          patron + " paid $4,000, and has started saying “we”.",
+          patron +
+            "’s $4,000 came with a photographer. You’d to hold the cheque for an hour.",
+        ]),
       );
       break;
     case "viral":
@@ -247,9 +293,17 @@ export function questAction(s: Life, id: string, appoint: (s: Life) => void) {
       o.bonus = Math.min(25, o.bonus + 8);
       note(
         s,
-        "Your furious explanation of " +
-          p.subject +
-          " went round the world. Strangers sent $800 and some surprisingly useful corrections.",
+        vary(s, [
+          "Your furious explanation of " +
+            p.subject +
+            " went round the world. Strangers sent $800 and some surprisingly useful corrections.",
+          "Eleven million people watched you shout about " +
+            p.subject +
+            ". They sent $800, and one of them had spotted the mistake.",
+          "Somebody set your explanation of " +
+            p.subject +
+            " to music. It made $800. You can’t get it out of your head either.",
+        ]),
         -3,
       );
       break;
@@ -258,13 +312,32 @@ export function questAction(s: Life, id: string, appoint: (s: Life) => void) {
       o.last = s.age;
       note(
         s,
-        "You withdrew the claims. The only page you could keep was the index.",
+        vary(s, [
+          "You withdrew the claims. The only page you could keep was the index.",
+          "You wrote to everybody to say that it wasn’t so. Three of them wrote back to argue.",
+        ]),
         -4,
       );
       break;
     case "sell": {
-      const pay = 300 * (100 - o.strings);
+      const pay = price(o);
+      if (
+        o.doubt &&
+        yearRoll(s, "quest:buyer") * 100 < Math.ceil(risk(o) / 2)
+      ) {
+        finish(
+          s,
+          "caught",
+          patron +
+            " had somebody read it first. They read it twice, and then rang the police.",
+          -16,
+        );
+        remember(begin(s), "fraud", s.age);
+        arrest(s, "fraud", 75);
+        break;
+      }
       s.cash += pay;
+      if (o.doubt) remember(begin(s), "fraud", s.age);
       finish(
         s,
         "sold",
@@ -273,7 +346,12 @@ export function questAction(s: Life, id: string, appoint: (s: Life) => void) {
           p.subject +
           " for " +
           money(pay) +
-          ". Your name was off the door by lunch.",
+          ". " +
+          vary(s, [
+            "Your name was off the door by lunch.",
+            "They took the desk as well. You’d left your sandwiches in it.",
+            "You were asked to sign something saying that you’d never thought of it.",
+          ]),
         4,
       );
       break;
@@ -379,6 +457,30 @@ export function questAction(s: Life, id: string, appoint: (s: Life) => void) {
     );
   return true;
 }
+// Losing by a whisker isn’t the same as losing something you’d stopped doing.
+function beaten(s: Life, o: Attempt) {
+  if (!o.last)
+    return "You hadn’t actually started. You clapped with everybody else.";
+  if (s.age - o.last > 5)
+    return (
+      "You hadn’t touched yours for " +
+      (s.age - o.last) +
+      " years. You still said something that made people move seats."
+    );
+  if (!o.step)
+    return "You’d got as far as the first page. It was a good first page.";
+  if (o.step >= 4)
+    return vary(s, [
+      "You were one step behind. You’d bought the frame.",
+      "You recognised years of your own work in the first ten minutes.",
+      "You’d have done it by the spring. You’ve told people so, at some length.",
+    ]);
+  return vary(s, [
+    "There was a diagram that you’d once drawn on a napkin, done again by somebody with a ruler.",
+    "They’d made your mistake on page four as well, and got past it.",
+    "You were thanked, in very small print, with one letter wrong.",
+  ]);
+}
 export function questYear(s: Life) {
   const o = s.quest?.on;
   if (!o || !available(s) || o.step === 5) return;
@@ -389,8 +491,7 @@ export function questYear(s: Life) {
     finish(
       s,
       "lost",
-      cast(s, o.kind).r +
-        " beat you to it. You recognised three years of your own work in the first ten minutes.",
+      cast(s, o.kind).r + " beat you to it. " + beaten(s, o),
       -10,
     );
 }

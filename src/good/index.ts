@@ -11,6 +11,7 @@ import { canSwap } from "../mask/state";
 import { loseJob } from "../justice";
 import { retirementAge } from "../retirementWork";
 import { vary } from "../wording";
+import { atSea } from "../sea/state";
 import { answer } from "./events";
 import {
   canGood,
@@ -31,30 +32,44 @@ const rounds = {
   mask: [
     "You watched the footbridge till the last light went out at the mill.",
     "You walked backwards under the lamps so the woman behind could see your hands.",
+    "Two lads asked for a photograph. You walked them home as well.",
+    "It rained every night till March. The mask shrank.",
   ],
   kitchen: [
     "You made enough stew for two streets. Three turned up.",
     "You served the last bowl in a measuring jug.",
+    "Somebody sent the soup back. You were so pleased that you sat down.",
+    "You ran out of spoons at six. Forty people drank it like tea.",
   ],
   gift: [
     "You cut a ribbon. Behind you a nurse used the scissors to open a box of sheets.",
     "They lit up your name at dusk. A patient asked for thicker curtains.",
+    "The new ward has a fish tank. It’s the only part that anybody’s thanked you for.",
+    "You were shown round. A child asked what you were in for.",
   ],
   leak: [
     "You matched the time sheets to the van logs. Another driver was due a cheque.",
     "Payroll sent you a box of corrections. You found an error on the lid.",
+    "You read four years of rotas. Somebody had worked a thirty-second of February.",
+    "A man gave you his payslips in a lunchbox. He asked for the lunchbox back.",
   ],
   march: [
     "You spent a wet winter outside the depot. The drivers waved on both shifts.",
     "The petition reached the end of its roll. You started on the back.",
+    "The depot turned the sprinklers on you. By June you’d a very good lawn.",
+    "The bus company sent a man to reason with you. He caught the last bus home.",
   ],
   room: [
     "You made up a bed for a stranger. Their suitcase stayed packed by the door.",
     "You learnt to sleep through the sound of somebody looking for the light switch.",
+    "Your guest rearranged the kitchen in the night. You can’t fault it.",
+    "Three people stayed, one after another. They all left the same sock.",
   ],
   secret: [
     "You paid a school bill in loose change. The clerk put it down to a counting error.",
     "You left the rent in a library book. It came back with a pressed flower.",
+    "You paid for a pair of glasses. In the street he looked straight at you and saw nobody.",
+    "Your neighbour told you about the envelopes. You said that it was probably a crank.",
   ],
 };
 // A second way to work each cause, with a different resource at stake.
@@ -181,6 +196,17 @@ function changes(g: Good, mode: string) {
     dirt: (g.why === "applause" ? 6 : 0) + (wrong ? 30 : 0),
   };
 }
+// The same shortcut twice gets a different consequence.
+const again: Record<Kind, string> = {
+  mask: "You chased a man for half a mile. He was late for choir.",
+  kitchen: "You were paid for ninety dinners. The form had room for a hundred.",
+  gift: "The clinic bought you a boiler. It’s down as a patient.",
+  leak: "You got a good price for the file. A clerk you’d liked cleared a desk.",
+  march:
+    "You paid a second councillor. He’d like it known that he was cheaper.",
+  room: "You claimed for a lodger called Mr Lamp. He’s had a letter about his benefits.",
+  secret: "You helped a widow with another widow’s money.",
+};
 export function goodPlan(s: Life): Choice {
   const g = s.good;
   const options: Record<string, string> = {};
@@ -206,15 +232,20 @@ export function goodPlan(s: Life): Choice {
       g.dirt +
       "/100. Glynis’s trust " +
       g.trust +
-      "/100. At zero reach it folds. At 100 strain you burn out. At 100 scandal the books go public. Miss a year and reach falls by 5. After three shifts Glynis can take over with 55 trust.";
+      "/100. At zero reach it folds. At 100 strain you burn out. At 100 scandal the books go public. Miss a year and reach falls by 5. After three shifts Glynis can take over with 55 trust." +
+      (k === "secret" ? "" : " After five, 80 reach gets you a statue.");
     if (g.last !== s.age) {
+      if (atSea(s)) text += " You’ve been at sea for nine months of this year.";
       if (
+        !atSea(s) &&
         g.years >= 2 &&
         (needs[k][0] === 0 || s.cash >= needs[k][0]) &&
         s.energy >= needs[k][1]
       )
         options["good:special"] = special[k][0] + " · " + special[k][1];
-      if (
+      if (atSea(s)) {
+        // Nobody can hold a ladle from there.
+      } else if (
         available(s, k) &&
         s.energy >= causes[k][4] &&
         (!price(k, g.why) || s.cash >= price(k, g.why))
@@ -252,14 +283,15 @@ export function goodPlan(s: Life): Choice {
             : k === "room"
               ? " You need a place to stay."
               : "");
-      options["good:rest"] =
-        "Take the year off · reach −6, strain −35, see family";
+      if (!atSea(s))
+        options["good:rest"] =
+          "Take the year off · reach −6, strain −35, see family";
       if (g.dirt)
         options["good:audit"] = "Open the books · reach −10, scandal −35";
     } else text += " You’ve made your choice this year.";
     if (g.years >= 3 && g.trust >= 55)
       options["good:hand"] = "Hand over to Glynis · finish";
-    if (g.reach >= 80 && k !== "secret")
+    if (g.reach >= 80 && g.years >= 5 && k !== "secret")
       options["good:statue"] = "Sit for a statue · retire";
     if (g.dirt >= 50 && k !== "secret")
       options["good:boss"] =
@@ -281,15 +313,46 @@ function ties(s: Life, home: boolean) {
       );
   }
   if (children(s).length) family(s);
-  for (const c of brood(s).filter((c) => present(s, c))) {
+  const kids = brood(s).filter((c) => present(s, c));
+  for (const c of kids)
     shift(s, c, home ? { warm: 8, trust: 4 } : { warm: -12, trust: -8 });
-    note(
+  if (!kids.length) return;
+  const names = kids.map((c) => c.name).join(" and ");
+  note(
+    s,
+    vary(
       s,
-      home
-        ? "You put the phone away for a whole game of cards."
-        : "You missed another birthday tea. Your slice came wrapped in a paper napkin.",
-    );
-  }
+      kids.every((c) => c.age < 4)
+        ? home
+          ? [
+              "You were there for bath time every night. You’ve still got the duck in your pocket.",
+              "You found out what " +
+                names +
+                " likes for breakfast. It’s the box.",
+            ]
+          : [
+              "You got in after bedtime for most of the year. You know " +
+                names +
+                " chiefly by the breathing.",
+              "You missed the first steps. You’ve been shown them since.",
+            ]
+        : home
+          ? [
+              "You put the phone away for a whole game of cards.",
+              "You went to the school play. You’d never seen the front of one.",
+              "You and " +
+                names +
+                " built something out of boxes. It’s in the hall.",
+            ]
+          : [
+              "You missed another birthday tea. Your slice came wrapped in a paper napkin.",
+              names + " drew the family. You’re the coat.",
+              "You promised " +
+                names +
+                " Saturday. You said which Saturday, too.",
+            ],
+    ),
+  );
 }
 function support(s: Life, g: Good) {
   const k = g.kind;
@@ -356,10 +419,15 @@ function work(s: Life, g: Good, mode: string) {
   note(
     s,
     wrong
-      ? extras[k][1]
+      ? vary(s, [extras[k][1], again[k]], 0)
       : (g.years === 1 ? causes[k][5] : vary(s, [causes[k][5], ...rounds[k]])) +
           (push
-            ? " You fell asleep in the middle of writing your own address."
+            ? " " +
+              vary(s, [
+                "You fell asleep in the middle of writing your own address.",
+                "You put your keys in the fridge and the milk by the door.",
+                "Somebody asked what day it was, and you both had to look.",
+              ])
             : ""),
     g.why === "applause" && k === "secret" ? -2 : 3,
   );
@@ -502,13 +570,25 @@ export function goodAction(s: Life, id: string) {
         g.strain = clamp(g.strain - 35);
         g.reach = clamp(g.reach - 6);
         ties(s, true);
-        note(s, "You had a whole Sunday. Somebody else took the calls.");
+        note(
+          s,
+          vary(s, [
+            "You had a whole Sunday. Somebody else took the calls.",
+            "You read a book all the way to the end. It wasn’t a very good one.",
+            "You slept until nine, and nothing had fallen down.",
+            "You took the year off, and only went past to look at it twice.",
+          ]),
+        );
       } else if (mode === "audit") {
         g.dirt = clamp(g.dirt - 35);
         g.reach = clamp(g.reach - 10);
         note(
           s,
-          "Bertolt went through the receipts. You lost two donors and found a maths teacher.",
+          vary(s, [
+            "Bertolt went through the receipts. You lost two donors and found a maths teacher.",
+            "You put the accounts up in the window. Bertolt stood outside, reading them to people.",
+            "You opened the books again. Bertolt found four dollars, and wouldn’t say whose.",
+          ]),
         );
       } else if (mode === "special") support(s, g);
       else work(s, g, mode);

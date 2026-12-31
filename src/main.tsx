@@ -108,7 +108,7 @@ import { LifeStory, StoryDownload } from "./LifeStory";
 import { successor } from "./legacy";
 import { FinishedLives } from "./FinishedLives";
 import { Backups } from "./Backups";
-import { ActivityFinder, GroupLinks } from "./ActivityFinder";
+import { ActivityFinder, GroupLinks, pathNote } from "./ActivityFinder";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
 import { careCost as monthlyCareCost } from "./relationships/parenting";
@@ -481,6 +481,7 @@ function App() {
             id.startsWith("roof:") ||
             id.startsWith("mask:") ||
             id.startsWith("land:") ||
+            id.startsWith("cross:") ||
             id.startsWith("sea:") ||
             id.startsWith("eye:") ||
             id.startsWith("quest:") ||
@@ -618,7 +619,7 @@ function App() {
     const available = keys.filter((k) => labels[k]);
     return available.length ? (
       available.map((k) => {
-        const preview = actionPreview(s, k);
+        const preview = actionPreview(s, k) ?? pathNote(s, k);
         return (
           <button
             className="row"
