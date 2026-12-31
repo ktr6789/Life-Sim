@@ -1,4 +1,5 @@
 import { away } from "../crime/state";
+import { richWorth } from "../rich/state";
 import type { Choice, Life } from "../life";
 import { inCare } from "../lateLife/state";
 import { clamp, money } from "../relationships/shared";
@@ -91,7 +92,10 @@ export function debtPlan(s: Life): Choice {
       `Agree a repayment plan · no interest for ${planYears} years · careful living at most`;
   // A court would sell these first, so you may as well do it yourself.
   const assets =
-    s.mortgage !== undefined || !!s.rentals?.units.length || !!s.empire?.firm;
+    s.mortgage !== undefined ||
+    !!s.rentals?.units.length ||
+    !!s.empire?.firm ||
+    richWorth(s) > 0;
   if (owed >= hopeless && !assets && !refused(s))
     options["life:owe:broke"] =
       "Declare bankruptcy · wipe it all · lose savings and shares · no home loan for 5 years";

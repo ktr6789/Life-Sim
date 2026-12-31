@@ -292,3 +292,5 @@ From 16, search **Doing good** in **Things to do**. Pick a cause and a reason. E
 The sea, a life’s work and a cause also meet the rest of your life. A partner waits on the quay, a child queues for soup and a smuggler is asked to deliver blankets. Each happens once at most, and few lives see more than two or three.
 
 In **Things to do**, press **Whole paths** to see only the ones you could spend a life on, with a line about each. Anything you’ve taken up moves to **In your life now**, and the sea, a life’s work and a cause show how far you’ve got.
+
+From 18, once you’re worth $3 million, counting half of any company, search **Filthy rich** in **Things to do**. Buy a great house, island, yacht, plane, paintings or newspaper, hire people, and choose what sort of rich person to be. Everything costs money each year. If you can’t find it in cash, savings or shares, your things are sold cheaply. Watch fame, pull, dirt and Hespera Strake’s grudge. You can start a foundation, buy a law or a town, or hide money, and any of them may come back. Below $750,000 you’ve fallen, and the story carries on. **When you’re done, or gone** has the will and the endings.

@@ -322,16 +322,18 @@ function report(name: string, lives: number) {
     (runs.reduce((n, r) => n + r[key], 0) / lives).toFixed(1);
   const rich = runs.filter((r) => (r.worth[65] ?? 0) >= 250000).length;
   const broke = runs.filter((r) => (r.worth[65] ?? 0) < 5000).length;
+  // Rich enough for “Filthy rich” to open, at any age.
+  const wealthy = runs.filter((r) => r.final.rich).length;
   console.log(
-    `| ${name} | ${cells.join(" | ")} | ${rungs.join(" · ")} | ${Math.round((100 * broke) / lives)}% | ${Math.round((100 * rich) / lives)}% | ${mean("poor")} | ${mean("room")} |`,
+    `| ${name} | ${cells.join(" | ")} | ${rungs.join(" · ")} | ${Math.round((100 * broke) / lives)}% | ${Math.round((100 * rich) / lives)}% | ${mean("poor")} | ${mean("room")} | ${Math.round((100 * wealthy) / lives)}% |`,
   );
 }
 const [only, count = "100"] = process.argv.slice(2);
 if (only) report(only, Number(count));
 else {
   console.log(
-    "| Style | 25 | 35 | 50 | 65 | Death | Age at each promotion | Under $5k at 65 | Over $250k at 65 | Years in debt | Years in a room |\n" +
-      "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| Style | 25 | 35 | 50 | 65 | Death | Age at each promotion | Under $5k at 65 | Over $250k at 65 | Years in debt | Years in a room | Got filthy rich |\n" +
+      "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   );
   // Four at a time keeps this near a minute without filling the memory.
   const queue = Object.keys(styles);

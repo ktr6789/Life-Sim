@@ -16,6 +16,7 @@ import { seaNotice } from "../sea/story";
 import { eyeNotice } from "../eye/story";
 import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
+import { richNotice } from "../rich/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
@@ -337,6 +338,8 @@ function facts(s: Life) {
   if (good) lines.push(good);
   const crossed = crossNotice(s);
   if (crossed) lines.push(crossed);
+  const rich = richNotice(s);
+  if (rich) lines.push(rich);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3
