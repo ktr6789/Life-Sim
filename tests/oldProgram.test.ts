@@ -176,9 +176,6 @@ it("rejects impossible program histories at import", async () => {
     await expect(resume({ ...s, oldProgram } as Life)).rejects.toThrow(
       /damaged/,
     );
-  for (const bad of [
-    { ...s, rank: 1 },
-    { ...s, track: "trade" },
-  ])
+  for (const bad of [{ ...s, track: "trade" }])
     await expect(resume(bad)).rejects.toThrow(/damaged/);
 });

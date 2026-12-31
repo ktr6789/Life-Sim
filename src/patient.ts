@@ -72,6 +72,7 @@ export type Patient = {
 };
 
 const jobIndex = (s: Life) => s.pastJobs?.length ?? 0;
+// Rank decides who’s offered this. A saved one stays valid if you start again lower down.
 function senior(job: Pick<Life, "track" | "rank">) {
   return job.track === "nursing" && job.rank >= 1;
 }
@@ -83,7 +84,7 @@ export function validPatient(s: Life) {
   const job = p.job === jobIndex(s) ? s : s.pastJobs?.[p.job];
   return (
     !!job &&
-    senior(job) &&
+    job.track === "nursing" &&
     Number.isInteger(p.age) &&
     p.age >= 18 &&
     p.age + 1 < retirementAge &&

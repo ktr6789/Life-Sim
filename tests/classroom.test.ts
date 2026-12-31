@@ -141,9 +141,6 @@ it("rejects invalid lesson histories in real backups", async () => {
       /damaged/,
     );
   }
-  for (const bad of [
-    { ...s, track: "food" },
-    { ...s, rank: 0 },
-  ])
+  for (const bad of [{ ...s, track: "food" }])
     await expect(resume(bad)).rejects.toThrow(/damaged/);
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { careers } from "../src/careers";
+import { careerPath, careers } from "../src/careers";
 import { act, actions, start, type Life } from "../src/life";
 import { promotion } from "../src/lifestyle";
 import { exportBackup, readBackup } from "../src/save";
@@ -401,4 +401,34 @@ it("keeps a speciality, and the save, after starting again at the bottom", async
   expect(low.rank).toBe(1);
   expect(low.specialities).toHaveLength(1);
   expect(await restore(low)).toEqual(low);
+});
+
+it.each([
+  ["trade", { apprentice: { job: 0, age: 40, method: "show" } }],
+  [
+    "education",
+    { classroom: { job: 0, age: 40, method: "audio", replied: false } },
+  ],
+  ["finance", { festival: { job: 0, age: 40, plan: "bus" } }],
+  ["law", { houseboat: { job: 0, age: 40, plan: "list" } }],
+  ["radio", { nightShow: { job: 0, age: 40, show: "manuals" } }],
+  ["tech", { oldProgram: { job: 0, age: 40, plan: "labels" } }],
+  ["nursing", { patient: { job: 0, age: 40, plan: "rota" } }],
+  ["planning", { corner: { job: 0, age: 40, plan: "roof" } }],
+] as [string, Partial<Life>][])(
+  "keeps a %s story, and the save, after starting again at the bottom",
+  async (track, story) => {
+    const s = life(7, 45, track, story);
+    Object.assign(s, { rank: 2, job: "Unemployed", pay: 0 });
+    expect(await restore(s)).toEqual(s);
+    const low = pick(s, "working", "work:bottom");
+    expect(low.rank).toBeLessThan(2);
+    expect(await restore(low)).toEqual(low);
+  },
+);
+
+it("lets a guard who started above the bottom go back to it and then leave", () => {
+  const s = life(7, 45, "security", { rank: 0 });
+  s.service = { door: 1 } as Life["service"];
+  expect(careerPath(s)).toEqual(["Security guard"]);
 });

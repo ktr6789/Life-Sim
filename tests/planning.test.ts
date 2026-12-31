@@ -210,9 +210,6 @@ it("rejects impossible records through backup import", async () => {
     await expect(resume({ ...later, corner } as Life)).rejects.toThrow(
       /damaged/,
     );
-  for (const bad of [
-    { ...s, rank: 0 },
-    { ...s, track: "food" },
-  ])
+  for (const bad of [{ ...s, track: "food" }])
     await expect(resume(bad)).rejects.toThrow(/damaged/);
 });

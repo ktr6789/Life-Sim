@@ -11,6 +11,7 @@ import { mateFacts, mateMourners, mateRites } from "../friends/story";
 import { studentFacts } from "../student/story";
 import { conFacts } from "../mask/story";
 import { landFacts } from "../land/story";
+import { questNotice } from "../quest/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
@@ -322,6 +323,8 @@ function facts(s: Life) {
   if (job) lines.push(job);
   const roof = roofNotice(s);
   if (roof) lines.push(roof);
+  const quest = questNotice(s);
+  if (quest) lines.push(quest);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3
