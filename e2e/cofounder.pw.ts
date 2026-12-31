@@ -35,7 +35,7 @@ test("make Mina a partner and back her promise offline at 320px", async ({
   await expect(dialog).toContainText("You own 70%");
   await click("Back to life");
   await expect(dialog).toBeHidden();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
   await click("Work", "Manage Tideway");
   await expect(dialog).toContainText("Seagull Players");

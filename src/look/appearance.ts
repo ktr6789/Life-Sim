@@ -1,0 +1,46 @@
+// Kept in this browser, apart from any life. Storage can be blocked, so nothing here may throw.
+const read = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+export const themes = {
+  light: "Light",
+  dark: "Dark",
+  device: "Match this device",
+} as const;
+export type Theme = keyof typeof themes;
+export function theme(): Theme {
+  const saved = read("years-theme");
+  return saved && Object.hasOwn(themes, saved) ? (saved as Theme) : "light";
+}
+export function setTheme(next: Theme) {
+  try {
+    localStorage.setItem("years-theme", next);
+  } catch {
+    // It still applies until the game closes.
+  }
+  applyTheme(next);
+}
+export function applyTheme(next = theme()) {
+  document.documentElement.dataset.theme = next;
+}
+// The opening screen shows once each time you open the game, and not after a reload.
+export function showTitle() {
+  try {
+    // Browser tests start inside a life.
+    if (read("years-title") === "off") return false;
+    return !sessionStorage.getItem("years-opened");
+  } catch {
+    return true;
+  }
+}
+export function titleSeen() {
+  try {
+    sessionStorage.setItem("years-opened", "1");
+  } catch {
+    // It’ll show again after a reload.
+  }
+}

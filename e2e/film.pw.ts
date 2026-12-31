@@ -15,7 +15,7 @@ test("save a film offline and collect its first royalty after release", async ({
     "Skip to 18",
     "Choose your path",
     "Work at the café",
-    "Activities",
+    "Things to do",
     "Short films",
     /Last Ferry/,
     /Hire a crew/,
@@ -24,7 +24,7 @@ test("save a film offline and collect its first royalty after release", async ({
   await expect(page.getByRole("main")).toContainText("finished editing");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Release your short").press("Enter");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Last Ferry");
@@ -33,9 +33,9 @@ test("save a film offline and collect its first royalty after release", async ({
   );
   await button("Publish on Lantern Reel").press("Enter");
   await expect(page.getByRole("main")).toContainText("followers");
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("in royalties");
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Public life").click();
   await expect(button(/Film a local advert/)).toBeVisible();
 });
@@ -58,14 +58,14 @@ test("draft a mystery offline and film it after licensing print rights", async (
     "Skip to 18",
     "Choose your path",
     "Work at the café",
-    "Activities",
+    "Things to do",
     "Book publishing",
     /Write a mystery/,
   );
   await expect(page.getByRole("main")).toContainText("first draft");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await click("Activities", "Book publishing");
+  await click("Things to do", "Book publishing");
   await expect(button("Close")).toBeFocused();
   const dialog = page.getByRole("dialog");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
@@ -74,10 +74,10 @@ test("draft a mystery offline and film it after licensing print rights", async (
   await button(/License print rights/).press("Enter");
   await expect(page.getByRole("main")).toContainText("kept screen rights");
   await page.reload();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(page.getByRole("main")).toContainText("book royalties");
   await click(
-    "Activities",
+    "Things to do",
     "Short films",
     /The Borrowed Alibi/,
     /Shoot on your phone/,

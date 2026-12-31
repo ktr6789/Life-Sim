@@ -13,7 +13,7 @@ test("finish a placement offline and accept a saved teaching offer", async ({
   await button(/Community tutor/).press("Enter");
   await expect(page.getByRole("main")).toContainText("part-time course");
   await click(
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Keep the weekend free",
     "Work",

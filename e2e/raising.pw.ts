@@ -31,7 +31,7 @@ test("raise a child by keyboard, take in another and keep both after a reload", 
   await button("Replace and restore").click();
   await expect(button(/Jo 38 /)).toBeVisible();
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await page.getByLabel("Find an activity").fill("strict");
   await button("Raising Kit").press("Enter");
   await expect(dialog).toHaveAccessibleName("Raising them");
@@ -45,7 +45,7 @@ test("raise a child by keyboard, take in another and keep both after a reload", 
 
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button("Raising Kit").press("Enter");
   await expect(dialog).toHaveAccessibleName("Raising them");
   await button("Offer a room to a foster child").press("Enter");
@@ -58,7 +58,7 @@ test("raise a child by keyboard, take in another and keep both after a reload", 
   await expect(main).toContainText("The coat stayed on until Thursday.");
 
   await page.reload();
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button(/^Raising Kit and /).press("Enter");
   await button("Bring up Kit").press("Enter");
   await expect(dialog).toContainText("Your plan is to lay down the law.");

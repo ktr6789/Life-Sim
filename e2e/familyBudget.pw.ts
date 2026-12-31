@@ -24,8 +24,8 @@ test("choose family resources and keep a graduation deposit offline", async ({
   await expect(button("Decide")).toBeFocused();
   await button("Decide").click();
   await button("Draw a treasure map together").click();
-  await expect(button("Age +1")).toBeFocused();
-  await button("Age +1").click();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("front tooth");
   await button("School").click();
   await button("Family extras").click();
@@ -34,7 +34,7 @@ test("choose family resources and keep a graduation deposit offline", async ({
   await expect(page.getByRole("main")).toContainText("waiting for you at 18");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Assets").press("Enter");
+  await button("Money").press("Enter");
   await expect(button("Close")).toBeFocused();
   await expect(dialog).toContainText("$100 of $200");
   await button("Family extras").press("Enter");

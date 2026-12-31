@@ -35,7 +35,7 @@ test("launch a spray and settle its marks offline at 320px", async ({
   await expect(dialog).toContainText("Lemon Tide adds $1,300 a year");
   await click("Back to life");
   await expect(dialog).toBeHidden();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
   await click("Work", "Manage Tideway");
   await expect(dialog).toContainText("left marks on three stone benches");

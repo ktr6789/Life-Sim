@@ -24,7 +24,7 @@ test("choose a royal birth and perform a duty by keyboard", async ({
   await expect(button(/Jo 18 .*Apprentice electrician/)).toBeVisible();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button(/Born into it.*Royalty/).press("Enter");
   const panel = page.getByRole("dialog");
   await expect(panel).toHaveAccessibleName("Royalty");

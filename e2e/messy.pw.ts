@@ -26,7 +26,7 @@ test("keep a secret, turn on private content and leave for someone else", async 
   await expect(button(/Jo 32 /)).toBeVisible();
   const main = page.getByRole("main");
   const dialog = page.getByRole("dialog");
-  await click("Activities", "A night out");
+  await click("Things to do", "A night out");
   await expect(dialog).toHaveAccessibleName("A night out");
   await expect(button(/Go home with someone/)).toHaveCount(0);
   await click(/the one who keeps smiling/);
@@ -38,7 +38,7 @@ test("keep a secret, turn on private content and leave for someone else", async 
   await nsfw.click();
   await expect(nsfw).toBeChecked();
   await expect(dialog).not.toContainText("consensual");
-  await click("Close", "Activities", "A night out", /cheating on/);
+  await click("Close", "Things to do", "A night out", /cheating on/);
   await expect(main).toContainText("stayed at a friend’s");
   await click("Settings");
   await nsfw.click();
@@ -48,13 +48,13 @@ test("keep a secret, turn on private content and leave for someone else", async 
 
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await click("Activities");
+  await click("Things to do");
   await button("A night out").press("Enter");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
   await button(/^Leave .* for /).press("Enter");
   await expect(main).toContainText("stopped hiding");
-  await click("Activities", "Gambling", /Play the machines/);
+  await click("Things to do", "Gambling", /Play the machines/);
   await expect(main).toContainText(/You (won|lost) \$/);
 });

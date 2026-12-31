@@ -1,3 +1,4 @@
+import type { Look } from "./look/drawing";
 import {
   canGossip,
   gossipPlan,
@@ -663,6 +664,7 @@ export type Life = {
   shadow?: Shadow;
   lovers?: Lovers;
   loveLife?: LoveLife;
+  look?: Look;
   belief?: Belief;
   abroad?: Stay[];
   friends?: Friends;

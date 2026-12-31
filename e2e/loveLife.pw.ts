@@ -45,7 +45,7 @@ test("find somebody by keyboard, get to know them and choose how to love", async
   await button("Replace and restore").click();
   await expect(button(/Jo 25 /)).toBeVisible();
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await page.getByLabel("Find an activity").fill("soulmate");
   await button("Love life").press("Enter");
   await expect(dialog).toHaveAccessibleName("Love life");
@@ -58,7 +58,7 @@ test("find somebody by keyboard, get to know them and choose how to love", async
 
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button("Love life").press("Enter");
   await button(/^You and /).press("Enter");
   await expect(dialog).toHaveAccessibleName(/^You and /);
@@ -66,12 +66,12 @@ test("find somebody by keyboard, get to know them and choose how to love", async
   await button(/^Find out who /).press("Enter");
   await expect(main).toContainText("You’ve worked something out");
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button("Love life").press("Enter");
   await button("Choose how to love").press("Enter");
   expect(await fits()).toBe(true);
   await button(/^One true love/).press("Enter");
   await expect(main).toContainText("You’ve decided there’s one person");
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await expect(button("Love life · One true love")).toBeVisible();
 });

@@ -2,17 +2,33 @@ import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 // Vite collects licences for bundled modules. Dexie also ships a NOTICE.
 const notices = readFileSync("dist/licenses.txt", "utf8");
-if (!notices.includes("Lucide Icons") || !notices.includes("Cole Bemis")) {
-  throw new Error("Lucide or Feather attribution missing from the build");
+if (
+  !["Lucide Icons", "Cole Bemis", "Pablo Stanley"].every((name) =>
+    notices.includes(name),
+  )
+) {
+  throw new Error("An artist’s credit is missing from the build");
 }
 writeFileSync(
   "dist/licenses.txt",
-  notices + "\n\n" + readFileSync("node_modules/dexie/NOTICE", "utf8"),
+  [
+    notices,
+    readFileSync("node_modules/dexie/NOTICE", "utf8"),
+    // Fonts reach the build through CSS, so Vite doesn’t list them.
+    ...["bricolage-grotesque", "atkinson-hyperlegible-next"].map(
+      (font) =>
+        `## ${font}\n\n` +
+        readFileSync(
+          `node_modules/@fontsource-variable/${font}/LICENSE`,
+          "utf8",
+        ),
+    ),
+  ].join("\n\n"),
 );
 const urls = [
   "/licenses.txt",
   "/index.html",
-  "/book.svg",
+  "/icon.svg",
   "/manifest.webmanifest",
   ...readdirSync("dist/assets").map((file) => "/assets/" + file),
 ];
@@ -47,9 +63,18 @@ function dataUrl(path, type) {
 }
 const standalone = html
   .replace(/<link rel="manifest"[^>]*>/, "")
-  .replace(/\.?\/book\.svg/, dataUrl("/book.svg", "image/svg+xml"))
+  .replace(/\.?\/icon\.svg/, dataUrl("/icon.svg", "image/svg+xml"))
   .replace(/\.?\/licenses\.txt/, dataUrl("/licenses.txt", "text/plain"))
-  .replace(style, (_, path) => "<style>" + inlineFile(path) + "</style>")
+  .replace(
+    style,
+    (_, path) =>
+      "<style>" +
+      inlineFile(path).replace(
+        /url\(["']?[^"')]*?([^/"')]+\.woff2)["']?\)/g,
+        (_, font) => `url(${dataUrl("/assets/" + font, "font/woff2")})`,
+      ) +
+      "</style>",
+  )
   .replace(
     script,
     (_, path) =>

@@ -49,7 +49,7 @@ test("take a posting, answer for a bad night and leave the police", async ({
 
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 35 /)).toBeVisible();
   await expect(main).toContainText("You worked the front desk");
   await click("Decide");

@@ -13,8 +13,8 @@ test("compare regions offline and take a local shift only once", async ({
     page.getByRole("button", { name, exact: typeof name === "string" });
   for (const label of ["Skip to 18", "Choose your path", "Work at the café"])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
-  for (const label of ["Activities", "Local news", "Compare regional news"])
+  await expect(button(/^Turn \d+$/)).toBeFocused();
+  for (const label of ["Things to do", "Local news", "Compare regional news"])
     await button(label).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Across the region");
@@ -29,7 +29,7 @@ test("compare regions offline and take a local shift only once", async ({
   await button("Read local news").press("Enter");
   await button(/Take an event shift/).press("Enter");
   await expect(page.getByRole("main")).toContainText("You earned $600 running");
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Local news").click();
   await expect(dialog).toContainText("already taken part");
   await expect(button(/Take an event shift/)).toHaveCount(0);

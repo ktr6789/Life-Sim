@@ -19,11 +19,11 @@ test("raise a child and arrange care after a partner leaves offline", async ({
     "Skip to 18",
     "Choose your path",
     "Train as an electrician",
-    "Age +1",
+    /^Turn \d+$/,
     "People",
     /Jamie/,
     "Ask out Jamie",
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Offer the spare room",
     "People",
@@ -35,21 +35,21 @@ test("raise a child and arrange care after a partner leaves offline", async ({
   await choose(
     "Decide",
     "Start a family together",
-    "Age +1",
+    /^Turn \d+$/,
     "People",
     "Spend time with Kit",
     "Read a picture book",
   );
   await expect(page.getByRole("main")).toContainText("pelican");
   await choose(
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
     /Move in with Maya/,
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     /Promise to make time/,
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Keep the weekend free",
     "People",
@@ -61,7 +61,7 @@ test("raise a child and arrange care after a partner leaves offline", async ({
   await page.addStyleTag({ content: "html {font-size:150% !important}" });
   await button("Decide").press("Enter");
   await button(/Keep weekdays/).press("Enter");
-  await choose("Assets");
+  await choose("Money");
   await expect(page.getByRole("dialog")).toContainText(
     "Child expenses · $550 per month",
   );
@@ -89,13 +89,13 @@ test("prepare and adopt independently through an offline reload", async ({
     "Skip to 18",
     "Choose your path",
     "Train as an electrician",
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
     "Offer the spare room",
-    "Age +1",
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
     /Move with family/,
     "People",
@@ -108,7 +108,7 @@ test("prepare and adopt independently through an offline reload", async ({
     "began preparing to adopt",
   );
   await page.reload();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("preparation is complete");
   await button("People").click();
   await button("Review adoption match").press("Enter");
@@ -130,14 +130,14 @@ test("prepare and adopt independently through an offline reload", async ({
   await expect(button("Make a model ferry")).toBeVisible();
   await button("Make a model ferry").click();
   for (const name of [
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Keep the weekend free",
-    "Age +1",
+    /^Turn \d+$/,
     "People",
     "Opening a print shop",
     "Promise to help next year",
-    "Age +1",
+    /^Turn \d+$/,
   ])
     await button(name).click();
   await expect(page.getByRole("main")).toContainText("A promise is due");
@@ -146,7 +146,7 @@ test("prepare and adopt independently through an offline reload", async ({
   await button("Due now · Opening day").press("Enter");
   await button("Move the presses (40 energy)").press("Enter");
   await expect(page.getByRole("main")).toContainText("inky fingerprints");
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("You earned $800");
 });
 test("resume plans for a sibling and spend time with each child offline", async ({
@@ -168,20 +168,20 @@ test("resume plans for a sibling and spend time with each child offline", async 
     "Skip to 18",
     "Choose your path",
     "Train as an electrician",
-    "Age +1",
+    /^Turn \d+$/,
     "People",
     /Jamie/,
     "Ask out Jamie",
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Offer the spare room",
     "People",
     /Jamie/,
     "Talk about starting a family",
     "Start a family together",
-    "Age +1",
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
     /Move in with Maya/,
     "People",
@@ -192,7 +192,7 @@ test("resume plans for a sibling and spend time with each child offline", async 
   await page.addStyleTag({ content: "html {font-size:200% !important}" });
   await button("Decide").press("Enter");
   await button("Welcome a second child next year").press("Enter");
-  await choose("Age +1", "Decide", /Promise to make time/, "People");
+  await choose(/^Turn \d+$/, "Decide", /Promise to make time/, "People");
   await expect(button("Spend time with Kit")).toBeVisible();
   expect(
     await page
@@ -205,7 +205,7 @@ test("resume plans for a sibling and spend time with each child offline", async 
     "People",
     "Spend time with Kit",
     "Read a picture book",
-    "Assets",
+    "Money",
   );
   await expect(page.getByRole("dialog")).toContainText(
     "Child expenses · $700 per month",

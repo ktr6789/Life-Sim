@@ -25,7 +25,7 @@ test("resume Dot’s exhibition offline at 320px", async ({ page, context }) => 
   await expect(dialog).toHaveAccessibleName("The spare label");
   await click(/Keep both labels/);
   await expect(page.getByText(/roll of yellow paper/)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(page.getByText(/red gumboot/)).toBeVisible();
   await click("Work", "Dot’s exhibition");
   await expect(dialog).toHaveAccessibleName("Dot’s exhibition");

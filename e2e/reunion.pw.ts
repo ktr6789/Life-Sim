@@ -39,7 +39,7 @@ test("go to a school reunion and hear from a forgotten classmate offline at 320p
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await expect(button(/Jo 45 /)).toBeVisible();
   for (const age of [46, 47]) {
-    await click("Age +1");
+    await click(/^Turn \d+$/);
     await expect(button(new RegExp("Jo " + age + " "))).toBeVisible();
   }
   await expect(main).toContainText("You write to each other now");

@@ -25,7 +25,7 @@ test("resume Marnie's mistake offline at 320px", async ({ page, context }) => {
   await expect(dialog).toHaveAccessibleName("Take on an apprentice");
   await click(/practice board/);
   await expect(page.getByText(/wired it backwards/)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
   await click("Work", "Marnie and the seventh hole");
   await expect(dialog).toHaveAccessibleName("Marnie and the seventh hole");
@@ -39,9 +39,9 @@ test("resume Marnie's mistake offline at 320px", async ({ page, context }) => {
   );
   await button(/Stand beside Marnie/).press("Enter");
   await expect(page.getByText(/I did wonder/)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 34 /)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 35 /)).toBeVisible();
   await expect(page.getByText(/wobbly chair.*a scratch/)).toBeVisible();
 });

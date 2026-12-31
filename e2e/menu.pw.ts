@@ -33,7 +33,7 @@ test("put the family dumplings on the café menu offline at 320px", async ({
   );
   await button(/Family dumplings/).press("Enter");
   await expect(page.getByRole("main")).toContainText("first tray split");
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 27 /)).toBeVisible();
   await expect(page.getByRole("main")).toContainText("too neat");
 });

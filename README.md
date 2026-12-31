@@ -2,7 +2,7 @@
 
 **[Play Years Between](https://ktr6789.github.io/Life-Sim/)** on a phone or desktop. Your journal stays in that browser on that device. The web game and the standalone file have separate saves.
 
-Start at birth or skip to 18. Build relationships, choose a career and follow the consequences of your decisions through retirement. From age 12, try a knockout basketball cup under **Activities → 3x3 basketball**. [Playing guide](docs/playing.md)
+Start at birth or skip to 18. Build relationships, choose a career and follow the consequences of your decisions through retirement. From age 12, try a knockout basketball cup under **Things to do → 3x3 basketball**. [Playing guide](docs/playing.md)
 
 On your phone, open **Settings → Check for updates** and tap **Update available** when the download finishes. If an older copy has no button, close all game tabs and installed windows and reopen online.
 

@@ -12,19 +12,19 @@ test("share a favourite book after a reload and a jump to school", async ({
   const button = (name: string | RegExp) =>
     page.getByRole("button", { name, exact: typeof name === "string" });
   const dialog = page.getByRole("dialog");
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await expect(button("Close")).toBeFocused();
   await button(/Read the red bus book/).press("Enter");
   await expect(page.getByRole("main")).toContainText("shiny red bus");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await expect(dialog).toContainText("played together this year");
   await button("Close").click();
   await expect(dialog).not.toBeVisible();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("first steps");
-  await button("Activities").click();
+  await button("Things to do").click();
   await button(/Read the red bus book/).click();
   await expect(page.getByRole("main")).toContainText("engine noise");
   await button("Start school at 5").click();

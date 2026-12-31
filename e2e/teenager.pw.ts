@@ -11,13 +11,11 @@ test("resume a teenager's decision offline at 320px", async ({
   parent.age = 45;
   parent.memories.push("child:arrival:30");
   await click("Settings", "Backups");
-  await page
-    .getByLabel("Choose backup file")
-    .setInputFiles({
-      name: "parent.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(await exportBackup(parent)),
-    });
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "parent.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(parent)),
+  });
   await click("Replace and restore");
   await expect(button(/Jo 45 /)).toBeVisible();
   await click("People", /choir/);

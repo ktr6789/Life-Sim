@@ -15,7 +15,7 @@ test("save a focus offline and earn an early engineering qualification", async (
   };
   const years = async (from: number, to: number) => {
     for (let age = from + 1; age <= to; age++) {
-      await click("Age +1");
+      await click(/^Turn \d+$/);
       await expect(button(new RegExp("Arun Das " + age + " "))).toBeVisible();
     }
   };

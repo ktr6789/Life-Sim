@@ -15,7 +15,7 @@ test("resume a football match offline and finish the same contract", async ({
     "Skip to 18",
     "Choose your path",
     "Work at the café",
-    "Activities",
+    "Things to do",
     "Play local football",
     /Sign for .* per appearance/,
     /Practise finishing/,
@@ -53,13 +53,13 @@ test("resume a football match offline and finish the same contract", async ({
     true,
   );
   await button("Back to life").click();
-  await button("Activities").click();
+  await button("Things to do").click();
   await expect(button("Play local football")).toHaveCount(0);
   await expect(dialog).toContainText("Local football");
   await button("Close").click();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(button(/Arun Das 19/)).toBeVisible();
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Play local football").click();
   await button(/Transfer to Sydney Kestrels/).press("Enter");
   await expect(dialog).toContainText("North Quay");

@@ -12,13 +12,11 @@ test("resume the ibis jar offline at 320px", async ({ page, context }) => {
   s.energy = 0;
   s.memories.push("vows:quiet", "peer:ritual");
   await click("Settings", "Backups");
-  await page
-    .getByLabel("Choose backup file")
-    .setInputFiles({
-      name: "couple.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(await exportBackup(s)),
-    });
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "couple.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(s)),
+  });
   await click("Replace and restore");
   await expect(button(/Jo 33 /)).toBeVisible();
   await click("People", /Jamie.*Spouse/, "Talk about money");
@@ -36,6 +34,6 @@ test("resume the ibis jar offline at 320px", async ({ page, context }) => {
   await expect(page.getByText(/You each put/)).toBeVisible();
   await page.reload();
   await expect(button(/Jo 33 /)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(page.getByText(/bow tie/)).toBeVisible();
 });

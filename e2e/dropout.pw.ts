@@ -15,23 +15,21 @@ test("sleep rough and arrange a postal address after reloading", async ({
   const main = page.getByRole("main");
   await button("Settings").click();
   await button("Backups").click();
-  await page
-    .getByLabel("Choose backup file")
-    .setInputFiles({
-      name: "jo.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(await exportBackup(s)),
-    });
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "jo.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(s)),
+  });
   await button("Replace and restore").click();
   await expect(button(/Jo 32 /)).toBeVisible();
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Dropping out").press("Enter");
   await expect(dialog).toHaveAccessibleName("Dropping out");
   await button("Go without a room").click();
   await expect(main).toContainText("The station lights stayed on all night.");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").click();
+  await button("Things to do").click();
   await button(/No fixed address · Dropping out/).press("Enter");
   await expect(dialog).toHaveAccessibleName("No fixed address");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(

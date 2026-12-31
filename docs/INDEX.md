@@ -10,6 +10,7 @@ Use `--design`, `--architecture` or `--decisions` to narrow results and `--budge
 - [Decisions](../DECISIONS.md) indexes agreements by stable ID. Use `lookup D46` for the full decision and rationale. A general search previews the decision only.
 - [Current architecture](../ARCHITECTURE.md) maps features to code. [Proposals](proposals.md) describe future systems.
 - [Playing](playing.md) and [playtests](playtests.md) cover controls and reproducible journeys.
+- [Art credits](art-credits.md) says who made every picture, icon and typeface, and whether AI was used.
 - [Development](development.md), [skills](skills.md) and [known issues](../KNOWN_ISSUES.md) cover engineering and verification.
 
 ## Common searches

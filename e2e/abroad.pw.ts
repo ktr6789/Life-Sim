@@ -19,7 +19,7 @@ test("move abroad and come back by keyboard at 320px", async ({ page }) => {
   await enter("Replace and restore");
   await expect(button(/Jo 18 /)).toBeVisible();
   async function open() {
-    await enter("Activities");
+    await enter("Things to do");
     await page.getByLabel("Find an activity").fill("visa");
     await enter("Somewhere else");
   }

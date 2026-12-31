@@ -222,7 +222,7 @@ test("an update replaces cached HTML and opens the new version offline", async (
   const worker = readFileSync("dist/sw.js", "utf8");
   const files = new Map(
     [
-      "/book.svg",
+      "/icon.svg",
       "/manifest.webmanifest",
       "/licenses.txt",
       ...readdirSync("dist/assets").map((name) => "/assets/" + name),

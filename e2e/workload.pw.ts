@@ -16,9 +16,9 @@ test("resume an overtime quote offline and see the next birthday warning", async
   await expect(button("Close")).toBeFocused();
   await button(/50 hours ·/).press("Enter");
   await expect(page.getByRole("main")).toContainText("50-hour week");
-  await click("Assets");
+  await click("Money");
   await expect(dialog).toContainText("Income · $3,246 per month");
-  await click("Close", "Age +1", "Decide", "Keep the weekend free");
+  await click("Close", /^Turn \d+$/, "Decide", "Keep the weekend free");
   await expect(page.getByRole("main")).toContainText(
     "long hours followed you home",
   );

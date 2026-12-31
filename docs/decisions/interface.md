@@ -29,3 +29,10 @@ For Q704–709, try a small modular cartoon face opening profile stats, sparse t
 | D125 | Support available yearly checkpoints, selected decision points, named manual checkpoints and independent branches under D94. | Bound automatic history by measured storage use. Permanent consequences allows crash recovery but disables voluntary rollback and branching. |
 | D126 | Offer Relaxed, Standard (default), Realistic, Challenging and Custom. Keep permanent consequences independent. | Record changes and respect fixed challenges. Reserve selected achievements for specified difficulty conditions. Separate sandbox records and retain the no-hints rule for secrets. |
 | D127 | Support optional sensitive-content filters and progressively expand free sandbox editing. | Offer a separate sandbox copy of an existing life. Defer community data packs until the core game is stable. |
+
+## New look accepted on 31 December 2026
+
+| ID | Decision | Design consequence |
+| --- | --- | --- |
+| D139 | Give the game its own look, clearly apart from other life games. The colour changes with each part of a life. This replaces the central Age button, the four-green palette and the ban on stats beside the journal in D121 to D123. | Show an opening screen, four tabs above one wide birthday button, coloured groups of activities, and stats beside the journal when the screen is sideways. Keep the game text-led, with one small face. |
+| D140 | Prefer art made by people, under a free licence. Use AI art only when no good human art exists. Always say which is which. | Record every piece in [art credits](../art-credits.md) and in Settings → Art credits before it ships. |

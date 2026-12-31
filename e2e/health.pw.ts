@@ -7,7 +7,7 @@ test("health routines resume offline and can be stopped from the profile", async
   context,
 }) => {
   const { click, button } = await at24(page, context);
-  await click("Activities", "Health and routines");
+  await click("Things to do", "Health and routines");
   const dialog = page.getByRole("dialog");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
@@ -15,7 +15,7 @@ test("health routines resume offline and can be stopped from the profile", async
   await button(/Join the pool/).press("Enter");
   await expect(page.getByRole("main")).toContainText("Pool membership");
   await page.reload();
-  await click("Assets");
+  await click("Money");
   await expect(dialog).toContainText("Health and routines · $60 per month");
   await click(
     "Close",
@@ -23,7 +23,7 @@ test("health routines resume offline and can be stopped from the profile", async
     "Health and routines",
     "Stop my routine",
   );
-  await click("Assets");
+  await click("Money");
   await expect(dialog).not.toContainText("Health and routines · $60");
 });
 test("restore hearing support and switch to free captions offline", async ({
@@ -35,13 +35,11 @@ test("restore hearing support and switch to free captions offline", async ({
   s.age = 59;
   const assessed = act(act(act(s, "age"), "health"), "well:hearingNow");
   await click("Settings", "Backups");
-  await page
-    .getByLabel("Choose backup file")
-    .setInputFiles({
-      name: "health.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(await exportBackup(assessed)),
-    });
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "health.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(assessed)),
+  });
   await click("Replace and restore");
   await expect(button(/Jo 60 /)).toBeVisible();
   await page.reload();
@@ -56,7 +54,7 @@ test("restore hearing support and switch to free captions offline", async ({
   await button(/Rent hearing aids/).press("Enter");
   await expect(page.getByRole("main")).toContainText("You rent hearing aids");
   await page.reload();
-  await click("Assets");
+  await click("Money");
   await expect(dialog).toContainText("Health and routines · $25 per month");
   await click(
     "Close",
@@ -66,8 +64,8 @@ test("restore hearing support and switch to free captions offline", async ({
     /Jo 60 /,
     "Health and routines",
     /Arrange written briefings/,
-    "Assets",
+    "Money",
   );
-  await expect(dialog).toHaveAccessibleName("Assets");
+  await expect(dialog).toHaveAccessibleName("Money");
   await expect(dialog).not.toContainText("Health and routines · $25");
 });

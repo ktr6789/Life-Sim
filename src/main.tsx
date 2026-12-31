@@ -1,7 +1,23 @@
 /// <reference types="vite/client" />
 import { location as abroadLocation } from "./abroad/state";
 import { localBudget } from "./abroad/local";
-import { useEffect, useRef, useState } from "react";
+import { contacts, known } from "./relationships/shared";
+import { Credits } from "./look/Credits";
+import { LookPicker } from "./look/LookPicker";
+import { Person } from "./look/Person";
+import { TitleScreen } from "./look/TitleScreen";
+import { namesIn, pattern, Words } from "./look/Words";
+import {
+  applyTheme,
+  setTheme,
+  showTitle,
+  theme,
+  themes,
+  titleSeen,
+  type Theme,
+} from "./look/appearance";
+import { stageOf } from "./look/stage";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { ChallengeLibrary } from "./ChallengeLibrary";
 import { challengeSummary } from "./challenges";
@@ -29,6 +45,7 @@ import {
   X,
   ArrowRight,
   BookOpen,
+  Search,
 } from "lucide-react";
 import {
   act,
@@ -85,7 +102,7 @@ import { LifeStory, StoryDownload } from "./LifeStory";
 import { successor } from "./legacy";
 import { FinishedLives } from "./FinishedLives";
 import { Backups } from "./Backups";
-import { ActivityFinder } from "./ActivityFinder";
+import { ActivityFinder, GroupLinks } from "./ActivityFinder";
 import { JournalSearch, type JournalYear } from "./JournalSearch";
 import { anniversary } from "./dates";
 import { careCost as monthlyCareCost } from "./relationships/parenting";
@@ -95,34 +112,6 @@ import { beneficiary, supportPlan } from "./laterLife";
 import { promiseReminder } from "./contactHistory";
 import { duePromises } from "./relationships/promises";
 import "./style.css";
-
-function Face() {
-  return (
-    <svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true">
-      <circle cx="25" cy="25" r="25" fill="#ffdf98" />
-      <path d="M9 44Q25 28 41 44Q25 56 9 44" fill="#337975" />
-      <path
-        d="M12 21C6 18 7 31 13 30C17 46 33 46 37 30C43 31 44 18 38 21V9H12"
-        fill="#cd855a"
-      />
-      <path
-        fill="#382520"
-        d="M11 25Q4 12 14 8Q13 2 22 5Q33 0 39 10Q45 13 38 25L35 15Q27 21 16 16Z"
-      />
-      <g fill="#33221e">
-        <circle cx="19" cy="25" r="1.6" />
-        <circle cx="31" cy="25" r="1.6" />
-      </g>
-      <path
-        stroke="#65332c"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        fill="none"
-        d="M21 32Q25 36 29 32"
-      />
-    </svg>
-  );
-}
 
 function useUpdates() {
   const [waiting, setWaiting] = useState<ServiceWorker>();
@@ -256,7 +245,7 @@ function WorkOutlook({ life }: { life: Life }) {
   if (abroadLocation(life))
     return <p>{localBudget(life)} Find work in Somewhere else.</p>;
   if (life.dropout)
-    return <p>Open Dropping out in Activities to return to town.</p>;
+    return <p>Open Dropping out in Things to do to return to town.</p>;
   if (life.age >= retirementAge) {
     const story = retirementStory(life);
     return (
@@ -328,7 +317,13 @@ function App() {
   const updates = useUpdates();
   const [slot, set] = useState<Awaited<ReturnType<typeof resume>>["slot"]>();
   const [message, notify] = useState("");
-  const [panel, open] = useState("");
+  const [panel, show] = useState("");
+  const [group, setGroup] = useState("");
+  const [title, setTitle] = useState(showTitle);
+  const open = (next: string, activities = "") => {
+    setGroup(activities);
+    show(next);
+  };
   const modal = useRef<HTMLDialogElement>(null),
     closeButton = useRef<HTMLButtonElement>(null),
     journal = useRef<HTMLElement>(null),
@@ -346,6 +341,7 @@ function App() {
       .catch((e) => notify("Local storage unavailable. " + e.message));
   }, []);
   useEffect(() => {
+    if (title) return;
     if (panel && modal.current?.open) {
       modal.current.scrollTop = 0;
       closeButton.current?.focus();
@@ -363,8 +359,13 @@ function App() {
         else target?.scrollIntoView({ block: "start" });
       }
     }
-  }, [panel]);
+  }, [panel, title]);
   useEffect(() => {
+    const colour = slot && stageOf(slot.current.age).colour;
+    if (colour)
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", colour);
     const j = journal.current;
     if (j) j.scrollTop = j.scrollHeight;
     if (restoreFocus.current) {
@@ -373,7 +374,21 @@ function App() {
       });
       restoreFocus.current = false;
     }
-  }, [slot]);
+  }, [slot, title]);
+  const fresh = slot?.revision === 1;
+  if (title)
+    return (
+      <TitleScreen
+        life={slot?.current}
+        fresh={fresh}
+        message={message}
+        go={(next) => {
+          titleSeen();
+          setTitle(false);
+          open(next);
+        }}
+      />
+    );
   if (!slot) return <p role="status">{message || "Opening your journal…"}</p>;
   const s = slot.current,
     child = s.age < 18,
@@ -558,9 +573,9 @@ function App() {
   const milestone = options["peer:plan"] ? anniversary(s) : null;
   const reminder = promiseReminder(s);
   const news = c || ended || away(s) ? null : familyNotice(s);
-  const housing = panel === "Assets" && housingOutlook(s);
+  const housing = panel === "Money" && housingOutlook(s);
   const nextDoor = neighbourSummary(s);
-  const review = panel === "Assets" && !s.choice && housingReview(s);
+  const review = panel === "Money" && !s.choice && housingReview(s);
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
     return available.length ? (
@@ -627,33 +642,43 @@ function App() {
       history.set(heading, { start: fromAge ?? age, end: age, lines: [] });
     history.get(heading)!.lines.push(display(entry, s.nsfw));
   }
+  const stage = stageOf(s.age);
+  const names = pattern(namesIn(s));
+  const meters = (
+    [
+      ["Energy", s.energy],
+      ["Mood", s.mood],
+      ["Skills", s.skill],
+      ["Fitness", s.fitness],
+    ] as const
+  ).map(([label, value]) => (
+    <div className="meter" key={label}>
+      <span>{label}</span>
+      <b>{value}</b>
+      <i style={{ width: value + "%" }} />
+    </div>
+  ));
+  const closest = contacts
+    .filter((id) => {
+      const who = s.people[id];
+      return known(s, id) && !("lostAt" in who && s.age >= who.lostAt);
+    })
+    .sort((a, b) => s.people[b].closeness - s.people[a].closeness)
+    .slice(0, 4);
   return (
-    <>
+    <div className="app" style={{ "--stage": stage.colour } as CSSProperties}>
       <header>
-        <button
-          aria-label="Search journal"
-          onClick={() => open("Search journal")}
-        >
-          <BookOpen size={23} />
-        </button>
-        <h1>Years Between</h1>
-        <button aria-label="Settings" onClick={() => open("Settings")}>
-          <Settings />
-        </button>
-      </header>
-      {updates.update && panel !== "Settings" && (
-        <aside role="status">{updates.update}</aside>
-      )}
-      <section className="identity">
+        <h1 className="hidden">Years Between</h1>
         <button className="profile" onClick={() => open("Profile")}>
-          <Face />
+          <Person life={s} />
           <span>
             <strong>
               {s.sandbox ? "Sandbox · " : ""}
               {s.name}
             </strong>
             <small>
-              {s.age} · {abroadLocation(s) ?? city(s)} ·{" "}
+              <span className="hidden">{s.age} · </span>
+              {abroadLocation(s) ?? city(s)} ·{" "}
               {ended
                 ? "Deceased"
                 : inside(s)
@@ -664,20 +689,48 @@ function App() {
             </small>
           </span>
         </button>
-        <button className="balance" onClick={() => open("Assets")}>
+        <div className="tools">
+          <button
+            aria-label="Search journal"
+            onClick={() => open("Search journal")}
+          >
+            <Search size={22} />
+          </button>
+          <button aria-label="Settings" onClick={() => open("Settings")}>
+            <Settings size={22} />
+          </button>
+        </div>
+        <button className="balance" onClick={() => open("Money")}>
           {money(onRun(s) ? s.crime!.stash : s.cash)}
         </button>
-      </section>
+        {!ended && <div className="meters">{meters}</div>}
+        <span className="numeral" aria-hidden="true">
+          {s.age}
+        </span>
+      </header>
+      {updates.update && panel !== "Settings" && (
+        <aside role="status">{updates.update}</aside>
+      )}
       {message && !panel && <aside role="alert">{message}</aside>}
       <main ref={journal} tabIndex={0} aria-label="Life journal">
         {[...history].map(([heading, { lines }], index) => (
-          <article key={heading}>
+          <article
+            key={heading}
+            className={index && index === history.size - 1 ? "now" : undefined}
+          >
             <h2 id={"year-" + index} tabIndex={-1}>
-              {heading}
+              {heading.startsWith("Age ") ? (
+                <>
+                  <span className="hidden">Age </span>
+                  {heading.slice(4)}
+                </>
+              ) : (
+                heading
+              )}
             </h2>
             {lines.map((line, i) => (
               <p key={i} id={"entry-" + index + "-" + i} tabIndex={-1}>
-                {line}
+                <Words text={line} find={names} />
               </p>
             ))}
           </article>
@@ -685,8 +738,8 @@ function App() {
         {early && (
           <section className="early">
             <p>
-              Play in <b>Activities</b>, tap <b>Age +1</b> for each birthday, or
-              jump ahead.
+              Play in <b>Things to do</b>, tap <b>Turn {s.age + 1}</b> for your
+              next birthday, or jump ahead.
             </p>
             <button ref={nextDecision} onClick={() => play("startSchool")}>
               Start school at 5 <ArrowRight size={17} />
@@ -765,36 +818,46 @@ function App() {
         )}
       </main>
       <nav>
-        {ended ? (
-          <button onClick={() => open("Life story")}>
-            <BookOpen />
-            Life story
-          </button>
-        ) : (
+        <div className="tabs">
+          {ended ? (
+            <button onClick={() => open("Life story")}>
+              <BookOpen />
+              Life story
+            </button>
+          ) : (
+            <button
+              onClick={() =>
+                c && !s.track ? decision() : open(child ? "School" : "Work")
+              }
+            >
+              {child ? <BookOpen /> : <BriefcaseBusiness />}
+              {child ? "School" : "Work"}
+            </button>
+          )}
           <button
-            onClick={() =>
-              c && !s.track ? decision() : open(child ? "School" : "Work")
+            onClick={() => open("People")}
+            className="people-button"
+            aria-description={
+              mailCount ? `${mailCount} pending in Inbox` : undefined
             }
           >
-            {child ? <BookOpen /> : <BriefcaseBusiness />}
-            {child ? "School" : "Work"}
+            <UsersRound />
+            {mailCount > 0 && (
+              <span className="mail-count" aria-hidden="true">
+                {mailCount}
+              </span>
+            )}
+            People
           </button>
-        )}
-        <button
-          onClick={() => open("People")}
-          className="people-button"
-          aria-description={
-            mailCount ? `${mailCount} pending in Inbox` : undefined
-          }
-        >
-          <UsersRound />
-          {mailCount > 0 && (
-            <span className="mail-count" aria-hidden="true">
-              {mailCount}
-            </span>
-          )}
-          People
-        </button>
+          <button className="to-money" onClick={() => open("Money")}>
+            <Wallet />
+            Money
+          </button>
+          <button className="to-do" onClick={() => open("Things to do")}>
+            <Compass />
+            Things to do
+          </button>
+        </div>
         <button
           className="age"
           ref={ageButton}
@@ -802,17 +865,30 @@ function App() {
             ended ? open("New life") : c ? decision() : play("age")
           }
         >
-          {ended ? "New life" : "Age +1"}
-        </button>
-        <button onClick={() => open("Assets")}>
-          <Wallet />
-          Assets
-        </button>
-        <button onClick={() => open("Activities")}>
-          <Compass />
-          Activities
+          {ended ? "New life" : `Turn ${s.age + 1}`}
         </button>
       </nav>
+      <section className="more" aria-label="Shortcuts">
+        {!ended && !c && s.age >= 5 && (
+          <GroupLinks
+            options={options}
+            pick={(name) => open("Things to do", name)}
+          />
+        )}
+        {closest.length > 0 && (
+          <>
+            <h2>Closest to you</h2>
+            {closest.map((id) => (
+              <button key={id} onClick={() => open("People")}>
+                <span>{s.people[id].name}</span>
+                <span className="close-bar" aria-hidden="true">
+                  <i style={{ width: s.people[id].closeness + "%" }} />
+                </span>
+              </button>
+            ))}
+          </>
+        )}
+      </section>
       <dialog
         ref={modal}
         aria-labelledby="title"
@@ -821,7 +897,7 @@ function App() {
           if (e.target === modal.current) open("");
         }}
       >
-        <section className="sheet">
+        <section className={panel === "Decision" ? "sheet deciding" : "sheet"}>
           <div className="top">
             <h3 id="title">{panel === "Decision" ? c?.title : panel}</h3>
             <button
@@ -853,6 +929,19 @@ function App() {
               <p>Saved automatically in this browser.</p>
               <small>Version {import.meta.env.VITE_VERSION}</small>
               {updates.settings}
+              <label>
+                Appearance
+                <select
+                  defaultValue={theme()}
+                  onChange={(e) => setTheme(e.target.value as Theme)}
+                >
+                  {Object.entries(themes).map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {!ended && (
                 <button className="row" onClick={() => open("Sandbox")}>
                   Sandbox <ArrowRight />
@@ -879,6 +968,12 @@ function App() {
               <button className="row" onClick={() => open("New life")}>
                 New life <ArrowRight />
               </button>
+              <button className="row" onClick={() => open("How to play")}>
+                How to play <ArrowRight />
+              </button>
+              <button className="row" onClick={() => open("Art credits")}>
+                Art credits <ArrowRight />
+              </button>
               <label>
                 <input
                   type="checkbox"
@@ -888,6 +983,29 @@ function App() {
                 NSFW content
               </label>
             </>
+          )}
+          {panel === "Art credits" && <Credits />}
+          {panel === "How to play" && (
+            <>
+              <p>
+                You live one year at a time. Do what you want this year, then
+                press the big yellow button for your next birthday.
+              </p>
+              <p>
+                Most things take energy, which comes back every birthday. Some
+                years somebody asks you to decide something first.
+              </p>
+              <p>
+                There’s no right way to live. Work, People, Money and Things to
+                do hold everything you can try.
+              </p>
+            </>
+          )}
+          {panel === "Your look" && (
+            <LookPicker
+              life={s}
+              save={(look) => void play("look", { ...s, look })}
+            />
           )}
           {panel === "Sandbox" && !ended && (
             <SandboxPanel
@@ -948,11 +1066,13 @@ function App() {
               }}
             >
               {ended && <StoryDownload life={s} />}
-              <p>
-                {slot.branch
-                  ? `Your branch “${slot.branch.label}” will stay in Checkpoints and branches.`
-                  : `This replaces ${s.name}’s life and journal.`}
-              </p>
+              {!fresh && (
+                <p>
+                  {slot.branch
+                    ? `Your branch “${slot.branch.label}” will stay in Checkpoints and branches.`
+                    : `This replaces ${s.name}’s life and journal.`}
+                </p>
+              )}
               {ended && (
                 <>
                   <label>
@@ -1010,7 +1130,8 @@ function App() {
                 </select>
               </label>
               <button className="row">
-                Replace and start again <ArrowRight />
+                {fresh ? "Start this life" : "Replace and start again"}{" "}
+                <ArrowRight />
               </button>
             </form>
           )}
@@ -1071,6 +1192,9 @@ function App() {
               <p>
                 Fitness {s.fitness} · Mood {s.mood} · Skills {s.skill}
               </p>
+              <button className="row" onClick={() => open("Your look")}>
+                Change your look <ArrowRight size={17} />
+              </button>
               {s.challenge && (
                 <button className="row" onClick={() => open("Challenges")}>
                   {challengeSummary(s)}
@@ -1100,7 +1224,7 @@ function App() {
               )}
             </>
           )}
-          {panel === "Assets" && (
+          {panel === "Money" && (
             <>
               <p>
                 {s.cash < 0
@@ -1190,7 +1314,7 @@ function App() {
                   )}
                   {review && (
                     <p className="contact-update">
-                      Age +1 will pause for housing. {review.text}
+                      Your next birthday will pause for housing. {review.text}
                     </p>
                   )}
                   {housing && <p className="contact-update">{housing}</p>}
@@ -1340,11 +1464,17 @@ function App() {
               )}
             </>
           )}
-          {panel === "Activities" &&
+          {panel === "Things to do" &&
             (ended || c ? (
               buttons([])
             ) : (
-              <ActivityFinder life={s} options={options} buttons={buttons}>
+              <ActivityFinder
+                key={group}
+                life={s}
+                options={options}
+                buttons={buttons}
+                start={group}
+              >
                 <>
                   <p>
                     Play once a year for 20 energy. Repeat a home game twice to
@@ -1363,7 +1493,7 @@ function App() {
               </ActivityFinder>
             ))}
           {panel === "People" && <PeoplePanel life={s} buttons={buttons} />}
-          {["School", "Work", "People", "Activities"].includes(panel) &&
+          {["School", "Work", "People", "Things to do"].includes(panel) &&
             !(
               panel === "Work" &&
               s.age >= retirementAge &&
@@ -1375,7 +1505,8 @@ function App() {
             )}
         </section>
       </dialog>
-    </>
+    </div>
   );
 }
+applyTheme();
 createRoot(document.getElementById("root")!).render(<App />);

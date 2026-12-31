@@ -13,9 +13,9 @@ test("review a two-person holiday offline before confirming a scouting trip", as
     page.getByRole("button", { name, exact: typeof name === "string" });
   for (const label of ["Skip to 18", "Choose your path", "Work at the café"])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   for (const label of [
-    "Activities",
+    "Things to do",
     "Plan a holiday",
     "Wellington",
     /Maya/,
@@ -36,6 +36,6 @@ test("review a two-person holiday offline before confirming a scouting trip", as
   await expect(page.getByRole("main")).toContainText(
     "You explored Wellington with Maya",
   );
-  await button("Assets").click();
+  await button("Money").click();
   await expect(dialog).toContainText("Savings · $800");
 });

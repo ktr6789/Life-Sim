@@ -29,7 +29,7 @@ export { reconcile, landValue, type Dropout } from "./state";
 
 function obstacle(s: Life) {
   if (s.mortgage !== undefined)
-    return "Sell your flat in Assets before you go.";
+    return "Sell your flat in Money before you go.";
   if (s.business || s.empire?.firm)
     return "Sell or close your business first. Staff still need paying.";
   if (inOffice(s) || seated(s) || serving(s))
@@ -54,7 +54,7 @@ function reason(s: Life) {
   if (s.cash < 0) return "The arrears letter has a date underlined twice.";
   return "";
 }
-// Housing pressure can arrive before the player visits Activities.
+// Housing pressure can arrive before the player visits Things to do.
 export function notice(s: Life) {
   if (
     s.age < 24 ||
@@ -280,7 +280,7 @@ function choices(s: Life, appoint?: (life: Life) => void) {
         s,
         s.age - d.since >= 10
           ? "You came back to town. Your old bus stop was inside a supermarket."
-          : "You picked up the key to a temporary room. You can compare homes in Assets.",
+          : "You picked up the key to a temporary room. You can compare homes in Money.",
         4,
       );
     });

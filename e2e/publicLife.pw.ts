@@ -15,7 +15,7 @@ test("resume an independent campaign and keep playing after election night", asy
     "Skip to 18",
     "Choose your path",
     "Work at the café",
-    "Activities",
+    "Things to do",
     "Public life",
     "Run for council",
     "Pledge library classes",
@@ -33,9 +33,9 @@ test("resume an independent campaign and keep playing after election night", asy
   await button(/Hire a hall/).press("Enter");
   await expect(dialog).toContainText("44%");
   await button("Back to life").click();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(button(/Arun Das 19 /)).toBeVisible();
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Public life").click();
   await expect(dialog).toContainText("Next campaign at 22");
 });
@@ -58,30 +58,30 @@ test("finish a council term and return to a parliamentary vote offline", async (
     "Skip to 18",
     "Choose your path",
     "Work at the café",
-    "Age +1",
-    "Activities",
+    /^Turn \d+$/,
+    "Things to do",
     "Public life",
     "Run for council",
     "Pledge library classes",
     /Hire a hall/,
     "Back to life",
-    "Activities",
+    "Things to do",
     /Public life · Council grant/,
     /Fund classes/,
-    "Age +1",
+    /^Turn \d+$/,
     "Decide",
     "Help look for another place",
-    "Age +1",
-    "Age +1",
-    "Age +1",
+    /^Turn \d+$/,
+    /^Turn \d+$/,
+    /^Turn \d+$/,
     "Decide",
     /Move with family/,
-    "Activities",
+    "Things to do",
     "Public life",
     "Run for parliament",
     /Join Common Ground/,
     "Back to life",
-    "Activities",
+    "Things to do",
     /Public life · Parliament vote/,
   );
   await expect(button(/Pass a .*cut/)).toBeVisible();

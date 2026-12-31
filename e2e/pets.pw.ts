@@ -19,7 +19,7 @@ test("a pet, care costs and an afternoon together survive offline backup and res
     "Skip to 18",
     "Choose your path",
     "Train as an electrician",
-    "Activities",
+    "Things to do",
     "Visit the animal shelter",
     /Adopt a cat/,
   );
@@ -49,7 +49,7 @@ test("a pet, care costs and an afternoon together survive offline backup and res
   await button("Decide").press("Enter");
   await button("Invite Maya along").press("Enter");
   await expect(page.getByRole("main")).toContainText("mostly nose");
-  await choose("Assets");
+  await choose("Money");
   await expect(page.getByRole("dialog")).toContainText(
     "Care for Miso · $80 per month",
   );

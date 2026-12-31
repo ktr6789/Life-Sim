@@ -13,11 +13,11 @@ test("book support after overtime and keep the appointment offline", async ({
     page.getByRole("button", { name, exact: typeof name === "string" });
   for (const label of ["Skip to 18", "Choose your path", "Work at the café"])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   for (const label of ["Work", "Weekly hours", /50 hours ·/])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
-  await button("Age +1").click();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
+  await button(/^Turn \d+$/).click();
   await button(/Arun Das 19/).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Stress 2/10");
@@ -31,9 +31,9 @@ test("book support after overtime and keep the appointment offline", async ({
     true,
   );
   await button(/Book a free counselling/).press("Enter");
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   await page.reload();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText(
     "talked with a counsellor",
   );

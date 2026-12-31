@@ -31,7 +31,7 @@ test("make a friend by keyboard, spend an evening and take against somebody", as
   await button("Replace and restore").click();
   await expect(button(new RegExp(`Jo ${met} `))).toBeVisible();
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await page.getByLabel("Find an activity").fill("enemies");
   await button("Friends and enemies").press("Enter");
   await expect(dialog).toHaveAccessibleName("Friends and enemies");
@@ -40,7 +40,7 @@ test("make a friend by keyboard, spend an evening and take against somebody", as
 
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button("Friends and enemies").press("Enter");
   expect(await fits()).toBe(true);
   await button("Your people").press("Enter");
@@ -51,18 +51,18 @@ test("make a friend by keyboard, spend an evening and take against somebody", as
   await button(/^Spend a whole evening with /).press("Enter");
   await expect(dialog).toBeHidden();
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button("Friends and enemies").press("Enter");
   await button("Choose what kind of friend to be").press("Enter");
   expect(await fits()).toBe(true);
   await button(/^The organiser/i).press("Enter");
   await expect(dialog).toBeHidden();
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button(/^Friends and enemies · /).press("Enter");
   await button("Take against somebody").press("Enter");
   await expect(dialog).toBeHidden();
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await expect(
     button(/^Friends and enemies · .+, unfortunately$/),
   ).toBeVisible();

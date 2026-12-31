@@ -8,12 +8,12 @@ test("study law offline, resume a clinic case and use the bursary", async ({
   const dialog = page.getByRole("dialog");
   const journal = page.getByRole("main");
   await click("Work", "Take a course");
-  await click("Age +1", "Decide", "Keep the weekend free");
+  await click(/^Turn \d+$/, "Decide", "Keep the weekend free");
   await click("Work", "Take a course", "Work", "Compare degrees", /^Law ·/);
   await expect(dialog).toContainText("Junior solicitor");
   await button(/Borrow tuition/).press("Enter");
   await expect(journal).toContainText("borrowed $3,600");
-  await click("Activities", "Community legal clinic");
+  await click("Things to do", "Community legal clinic");
   // The dialog opens once the choice is saved, so the reload can't race it.
   await expect(button(/Negotiate a settlement/)).toBeVisible();
   await page.reload();
@@ -26,7 +26,7 @@ test("study law offline, resume a clinic case and use the bursary", async ({
   );
   await button(/Negotiate a settlement/).press("Enter");
   await expect(journal).toContainText("Community legal clinic ·");
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Arun Das 26/)).toBeVisible();
   await click("Work", "Continue degree");
   await expect(button("Borrow tuition · $3,000")).toBeVisible();

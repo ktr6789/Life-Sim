@@ -61,5 +61,5 @@ export const beliefSummary = (s: Life) =>
   !vocation(s)
     ? null
     : communal(s)
-      ? "You live in, and nobody here is paid. Open it in Activities to see what’s next, or to leave."
-      : "This is what you do now. Open it in Activities to see what’s next, or to stop.";
+      ? "You live in, and nobody here is paid. Open it in Things to do to see what’s next, or to leave."
+      : "This is what you do now. Open it in Things to do to see what’s next, or to stop.";

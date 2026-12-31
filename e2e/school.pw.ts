@@ -17,7 +17,9 @@ test("a long name and enlarged text still leave room for the journal", async ({
   expect(
     await page.getByRole("main").evaluate((el) => el.clientHeight),
   ).toBeGreaterThan(200);
-  await expect(page.getByRole("button", { name: "Age +1" })).toBeInViewport();
+  await expect(
+    page.getByRole("button", { name: /^Turn \d+$/ }),
+  ).toBeInViewport();
   await page.getByRole("button", { name: "Start school at 5" }).click();
   await expect(page.getByRole("button", { name: "Decide" })).toBeInViewport();
   await page.getByRole("button", { name: /Primary school/ }).click();
@@ -63,7 +65,7 @@ test("first day stays playable offline by keyboard at 320px and 200% text", asyn
   }
   await page.keyboard.press("Enter");
   await expect(page.getByText(/buried a biscuit/)).toBeVisible();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   await button("School").click();
   await expect(button("Study after class")).toHaveAccessibleDescription(
     "+5 skills · 20 energy",
@@ -130,48 +132,48 @@ test("Activities keeps training and game progress visible after spending energy"
   await button("Skip to 18").click();
   await button("Choose your path").click();
   await button("Train as an electrician").click();
-  await button("Activities").click();
+  await button("Things to do").click();
   const panel = page.getByRole("dialog");
   await expect(panel).toContainText("Run in two different years", {
     timeout: 3000,
   });
   await button("Choose an ambition").click();
   await button("Start a running club").click();
-  await button("Activities").click();
+  await button("Things to do").click();
   await expect(panel).toContainText("Volunteering counts too");
   await button("Go running").click();
-  await button("Activities").click();
+  await button("Things to do").click();
   await expect(panel).toContainText("One more year of running");
   await button("Work on your game (1/3)").click();
   await expect(page.getByRole("main")).toContainText("cardboard cyclists");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await expect(panel).toContainText("1 of 3 steps complete");
   await expect(panel).toContainText("One more year of running");
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
   await button("Close").click();
-  await button("Age +1").click();
-  await button("Activities").click();
+  await button(/^Turn \d+$/).click();
+  await button("Things to do").click();
   await button("Go running").click();
-  await button("Activities").click();
+  await button("Things to do").click();
   await expect(panel).toContainText("5K next year");
   await button("Work on your game (2/3)").click();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await button("Decide").click();
   await button("Offer the spare room").click();
-  await button("Activities").click();
+  await button("Things to do").click();
   await expect(button("Join the community 5K")).toBeVisible();
   await expect(panel).toContainText("Your cut today would be $1,280");
   await button("Work on your game (3/3)").click();
   await expect(page.getByRole("main")).toContainText("Your cut was $1,280");
-  await button("Activities").click();
+  await button("Things to do").click();
   await expect(panel).toContainText("Game released");
   await button("Join the community 5K").click();
   await button("Volunteer at the finish line").click();
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Start a running club").press("Enter");
   await expect(
     button("Mark out a route for all paces (40 energy)"),
@@ -180,7 +182,7 @@ test("Activities keeps training and game progress visible after spending energy"
   await button("Decide").press("Enter");
   await button("Mark out a route for all paces (40 energy)").press("Enter");
   await expect(page.getByRole("main")).toContainText("short and long routes");
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("third route");
 });
 
@@ -232,7 +234,7 @@ test("a single parent stays the only parent through an offline quick start", asy
   await button("Your first pay").click();
   await button("Set aside $200").click();
   await expect(page.getByRole("main")).toContainText("envelope");
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText(
     "Dad matched your savings",
   );

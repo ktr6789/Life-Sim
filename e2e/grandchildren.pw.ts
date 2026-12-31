@@ -19,9 +19,9 @@ test("meet a grandchild and spend Fridays together offline at 320px", async ({
   });
   await click("Replace and restore");
   await expect(button(/Jo 61 /)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(page.getByText(/You have a grandchild/).first()).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 63 /)).toBeVisible();
   await click(/People/, /^Visit /);
   const dialog = page.getByRole("dialog");

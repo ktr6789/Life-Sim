@@ -26,7 +26,7 @@ test("resume Nell's letter offline at 320px", async ({ page, context }) => {
   await expect(dialog).toHaveAccessibleName("Help Nell with directions");
   await click(/Build a street map/);
   await expect(page.getByText(/cut streets out/)).toBeVisible();
-  await click("Age +1");
+  await click(/^Turn \d+$/);
   await expect(button(/Jo 33 /)).toBeVisible();
   await click("Work", /A letter from Nell/);
   await expect(dialog).toHaveAccessibleName("A letter from Nell");

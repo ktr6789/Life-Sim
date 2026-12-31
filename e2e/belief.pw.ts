@@ -33,7 +33,7 @@ test("join a bellhouse, start a movement and move into the Quiet House by keyboa
   await restore("jo", s);
   await expect(button(/Jo 38 /)).toBeVisible();
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await page.getByLabel("Find an activity").fill("religion");
   await button("Something to believe in").press("Enter");
   await expect(dialog).toHaveAccessibleName("Something to believe in");
@@ -43,7 +43,7 @@ test("join a bellhouse, start a movement and move into the Quiet House by keyboa
 
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button("The Ninth Bell").press("Enter");
   await expect(dialog).toContainText("In the back row.");
   expect(await fits()).toBe(true);
@@ -51,7 +51,7 @@ test("join a bellhouse, start a movement and move into the Quiet House by keyboa
   await expect(main).toContainText("a cake in the freezer");
 
   await restore("again", s);
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button("Something to believe in").press("Enter");
   await button(/^Say what you think is true/).press("Enter");
   await expect(dialog).toHaveAccessibleName("What’s true?");
@@ -62,7 +62,7 @@ test("join a bellhouse, start a movement and move into the Quiet House by keyboa
   await expect(main).toContainText("come back next Thursday");
 
   await restore("quiet", s);
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button("Something to believe in").press("Enter");
   await button(/^Knock at the Quiet House/).press("Enter");
   await expect(dialog).toHaveAccessibleName("The Quiet House at Sallow Point");
@@ -70,7 +70,7 @@ test("join a bellhouse, start a movement and move into the Quiet House by keyboa
   await button(/^Give the house what you’ve got/).press("Enter");
   await expect(main).toContainText("You were given a bowl");
   await page.reload();
-  await button("Assets").press("Enter");
+  await button("Money").press("Enter");
   await expect(page.getByText(/A room in the Quiet House/)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

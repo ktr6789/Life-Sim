@@ -34,7 +34,7 @@ test("grow old by keyboard, escape to the coast and plan the ending", async ({
   await button("Replace and restore").click();
   await expect(button(/Jo 74 /)).toBeVisible();
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await page.getByLabel("Find an activity").fill("obituary");
   await button("Growing old").press("Enter");
   await expect(dialog).toHaveAccessibleName("Growing old");
@@ -46,7 +46,7 @@ test("grow old by keyboard, escape to the coast and plan the ending", async ({
 
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await button(/Growing old · Room above the bait shop/).press("Enter");
   await button("How it ends").press("Enter");
   await expect(dialog).toHaveAccessibleName("How it ends");
@@ -58,7 +58,7 @@ test("grow old by keyboard, escape to the coast and plan the ending", async ({
   await button(/^A joke/).press("Enter");
   await expect(main).toContainText("You’ve got your last words ready");
 
-  await button("Age +1").press("Enter");
+  await button(/^Turn \d+$/).press("Enter");
   await expect(main).toContainText("Is it always this slow in here?");
   await expect(main).toContainText("The paper ran an obituary.");
 });

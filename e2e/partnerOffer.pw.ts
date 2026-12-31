@@ -37,7 +37,7 @@ test("back a partner's job away and welcome them home offline at 320px", async (
   await button(/Back two years apart/).press("Enter");
   await expect(page.getByRole("main")).toContainText("good window");
   for (const age of [34, 35]) {
-    await click("Age +1");
+    await click(/^Turn \d+$/);
     await expect(button(new RegExp("Jo " + age + " "))).toBeVisible();
   }
   await expect(page.getByRole("main")).toContainText("two suitcases");

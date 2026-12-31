@@ -7,12 +7,12 @@ test("start a band and resume its first shows offline", async ({
 }) => {
   const { click, button } = await at24(page, context);
   const main = page.getByRole("main");
-  await click("Activities", "Band");
+  await click("Things to do", "Band");
   await button(/^Call it /)
     .first()
     .click();
   await expect(main).toContainText("You started a band called");
-  await click("Activities", "Band");
+  await click("Things to do", "Band");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Moss is happy enough");
   await page.reload();

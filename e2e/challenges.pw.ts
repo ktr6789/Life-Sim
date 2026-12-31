@@ -24,9 +24,9 @@ test("start a challenge from a code offline, complete it and resume the original
   await page.addStyleTag({ content: "html{font-size:200%}" });
   for (const label of ["Choose your path", "Work at the café"])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   for (const label of [
-    "Activities",
+    "Things to do",
     "Music career",
     /Record with Maya/,
     /Release independently/,

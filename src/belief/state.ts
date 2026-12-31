@@ -422,7 +422,7 @@ export function obstacle(s: Life, live: boolean) {
   if (s.late?.place) return "They’d have to carry you up the stairs.";
   if (!live) return "";
   if (s.age < 24) return "They ask people to be 24 before they move in.";
-  if (s.mortgage !== undefined) return "Sell your flat in Assets first.";
+  if (s.mortgage !== undefined) return "Sell your flat in Money first.";
   if (s.rentals?.units.length) return "Sell your rental properties first.";
   return "";
 }

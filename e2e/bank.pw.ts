@@ -13,9 +13,9 @@ test("resume banking offline and save part of the first salary", async ({
     page.getByRole("button", { name, exact: typeof name === "string" });
   for (const label of ["Skip to 18", "Choose your path", "Work at the café"])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   for (const label of [
-    "Assets",
+    "Money",
     "Banking",
     /Open an account at Quay Mutual/,
     /Deposit/,
@@ -33,9 +33,9 @@ test("resume banking offline and save part of the first salary", async ({
     true,
   );
   await button("Back to life").press("Enter");
-  await expect(button("Age +1")).toBeFocused();
-  await button("Age +1").click();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("$20 interest");
-  await button("Assets").click();
+  await button("Money").click();
   await expect(dialog).toContainText("$2,220 saved");
 });

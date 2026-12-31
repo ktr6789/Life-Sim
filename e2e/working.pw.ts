@@ -41,7 +41,7 @@ test("choose how to work, hand in your notice and find a way back by keyboard", 
   await button("Replace and restore").click();
   await expect(button(/Jo 36 /)).toBeVisible();
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await page.getByLabel("Find an activity").fill("mutiny");
   await button("Your working life").press("Enter");
   await expect(dialog).toHaveAccessibleName("Your working life");
@@ -53,7 +53,7 @@ test("choose how to work, hand in your notice and find a way back by keyboard", 
   await button(/^Do it properly/).press("Enter");
   await expect(main).toContainText("You decided to get really good at it");
 
-  await button("Age +1").press("Enter");
+  await button(/^Turn \d+$/).press("Enter");
   await button("Decide").press("Enter");
   await expect(dialog).toHaveAccessibleName("The soup");
   expect(await fits()).toBe(true);
@@ -62,7 +62,7 @@ test("choose how to work, hand in your notice and find a way back by keyboard", 
 
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await page.getByLabel("Find an activity").fill("resign");
   await button("Your working life").press("Enter");
   await expect(dialog).toContainText("How you work · Do it properly");
@@ -71,7 +71,7 @@ test("choose how to work, hand in your notice and find a way back by keyboard", 
   await button("Hand it in").press("Enter");
   await expect(main).toContainText("handed in your notice");
 
-  await button("Activities").press("Enter");
+  await button("Things to do").press("Enter");
   await page.getByLabel("Find an activity").fill("unemployed");
   await button("Out of work").press("Enter");
   await expect(dialog).toHaveAccessibleName("Out of work");

@@ -13,9 +13,9 @@ test("resume a Dayline chat decision offline and schedule public clips", async (
     page.getByRole("button", { name, exact: typeof name === "string" });
   for (const label of ["Skip to 18", "Choose your path", "Work at the café"])
     await button(label).click();
-  await expect(button("Age +1")).toBeFocused();
+  await expect(button(/^Turn \d+$/)).toBeFocused();
   for (const label of [
-    "Activities",
+    "Things to do",
     "Social media",
     /Street photography · The last bus/,
     /Host a livestream/,
@@ -38,6 +38,6 @@ test("resume a Dayline chat decision offline and schedule public clips", async (
   );
   await button("Back to life").click();
   await expect(dialog).not.toBeVisible();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(page.getByRole("main")).toContainText("Your editor published");
 });
