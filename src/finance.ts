@@ -34,6 +34,7 @@ export type Festival = {
   settled?: number;
 };
 const currentJob = (s: Life) => s.pastJobs?.length ?? 0;
+// Rank decides who’s offered this. A saved one stays valid if you start again lower down.
 function analyst(job: Pick<Life, "track" | "rank">) {
   return job.track === "finance" && job.rank >= 1;
 }
@@ -44,7 +45,7 @@ export function validFestival(s: Life) {
   const job = f.job === currentJob(s) ? s : s.pastJobs?.[f.job];
   return (
     !!job &&
-    analyst(job) &&
+    job.track === "finance" &&
     Number.isInteger(f.age) &&
     f.age >= 25 &&
     f.age < retirementAge &&

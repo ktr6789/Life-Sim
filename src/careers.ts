@@ -144,7 +144,7 @@ function currentJob(s: Life): PastJob {
     track: s.track,
     from:
       s.track === "security"
-        ? (s.service?.door ?? 0)
+        ? Math.min(s.service?.door ?? 0, s.rank)
         : s.pastJobs?.length
           ? entry(s.track)
           : 0,

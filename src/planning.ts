@@ -111,6 +111,7 @@ export type Corner = {
 };
 
 const jobIndex = (s: Life) => s.pastJobs?.length ?? 0;
+// Rank decides who’s offered this. A saved one stays valid if you start again lower down.
 function senior(job: Pick<Life, "track" | "rank">) {
   return job.track === "planning" && job.rank >= 1;
 }
@@ -122,7 +123,7 @@ export function validCorner(s: Life) {
   const job = c.job === jobIndex(s) ? s : s.pastJobs?.[c.job];
   return (
     !!job &&
-    senior(job) &&
+    job.track === "planning" &&
     Number.isInteger(c.age) &&
     c.age >= 18 &&
     c.age + wait < retirementAge &&

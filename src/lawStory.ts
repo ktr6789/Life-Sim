@@ -128,6 +128,7 @@ export type Houseboat = {
 };
 
 const jobIndex = (s: Life) => s.pastJobs?.length ?? 0;
+// Rank decides who’s offered this. A saved one stays valid if you start again lower down.
 function solicitor(job: Pick<Life, "track" | "rank">) {
   return job.track === "law" && job.rank >= 1;
 }
@@ -150,7 +151,7 @@ export function validHouseboat(s: Life) {
     Number.isInteger(n) && n >= from && n <= Math.min(to, s.age);
   if (
     !job ||
-    !solicitor(job) ||
+    job.track !== "law" ||
     !between(h.age, 18, retirementAge - wait - 1) ||
     typeof h.plan !== "string" ||
     !Object.hasOwn(plans, h.plan)

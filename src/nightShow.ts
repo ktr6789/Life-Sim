@@ -104,6 +104,7 @@ export type NightShow = {
 };
 
 const jobIndex = (s: Life) => s.pastJobs?.length ?? 0;
+// Rank decides who’s offered this. A saved one stays valid if you start again lower down.
 function producer(job: Pick<Life, "track" | "rank">) {
   return job.track === "radio" && job.rank >= 1;
 }
@@ -120,7 +121,7 @@ export function validNightShow(s: Life) {
     Number.isInteger(age) && age >= from && age <= Math.min(to, s.age);
   if (
     !job ||
-    !producer(job) ||
+    job.track !== "radio" ||
     !between(n.age, 18, retirementAge - wait - 1) ||
     typeof n.show !== "string" ||
     !Object.hasOwn(shows, n.show)

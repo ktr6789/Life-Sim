@@ -105,6 +105,7 @@ export type Apprentice = {
 };
 
 const jobIndex = (s: Life) => s.pastJobs?.length ?? 0;
+// Rank decides who’s offered this. A saved one stays valid if you start again lower down.
 function supervisor(job: Pick<Life, "track" | "rank">) {
   return job.track === "trade" && job.rank >= 2;
 }
@@ -122,7 +123,7 @@ export function validApprentice(s: Life) {
     Number.isInteger(n) && n >= from && n <= Math.min(to, s.age);
   if (
     !job ||
-    !supervisor(job) ||
+    job.track !== "trade" ||
     !between(a.age, 18, retirementAge - training - 1) ||
     typeof a.method !== "string" ||
     !Object.hasOwn(methods, a.method)

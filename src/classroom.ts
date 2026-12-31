@@ -35,6 +35,7 @@ export type Classroom = {
 };
 
 const jobIndex = (s: Life) => s.pastJobs?.length ?? 0;
+// Rank decides who’s offered this. A saved one stays valid if you start again lower down.
 function teacher(job: Pick<Life, "track" | "rank">) {
   return job.track === "education" && job.rank >= 1;
 }
@@ -46,7 +47,7 @@ export function validClassroom(s: Life) {
   const job = entry.job === jobIndex(s) ? s : s.pastJobs?.[entry.job];
   return (
     !!job &&
-    teacher(job) &&
+    job.track === "education" &&
     Number.isInteger(entry.age) &&
     entry.age >= 18 &&
     entry.age < retirementAge &&

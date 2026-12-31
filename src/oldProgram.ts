@@ -46,6 +46,7 @@ export type OldProgram = {
   reply?: { age: number; id: keyof typeof replies };
 };
 const jobIndex = (s: Life) => s.pastJobs?.length ?? 0;
+// Rank decides who’s offered this. A saved one stays valid if you start again lower down.
 function engineer(job: Pick<Life, "track" | "rank">) {
   return job.track === "tech" && job.rank >= 2;
 }
@@ -62,7 +63,7 @@ export function validOldProgram(s: Life) {
     age < s.end;
   if (
     !job ||
-    !engineer(job) ||
+    job.track !== "tech" ||
     !workingAge(p.age) ||
     p.age + 1 >= retirementAge ||
     typeof p.plan !== "string" ||
