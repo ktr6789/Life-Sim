@@ -1,6 +1,6 @@
 # Playing Years Between
 
-From 18, **Activities → Somewhere else** compares fares and visas. Plan one thing each year abroad. Check the expiry age before skipping years. Your fare includes a ticket back.
+From 18, **Activities → Somewhere else** compares fares, visas, rent and local wages. Moving ends your job and lease. Decide who comes, then plan one thing each year abroad. Check your papers before skipping years. Your ticket back includes a temporary room. You’ll need to find work again.
 
 **Growing up.** From 5, open **School → Growing up** to work towards a quiet room for the school. At 10 you can trade sweets or take on a rival. At 13 you can ask Darcy out for chips or run a disco without permission. One plan costs 20 energy each year. The Life story remembers what you were known for.
 

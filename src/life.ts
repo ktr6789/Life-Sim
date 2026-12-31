@@ -375,6 +375,8 @@ import {
 import { canSign, footballPlan, playFootball, type Football } from "./football";
 import { relocation, changeCity, localPay } from "./relocation";
 import { abroadPlan, abroadAction, abroadBirthday, abroadYear } from "./abroad";
+import { rent as abroadRent, food as abroadFood } from "./abroad/local";
+import { statePension as abroadPension } from "./lifestyle/wages";
 import {
   current as overseasStay,
   location as abroadLocation,
@@ -774,6 +776,7 @@ const reviewBonus = 10;
 const reviewTarget = (s: Life) => (s.rank + 1) * 20 - (mentored(s) ? 5 : 0);
 
 export function jobSearch(s: Life) {
+  if (overseasStay(s)) return null;
   if (
     serving(s) ||
     s.job !== "Unemployed" ||
@@ -816,6 +819,7 @@ export function jobSearch(s: Life) {
 }
 
 export function nextRole(s: Life) {
+  if (overseasStay(s)) return null;
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
   const next = careers[s.track]?.[s.rank + 1];
@@ -837,15 +841,17 @@ export function nextRole(s: Life) {
 type Housing = keyof typeof livingCosts | "owned";
 
 export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
-  s.age < 18
-    ? 0
-    : housing === "owned"
-      ? ownershipCost(s, s.mortgage ?? 0) + placeCost(s)
-      : s.late?.place
-        ? placeCost(s)
-        : away(s) || s.dropout
-          ? 0
-          : rentIn(s, housing);
+  overseasStay(s)
+    ? abroadRent(s, overseasStay(s)!)
+    : s.age < 18
+      ? 0
+      : housing === "owned"
+        ? ownershipCost(s, s.mortgage ?? 0) + placeCost(s)
+        : s.late?.place
+          ? placeCost(s)
+          : away(s) || s.dropout
+            ? 0
+            : rentIn(s, housing);
 
 const otherExpenses = (s: Life) =>
   repayment(s) +
@@ -859,6 +865,7 @@ const otherExpenses = (s: Life) =>
 // What a month leaves after spending an amount on food, clothes and fun.
 const left = (s: Life, housing?: Housing) => (spent: number) => {
   const costs = cost(s, housing) + otherExpenses(s) + spent;
+  if (overseasStay(s)) return income(s) + pension(s) + rentalIncome(s) - costs;
   return (
     (away(s) ? 0 : income(s) + lawIncome(s, income(s)) + jobless(s)) +
     homeIncome(s, costs) +
@@ -868,7 +875,9 @@ const left = (s: Life, housing?: Housing) => (spent: number) => {
   );
 };
 export const spendingNow = (s: Life, housing?: Housing) =>
-  lifestyleCost(s, left(s, housing));
+  overseasStay(s)
+    ? abroadFood(overseasStay(s)!)
+    : lifestyleCost(s, left(s, housing));
 // A lender assumes you’d cut back if you haven’t picked a level.
 const leanSpending = (s: Life) =>
   Math.min(spendingNow(s), s.living?.style ? Infinity : spending(s, "careful"));
@@ -943,6 +952,7 @@ function shortfall(s: Life, housing?: Housing) {
 }
 
 export function housingReview(s: Life): Choice | null {
+  if (overseasStay(s)) return null;
   if (s.age < 18 || s.age >= s.end || away(s)) return null;
   const gap = shortfall(s);
   if (s.dropout) return gap ? reviewOptions(s, gap) : null;
@@ -1015,6 +1025,7 @@ export function rentOutstanding(s: Life) {
 }
 
 export function housingOutlook(s: Life) {
+  if (overseasStay(s)) return null;
   if (s.dropout) return null;
   if (city(s) !== "Sydney") return null;
   if (s.mortgage !== undefined) return null;
@@ -1125,16 +1136,18 @@ function appoint(s: Life) {
   );
 }
 function advance(s: Life, housingConfirmed = false) {
+  const abroad = overseasStay(s);
   if (caseDue(s)) {
     s.choice = casePlan(s);
     return;
   }
-  if (!away(s) && s.empire?.firm?.issue) {
+  if (!abroad && !away(s) && s.empire?.firm?.issue) {
     s.choice = empirePlan(s);
     return;
   }
   // Nobody runs a one-person cleaning round from prison.
-  const trading = !away(s) || s.business?.staffed || s.business?.managed;
+  const trading =
+    (!abroad && !away(s)) || s.business?.staffed || s.business?.managed;
   if (trading && payrollRisk(s)) {
     s.choice = businessPlan(s);
     return;
@@ -1170,19 +1183,19 @@ function advance(s: Life, housingConfirmed = false) {
     return;
   }
   const net = monthlyBalance(s);
-  const style = lifestyle(s, left(s));
+  const style = abroad ? null : lifestyle(s, left(s));
   s.cash += 12 * net;
   s.age++;
   const afterBank = bankYear(s, 12 * net);
   workloadYear(s);
   rentYear(s);
   if (trading) tradeYear(s);
-  empireYear(s);
+  if (!abroad) empireYear(s);
   crimeYear(s);
   loveYear(s);
   exYear(s);
   habitYear(s);
-  homeYear(s);
+  if (!abroad) homeYear(s);
   mediationReply(s);
   vehicleYear(s);
   siblingYear(s);
@@ -1202,23 +1215,23 @@ function advance(s: Life, housingConfirmed = false) {
   heartYear(s);
   moneyYear(s);
   s.fitness = clamp(s.fitness - 1);
-  councilYear(s);
+  if (!abroad) councilYear(s);
   trailYear(s);
-  parliamentYear(s);
+  if (!abroad) parliamentYear(s);
   actingYear(s);
-  politicsYear(s);
+  if (!abroad) politicsYear(s);
   gossipYear(s);
   healthYear(s);
   rescueYear(s);
   wellbeingYear(s);
   dropoutYear(s);
-  serviceYear(s);
+  if (!abroad) serviceYear(s);
   birthYear(s);
   raisingYear(s);
   abroadYear(s);
   lateYear(s);
   lifestyleYear(s, style);
-  workingYear(s);
+  if (!abroad) workingYear(s);
   s.used = [];
   if (fallen(s)) return;
   if (s.age === s.end) {
@@ -1241,6 +1254,7 @@ function advance(s: Life, housingConfirmed = false) {
     return;
   }
   if (
+    !abroad &&
     s.age === qualificationAge(s) &&
     (s.track === "tech" || s.track === "trade") &&
     !away(s) &&
@@ -1261,7 +1275,7 @@ function advance(s: Life, housingConfirmed = false) {
     }
     const settled = homeRetirement(s);
     s.job = "Retired";
-    s.pay = homePension(s);
+    s.pay = abroad ? abroadPension(s.pay, 0) : homePension(s);
     note(
       s,
       onRun(s)
@@ -1306,17 +1320,19 @@ function advance(s: Life, housingConfirmed = false) {
     ];
     note(s, vary(s, lines));
   }
-  festivalYear(s);
-  nightShowYear(s);
-  cornerYear(s);
-  houseboatYear(s);
-  menuYear(s);
-  apprenticeYear(s);
-  oldProgramYear(s);
-  if (s.age > retirementAge) mentorReply(s);
-  neighbourYear(s);
+  if (!abroad) {
+    festivalYear(s);
+    nightShowYear(s);
+    cornerYear(s);
+    houseboatYear(s);
+    menuYear(s);
+    apprenticeYear(s);
+    oldProgramYear(s);
+    if (s.age > retirementAge) mentorReply(s);
+    neighbourYear(s);
+  }
   familyBirthday(s);
-  inboxFollowUp(s);
+  if (!abroad) inboxFollowUp(s);
   ambitionYear(s);
   petBirthday(s);
   const milestone = childMilestone(s);
@@ -1324,6 +1340,20 @@ function advance(s: Life, housingConfirmed = false) {
   const teen = teenNews(s);
   if (teen && !away(s)) note(s, teen);
   grandchildYear(s);
+  if (abroad) {
+    const wait = packed(s);
+    s.choice = crimeBirthday(s);
+    if (!s.choice && !away(s) && overseasStay(s)) {
+      s.choice =
+        lateBirthday(s) ??
+        abroadBirthday(s, wait) ??
+        (abroad.family === "apart"
+          ? null
+          : (raisingBirthday(s) ?? heartBirthday(s, wait))) ??
+        habitBirthday(s);
+    }
+    return;
+  }
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
   if (s.age === 20 && !s.lineage && !overseasStay(s)) {
@@ -1430,7 +1460,6 @@ function advance(s: Life, housingConfirmed = false) {
       birthBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
-      abroadBirthday(s, wait) ??
       loveBirthday(s) ??
       exBirthday(s) ??
       // Love and children take turns at going first.
@@ -1572,7 +1601,7 @@ function applyAction(prev: Life, id: string): Life {
   if (prev.choice) {
     s.choice = null;
     if (id.startsWith("birth:")) return birthAction(s, id) ? s : prev;
-    if (id.startsWith("away:abroad:")) return abroadAction(s, id) ? s : prev;
+    if (id.startsWith("abroad:")) return abroadAction(s, id) ? s : prev;
     if (id.startsWith("youth:")) return youthAction(s, id) ? s : prev;
     if (id.startsWith("life:"))
       return lifestyleAction(s, id, left(s)) ? s : prev;
@@ -2527,6 +2556,21 @@ function available(s: Life) {
   if (canRescue(s)) options.rescue = "Animal rescue";
   if (onRun(s)) return runActions(s);
   if (s.age >= 18) options.abroad = "Somewhere else";
+  const abroad = overseasStay(s);
+  if (abroad) {
+    options.bank = "Banking";
+    options.invest = "Investments";
+    options.mind = "Emotional wellbeing";
+    if (needsCare(s)) options.health = "Health";
+    if (canSchedule(s)) options.hours = "Weekly hours";
+    if (abroad.family !== "apart") {
+      if (canLove(s)) options.heart = heartLabel(s);
+      const kids = raisingLabel(s);
+      if (kids) options.kids = kids;
+    }
+    Object.assign(options, habitActions(s), crimeActions(s));
+    return lateOptions(s, options);
+  }
   const family = birthLabel(s);
   if (family) options["birth:family"] = family;
   const living = lifestyleLabel(s, left(s));

@@ -67,7 +67,10 @@ import { lateStories } from "./lateLife";
 import { workingStories } from "./working";
 import { raisedGuests, raisedMemories, raisingStories } from "./raising";
 import { heartStories } from "./loveLife";
-import { history as abroadStories } from "./abroad/state";
+import {
+  history as abroadStories,
+  location as abroadLocation,
+} from "./abroad/state";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -333,7 +336,7 @@ export function storyDetails(life: Life) {
     name: life.name,
     lifespan:
       (life.sandbox ? "Sandbox · " : "") +
-      city(life) +
+      (abroadLocation(life) ?? city(life)) +
       " · " +
       life.age +
       " years",

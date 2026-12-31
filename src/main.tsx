@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { location as abroadLocation } from "./abroad/state";
+import { localBudget } from "./abroad/local";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChallengeLibrary } from "./ChallengeLibrary";
@@ -251,6 +252,8 @@ function actionPreview(s: Life, id: string) {
 const taxPaid = (s: Life) => (s.living ? grossPay(s) - income(s) : 0);
 
 function WorkOutlook({ life }: { life: Life }) {
+  if (abroadLocation(life))
+    return <p>{localBudget(life)} Find work in Somewhere else.</p>;
   if (life.dropout)
     return <p>Open Dropping out in Activities to return to town.</p>;
   if (life.age >= retirementAge) {
@@ -499,6 +502,7 @@ function App() {
             id === "interests" ||
             id.startsWith("self:") ||
             id === "abroad" ||
+            id.startsWith("abroad:") ||
             id === "holiday" ||
             id.startsWith("away:") ||
             id === "trip" ||
@@ -1118,7 +1122,7 @@ function App() {
                   {taxPaid(s) > 0 && (
                     <p>Tax already taken out · {money(taxPaid(s))} per month</p>
                   )}
-                  {jobless(s) > 0 && (
+                  {!abroadLocation(s) && jobless(s) > 0 && (
                     <p>
                       Support while you look for work · {money(jobless(s))} per
                       month
@@ -1128,7 +1132,7 @@ function App() {
                   {pension(s) > 0 && (
                     <p>Service pension · {money(pension(s))} per month</p>
                   )}
-                  {lawIncome(s, income(s)) !== 0 && (
+                  {!abroadLocation(s) && lawIncome(s, income(s)) !== 0 && (
                     <p>
                       Laws you passed · {money(lawIncome(s, income(s)))} per
                       month
@@ -1164,7 +1168,12 @@ function App() {
                       {support.energy} energy next birthday
                     </p>
                   )}
-                  {(s.pay > 0 || jobSearch(s) || serving(s) || atHome(s)) && (
+                  {abroadLocation(s) && <p>{localBudget(s)}</p>}
+                  {(abroadLocation(s) ||
+                    s.pay > 0 ||
+                    jobSearch(s) ||
+                    serving(s) ||
+                    atHome(s)) && (
                     <p className="contact-update">
                       {balanceLabel(monthlyBalance(s))}
                       <br />
@@ -1265,18 +1274,24 @@ function App() {
               </p>
               <WorkOutlook life={s} />
               {options.athome && buttons(["athome"])}
-              {menuStories(s).map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-              {festival && <p>{festival}</p>}
-              {nightShow && <p>{nightShow}</p>}
-              {classroom && <p>{classroom}</p>}
-              {patient && <p>{patient}</p>}
-              {corner && <p>{corner}</p>}
-              {houseboat && <p>{houseboat}</p>}
-              {speciality && <p>{speciality}</p>}
-              {apprentice && <p>{apprentice}</p>}
-              {program && <p>{program}</p>}
+              {abroadLocation(s) ? (
+                buttons(["abroad"])
+              ) : (
+                <>
+                  {menuStories(s).map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                  {festival && <p>{festival}</p>}
+                  {nightShow && <p>{nightShow}</p>}
+                  {classroom && <p>{classroom}</p>}
+                  {patient && <p>{patient}</p>}
+                  {corner && <p>{corner}</p>}
+                  {houseboat && <p>{houseboat}</p>}
+                  {speciality && <p>{speciality}</p>}
+                  {apprentice && <p>{apprentice}</p>}
+                  {program && <p>{program}</p>}
+                </>
+              )}
               {s.workload && !s.dropout && s.age < retirementAge && (
                 <p>{workSummary(s)}</p>
               )}

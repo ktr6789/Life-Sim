@@ -8,6 +8,11 @@ export const places = {
     fare: 1200,
     bonus: 10,
     pay: 2400,
+    rent: 650,
+    food: 450,
+    local: "Sela",
+    jobs: ["Fish packer", "Auction clerk", "Harbour master"],
+    shop: "soup boat",
     first:
       "The ferry ties up under your bedroom window. At six every morning a man shouts the price of eels.",
     festival:
@@ -18,6 +23,11 @@ export const places = {
     fare: 3400,
     bonus: -10,
     pay: 5400,
+    rent: 1800,
+    food: 1100,
+    local: "Bo",
+    jobs: ["Laundry porter", "Heating fitter", "District engineer"],
+    shop: "night sauna",
     first:
       "The estate agent lends you a drill. Everyone here puts up their own curtain rails, even in hotels.",
     festival:
@@ -28,6 +38,11 @@ export const places = {
     fare: 2200,
     bonus: 0,
     pay: 3600,
+    rent: 1000,
+    food: 750,
+    local: "Ivo",
+    jobs: ["Hotel porter", "Lift mechanic", "Funicular director"],
+    shop: "hilltop café",
     first:
       "You lug a suitcase up a hundred and nine steps. The lift is round the back.",
     festival:
@@ -53,6 +68,26 @@ const statuses = [
   "citizen",
 ] as const;
 export const scenes = [
+  "first",
+  "trouble",
+  "union",
+  "night",
+  "storm",
+  "vote",
+  "lost",
+  "legacy",
+  "payday",
+  "doctor",
+  "address",
+  "papersLost",
+  "raid",
+  "burial",
+  "firstGuest",
+  "doorstep",
+  "handover",
+  "realName",
+  "ledger",
+  "heir",
   "stamp",
   "rent",
   "accent",
@@ -86,11 +121,27 @@ export type Stay = {
   sent: number;
   visits: number;
   rank: number;
+  family: "alone" | "together" | "apart";
+  contact: number;
+  alias: number;
+  shop: number;
+  welcome: number;
+  reunion: number;
+  elder?: "mum" | "dad";
+  hired?: number;
+  hidden?: number;
+  founder?: number;
+  host?: number;
+  aliasSince?: number;
+  closed?: number;
+  closure?: "bank" | "sale" | "shut";
+  funeral?: number;
+  neighbour?: number;
   friend: "stranger" | "close" | "gone" | "writing";
   seen: Scene[];
   last: number;
   hall?: number;
-  ending?: "returned" | "removed" | "flight";
+  ending?: "returned" | "removed" | "flight" | "funeral";
   to?: number;
 };
 export function validAbroad(s: Life) {
@@ -122,6 +173,22 @@ export function validAbroad(s: Life) {
             "sent",
             "visits",
             "rank",
+            "family",
+            "contact",
+            "alias",
+            "shop",
+            "welcome",
+            "reunion",
+            "elder",
+            "hired",
+            "hidden",
+            "founder",
+            "host",
+            "aliasSince",
+            "closed",
+            "closure",
+            "funeral",
+            "neighbour",
             "friend",
             "seen",
             "last",
@@ -138,7 +205,7 @@ export function validAbroad(s: Life) {
       !count(end, s.age) ||
       (a.to === undefined
         ? a.ending !== undefined
-        : !["returned", "removed", "flight"].includes(a.ending!))
+        : !["returned", "removed", "flight", "funeral"].includes(a.ending!))
     )
       return false;
     earliest = a.to === undefined ? s.age + 1 : Math.max(a.from + 1, end);
@@ -152,6 +219,29 @@ export function validAbroad(s: Life) {
       count(a.language, 100) &&
       count(a.roots, 100) &&
       count(a.rank, 3) &&
+      ["alone", "together", "apart"].includes(a.family) &&
+      count(a.contact, 100) &&
+      [a.alias, a.shop, a.welcome, a.reunion].every((n) => count(n, 3)) &&
+      (a.elder === undefined || a.elder === "mum" || a.elder === "dad") &&
+      (a.reunion === 0) === (a.elder === undefined) &&
+      [
+        a.hired,
+        a.hidden,
+        a.founder,
+        a.host,
+        a.aliasSince,
+        a.closed,
+        a.funeral,
+        a.neighbour,
+      ].every((n) => n === undefined || count(n, end, a.from)) &&
+      (a.shop === 3) === (a.founder !== undefined) &&
+      (a.welcome === 3) === (a.host !== undefined) &&
+      (a.alias === 3) === (a.aliasSince !== undefined) &&
+      (a.closed === undefined ||
+        (a.founder !== undefined && a.closed >= a.founder)) &&
+      (a.closed === undefined
+        ? a.closure === undefined
+        : ["bank", "sale", "shut"].includes(a.closure!)) &&
       count(a.sent, 600 * (end - a.from)) &&
       a.sent % 600 === 0 &&
       count(
@@ -177,7 +267,11 @@ export function location(s: Life) {
 }
 export const parent = (s: Life) =>
   familyParents(s)
-    .filter((k) => s.people[k].lostAt > s.age)
+    .filter(
+      (k) =>
+        s.people[k].lostAt > s.age &&
+        !(current(s)?.reunion === 3 && current(s)?.elder === k),
+    )
     .sort((x, y) => s.people[x].lostAt - s.people[y].lostAt)[0];
 export const note = (s: Life, text: string, mood = 0) => {
   s.log.push({ age: s.age, text });
@@ -185,7 +279,7 @@ export const note = (s: Life, text: string, mood = 0) => {
 };
 export const wins = (s: Life, key: string, odds: number) =>
   yearRoll(s, "emigrate:" + key) * 100 < odds;
-export const prefix = "away:abroad:";
+export const prefix = "abroad:";
 export function history(s: Life, obit = false) {
   return (s.abroad ?? []).map((a) => {
     const years = (a.to ?? s.age) - a.from;
@@ -194,13 +288,15 @@ export function history(s: Life, obit = false) {
     const result =
       a.ending === "removed"
         ? "were deported"
-        : a.ending === "flight"
-          ? "left in a hurry"
-          : a.ending
-            ? "came back"
-            : s.age >= s.end
-              ? "never came back"
-              : "still live there";
+        : a.ending === "funeral"
+          ? "came home for a funeral and lost the right to go back"
+          : a.ending === "flight"
+            ? "left in a hurry"
+            : a.ending
+              ? "came back"
+              : s.age >= s.end
+                ? "never came back"
+                : "still live there";
     return (
       who +
       " moved to " +
@@ -225,7 +321,37 @@ export function history(s: Life, obit = false) {
         : "") +
       (a.status === "citizen" ? who + " held two passports. " : "") +
       (a.sent ? "$" + a.sent + " went home in envelopes. " : "") +
-      (a.friend === "writing" ? "The letters from Kit kept coming." : "")
+      (a.friend === "writing" ? "The letters from Kit kept coming. " : "") +
+      (a.founder !== undefined
+        ? a.closed
+          ? (a.closure === "sale"
+              ? "The apprentice bought the "
+              : a.closure === "shut"
+                ? "The doors shut at the "
+                : "The bank took the ") +
+            places[a.place].shop +
+            ". "
+          : who + " ran a " + places[a.place].shop + ". "
+        : "") +
+      (a.host
+        ? "The arrivals hall got a bench bearing " +
+          (obit ? "their" : "your") +
+          " name. "
+        : "") +
+      (a.aliasSince
+        ? (s.age === s.end ? "Half the mourners" : "Half the street") +
+          " knew " +
+          (obit ? "them" : "you") +
+          " as Pat. "
+        : "") +
+      (a.reunion === 3
+        ? who + " brought " + s.people[a.elder!].name + " over. "
+        : "") +
+      (a.status === "overstayed" && !a.ending
+        ? "The landlord never put " +
+          (obit ? "their" : "your") +
+          " name on the bell."
+        : "")
     );
   });
 }

@@ -3,9 +3,20 @@ import { away } from "../crime/state";
 import { changeHome } from "../neighbours";
 import { movePolitics } from "../politics/state";
 import { leaveDistrict } from "../relocation";
-import { city, clamp, currentHousing, money } from "../relationships/shared";
+import { city, clamp, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
-import { takeHome } from "../lifestyle/wages";
+import { income } from "../workload";
+import {
+  dependants,
+  localBudget,
+  localYear,
+  projects,
+  returnRoom,
+  risk,
+  setJob,
+  settle,
+  wage,
+} from "./local";
 import { brood, present, shift } from "../raising/state";
 import {
   current,
@@ -37,6 +48,7 @@ function home(s: Life, a: Stay, ending: NonNullable<Stay["ending"]>) {
     );
     return;
   }
+  returnRoom(s);
   move(s);
   const forced = ending === "removed";
   const friend = s.people.friend;
@@ -73,10 +85,10 @@ export function abroadYear(s: Life) {
     a.status = "overstayed";
     note(
       s,
-      "Your visa ran out. You can ask for a permit or leave. Each further year carries a 35% chance of removal.",
+      "Your visa ran out. Your employer struck you off the books. Check Somewhere else for day work and the risk of removal.",
       -6,
     );
-  } else if (a.status === "overstayed" && wins(s, "removal", 35)) {
+  } else if (a.status === "overstayed" && wins(s, "removal", risk(a))) {
     home(s, a, "removed");
     return;
   }
@@ -87,23 +99,10 @@ export function abroadYear(s: Life) {
     );
   if (a.language < 60) a.language++;
   if (a.roots < 20) s.mood = clamp(s.mood - 2);
-  if (a.rank && a.status !== "overstayed" && s.age <= retirementAge) {
-    const income = takeHome(s, places[a.place].pay * a.rank);
-    s.cash += income;
-    if (a.rank === 3) s.skill = clamp(s.skill + 1);
-    if (s.age === retirementAge || s.age === a.from + 1)
-      note(
-        s,
-        "Your " +
-          ["", "packing", "dispatch", "supervising"][a.rank] +
-          " shifts brought in " +
-          money(income) +
-          (s.age === retirementAge ? ". You handed in the locker key." : "."),
-      );
-  }
+  localYear(s, a);
 }
 type Menu = { choice: Choice; run: Record<string, () => void> };
-function plan(s: Life, destination?: Place): Menu {
+function plan(s: Life, destination?: Place, reason?: Reason): Menu {
   const options: Record<string, string> = {};
   const run: Menu["run"] = {};
   let title = "Somewhere else",
@@ -120,9 +119,9 @@ function plan(s: Life, destination?: Place): Menu {
   const used = s.used.includes("abroad:plan");
   if (!a) {
     text =
-      "Your job and household budget stay on the books in " +
+      "You give up your room and job in " +
       city(s) +
-      ". Fares include the journey back. Moving costs 20 energy, ends public office and costs local clients. A refusal costs $100 and this year’s attempt.";
+      ". Only a work visa starts with a job. Pensions continue. You come back to a temporary room and must reapply for work. Fares include the journey back. Moving takes 20 energy, ends public office and costs local clients. A refusal costs $100 and this year’s attempt.";
     const block =
       s.late?.place || s.dropout
         ? "Leave your current living arrangement first."
@@ -147,9 +146,9 @@ function plan(s: Life, destination?: Place): Menu {
           p.name +
             " · from " +
             money(p.fare) +
-            " · shifts from " +
-            money(p.pay) +
-            "/yr",
+            " · rent " +
+            money(p.rent) +
+            "/mo",
           () => {
             s.choice = plan(s, key).choice;
           },
@@ -159,6 +158,16 @@ function plan(s: Life, destination?: Place): Menu {
     }
     const p = places[destination];
     title = p.name;
+    text +=
+      " Monthly rent " +
+      money(p.rent) +
+      ", basic costs " +
+      money(p.food) +
+      ". Work starts as " +
+      p.jobs[0] +
+      " at " +
+      money(p.pay) +
+      " gross per month.";
     const past = s.abroad
       ?.slice()
       .reverse()
@@ -183,6 +192,7 @@ function plan(s: Life, destination?: Place): Menu {
         (why === "work" && s.age >= retirementAge)
       )
         continue;
+      if (reason && why !== reason) continue;
       const [label, fee, base, years] = routes[why];
       const cost = p.fare + fee;
       const odds =
@@ -215,7 +225,19 @@ function plan(s: Life, destination?: Place): Menu {
         text += " " + offer + " (short " + money(cost - s.cash) + ").";
         continue;
       }
-      add(destination + ":" + why, offer, () => {
+      const family = dependants(s);
+      if (family && !reason) {
+        add(destination + ":" + why, offer, () => {
+          s.choice = plan(s, destination, why).choice;
+        });
+        continue;
+      }
+      if (family)
+        text +=
+          " " +
+          offer +
+          ". Taking your household costs $800 each and $200 each in extra monthly rent. Staying apart costs trust and closeness. You can send for them later.";
+      const depart = (together: boolean) => {
         s.used.push("abroad:plan");
         if (!wins(s, "entry:" + destination + why, odds)) {
           s.cash -= 100;
@@ -226,11 +248,10 @@ function plan(s: Life, destination?: Place): Menu {
           );
           return;
         }
-        s.cash -= cost;
+        s.cash -= cost + (together ? 800 * family : 0);
         s.energy -= 20;
         move(s);
-        if (["stay", "share"].includes(currentHousing(s)))
-          s.home = "Temporary room";
+
         s.people.friend.trust = clamp(s.people.friend.trust - 8);
         const stay: Stay = {
           place: destination,
@@ -244,10 +265,17 @@ function plan(s: Life, destination?: Place): Menu {
           sent: 0,
           visits: 0,
           rank: why === "work" ? 1 : 0,
+          family: !family ? "alone" : together ? "together" : "apart",
+          contact: 20,
+          alias: 0,
+          shop: 0,
+          welcome: 0,
+          reunion: 0,
           friend: s.abroad?.at(-1)?.friend ?? "stranger",
           seen: [],
         };
         (s.abroad ??= []).push(stay);
+        settle(s, stay);
         if (why === "study") s.skill = clamp(s.skill + 6);
         if (why === "love")
           s.people.peer.closeness = clamp(s.people.peer.closeness + 6);
@@ -262,18 +290,35 @@ function plan(s: Life, destination?: Place): Menu {
               adventure:
                 "Your return ticket is good for longer than your visa.",
               escape: "You give the neighbours your middle name.",
-              work: "Your first job here is packing boxes after work.",
+              work:
+                "You started as " +
+                p.jobs[0] +
+                ". Your old references stayed in the case.",
               study:
                 "Your first essay comes back covered in tiny, courteous corrections.",
               love:
-                s.people.peer.name + " has already picked a side of the bed.",
+                s.people.peer.name +
+                (together
+                  ? " has already picked a side of the bed."
+                  : " waved until the glass doors shut."),
               debts:
                 "The bank found your new number before your family did. You still owe every dollar.",
               retire: "You spend Monday watching other people go to work.",
             }[why],
           3,
         );
-      });
+      };
+      const route = destination + ":" + why;
+      if (!family) add(route, offer, () => depart(false));
+      else {
+        if (s.cash >= cost + 800 * family)
+          add(
+            route + ":together",
+            "Bring the family · " + money(cost + 800 * family),
+            () => depart(true),
+          );
+        add(route + ":apart", "Go alone · " + money(cost), () => depart(false));
+      }
     }
     if (debt)
       text +=
@@ -297,17 +342,18 @@ function plan(s: Life, destination?: Place): Menu {
       ? " through age " + a.until
       : legal
         ? ""
-        : " · 35% risk of removal each year") +
+        : " · " + risk(a) + "% risk of removal each year") +
     ". Language " +
     a.language +
     "/100. Local ties " +
     a.roots +
     "/100. " +
-    (a.rank && legal && s.age < retirementAge
-      ? "Extra shifts bring in " +
-        money(takeHome(s, p.pay * a.rank)) +
-        " a year. "
-      : "") +
+    localBudget(s) +
+    " " +
+    p.local +
+    " · trust " +
+    a.contact +
+    "/100. " +
     (used ? "You’ve made this year’s plan." : "Choose one plan this year.");
   function doPlan(key: string, label: string, fn: () => void, cost = 0) {
     if (used || (cost && s.cash < cost)) return;
@@ -335,6 +381,7 @@ function plan(s: Life, destination?: Place): Menu {
             a.rank * 4,
         ),
       );
+      const onCredit = target === "permit" && s.cash < 300;
       doPlan(
         "papers",
         (target === "permit" && a.status === "permit"
@@ -342,8 +389,10 @@ function plan(s: Life, destination?: Place): Menu {
           : "Apply · " + target) +
           " · " +
           odds +
-          "%",
+          "%" +
+          (onCredit ? " · $300 on credit" : ""),
         () => {
+          if (onCredit) s.cash -= 300;
           if (!wins(s, "papers", odds)) {
             note(
               s,
@@ -364,7 +413,7 @@ function plan(s: Life, destination?: Place): Menu {
             8,
           );
         },
-        300,
+        onCredit ? 0 : 300,
       );
     }
     text +=
@@ -382,7 +431,16 @@ function plan(s: Life, destination?: Place): Menu {
         3,
       );
     });
-  if (legal && a.status !== "visitor" && a.rank < 3 && s.age < retirementAge) {
+  const wait = a.hired !== undefined && s.age - a.hired < a.rank * 2;
+  if (wait && a.rank < 3 && s.age < retirementAge)
+    text += " Next opening at " + (a.hired! + a.rank * 2) + ".";
+  if (
+    !wait &&
+    legal &&
+    a.status !== "visitor" &&
+    a.rank < 3 &&
+    s.age < retirementAge
+  ) {
     const odds = Math.min(
       95,
       Math.round(
@@ -396,12 +454,12 @@ function plan(s: Life, destination?: Place): Menu {
     );
     doPlan(
       "job",
-      ["Pack boxes", "Run dispatch", "Supervise the depot"][a.rank] +
+      p.jobs[a.rank] +
         " · " +
         odds +
         "% · " +
-        money(takeHome(s, p.pay * (a.rank + 1))) +
-        "/yr",
+        money(income(s, wage(a, a.rank + 1))) +
+        "/mo after tax",
       () => {
         if (!wins(s, "job", odds)) {
           note(
@@ -411,24 +469,27 @@ function plan(s: Life, destination?: Place): Menu {
           );
           return;
         }
-        a.rank++;
+        setJob(s, a, a.rank + 1);
         s.skill = clamp(s.skill + 4);
         note(
           s,
-          [
-            "",
-            "They put you on packing. You used to sign the orders.",
-            "You put the whole south coast on one van and got it there by lunch.",
-            "Forty people now ask you what to do. On Monday you had to ask where the switches were.",
-          ][a.rank],
+          "You started as " +
+            s.job +
+            ". " +
+            [
+              "",
+              "You took the badge home. It says TRAINEE.",
+              "You now train the person who turned you down.",
+              "Forty people asked you what to do. You had to ask where the switches were.",
+            ][a.rank],
           5,
         );
       },
     );
   }
   if (a.rank)
-    doPlan("quit", "Give up the extra shifts", () => {
-      a.rank = 0;
+    doPlan("quit", "Resign · lose your pay", () => {
+      setJob(s, a, 0);
       note(s, "You have your evenings back.", 5);
     });
   doPlan(
@@ -466,30 +527,36 @@ function plan(s: Life, destination?: Place): Menu {
       },
       600,
     );
-  doPlan(
-    "visit",
-    "Visit " + city(s),
-    () => {
-      a.visits++;
-      s.people.friend.trust = clamp(s.people.friend.trust + 10);
-      if (id) s.people[id].closeness = clamp(s.people[id].closeness + 12);
-      note(
-        s,
-        a.visits === 1
-          ? "You came home with an empty case and took half the supermarket back."
-          : "You knew which bus to catch this time.",
-        8,
-      );
-    },
-    Math.floor(p.fare / 2),
-  );
-  const child = brood(s).find((c) => present(s, c));
+  if (legal)
+    doPlan(
+      "visit",
+      "Visit " + city(s),
+      () => {
+        a.visits++;
+        s.people.friend.trust = clamp(s.people.friend.trust + 10);
+        if (id) s.people[id].closeness = clamp(s.people[id].closeness + 12);
+        note(
+          s,
+          a.visits === 1
+            ? "You came home with an empty case and took half the supermarket back."
+            : "You knew which bus to catch this time.",
+          8,
+        );
+      },
+      Math.floor(p.fare / 2),
+    );
+  projects(s, a, doPlan, () => home(s, a, "funeral"));
+  const child = a.family !== "apart" && brood(s).find((c) => present(s, c));
   if (child)
     doPlan("read", "Read with " + child.name + " in both languages", () => {
       shift(s, child, { warm: 6, trust: 4 });
       a.language = clamp(a.language + 8);
       note(s, child.name + " corrected the wolf’s accent.", 5);
     });
+  text +=
+    s.age < retirementAge
+      ? " Moving back ends your job. You’ll need work and a new lease."
+      : " Moving back means finding a new lease.";
   add("return", "Move back to " + city(s) + " · fare paid", () =>
     home(s, a, "returned"),
   );
@@ -499,13 +566,14 @@ export function abroadPlan(s: Life) {
   return plan(s).choice;
 }
 export function abroadAction(s: Life, id: string) {
-  const [key, arg, extra] = id.slice(prefix.length).split(":");
-  if (extra !== undefined || s.age < 18 || away(s)) return false;
+  const [key, arg, extra, overflow] = id.slice(prefix.length).split(":");
+  if (overflow !== undefined || s.age < 18 || away(s)) return false;
   if (key === "event" && arg) return event(s, arg);
   const route = id.slice(prefix.length);
   const menu = plan(
     s,
     arg && Object.hasOwn(places, key) ? (key as Place) : undefined,
+    extra && reasons.includes(arg as Reason) ? (arg as Reason) : undefined,
   );
   if (!Object.hasOwn(menu.run, route)) return false;
   menu.run[route]();

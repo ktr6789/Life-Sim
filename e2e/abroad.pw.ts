@@ -27,6 +27,8 @@ test("move abroad and come back by keyboard at 320px", async ({ page }) => {
   await open();
   await enter(/^Port Vela/);
   await expect(dialog).toHaveAccessibleName("Port Vela");
+  await expect(dialog).toContainText("give up your room and job");
+  await expect(dialog).toContainText("Monthly rent $650");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -36,6 +38,8 @@ test("move abroad and come back by keyboard at 320px", async ({ page }) => {
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await open();
   await expect(dialog).toContainText("visitor through age 19");
+  await expect(dialog).toContainText("Unemployed");
+  await expect(dialog).toContainText("$450 basic living costs");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );

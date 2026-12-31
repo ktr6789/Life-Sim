@@ -1,6 +1,6 @@
 # Playtest routes
 
-At 18 with $1,200 saved, use **Activities → Somewhere else → Port Vela → Adventure**. Save, reload and skip a birthday. Try for a permit or risk overstaying, then return and check Life story and Compare cities (from 24).
+At 18 with $1,200 saved, use **Activities → Somewhere else → Port Vela → Adventure**. Check that pay stops and rent changes. Reload and age twice. Try day work or seek a permit, then return and check the temporary room, job search and Life story.
 
 | Try this | Expected outcome | Where to look |
 | --- | --- | --- |

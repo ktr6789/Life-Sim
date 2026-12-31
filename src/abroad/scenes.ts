@@ -3,6 +3,8 @@ import { roll, yearRoll } from "../storyMix";
 import { clamp } from "../relationships/shared";
 import { brood, present, shift } from "../raising/state";
 import { them } from "../loveLife/state";
+import { localStory } from "./districts";
+import { setJob } from "./local";
 import {
   current,
   parent,
@@ -21,7 +23,7 @@ type Reply = [
   effect?: () => void,
   cost?: number,
 ];
-type SceneData = [title: string, text: string, yes: Reply, no: Reply];
+export type SceneData = [title: string, text: string, yes: Reply, no: Reply];
 function story(s: Life, a: Stay, k: Scene): SceneData | undefined {
   const p = places[a.place];
   const years = s.age - a.from;
@@ -96,7 +98,7 @@ function story(s: Life, a: Stay, k: Scene): SceneData | undefined {
             "You gave back the shirt. The name tag went in the bin.",
             -6,
             () => {
-              a.rank = 0;
+              setJob(s, a, 0);
             },
           ],
         ];
@@ -142,7 +144,11 @@ function story(s: Life, a: Stay, k: Scene): SceneData | undefined {
         ];
       break;
     case "ward":
-      if (elder && elder.lostAt - s.age <= 5)
+      if (
+        elder &&
+        !(a.reunion === 3 && id === a.elder) &&
+        elder.lostAt - s.age <= 5
+      )
         return [
           "The other end of the ward",
           elder.name +
@@ -169,7 +175,7 @@ function story(s: Life, a: Stay, k: Scene): SceneData | undefined {
       break;
     case "school": {
       const c = brood(s).find((c) => present(s, c) && c.age >= 6);
-      if (c)
+      if (c && a.family !== "apart")
         return [
           "Where are you from?",
           c.name +
@@ -191,7 +197,7 @@ function story(s: Life, a: Stay, k: Scene): SceneData | undefined {
       break;
     }
     case "partner":
-      if (s.dating) {
+      if (s.dating && a.family !== "apart") {
         const match = them(s);
         return [
           "One ticket",
@@ -425,6 +431,7 @@ function story(s: Life, a: Stay, k: Scene): SceneData | undefined {
         ];
       break;
   }
+  return localStory(s, a, k);
 }
 function display(s: Life, a: Stay, key: Scene) {
   const data = story(s, a, key);
@@ -433,7 +440,11 @@ function display(s: Life, a: Stay, key: Scene) {
   const options: Record<string, string> = {};
   const run: Record<string, () => void> = {};
   replies.forEach(([label, line, mood, effect, cost = 0], i) => {
-    if (cost && s.cash < cost) return;
+    if (
+      (cost && s.cash < cost) ||
+      (key === "ward" && a.status === "overstayed" && i === 0)
+    )
+      return;
     const id = key + i;
     options[prefix + "event:" + id] = label + (cost ? " · $" + cost : "");
     run[id] = () => {
