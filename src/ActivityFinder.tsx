@@ -21,7 +21,7 @@ import { activeAmbition } from "./ambitions";
 // Which part of life each activity belongs to, with its colour and icon.
 const groups: Record<string, string[]> = {
   "Love and friends": ["heart", "mates", "interests", "groupDinner", "shelter"],
-  "Home and family": ["kids", "athome", "birth:family", "late"],
+  "Home and family": ["kids", "athome", "roof:home", "birth:family", "late"],
   "Look after yourself": ["health", "mind"],
   Sport: ["fiveK", "run", "football", "basketball", "boxing", "terrace"],
   "Make something": [
@@ -100,6 +100,7 @@ function takenUp(s: Life) {
   const mine: Record<string, unknown> = {
     politics: party !== "none" || s.politics?.role,
     publicLife: s.civic || s.parliament,
+    "roof:home": s.roof?.active,
     kids: Object.keys(s.raising?.kids ?? {}).length,
     crime: s.crime?.jobs && s.crime.left === undefined,
     "crime:office": s.crime?.scheme,
@@ -235,6 +236,8 @@ const keywords: Record<string, string> = {
   empire:
     "business founder restaurant startup building shop franchise investors yacht",
   practice: "training skills",
+  "roof:home":
+    "housing housemates rent strike eviction squat fence feud landlord slum party house home renovation residents committee mortgage neighbours",
   working:
     "boss rival trainee colleague climber coast union rep strike quit resign notice feud mutiny corner office walkout burnout sacked unemployed blacklisted",
   service:
@@ -267,6 +270,7 @@ const later: Record<string, [string, number]> = {
   night: ["A night out", 19],
   rescue: ["Animal rescue", 18],
   substances: ["Drink and drugs", 18],
+  "roof:home": ["Under one roof", 18],
   working: ["Your working life", 18],
   gossip: ["Anonymous account", 18],
   service: ["Join a uniformed service", 18],

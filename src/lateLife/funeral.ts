@@ -19,6 +19,7 @@ import {
 import { married } from "../relationships/romance";
 import { city } from "../relationships/shared";
 import { asRole, branches, isBranch, rankName } from "../service/state";
+import { roofNotice } from "../roof/story";
 import { workMourners, workNotice } from "../working/story";
 import { wordsFor } from "./ending";
 import {
@@ -316,6 +317,8 @@ function facts(s: Life) {
   lines.push(lead + ".");
   const job = workNotice(s);
   if (job) lines.push(job);
+  const roof = roofNotice(s);
+  if (roof) lines.push(roof);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3
