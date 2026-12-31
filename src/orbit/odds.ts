@@ -59,12 +59,11 @@ export function panelOdds(s: Life, way: Way) {
 export function seatOdds(s: Life) {
   const o = s.orbit!;
   return percent(
-    4 +
-      o.favour * 0.16 +
-      o.ready * 0.1 +
-      o.crew * 0.07 +
-      o.fame * 0.05 +
-      Math.min(4, s.age - o.since) * 2.5 -
+    o.favour * 0.12 +
+      o.ready * 0.06 +
+      o.crew * 0.04 +
+      o.fame * 0.04 +
+      Math.min(4, s.age - o.since) -
       (flown(o) ? 16 + 7 * flights(o, "orbit").length : 0) -
       (o.body < 45 ? 14 : 0) -
       (s.age > 50 ? 8 : 0),
