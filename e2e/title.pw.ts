@@ -66,3 +66,35 @@ test("turning the screen sideways shows your stats, activities and people", asyn
   await button("Only Sport").click();
   await expect(button("Health and routines")).toBeVisible();
 });
+test("a first life comes with tips, which stop when you’ve had enough", async ({
+  page,
+}) => {
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  const tip = page.getByRole("region", { name: "Tip" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await button("Tap to start").click();
+  await button("Close").click();
+  await expect(tip).toHaveCount(0);
+  await button("Skip to 18").click();
+  await expect(tip).toContainText("Somebody needs an answer");
+  // Answering counts as reading it.
+  await button("Choose your path").click();
+  await button("Work at the café").click();
+  await expect(tip).toContainText("You have 85 energy");
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await page.reload();
+  await button("Got it").press("Enter");
+  await expect(tip).toContainText("Tap somebody in People");
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await button("No more tips").press("Enter");
+  await expect(tip).toHaveCount(0);
+  await button("Settings").click();
+  await button("How to play").click();
+  await button("Show me tips as I play").click();
+  await expect(tip).toBeVisible();
+});

@@ -5,6 +5,8 @@ import { contacts, known } from "./relationships/shared";
 import { Credits } from "./look/Credits";
 import { LookPicker } from "./look/LookPicker";
 import { Person } from "./look/Person";
+import { Tips } from "./look/Tips";
+import { startTips } from "./look/tipList";
 import { TitleScreen } from "./look/TitleScreen";
 import { namesIn, pattern, Words } from "./look/Words";
 import {
@@ -396,6 +398,8 @@ function App() {
         fresh={fresh}
         message={message}
         go={(next) => {
+          // A first life comes with tips.
+          if (fresh) startTips();
           titleSeen();
           setTitle(false);
           open(next);
@@ -787,6 +791,7 @@ function App() {
             </button>
           </section>
         )}
+        {!early && <Tips life={s} />}
         {reminder && <p role="status">{reminder}</p>}
         {!ended && duePromises(s).length > 0 && (
           <p role="status">
@@ -1069,6 +1074,17 @@ function App() {
                 There’s no right way to live. Work, People, Money and Things to
                 do hold everything you can try.
               </p>
+              {!ended && (
+                <button
+                  className="row"
+                  onClick={() => {
+                    startTips();
+                    open("");
+                  }}
+                >
+                  Show me tips as I play <ArrowRight />
+                </button>
+              )}
             </>
           )}
           {panel === "Your look" && (
