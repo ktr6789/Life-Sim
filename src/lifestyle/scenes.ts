@@ -10,6 +10,7 @@ import {
 } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
 import { retirementAge } from "../retirementWork";
+import type { Pass } from "../turns";
 import { arises, note, rung, uninvited, type Style } from "./state";
 
 type Answer = { label: string; run: () => void };
@@ -17,6 +18,8 @@ type Scene = {
   // How often a life includes it, and the chance each year once it could happen.
   odds: number;
   yearly: number;
+  // About how you live, so it can wait for a turn. A bill, a leak or a pay cut can’t.
+  idle?: true;
   when: (s: Life, level: number) => boolean;
   // Changes something the moment it happens, whatever the answer.
   open?: (s: Life) => void;
@@ -262,6 +265,7 @@ export const scenes: Record<string, Scene> = {
 
   // How you live, and who notices.
   split: {
+    idle: true,
     odds: 0.6,
     yearly: 0.12,
     when: (s, level) => s.age >= 21 && s.age <= 55 && level <= at("careful"),
@@ -310,6 +314,7 @@ export const scenes: Record<string, Scene> = {
     }),
   },
   villa: {
+    idle: true,
     odds: 0.5,
     yearly: 0.08,
     when: (s, level) =>
@@ -414,6 +419,7 @@ export const scenes: Record<string, Scene> = {
           },
   },
   parcels: {
+    idle: true,
     odds: 0.5,
     yearly: 0.09,
     when: (s, level) =>
@@ -464,6 +470,7 @@ export const scenes: Record<string, Scene> = {
     }),
   },
   tab: {
+    idle: true,
     odds: 0.6,
     yearly: 0.1,
     when: (s, level) => s.age >= 28 && level >= at("generous"),
@@ -506,6 +513,7 @@ export const scenes: Record<string, Scene> = {
     }),
   },
   trip: {
+    idle: true,
     odds: 0.8,
     yearly: 0.25,
     when: (s, level) => !!kid(s, 8, 15) && level <= at("careful"),
@@ -542,6 +550,7 @@ export const scenes: Record<string, Scene> = {
     },
   },
   pony: {
+    idle: true,
     odds: 0.8,
     yearly: 0.3,
     when: (s, level) => !!kid(s, 5, 14) && level >= at("lavish"),
@@ -618,6 +627,7 @@ export const scenes: Record<string, Scene> = {
     }),
   },
   gift: {
+    idle: true,
     odds: 0.7,
     yearly: 0.2,
     when: (s, level) => level >= at("lavish"),
@@ -649,6 +659,7 @@ export const scenes: Record<string, Scene> = {
     }),
   },
   parents: {
+    idle: true,
     odds: 0.5,
     yearly: 0.12,
     when: (s, level) =>
@@ -692,6 +703,7 @@ export const scenes: Record<string, Scene> = {
     },
   },
   staff: {
+    idle: true,
     odds: 0.9,
     yearly: 0.25,
     when: (_, level) => level >= at("extravagant"),
@@ -793,10 +805,11 @@ export function present(s: Life, key: string): Choice {
   };
 }
 // At most one a year, and each only once in a life.
-export function nextScene(s: Life): Choice | null {
+export function nextScene(s: Life, pass?: Pass): Choice | null {
   if (!uninvited(s) || away(s) || s.dropout) return null;
   const level = rung(s.living!.last ?? "careful");
   for (const [key, scene] of Object.entries(scenes)) {
+    if (pass && !!scene.idle !== (pass === "fresh")) continue;
     if (!scene.when(s, level) || !arises(s, key, scene.odds, scene.yearly))
       continue;
     s.living!.seen.push(key);

@@ -426,10 +426,10 @@ export function studentAction(s: Life, id: string, appoint: Appoint): boolean {
   switch (kind) {
     case "out": {
       if (!ready(s, "out", 10) || (!inClass && !st.doc)) return false;
-      const scene = lookFor(s);
-      if (!scene) return false;
+      if (!around(s).length) return false;
+      // Paid for first, so nothing’s offered that you’re now too tired for.
       spend(s, "out", 10);
-      s.choice = scene;
+      s.choice = lookFor(s);
       return true;
     }
     case "kind": {

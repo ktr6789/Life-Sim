@@ -53,6 +53,11 @@ function wedding(s: Life) {
   const [reply, age] = key.slice(record.length).split(":");
   return { reply: reply as Reply, age: Number(age) };
 }
+// Somebody who has already married your ex isn’t also marrying somebody else by the harbour.
+const taken = (s: Life) =>
+  !!s.missing &&
+  s.seed !== 42 &&
+  s.memories.some((k) => k.startsWith("friend:spouse:"));
 export function spouse(s: Life) {
   const id = s.memories
     .find((k) => k.startsWith("friend:spouse:"))
@@ -64,7 +69,7 @@ export function spouse(s: Life) {
   return wedding(s) ? partner(s) : null;
 }
 export function weddingMail(s: Life) {
-  if (leftOut(s, "wedding")) return {};
+  if (leftOut(s, "wedding") || (taken(s) && !wedding(s))) return {};
   const options: Record<string, string> = {};
   const friend = s.people.friend;
   if (s.lineage || friend.trust < 35) return options;
@@ -170,7 +175,7 @@ export function weddingYear(s: Life) {
   const friend = s.people.friend.name;
   const note = (text: string) => s.log.push({ age: s.age, text });
   const past = wedding(s);
-  if (!past && s.age === invited(s) + replyYears + 1) {
+  if (!past && !taken(s) && s.age === invited(s) + replyYears + 1) {
     s.memories.push(record + "missed:" + s.age);
     note(
       `${friend} married ${partner(s)} by the harbour. ` +

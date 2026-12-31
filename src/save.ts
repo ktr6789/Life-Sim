@@ -9,6 +9,7 @@ import { validTerrace } from "./terrace";
 import { validProperty } from "./property";
 import { validNeighbour } from "./neighbours";
 import { mixStories, validMix } from "./storyMix";
+import { validAsked } from "./turns";
 import { validPortfolio } from "./invest";
 import { validBasketball } from "./basketball";
 import { validBoxing } from "./boxing";
@@ -59,6 +60,8 @@ import { validMarket } from "./market/state";
 import { validQuest } from "./quest/state";
 import { validGood } from "./good/validate";
 import { validRich } from "./rich/validate";
+import { nightChoice } from "./nights";
+import { validNights } from "./nights/validate";
 import { validRooms } from "./rooms";
 import { validLovers } from "./relationships/affair";
 import { validToys } from "./relationships/afterDark";
@@ -171,6 +174,7 @@ function valid(s: Life | null): s is Life {
     validProperty(s) &&
     validNeighbour(s) &&
     validMix(s) &&
+    validAsked(s) &&
     validBoxing(s) &&
     validPortfolio(s) &&
     validBasketball(s) &&
@@ -213,6 +217,7 @@ function valid(s: Life | null): s is Life {
     validQuest(s) &&
     validGood(s) &&
     validRich(s) &&
+    validNights(s) &&
     validRooms(s) &&
     validHabits(s) &&
     validBirthright(s) &&
@@ -390,11 +395,11 @@ export async function resume(): Promise<{ slot: Slot; message: string }> {
     let message = "";
     if (valid(current)) playable = current;
     else if (valid(backup)) {
-      playable = {
+      playable = nightChoice({
         ...backup,
         nsfw: false,
         choice: backup.choice?.options.sex ? null : backup.choice,
-      };
+      });
       message = "Recovered your previous save.";
     } else
       throw Error(
@@ -531,10 +536,11 @@ export async function openPath(
         current: row.current,
       });
     // A branch must never enable private content that is off in this session.
-    const current = path.current;
+    let current = path.current;
     if (!row.current.nsfw) {
       current.nsfw = false;
       if (intimateChoice(current.choice)) current.choice = null;
+      current = nightChoice(current);
     }
     let branch = { id: path.id, label: path.label };
     if (path.kind === "checkpoint") {

@@ -1,6 +1,7 @@
 import type { Life } from "../life";
 import { current as overseas } from "../abroad/state";
 import { cast as crew } from "../crime/state";
+import { spouse } from "../relationships/friendWedding";
 import { money } from "../relationships/shared";
 import type { Story } from "./events";
 import { trades } from "./people";
@@ -24,12 +25,18 @@ import {
   take,
   wed,
   wins,
+  mixed,
 } from "./state";
 
 const single = (s: Life) => !s.dating;
 const alone = (s: Life) => single(s) && faces(s).length > 0;
 const does = (s: Life, id: string) => trades[portrait(s, id).trade][0];
 const visaFee = 12000;
+// Somebody who has married your friend isn’t on the app.
+const matchable = (s: Life, m: ReturnType<typeof past>[number]) =>
+  m.how !== "died" &&
+  m.nature !== "grip" &&
+  !(mixed(s) && m.name === spouse(s));
 
 export const singleStories: Record<string, Story> = {
   awful: {
@@ -639,6 +646,7 @@ export const singleStories: Record<string, Story> = {
     },
   },
   widowed: {
+    soon: true,
     odds: 0.9,
     yearly: 0.4,
     when: (s) =>
@@ -877,12 +885,10 @@ export const singleStories: Record<string, Story> = {
     yearly: 0.16,
     style: ["serial"],
     when: (s) =>
-      single(s) &&
-      s.age < 65 &&
-      past(s).some((m) => m.how !== "died" && m.nature !== "grip"),
+      single(s) && s.age < 65 && past(s).some((m) => matchable(s, m)),
     scene: (s) => {
       const m = past(s)
-        .filter((x) => x.how !== "died" && x.nature !== "grip")
+        .filter((x) => matchable(s, x))
         .at(-1)!;
       const l = begin(s);
       return {

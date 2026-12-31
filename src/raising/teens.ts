@@ -399,6 +399,7 @@ export const teenStories: Record<string, Story> = {
     },
   },
   ferry: {
+    soon: true,
     ages: [9, 17],
     odds: 0.9,
     yearly: 0.45,
@@ -526,6 +527,7 @@ export const teenStories: Record<string, Story> = {
     },
   },
   boxroom: {
+    soon: true,
     ages: [18, 21],
     odds: 0.85,
     yearly: 0.5,

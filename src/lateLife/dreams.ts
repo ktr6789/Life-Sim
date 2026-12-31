@@ -122,6 +122,7 @@ export function doJob(s: Life) {
 const canLove = (s: Life) => !s.dating && available(s).length > 0;
 export const dreamStories: Record<string, Story> = {
   bus: {
+    idle: true,
     odds: 0.55,
     yearly: 0.2,
     when: (s) => !s.late?.place && s.age >= 64,
@@ -170,6 +171,7 @@ export const dreamStories: Record<string, Story> = {
     }),
   },
   dance: {
+    idle: true,
     odds: 0.7,
     yearly: 0.22,
     when: canLove,
@@ -273,6 +275,7 @@ export const dreamStories: Record<string, Story> = {
     },
   },
   spark: {
+    idle: true,
     odds: 0.4,
     yearly: 0.12,
     when: (s) => s.dating && !s.lovers?.affair && available(s).length > 0,
@@ -323,6 +326,7 @@ export const dreamStories: Record<string, Story> = {
     },
   },
   crew: {
+    idle: true,
     odds: 0.5,
     yearly: 0.18,
     when: (s) => !s.late?.job && !did(s, "job:won") && !s.late?.place,
@@ -511,6 +515,7 @@ export const dreamStories: Record<string, Story> = {
     },
   },
   nemesis: {
+    idle: true,
     odds: 0.7,
     yearly: 0.16,
     when: (s) => !did(s, "grudge"),
@@ -584,6 +589,7 @@ export const dreamStories: Record<string, Story> = {
     },
   },
   mic: {
+    idle: true,
     odds: 0.4,
     yearly: 0.16,
     when: (s) => s.age >= 66 && s.energy >= 20 && (s.late?.fog ?? 0) < 45,
@@ -675,6 +681,7 @@ export const dreamStories: Record<string, Story> = {
     }),
   },
   library: {
+    idle: true,
     odds: 0.5,
     yearly: 0.17,
     when: (s) => s.age >= 62 && !s.late?.place,

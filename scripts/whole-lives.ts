@@ -2,10 +2,12 @@
 // npx esbuild scripts/whole-lives.ts --bundle --platform=node --outfile=.balance.cjs
 // node .balance.cjs read smuggler       one life’s journal, with every question it was asked
 // node .balance.cjs save everything 40 busy.json   a save to load in the game
-// node .balance.cjs pace                how many birthdays ask for a decision
+// node .balance.cjs pace                how many birthdays ask for a decision, and who asks
 // node .balance.cjs money               what a year at sea, a pursuit and an ordinary job pay
 // Delete .balance.cjs afterwards.
+import { execFile } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { promisify } from "node:util";
 import { act, netWorth, start, type Life } from "../src/life";
 import { exportBackup, readBackup } from "../src/save";
 import { mixStories, roll } from "../src/storyMix";
@@ -29,16 +31,21 @@ export class Player {
   years = 0;
   reading = false;
   story: string[] = [];
-  told = 0;
+  told = new Set<string>();
+  // Called on every birthday with how many scenes each system had shown the day before.
+  turned?: (was: Record<string, number>) => void;
   constructor(
     public s: Life,
     public plan: Plan,
   ) {}
   tell() {
     if (!this.reading) return;
-    for (const line of this.s.log.slice(this.told))
-      this.story.push(`${line.age}  ${line.text}`);
-    this.told = this.s.log.length;
+    // Running totals move to the end of the log, so its length doesn’t say what’s new.
+    for (const line of this.s.log) {
+      const text = `${line.age}  ${line.text}`;
+      if (!this.told.has(text)) this.story.push(text);
+      this.told.add(text);
+    }
   }
   do(id: string) {
     const c = this.s.choice;
@@ -48,7 +55,6 @@ export class Player {
       this.story.push(
         `${this.s.age}    ? ${c.title}: ${c.text}\n        > ${c.options[id]}`,
       );
-    if (next.log.length < this.told) this.told = next.log.length;
     this.s = next;
     this.tell();
     return true;
@@ -98,16 +104,19 @@ export class Player {
       if (this.s.job === "Unemployed") this.menu("apply");
       this.settle();
       const was = this.s.age;
+      const before = Object.fromEntries(
+        Object.entries(homely).map(([k, f]) => [k, f(this.s)?.length ?? 0]),
+      );
       for (let i = 0; this.s.age === was; i++) {
         if (i > 60) throw Error("Can’t get past " + was);
         if (this.s.choice) this.answer(i);
         else this.do("age");
       }
       this.years++;
+      this.turned?.(before);
       if (this.s.choice) this.asked.push(this.s.choice.title);
       if (trim && !this.reading && this.s.log.length > 90) {
         this.s.log = this.s.log.slice(-60);
-        this.told = 0;
       }
       this.settle();
     }
@@ -151,6 +160,9 @@ const politics: [string, ...RegExp[]][] = [
   ["politics", /^pol:stand/],
 ];
 export const lives: Record<string, Plan> = {
+  // A family and nothing else.
+  parent: { seed: 126, year: family },
+  electrician: { seed: 127, begin: "trade", year: family },
   // Two of these paths and a family.
   trawlerman: {
     seed: 101,
@@ -369,40 +381,143 @@ async function save(name: string, age: number, file: string) {
   const p = begin(name).live(age);
   writeFileSync(file, await exportBackup(p.s));
 }
-function pace(count: number) {
-  // Someone who takes up nothing, someone with one of these paths, and someone with all of them.
-  const kinds: Record<string, (s: Life) => [string, ...RegExp[]][]> = {
-    "Takes nothing up": () => [],
-    "A family": family,
-    "A family and one path": (s) => [
-      ...family(s),
-      ...from(
-        s,
-        22,
-        [sea("fish"), cause("kitchen"), chase("beast")][s.seed % 3],
-      ),
-    ],
-    "A family and all three": (s) => [
-      ...family(s),
-      ...from(s, 20, sea("fish"), cause("kitchen"), chase("beast")),
-    ],
-    "Everything at once": lives.everything.year,
+// Someone who takes up nothing, someone with one of these paths, and someone with all of them.
+const oneOf = (s: Life) =>
+  [sea("fish"), cause("kitchen"), chase("beast")][s.seed % 3];
+const kinds: Record<string, (s: Life) => [string, ...RegExp[]][]> = {
+  "Takes nothing up": () => [],
+  "A family": family,
+  "A family and one path": (s) => [...family(s), ...from(s, 22, oneOf(s))],
+  "A family and all three": (s) => [
+    ...family(s),
+    ...from(s, 20, sea("fish"), cause("kitchen"), chase("beast")),
+  ],
+  "Everything at once": lives.everything.year,
+};
+const paceNames = ["quiet", "normal", "busy"] as const;
+type Tally = {
+  years: number;
+  asked: number;
+  // Scenes nobody promised, and everything else, by system.
+  fresh: Record<string, number>;
+  owed: Record<string, number>;
+  twice: number;
+  longest: number;
+  seen: Record<string, number[]>;
+};
+const homely: Record<string, (s: Life) => unknown[] | undefined> = {
+  love: (s) => s.loveLife?.seen,
+  children: (s) => s.raising?.seen,
+  work: (s) => s.working?.seen,
+  friends: (s) => s.friends?.seen,
+  late: (s) => s.late?.seen,
+  rooms: (s) => s.rooms?.seen,
+};
+const prefixes: Record<string, string> = {
+  heart: "love",
+  kid: "children",
+  mate: "friends",
+  life: "money",
+  child: "children",
+  peer: "love",
+  date: "love",
+  love: "love",
+  ex: "love",
+  friend: "friends",
+};
+function tally(count: number, pace: Pace, kind: string): Tally {
+  const t: Tally = {
+    years: 0,
+    asked: 0,
+    fresh: {},
+    owed: {},
+    twice: 0,
+    longest: 0,
+    seen: {},
   };
-  console.log("| Life | Quiet | Normal | Busy |\n| --- | --- | --- | --- |");
-  for (const [name, year] of Object.entries(kinds)) {
-    const row = (["quiet", "normal", "busy"] as const).map((pace) => {
-      let asked = 0;
-      let years = 0;
-      for (let i = 0; i < count; i++) {
-        const s = act(mixStories(start(13 * (i + 1), "Jo", 18)), "food");
-        const p = new Player(act(s, "pace:" + pace), { seed: 0, year });
-        p.live(75);
-        asked += p.asked.length;
-        years += p.years;
-      }
-      return Math.round((100 * asked) / years) + "%";
+  for (let i = 0; i < count; i++) {
+    const s = act(mixStories(start(13 * (i + 1), "Jo", 18)), "food");
+    const p = new Player(act(s, "pace:" + pace), {
+      seed: 0,
+      year: kinds[kind],
     });
-    console.log(`| ${name} | ${row.join(" | ")} |`);
+    let last = "";
+    let run = 0;
+    p.turned = (was) => {
+      if (p.s.age > 75) return;
+      t.years++;
+      const { choice } = p.s;
+      if (!choice) {
+        last = "";
+        run = 0;
+        return;
+      }
+      t.asked++;
+      const head = Object.keys(choice.options)[0].split(":");
+      const from =
+        head.length > 1 ? (prefixes[head[0]] ?? head[0]) : "milestone";
+      const fresh =
+        ["money", "youth", "roof", "cross"].includes(from) ||
+        (homely[from]?.(p.s)?.length ?? 0) > (was[from] ?? 0);
+      const list = fresh ? t.fresh : t.owed;
+      list[from] = (list[from] ?? 0) + 1;
+      run = from === last && from !== "milestone" ? run + 1 : 1;
+      if (run > 1) t.twice++;
+      t.longest = Math.max(t.longest, run);
+      last = from;
+    };
+    p.live();
+    for (const [key, seen] of Object.entries(homely)) {
+      // A life with no children in it can’t miss a scene about them.
+      if (key === "children" && !p.s.raising?.kids.child) continue;
+      (t.seen[key] ??= []).push(
+        new Set(seen(p.s)?.map((k) => String(k).split("@")[0])).size,
+      );
+    }
+  }
+  return t;
+}
+// One setting to a process, two at a time.
+async function pace(count: number) {
+  const all: Record<string, Record<string, Tally>> = {};
+  const jobs = [...paceNames];
+  const work = async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      const { stdout } = await promisify(execFile)(
+        process.execPath,
+        [process.argv[1], "tally", String(count), job],
+        { maxBuffer: 1e8 },
+      );
+      all[job] = JSON.parse(stdout);
+    }
+  };
+  await Promise.all([work(), work()]);
+  const share = (n: number, of: number) => Math.round((100 * n) / of) + "%";
+  console.log("| Life | Quiet | Normal | Busy |\n| --- | --- | --- | --- |");
+  for (const kind of Object.keys(kinds))
+    console.log(
+      `| ${kind} | ${paceNames.map((p) => share(all[p][kind].asked, all[p][kind].years)).join(" | ")} |`,
+    );
+  for (const p of paceNames) {
+    console.log("\n" + p + ": who asked, in every 100 birthdays");
+    for (const [kind, t] of Object.entries(all[p])) {
+      const list = (from: Record<string, number>) =>
+        Object.entries(from)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, n]) => `${k} ${Math.round((1000 * n) / t.years) / 10}`)
+          .join(", ");
+      const scenes = Object.entries(t.seen)
+        .map(
+          ([k, n]) =>
+            `${k}${k === "children" ? ` in ${n.length} lives` : ""} ${(n.reduce((a, b) => a + b, 0) / n.length).toFixed(1)} (least ${Math.min(...n)})`,
+        )
+        .join(", ");
+      console.log(`  ${kind}
+    unprompted: ${list(t.fresh)}
+    the rest: ${list(t.owed)}
+    same system twice running: ${share(t.twice, t.asked)}, longest run ${t.longest}
+    different scenes in a life: ${scenes}`);
+    }
   }
 }
 const at = (list: number[], q: number) =>
@@ -512,6 +627,14 @@ function money(count: number) {
 const [mode, arg, more, file] = process.argv.slice(2);
 if (mode === "read") void read(arg, more ? Number(more) : undefined);
 else if (mode === "save") void save(arg, Number(more), file);
-else if (mode === "pace") pace(Number(arg ?? 8));
+else if (mode === "pace") void pace(Number(arg ?? 8));
+else if (mode === "tally")
+  console.log(
+    JSON.stringify(
+      Object.fromEntries(
+        Object.keys(kinds).map((k) => [k, tally(Number(arg), more as Pace, k)]),
+      ),
+    ),
+  );
 else if (mode === "money") money(Number(arg ?? 20));
 else console.log(Object.keys(lives).join(" "));

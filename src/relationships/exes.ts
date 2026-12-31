@@ -6,6 +6,7 @@ import { children } from "./parenting";
 import { clamp, city } from "./shared";
 import { spouse } from "./friendWedding";
 import { endRelationship, married } from "./romance";
+import { vary } from "../wording";
 
 export type Ex = {
   id: string;
@@ -77,9 +78,21 @@ export function exYear(s: Life) {
       arises(s, "help:" + e.id, 0.8, 0.25)
     ) {
       s.energy = clamp(s.energy + 10);
+      const { name } = person(s, e.id)!;
+      const young = children(s).filter((c) => c.age >= 0 && c.age < 18);
+      const who = young.length > 1 ? "the kids" : young[0].name;
       s.log.push({
         age: s.age,
-        text: `${person(s, e.id)!.name} covered your afternoon with the kids. You slept until four.`,
+        text: vary(
+          s,
+          [
+            `${name} covered your afternoon with ${who}. You slept until four.`,
+            `You had the flu, and ${name} took ${who} for the week without being asked twice.`,
+            `${name} swapped weekends with you at a day’s notice. You’ve both stopped counting who owes whom.`,
+            `You and ${name} sat next to each other at the school concert, and shared the one programme.`,
+          ],
+          0,
+        ),
       });
     }
     if (e.temper !== "sofa" || s.age <= e.age) continue;
@@ -281,7 +294,16 @@ export function exAction(s: Life, id: string) {
     note(
       verb === "retry"
         ? "“I miss you. I don’t miss us.” You talked until the battery went flat."
-        : "You swapped photos and agreed the chips were awful.",
+        : vary(
+            s,
+            [
+              "You swapped photos and agreed the chips were awful.",
+              `${old.name} has taken up something with a paddle. You stayed for a second coffee, and nobody looked at a phone.`,
+              `You and ${old.name} compared doctors, landlords and knees. It was easier than it had ever been when you were together.`,
+              `${old.name} still tells the one about the ferry. You let it get to the end. It’s better than it was.`,
+            ],
+            0,
+          ),
     );
   }
   return true;

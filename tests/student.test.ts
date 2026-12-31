@@ -606,3 +606,17 @@ describe("the rest of a life", () => {
     expect(studentFacts(s)).toHaveLength(2);
   });
 });
+
+it("only offers what you’ve the energy for after going out to look", () => {
+  let found = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const s = pick(engineer(seed), "student");
+    // Enough to go out and look, and then not enough for the biggest answers.
+    const next = act({ ...s, energy: 25 }, "quad:do:out");
+    const ids = Object.keys(next.choice?.options ?? {});
+    if (!ids[0]?.startsWith("quad:ev:")) continue;
+    found++;
+    for (const id of ids) expect(act(next, id), id).not.toBe(next);
+  }
+  expect(found).toBeGreaterThan(20);
+});

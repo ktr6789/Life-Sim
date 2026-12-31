@@ -75,6 +75,8 @@ import {
   interests,
 } from "./personality";
 import { leftOut, yearRoll, paces } from "./storyMix";
+import { ordinaryYear } from "./ordinary";
+import { owed, rememberYear, restYear, takeTurns, type Turn } from "./turns";
 import { lately, vary } from "./wording";
 import {
   bigWorth,
@@ -576,6 +578,19 @@ import {
   richYear,
   type Rich,
 } from "./rich";
+import {
+  nightAction,
+  nightBirthday,
+  nightChoice,
+  nightIncome,
+  nightLabel,
+  nightsMenu,
+  nightRites,
+  nightWorth,
+  nightYear,
+  reconcileNights,
+  type Nights,
+} from "./nights";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -810,6 +825,8 @@ export type Life = {
   frank?: true;
   // How often everyday surprises interrupt a birthday.
   pace?: "quiet" | "busy";
+  // The last few birthdays that wanted a decision, by age.
+  asked?: number[];
   toys?: Toy[];
   bed?: Bed;
   loveLife?: LoveLife;
@@ -827,6 +844,8 @@ export type Life = {
   market?: Market;
   good?: Good;
   rich?: Rich;
+  // A working life after dark. Shown as private work with NSFW content off.
+  nights?: Nights;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1069,7 +1088,12 @@ const left = (s: Life, housing?: Housing) => (spent: number) => {
   const costs = cost(s, housing) + otherExpenses(s) + spent;
   if (overseasStay(s)) return income(s) + pension(s) + rentalIncome(s) - costs;
   return (
-    (away(s) ? 0 : income(s) + lawIncome(s, income(s)) + jobless(s)) +
+    (away(s)
+      ? 0
+      : income(s) +
+        lawIncome(s, income(s)) +
+        (nightIncome(s) > 0 ? 0 : jobless(s))) +
+    nightIncome(s) +
     homeIncome(s, costs) +
     beliefIncome(s) +
     pension(s) +
@@ -1234,6 +1258,7 @@ export function netWorth(s: Life) {
     landEquity(s) +
     bigWorth(s) +
     richWorth(s) +
+    nightWorth(s) +
     (s.homeLife?.tin ?? 0) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
@@ -1373,6 +1398,13 @@ function appoint(s: Life) {
   );
 }
 function advance(s: Life, housingConfirmed = false) {
+  const was = s.age;
+  turnYear(s, housingConfirmed);
+  if (s.age === was || s.age >= s.end) return;
+  if (!s.choice) ordinaryYear(s);
+  rememberYear(s);
+}
+function turnYear(s: Life, housingConfirmed: boolean) {
   const abroad = overseasStay(s);
   if (caseDue(s)) {
     s.choice = casePlan(s);
@@ -1486,6 +1518,7 @@ function advance(s: Life, housingConfirmed = false) {
   seaYear(s);
   marketYear(s);
   if (!abroad) workingYear(s);
+  nightYear(s);
   richYear(s, netWorth(s));
   s.used = [];
   if (fallen(s)) {
@@ -1515,6 +1548,7 @@ function advance(s: Life, housingConfirmed = false) {
               "."),
     );
     funeral(s);
+    nightRites(s);
     return;
   }
   if (
@@ -1613,6 +1647,8 @@ function advance(s: Life, housingConfirmed = false) {
   grandchildYear(s);
   if (abroad) {
     const wait = packed(s);
+    const { love, kids } = homely(s, wait);
+    const near = abroad.family === "apart" ? [] : [kids, love];
     s.choice = crimeBirthday(s);
     if (!s.choice && !away(s) && overseasStay(s)) {
       s.choice =
@@ -1620,10 +1656,9 @@ function advance(s: Life, housingConfirmed = false) {
         (wait ? null : roomsBirthday(s)) ??
         crossBirthday(s) ??
         abroadBirthday(s, wait) ??
-        (abroad.family === "apart"
-          ? null
-          : (raisingBirthday(s) ?? heartBirthday(s, wait))) ??
-        habitBirthday(s);
+        owed(near) ??
+        habitBirthday(s) ??
+        takeTurns(s, near);
     }
     return;
   }
@@ -1741,6 +1776,7 @@ function advance(s: Life, housingConfirmed = false) {
   }
   s.choice = crimeBirthday(s);
   const wait = packed(s);
+  const { love, kids, mates, work, street, living, late } = homely(s, wait);
   if (!s.choice && !away(s))
     s.choice =
       // The last scenes can’t wait for another year.
@@ -1748,6 +1784,7 @@ function advance(s: Life, housingConfirmed = false) {
       birthBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
+      (overlooked(s) ? raisingBirthday(s, "fresh") : null) ??
       // A course and a home that both want the year take turns at going first.
       (s.roof?.active && yearRoll(s, "home:campus") < 0.4
         ? roofBirthday(s)
@@ -1759,17 +1796,17 @@ function advance(s: Life, housingConfirmed = false) {
       marketBirthday(s) ??
       pathBirthday(s) ??
       richBirthday(s) ??
+      nightBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
       exBirthday(s) ??
-      closeToHome(s, wait) ??
-      (s.roof?.active ? null : roofBirthday(s)) ??
+      closeToHome(s, love, kids, mates) ??
       beliefBirthday(s) ??
       habitBirthday(s) ??
       homeBirthday(s) ??
-      lateBirthday(s) ??
+      lateBirthday(s, "owed") ??
       laterBirthday(s) ??
       (wait ? null : youthBirthday(s)) ??
       familyRequest(s) ??
@@ -1782,17 +1819,17 @@ function advance(s: Life, housingConfirmed = false) {
           activityInvitation(s))) ??
       reviewOffer(s) ??
       playerFeedback(s) ??
-      workBirthday(s) ??
-      lifestyleBirthday(s) ??
-      (wait
+      owed([work]) ??
+      lifestyleBirthday(s, "owed") ??
+      (wait ? null : (wrongedBirthday(s) ?? notice(s))) ??
+      // Everything above is owed to you, or can’t wait. What’s left takes turns.
+      takeTurns(s, [love, kids, mates, work, street, living, late]) ??
+      (wait || restYear(s)
         ? null
-        : (calling(s) ??
-          wrongedBirthday(s) ??
-          notice(s) ??
-          conBrush(s) ??
-          landBrush(s)));
+        : (calling(s) ?? conBrush(s) ?? landBrush(s)));
   // Letters still get through.
-  if (!s.choice && inside(s)) s.choice = heartBirthday(s) ?? mateBirthday(s);
+  if (!s.choice && inside(s))
+    s.choice = owed([love, mates]) ?? takeTurns(s, [love, mates]);
 }
 // What reaches you in a house with a gate, for the years when somebody would have asked you out.
 function postbag(s: Life) {
@@ -1823,20 +1860,58 @@ function postbag(s: Life) {
       `They’ve opened the time capsule at your old school. ${name} posted you the thing that you’d put in it. You keep it on the shelf, next to the regulation candle.`,
     );
 }
-// Love, children and friends take turns at going first.
-function closeToHome(s: Life, wait: boolean) {
+// A child at home who’s heard nothing from you in four years. A path can fill every birthday, and it’ll keep.
+// They only grow up once, so they go first this year, and whatever was promised is still there next year.
+const overlooked = (s: Life) =>
+  s.seed !== 42 &&
+  s.missing !== undefined &&
+  !!s.raising &&
+  children(s).some(
+    (c) => c.age < 18 && Math.min(c.age, s.age - (s.raising?.last ?? 0)) >= 4,
+  );
+// The parts of a life that share one place in the year. A full year holds back the ones you haven’t taken up.
+const homely = (s: Life, wait: boolean) =>
+  ({
+    love: {
+      last: s.loveLife?.last,
+      close: (s.dating ? 4 : 0) + (s.loveLife?.way ? 4 : 0),
+      ask: (pass) => heartBirthday(s, wait, pass),
+    },
+    kids: {
+      last: s.raising?.last,
+      close: !s.raising
+        ? 0
+        : children(s).some((c) => c.age >= 0 && c.age < 18)
+          ? 12
+          : children(s).length,
+      ask: (pass) => raisingBirthday(s, pass),
+    },
+    mates: {
+      last: s.friends?.last,
+      close: s.friends?.way ? 5 : 2,
+      ask: (pass) => mateBirthday(s, wait, pass),
+    },
+    work: {
+      last: s.working?.last,
+      close: s.working?.way ? 4 : 0,
+      ask: (pass) => workBirthday(s, pass),
+    },
+    street: {
+      last: s.roof?.seen.at(-1)?.age,
+      ask: (pass) =>
+        pass === "owed" || s.roof?.active ? null : roofBirthday(s, pass),
+    },
+    late: { last: s.late?.last, ask: (pass) => lateBirthday(s, pass) },
+    living: { last: s.age - 1, ask: (pass) => lifestyleBirthday(s, pass) },
+  }) satisfies Record<string, Turn>;
+// What love, children and friends have already promised. They take turns at going first.
+function closeToHome(s: Life, love: Turn, kids: Turn, mates: Turn) {
   const far = s.missing && s.seed !== 42 ? farBirthday(s) : null;
   if (far) return far;
-  const turns = [() => heartBirthday(s, wait), () => raisingBirthday(s)];
+  const turns = [love, kids];
   if (yearRoll(s, "home:first") < 0.5) turns.reverse();
-  turns.splice(Math.floor(yearRoll(s, "home:friends") * 3), 0, () =>
-    mateBirthday(s, wait),
-  );
-  for (const turn of turns) {
-    const choice = turn();
-    if (choice) return choice;
-  }
-  return null;
+  turns.splice(Math.floor(yearRoll(s, "home:friends") * 3), 0, mates);
+  return owed(turns);
 }
 // A seat, a uniform, a crew or a company fills the year. Invitations that keep wait for a gap about half the time.
 const packed = (s: Life) =>
@@ -1888,6 +1963,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.market?.charged) reconcileMarket(next);
   if (next !== prev && next.land) reconcileLand(next);
   if (next !== prev && next.rich) reconcileRich(prev, next, id);
+  if (next !== prev && next.nights && id !== "toggle") reconcileNights(next);
   if (next !== prev) reconcileRooms(prev, next);
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
@@ -1937,11 +2013,11 @@ function applyAction(prev: Life, id: string): Life {
     };
   }
   if (id === "toggle")
-    return {
+    return nightChoice({
       ...prev,
       nsfw: !prev.nsfw,
       choice: intimateChoice(prev.choice) ? null : prev.choice,
-    };
+    });
   if (id.startsWith("pace:")) {
     const pace = id.slice(5);
     if (!Object.hasOwn(paces, pace)) return prev;
@@ -2046,6 +2122,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("good:")) return goodAction(s, id) ? s : prev;
     if (id.startsWith("rich:"))
       return richAction(s, id, netWorth(s)) ? s : prev;
+    if (id.startsWith("nights:")) return nightAction(s, id, appoint) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
       return s;
@@ -2834,6 +2911,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = richPlan(s, netWorth(s));
       return s;
     }
+    if (id === "nights:home") {
+      s.choice = nightsMenu(s);
+      return s;
+    }
     if (id === "good:home") {
       s.choice = goodPlan(s);
       return s;
@@ -3136,6 +3217,8 @@ function available(s: Life) {
   if (canQuest(s)) options["quest:home"] = "A life’s work";
   if (canGood(s)) options["good:home"] = "Doing good";
   if (canRich(s, netWorth(s))) options["rich:home"] = "Filthy rich";
+  const nights = nightLabel(s);
+  if (nights) options["nights:home"] = nights;
   if (canMeet(s)) options.mates = matesLabel(s);
   if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));

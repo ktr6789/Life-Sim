@@ -1,5 +1,5 @@
 import type { Story } from "./events";
-import { first, move, type Colleague } from "./state";
+import { first, given, mixed, move, type Colleague } from "./state";
 
 const lastBoss = (people: Colleague[]) =>
   people.filter((p) => p.role === "boss" && p.now !== "dead").at(-1);
@@ -439,7 +439,7 @@ export const afterStories: Record<string, Story> = {
     when: ({ s }) => s.age >= 67,
     scene: ({ s, w, firm, kid, has, was }) => ({
       title: "Can I help you?",
-      text: `You were passing, so you went in. You gave ${firm} ${w.served} years. The boy on the desk has asked if you’ve got an appointment, and how you spell that. You can see your old chair from here. Somebody’s hung a bag on it.`,
+      text: `You were passing, so you went in. You gave ${firm} ${given(s, firm)}. The boy on the desk has asked if you’ve got an appointment, and how you spell that. You can see your old chair from here. Somebody’s hung a bag on it.`,
       answers: {
         chair: [
           "Ask if you could just see the chair",
@@ -600,7 +600,7 @@ export const afterStories: Record<string, Story> = {
     odds: 0.6,
     yearly: 0.12,
     when: ({ s }) => s.age >= 72,
-    scene: ({ w, firm, mate, did }) => ({
+    scene: ({ s, w, firm, mate, did }) => ({
       title: "They’re knocking it down",
       text: `They’ve taken the front off. You can see into every floor of ${firm} at once, like a doll’s house. There’s the kitchen, and the bad carpet. Your wall’s still up. The calendar’s on it. A man in a hat says that you can stand here, but you’re not to cross the tape.`,
       answers: {
@@ -622,7 +622,7 @@ export const afterStories: Record<string, Story> = {
         watch: [
           "Stay and watch",
           {
-            say: `It went at half past two. You’d been in there for a good part of ${w.served} years, and it took about nine seconds. There was a lot more sky than you’d expected.`,
+            say: `It went at half past two. You’d been in there for ${mixed(s) && given(s, firm).startsWith("the") ? "years" : `a good part of ${w.served} years`}, and it took about nine seconds. There was a lot more sky than you’d expected.`,
             mood: 4,
             did: "after:sky",
           },

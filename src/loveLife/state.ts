@@ -328,10 +328,14 @@ export const engaged = (s: Life) =>
 export function faces(s: Life) {
   const third = s.loveLife?.third?.id;
   const own = s.name.split(" ")[0];
-  // You were at the wedding, or you were asked.
+  // You were at the wedding, or you were asked. “Kept quiet” means they married your friend.
   const taken = new Set(
     (s.loveLife?.deeds ?? [])
-      .filter((d) => ["let go", "no nuts", "objected badly"].includes(d.key))
+      .filter(
+        (d) =>
+          ["let go", "no nuts", "objected badly"].includes(d.key) ||
+          (d.key === "kept quiet" && mixed(s)),
+      )
       .map((d) => d.name),
   );
   return newFaces(s)
