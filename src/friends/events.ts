@@ -224,7 +224,7 @@ export function mateBirthday(s: Life, full = false): Choice | null {
   if (
     busy
       ? chance(s, "pace") > (gap < 2 ? 0.4 : 0.9)
-      : full || gap < 3 || chance(s, "pace") > 0.6
+      : full || gap < 5 || chance(s, "pace") > 0.5
   )
     return null;
   const way = s.friends?.way;
