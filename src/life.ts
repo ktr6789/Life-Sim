@@ -1511,6 +1511,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       youthBirthday(s);
     return;
   }
+  const reportingAway = atSea(s) || offWorld(s) || inside(s);
   const net = monthlyBalance(s);
   const style = abroad ? null : lifestyle(s, left(s));
   s.cash += 12 * net;
@@ -1521,7 +1522,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   roofYear(s);
   if (trading) tradeYear(s);
   if (!abroad) empireYear(s);
-  pressYear(s);
+  if (!reportingAway) pressYear(s);
   crimeYear(s);
   loveYear(s);
   flirtYear(s);
@@ -2181,7 +2182,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
-    if (id.startsWith("newsroom:")) return pressAction(s,id) ? s : prev;
+    if (id.startsWith("newsroom:")) return pressAction(s, id) ? s : prev;
     if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
     if (id.startsWith("market:")) return marketAction(s, id) ? s : prev;
     if (id.startsWith("spy:")) return spyAction(s, id) ? s : prev;
@@ -2996,7 +2997,7 @@ function applyAction(prev: Life, id: string): Life {
       return s;
     }
     if (id === "newsroom:home" && canPress(s)) {
-      s.choice=pressPlan(s);
+      s.choice = pressPlan(s);
       return s;
     }
     if (id === "eye:home" && canEye(s)) {
@@ -3308,7 +3309,7 @@ function available(s: Life) {
   if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canSail(s)) options["sea:home"] = "At sea";
-  if (canPress(s)) options["newsroom:home"]="Reporter";
+  if (canPress(s)) options["newsroom:home"] = "Reporter";
   if (canEye(s)) options["eye:home"] = "Private eye";
   if (canMarket(s)) options["market:home"] = "Playing the markets";
   if (canQuest(s)) options["quest:home"] = "A life’s work";

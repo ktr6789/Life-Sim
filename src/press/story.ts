@@ -34,8 +34,9 @@ export function pressStories(s: Life) {
     );
   if (q.returned) out.push("You returned the Brass Nib.");
   else if (q.seen.includes("award")) out.push("You won the Brass Nib.");
-  if (q.source === "out") out.push("You gave up Sol’s name.");
-  if (q.source === "safe") out.push("You served a year for protecting Sol.");
+  if (q.source === "out") out.push("Merritt stopped taking your calls.");
+  if (q.source === "safe")
+    out.push("You went to prison for protecting Merritt.");
   if (q.end) out.push("At " + q.to + " you " + endings[q.end] + ".");
   return out;
 }

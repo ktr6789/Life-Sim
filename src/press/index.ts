@@ -120,12 +120,9 @@ export function pressPlan(s: Life): Choice {
       c = leads[f.id];
     title = c.title;
     text =
-      evidence(s, f) ||
-      "A tip about " +
-        c.subject +
-        ". " +
-        connection(s, f.id) +
-        " One enquiry a year. The original record is available next year.";
+      (f.heard ? "" : "Allegation · " + c.claim.split(" “")[0] + " ") +
+      evidence(s, f);
+    if (!f.last) text += " One enquiry a year. " + connection(s, f.id);
     if (f.pick) {
       text +=
         " You’ll " +
@@ -133,15 +130,18 @@ export function pressPlan(s: Life): Choice {
         c.subject +
         ". A false story risks $8,000 in damages (" +
         risk(f) +
-        "%). Two false stories end your run. A true accusation may put Sol in court.";
+        "%). Two false stories end your run." +
+        (q.source === "in" && f.pick === "yes"
+          ? " A court could demand your source’s name."
+          : "");
       add(
         "print:plain",
         "File it · " + scoop(f) + "% chance of a $2,000 scoop",
       );
       add("print:crusade", "Start a campaign · gain readers", 12);
       add("print:quote", "Invent a quote · false story · earn $3,000");
-      if (q.source !== "out")
-        add("print:burn", "Name Sol · lose your source · earn $2,500");
+      if (q.source === "in")
+        add("print:burn", "Name Merritt · lose your source · earn $2,500");
       add("print:sell", "Sell exclusive rights · earn $4,000");
       add("back", "Think again");
     } else {
@@ -162,6 +162,7 @@ export function pressPlan(s: Life): Choice {
         if (!f.last)
           text += " You need at least 6 energy for a free interview.";
       } else if (!f.checked) text += " Next enquiry after your birthday.";
+      add("drop", "Discard notes · return to the desk");
       if (f.last) {
         add("yes", "Believe the witness · accuse " + c.subject);
         add("no", "Believe " + c.subject + " · clear their name");
@@ -182,11 +183,14 @@ export function pressPlan(s: Life): Choice {
       money(rate(q)) +
       " a year. " +
       (q.source === "out"
-        ? "Sol won’t take your calls."
-        : "Sol at the records office takes your calls.");
+        ? "Merritt won’t take your calls."
+        : "Your source Merritt Foy takes your calls.");
     const next = leads
       .map((_, i) => i)
       .filter((i) => !q.clips.some((r) => r.id === i));
+    if (q.desk === "war")
+      text +=
+        " Each year in Orra carries a 20% risk of losing 15 fitness and returning to freelance work.";
     if (q.clips.at(-1)?.age === s.age) text += " New tips after your birthday.";
     else if (next.length)
       for (const i of next.slice(0, 4))
@@ -215,7 +219,11 @@ export function pressPlan(s: Life): Choice {
         );
       if (count >= 2) add("move:pr", "Take the PR job · leave for $18,000");
     }
-    if (count < 4 || q.readers < 45)
+    if (
+      !q.seen.includes("stop") &&
+      q.desk !== "editor" &&
+      (count < 4 || q.readers < 45)
+    )
       text += " The editor needs four stories and 45 readership.";
     if (q.desk === "independent") add("handed", "Give the weekly to its staff");
     if (s.age >= 65) add("archive", "Retire · give the library your notes");
@@ -275,8 +283,21 @@ function fileStory(s: Life, method: Method) {
   if (method === "crusade") spendEnergy(s, 12);
   s.cash += fee - (r.sued ? 8000 : 0);
   const line = {
-    plain: fee === 2000 ? "You beat Nix to it." : "Nix was first.",
-    burn: "Sol’s name ran under yours. The number was disconnected by lunch.",
+    plain:
+      fee === 2000
+        ? [
+            "You beat Nix to it.",
+            "Nix rang for a copy.",
+            "Your phone lit up before breakfast.",
+            "The second edition sold out.",
+          ][f.id % 4]
+        : [
+            "Nix got the first edition.",
+            "Nix had it by noon.",
+            "Your version ran below the fold.",
+            "Nix sent you a clipping.",
+          ][f.id % 4],
+    burn: "Merritt’s name ran under yours. The number was disconnected by lunch.",
     crusade: "You printed a petition. The first signature was in green crayon.",
     sell: "The syndicate bought every word and dropped your name.",
     quote: "You supplied a quote nobody gave you.",
@@ -294,7 +315,7 @@ function fileStory(s: Life, method: Method) {
       " You earned " +
       money(fee) +
       ". " +
-      (r.accuse ? c.fallout : "") +
+      (r.accuse ? c.fallout : !falsehood ? c.no : "") +
       (falsehood
         ? " The record showed " +
           (r.method === "quote"
@@ -304,7 +325,9 @@ function fileStory(s: Life, method: Method) {
               : "the witness was right.") +
           (r.sued ? " You lost $8,000 in a libel suit." : "")
         : "") +
-      (!falsehood && r.accuse
+      (!falsehood &&
+      r.accuse &&
+      !q.clips.slice(0, -1).some((t) => t.accuse && !buried(t) && !wrong(s, t))
         ? " You were right. The hate mail came in a sack."
         : ""),
     falsehood ? -6 : r.accuse ? -2 : 4,
@@ -344,6 +367,9 @@ export function pressAction(s: Life, id: string) {
   const q = s.press!,
     f = q.file!;
   switch (key) {
+    case "drop":
+      q.file = null;
+      break;
     case "take":
       q.file = {
         id: Number(arg),
@@ -416,6 +442,13 @@ export function pressYear(s: Life) {
   const q = s.press;
   if (!q || q.end || !available(s)) return;
   q.years++;
+  if (q.desk === "student" && !studying(s)) {
+    q.desk = "tip";
+    note(
+      s,
+      "You left the student desk with a folder of clippings. You now file freelance.",
+    );
+  }
   s.cash += rate(q);
   if (q.desk === "war" && roll(s.seed, "newsroom:war:" + s.age) < 0.2) {
     s.fitness = clamp(s.fitness - 15);

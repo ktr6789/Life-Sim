@@ -123,10 +123,10 @@ function next(s: Life, pending: boolean): Scene | null {
       "State the name",
       "The court wants the name behind ‘" +
         leads[leak.id].title +
-        "’. Sol, the records clerk, has put the phone down beside the radio so you can hear the verdict together. Refusal means a year inside, loss of paid work, rented housing and public office.",
+        "’. Merritt Foy, the records clerk, is listening to the live broadcast. Refusal means a year inside and can cost you paid work, a rented home and public office.",
       [
-        "Identify Sol",
-        "Sol heard you say the surname before the radio did. The line went dead.",
+        "Identify Merritt",
+        "Merritt heard you say the surname. That night the number went out of service.",
         0,
         -4,
         () => {
@@ -135,7 +135,7 @@ function next(s: Life, pending: boolean): Scene | null {
       ],
       [
         "Keep silent · 1 year in prison",
-        "You kept Sol’s name out of the transcript.",
+        "You kept Merritt’s name out of the transcript.",
         0,
         9,
         () => {
@@ -172,6 +172,70 @@ function next(s: Life, pending: boolean): Scene | null {
       ],
     ];
   }
+  if (leak && q.source === "safe" && owed("promise") && dated(leak.age, 15))
+    return [
+      "promise",
+      "A kettle boiling",
+      "Three rings. A pause. Three rings. Merritt has retired from the records office. “You gave them a year of your life. I got to keep the rest of mine. Would you like to come round?”",
+      [
+        "Go round",
+        "Merritt had laid the table for two. You talked about the neighbours until the tea went cold.",
+        0,
+        4,
+      ],
+      [
+        "Stay on the line",
+        "For an hour neither of you gave the other a reason to hang up.",
+        0,
+        2,
+      ],
+    ];
+  const buriedStory = q.clips.find(buried);
+  if (buriedStory && owed("invoice") && dated(buriedStory.age, 18))
+    return [
+      "invoice",
+      "The carbon copy",
+      "Yolande Crisp has found the missing file on ‘" +
+        leads[buriedStory.id].title +
+        "’. " +
+        (buriedStory.method === "friend"
+          ? "Your friend has already talked."
+          : "There’s a payment of $5,000 beside your name.") +
+        " “I’m giving you until lunch.”",
+      [
+        "Tell Yolande everything",
+        "She quoted you exactly. It took half a page.",
+        0,
+        -4,
+      ],
+      [
+        "Say nothing",
+        "Under your photograph ran the three words you used to hate. Declined to comment.",
+        0,
+        -10,
+      ],
+    ];
+  const march = q.clips.find((r) => r.method === "crusade" && !wrong(s, r));
+  if (march && owed("march") && dated(march.age, 2))
+    return [
+      "march",
+      "The petition",
+      "The petition over ‘" +
+        leads[march.id].title +
+        "’ is now too heavy for one person to lift. The organisers want you to lead the march. A broadcaster wants exclusive access.",
+      [
+        "Take the front handle",
+        "You got as far as the corner before somebody fetched a shopping trolley. The council agreed to a hearing.",
+        0,
+        8,
+      ],
+      [
+        "Sell access · earn $3,000",
+        "At the first bend the march turned down a side street to get away from the cameras.",
+        3000,
+        -6,
+      ],
+    ];
   if (first && owed("box") && dated(first.age, 24))
     return [
       "box",
@@ -199,7 +263,7 @@ function next(s: Life, pending: boolean): Scene | null {
   if (
     q.end ||
     (!pending && quietYear(s, true)) ||
-    yearRoll(s, "newsroom:call") >= 0.31
+    yearRoll(s, "newsroom:call") >= 0.2
   )
     return null;
   if (onPaper(q)) {
@@ -269,6 +333,45 @@ function next(s: Life, pending: boolean): Scene | null {
         ],
       ];
   }
+  if (q.desk === "independent" && owed("weekly"))
+    return [
+      "weekly",
+      "Ink on credit",
+      "The printer wants cash up front. A chain of funeral parlours will cover the next six issues if you stop asking who owns the crematorium.",
+      [
+        "Run a thinner paper",
+        "You printed on one side. Readers folded it into hats for the picket outside the crematorium.",
+        0,
+        5,
+      ],
+      [
+        "Take the subsidy · earn $4,500",
+        "The funeral notices swallowed the gardening column. Both kept the heading In the Ground.",
+        4500,
+        -8,
+      ],
+    ];
+  if (q.source === "in" && !owed("client") && owed("phone") && q.years >= 7)
+    return [
+      "phone",
+      "Three rings again",
+      "Merritt says somebody has been asking who checks the files for you. In the background a door opens. “Yes, the blue ones,” says Merritt. The line goes dead.",
+      [
+        "Stay away",
+        "For a month you worked from public records. Then the phone rang three times.",
+        0,
+        2,
+      ],
+      [
+        "Go to the office · lose your source",
+        "The receptionist recognised you. Merritt rang once more, to ask you never to call again.",
+        0,
+        -5,
+        () => {
+          q.source = "out";
+        },
+      ],
+    ];
   if (q.desk === "war" && owed("war"))
     return [
       "war",
@@ -327,16 +430,16 @@ function next(s: Life, pending: boolean): Scene | null {
     return [
       "client",
       "Three rings",
-      "Sol rings three times, hangs up and rings again. “Have you got a minute? It isn’t a story. My kettle’s making a noise.”",
+      "Merritt rings three times, hangs up and rings again. “Have you got a minute? It isn’t a story. My kettle’s making a noise.”",
       [
         "Stay on the line",
-        "You heard a click. Sol laughed. “I miss having somebody here for that bit.”",
+        "You heard a click. Merritt laughed. “I miss having somebody here for that bit.”",
         0,
         3,
       ],
       [
         "Ask for a tip",
-        "Sol sent you the directory of public offices with your own number underlined.",
+        "Merritt sent you the directory of public offices with your own number underlined.",
         0,
         -2,
       ],
@@ -383,5 +486,13 @@ export function pressBirthday(
     note(s, line, Math.sign(reach) * 2, reach);
     effect?.();
   }
-  return { title, text, options: { [id + "a"]: a[0], [id + "b"]: b[0] } };
+  const label = ([name, , fee]: Answer) =>
+    fee && !name.includes("$")
+      ? name + " · earn $" + fee.toLocaleString("en-AU")
+      : name;
+  return {
+    title,
+    text,
+    options: { [id + "a"]: label(a), [id + "b"]: label(b) },
+  };
 }

@@ -74,6 +74,11 @@ export const events = [
   "screen",
   "staff",
   "client",
+  "promise",
+  "march",
+  "invoice",
+  "weekly",
+  "phone",
 ] as const;
 export type Event = (typeof events)[number];
 export type Press = {
@@ -173,13 +178,36 @@ export function validPress(s: Life) {
     last = r.age;
   }
   if (
+    (q.source === "safe" && !q.seen.includes("court")) ||
+    (q.seen.includes("court") &&
+      (q.source === "in" ||
+        !q.clips.some(
+          (r) => r.accuse && !buried(r) && !wrong(s, r) && r.age + 3 <= s.age,
+        ))) ||
+    (q.seen.includes("invoice") &&
+      !q.clips.some((r) => buried(r) && r.age + 18 <= s.age)) ||
+    (q.seen.includes("march") &&
+      !q.clips.some(
+        (r) => r.method === "crusade" && !wrong(s, r) && r.age + 2 <= s.age,
+      )) ||
+    (q.seen.includes("box") &&
+      (!q.clips.length || q.clips[0].age + 24 > s.age)) ||
+    (q.seen.includes("audit") &&
+      (!q.seen.includes("award") ||
+        !q.clips.some((r) => r.prize && wrong(s, r)))) ||
+    (q.seen.includes("return") && !q.seen.includes("wrong")) ||
+    (q.seen.includes("promise") && q.source !== "safe") ||
+    (q.seen.includes("phone") && !q.seen.includes("client")) ||
+    (q.seen.includes("stop") && !q.seen.includes("buyer")) ||
+    (q.seen.includes("buyer") && !q.seen.includes("cuts")) ||
+    q.clips.filter((r) => r.prize).length > 1 ||
     (q.corrected && !q.seen.includes("wrong")) ||
     (q.returned && !q.seen.includes("audit")) ||
     (q.seen.includes("wrong") && !q.clips.some((r) => wrong(s, r))) ||
     (q.seen.includes("award") && !q.clips.some((r) => r.prize)) ||
     (q.end === "handed" && q.desk !== "independent") ||
     (q.end === "sold" && q.desk !== "pr") ||
-    (q.end === "fired" && q.clips.filter((r) => wrong(s, r)).length < 2)
+    (q.end === "fired") !== (q.clips.filter((r) => wrong(s, r)).length === 2)
   )
     return false;
   const f = q.file;
@@ -190,7 +218,9 @@ export function validPress(s: Life) {
       int(f.from, last + 1, s.age) &&
       [f.heard, f.reply, f.tape, f.checked].every(bool) &&
       ["", "yes", "no"].includes(f.pick) &&
-      (f.checked ? f.from < s.age : true) &&
+      (!f.checked || f.from < f.last) &&
+      [f.heard, f.reply, f.checked, f.tape].filter(Boolean).length <=
+        Math.max(0, f.last - f.from + 1) &&
       (f.heard || f.reply || f.checked || f.tape
         ? int(f.last, f.from, s.age)
         : f.last === 0 && !f.pick))
