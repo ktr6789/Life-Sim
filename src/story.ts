@@ -15,6 +15,7 @@ import { actingStory } from "./acting";
 import { menuStories } from "./menu";
 import { bandStory } from "./band";
 import { festivalStories } from "./finance";
+import { rescueStory } from "./rescue";
 import { nightShowStories } from "./nightShow";
 import { classroomStories } from "./classroom";
 import { patientStories } from "./patient";
@@ -75,6 +76,8 @@ export function storyDetails(life: Life) {
         ? money(-life.cash) + " owed"
         : money(life.cash) + " in savings"),
   ];
+  const rescued = rescueStory(life);
+  if (rescued) work.push(rescued);
   const weekend = weekendMemory(life);
   if (life.basketball) work.push(courtRecord(life));
   const sport = footballStory(life);

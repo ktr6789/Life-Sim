@@ -21,6 +21,7 @@ import { validActing } from "./acting";
 import { validMoney } from "./relationships/sharedMoney";
 import { validBand } from "./band";
 import { validBank } from "./bank";
+import { validRescue } from "./rescue";
 import { validPersonality } from "./personality";
 import { validChannel } from "./social";
 import { validMusic } from "./music";
@@ -157,6 +158,7 @@ function valid(s: Life | null): s is Life {
     validChallenge(s) &&
     validBand(s) &&
     validMind(s) &&
+    validRescue(s) &&
     validBank(s) &&
     validPersonality(s) &&
     validChannel(s) &&

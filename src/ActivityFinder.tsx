@@ -15,6 +15,8 @@ const groups = {
     "groupDinner",
     "shelter",
   ],
+  Animals: ["rescue"],
+  "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
   Sports: ["fiveK", "run", "football", "basketball"],
   "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
   Sports: ["fiveK", "run", "football", "basketball", "boxing"],
@@ -126,6 +128,7 @@ const keywords: Record<string, string> = {
   news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
+  rescue: "pet dog cat goat shelter charity volunteer",
   politics:
     "election party minister prime minister parliament leader government law march protest vote scandal",
   incident: "volunteer justice",
@@ -181,6 +184,7 @@ const later: Record<string, [string, number]> = {
   heart: ["Love life", 19],
   band: ["Band", 16],
   night: ["A night out", 19],
+  rescue: ["Animal rescue", 18],
   substances: ["Drink and drugs", 18],
   service: ["Join a uniformed service", 18],
   gamble: ["Gambling", 18],
