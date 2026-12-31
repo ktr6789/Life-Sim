@@ -432,6 +432,8 @@ function App() {
             id === "kids" ||
             id.startsWith("kid:") ||
             id.startsWith("late:") ||
+            id === "working" ||
+            id.startsWith("work:") ||
             id === "service" ||
             id.startsWith("svc:") ||
             id === "night" ||
@@ -1280,6 +1282,7 @@ function App() {
               {s.age < retirementAge &&
                 buttons([
                   "apply",
+                  "working",
                   "service",
                   "menu",
                   "festival",

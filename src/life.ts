@@ -427,6 +427,16 @@ import {
 import { bandPlan, bandYear, canBand, playBand, type Band } from "./band";
 import { addDish, menuOffer, menuYear } from "./menu";
 import {
+  shunned,
+  vouched,
+  workAction,
+  workBirthday,
+  workingLabel,
+  workingPlan,
+  workingYear,
+  type Working,
+} from "./working";
+import {
   festivalAction,
   festivalOffer,
   festivalYear,
@@ -568,6 +578,7 @@ export type Life = {
   youth?: Youth;
   // Spending, tax and slower careers. Lives begun before those rules don’t have it.
   living?: Living;
+  working?: Working;
   dropout?: Dropout;
   terrace?: Terrace;
   late?: Late;
@@ -769,14 +780,24 @@ export function jobSearch(s: Life) {
   const release = s.incident?.releaseAge;
   const lostAt =
     release && !s.memories.includes("hall:rehired") ? release : closureAge;
-  const ready = s.age > (s.crime?.out ?? lostAt) || s.skill >= 40 || referral;
-  const guidance = s.used.includes("apply")
-    ? "Another opening is guaranteed next year."
-    : ready
-      ? referral
-        ? `${referrer} can recommend you for the opening.`
-        : "You meet the hiring requirements."
-      : "You need 40 skill or a friend with 45 trust this year. Next year the opening is guaranteed.";
+  const barred = shunned(s);
+  const ready =
+    !barred &&
+    (s.age > (s.crime?.out ?? lostAt) ||
+      // A year out of work is enough, whatever age it happens at.
+      s.age > (s.working?.out?.since ?? s.age) ||
+      s.skill >= 40 ||
+      referral ||
+      vouched(s));
+  const guidance = barred
+    ? `Nobody in the trade will hire you before you’re ${s.working!.black}. Try “Out of work” for ways round it.`
+    : s.used.includes("apply")
+      ? "Another opening is guaranteed next year."
+      : ready
+        ? referral
+          ? `${referrer} can recommend you for the opening.`
+          : "You meet the hiring requirements."
+        : "You need 40 skill or a friend with 45 trust this year. Next year the opening is guaranteed.";
   return {
     ready,
     referral,
@@ -1183,6 +1204,7 @@ function advance(s: Life, housingConfirmed = false) {
   raisingYear(s);
   lateYear(s);
   lifestyleYear(s, style);
+  workingYear(s);
   s.used = [];
   if (fallen(s)) return;
   if (s.age === s.end) {
@@ -1411,6 +1433,7 @@ function advance(s: Life, housingConfirmed = false) {
           activityInvitation(s))) ??
       reviewOffer(s) ??
       playerFeedback(s) ??
+      workBirthday(s) ??
       lifestyleBirthday(s) ??
       (wait ? null : (wrongedBirthday(s) ?? notice(s)));
   // Letters still get through.
@@ -1578,6 +1601,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("late:")) return lateAction(s, id) ? s : prev;
     if (id.startsWith("kid:")) return raisingAction(s, id) ? s : prev;
     if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
+    if (id.startsWith("work:")) return workAction(s, id, appoint) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
@@ -2249,6 +2273,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "working") {
+      s.choice = workingPlan(s);
+      return s;
+    }
     if (id === "menu") {
       s.choice = menuOffer(s);
       return s;
@@ -2594,6 +2622,8 @@ function available(s: Life) {
   if (s.age < 18 && s.skill < 100) options.study = "Study after class";
   if (s.age >= retirementAge && canReturnToWork(s))
     options.returnWork = "Return to work";
+  const working = workingLabel(s);
+  if (working) options.working = working;
   if (s.age >= 18 && s.age < retirementAge) {
     const offer = weekendOffer(s);
     if (offer) options.weekend = offer.title;

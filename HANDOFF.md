@@ -91,6 +91,8 @@ The first batch under D138 builds a whole path.
 - **A love life.** From 19, open **Activities → Love life**. Choose how to love, meet 12 more people and go through the good, dull and terrible years of a long relationship. Partners have a seeded nature, wish, secret and limit, saved in `s.loveLife`. Controlling partners are always written seriously, and leaving is always free. Love and raising children take turns at going first on a birthday. [Love life](src/loveLife/index.ts) · [Tests](tests/loveLife.test.ts)
 - **Growing up.** Childhood has 55 scenes, five reputations and plans such as a tuckshop, a rivalry or a quiet room for school. They come back in adult life, the obituary and Life story. Saved in `s.youth`. [Youth](src/youth/index.ts) · [Tests](tests/youth.test.ts)
 - **Eight pastimes from the contributor (#15–#22).** Acting, boxing, a band, an animal rescue, an anonymous gossip account, the Long Edge walk, supporting Marrow Town and racing pigeons. Each is one file in `src/` with its own tests, and `src/luck.ts` gives them independent rolls. Seven share `src/ties.ts`, where whoever is closest reacts. When merging, the owner’s side moved them into existing Activities groups, capped the strain at home at one pastime a year, fixed band text for members who had left and added [obituary lines](src/lateLife/pastimes.ts). These remain the contributor’s area.
+- **A working life.** From 18, **Work → Your working life** gives every ordinary job a boss, rival, friend and sometimes a trainee, eight ways to work and seven things to go after. Being out of work or blacklisted has its own menu. Saved in `s.working`. Scenes sit in `src/working/trades/` by career, and `edge()` moves promotion odds. [Working](src/working/index.ts) · [Tests](tests/working.test.ts)
+- **Scripted browser tests** that start a new life call `pinSeed` from `e2e/pinSeed.ts`. Without it a random childhood scene can interrupt them.
 - **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
 
@@ -100,7 +102,7 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Whatever is still missing from [the design](docs/design/play.md). A working life, belief, and friends and enemies are being built now.
+1. Whatever is still missing from [the design](docs/design/play.md). Belief, friends and enemies, and living abroad are being built now.
 
 ## Where to look
 
