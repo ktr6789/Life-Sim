@@ -61,7 +61,7 @@ export function pathBirthday(s: Life): Choice | null {
     ...(s.quest?.on ? [questBirthday] : []),
     ...(s.good && !s.good.end ? [goodBirthday] : []),
   ];
-  if (!turns.length || yearRoll(s, "paths:pace") >= 0.6) return null;
+  if (!turns.length || yearRoll(s, "paths:pace") >= 0.5) return null;
   const first = Math.floor(yearRoll(s, "paths:turn") * turns.length);
   // Whoever’s turn it is may have had a quiet year.
   for (let i = 0; i < turns.length; i++) {

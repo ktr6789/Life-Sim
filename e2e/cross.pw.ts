@@ -35,7 +35,8 @@ test("a partner on the quay, answered by keyboard and kept after a reload", asyn
     buffer: Buffer.from(await exportBackup(s)),
   });
   await press("Replace and restore");
-  await expect(dialog).not.toHaveAccessibleName("Backups");
+  await expect(dialog).toBeHidden();
+  await press("Decide");
   const ask = page.getByRole("button", { name: "Ask to be introduced" });
   await expect(ask).toBeVisible();
   expect(
@@ -44,7 +45,7 @@ test("a partner on the quay, answered by keyboard and kept after a reload", asyn
     ),
   ).toBe(true);
   await ask.press("Enter");
-  await expect(ask).toBeHidden();
+  await expect(dialog).toBeHidden();
   await expect(page.getByRole("main")).toContainText("You shook eleven hands");
   await page.reload();
   await expect(page.getByRole("main")).toContainText("You shook eleven hands");
