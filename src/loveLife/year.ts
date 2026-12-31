@@ -204,7 +204,12 @@ function livedAs(s: Life) {
         if (n % 5 === 0)
           note(
             s,
-            "You turned down two perfectly nice people. They weren’t the one. You said so, to both of them, which they hadn’t asked.",
+            vary(s, [
+              "You turned down two perfectly nice people. They weren’t the one. You said so, to both of them, which they hadn’t asked.",
+              "Somebody kind asked you to a concert. You said you were waiting for someone. They looked round, to see if they were in the way.",
+              "You kept the other half of the table clear all year, in case. You’ve started putting the post there.",
+              "A friend asked how you’d know the one if you met them. You said you’d just know. You’ve been looking at people very hard ever since.",
+            ]),
           );
         break;
       }
