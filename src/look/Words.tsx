@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { children } from "../relationships/parenting";
 import { contacts, known } from "../relationships/shared";
 import type { Life } from "../life";
@@ -36,7 +37,7 @@ export function money(sentence: string) {
 }
 export function Words({ text, find }: { text: string; find: RegExp }) {
   return text.split(/(?<=[.!?]”?\s)/).map((sentence, i) => (
-    <span key={i}>
+    <Fragment key={i}>
       {sentence.split(find).map((part, j) =>
         j % 2 === 0 ? (
           part
@@ -46,6 +47,6 @@ export function Words({ text, find }: { text: string; find: RegExp }) {
           </b>
         ),
       )}
-    </span>
+    </Fragment>
   ));
 }

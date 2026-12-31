@@ -18,7 +18,7 @@ test("choose family resources and keep a graduation deposit offline", async ({
   await button("New life").click();
   await page.getByLabel("Your name").fill("Kit");
   await page.getByLabel(/Family extras per year/).selectOption("roomy");
-  await button("Replace and start again").click();
+  await button("Start this life").click();
   await expect(button(/Kit 0/)).toBeVisible();
   await button("Start school at 5").click();
   await expect(button("Decide")).toBeFocused();

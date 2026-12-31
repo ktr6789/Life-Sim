@@ -10,11 +10,14 @@ test("open the standalone game without a server and resume a school choice", asy
   await context.setOffline(true);
   const url = pathToFileURL("dist/Years-Between.html").href;
   await page.goto(url);
+  await page.getByRole("button", { name: "Start a life" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Start school at 5" }).click();
   await expect(page.getByText("The lunch bell")).toBeVisible();
   await page.close();
   const reopened = await context.newPage();
   await reopened.goto(url);
+  await reopened.getByRole("button", { name: /^Continue as/ }).click();
   await expect(reopened.getByText("The lunch bell")).toBeVisible();
   await reopened.getByRole("button", { name: "Decide" }).click();
   await reopened

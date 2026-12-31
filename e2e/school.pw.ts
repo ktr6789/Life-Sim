@@ -11,7 +11,7 @@ test("a long name and enlarged text still leave room for the journal", async ({
   await page.getByText("New life").click();
   const name = "W".repeat(30);
   await page.getByLabel("Your name").fill(name);
-  await page.getByText("Replace and start again").click();
+  await page.getByText("Start this life").click();
   await expect(page.getByText(name)).toBeVisible();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   expect(
@@ -206,7 +206,7 @@ test("a single parent stays the only parent through an offline quick start", asy
   const home = page.getByLabel("Who raises you?");
   await home.selectOption("dad");
   await home.press("Tab");
-  await expect(button("Replace and start again")).toBeFocused();
+  await expect(button("Start this life")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toContainText("you and Dad");
   await page.reload();
