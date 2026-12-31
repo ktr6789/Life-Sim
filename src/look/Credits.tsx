@@ -13,6 +13,12 @@ const human = [
     link: "https://lucide.dev/license",
   },
   {
+    what: "Pictures beside activities",
+    who: "Drawn by Helena Zhang and Tobias Fried for Phosphor",
+    terms: "MIT licence",
+    link: "https://phosphoricons.com/",
+  },
+  {
     what: "Headings",
     who: "Bricolage Grotesque, a typeface by Mathieu Triay",
     terms: "SIL Open Font Licence",

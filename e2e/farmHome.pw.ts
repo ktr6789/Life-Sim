@@ -46,7 +46,7 @@ test("live on the farm without rent, move to town and come back", async ({
   );
   await button("Back").press("Enter");
   await expect(dialog).toHaveAccessibleName("On the land");
-  await dialog.getByText("Close", { exact: true }).press("Enter");
+  await button("Close").last().press("Enter");
   await expect(dialog).toBeHidden();
   await expect(main).toContainText("You gave up the studio and moved out to");
   await expect(main).toContainText("There’s no rent");

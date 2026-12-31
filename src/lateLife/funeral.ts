@@ -15,6 +15,7 @@ import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
 import { eyeNotice } from "../eye/story";
 import { marketNotice } from "../market/story";
+import { spyNotice } from "../spy/state";
 import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { richNotice } from "../rich/story";
@@ -336,6 +337,8 @@ function facts(s: Life) {
   if (eye) lines.push(eye);
   const market = marketNotice(s);
   if (market) lines.push(market);
+  const spy = spyNotice(s);
+  if (spy) lines.push(spy);
   const quest = questNotice(s);
   if (quest) lines.push(quest);
   const good = goodNotice(s);

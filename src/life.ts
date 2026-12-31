@@ -559,6 +559,14 @@ import {
   type Market,
 } from "./market";
 import {
+  canSpy,
+  spyAction,
+  spyBirthday,
+  spyPlan,
+  spyYear,
+  type Spy,
+} from "./spy";
+import {
   canGood,
   goodPlan,
   goodAction,
@@ -842,6 +850,7 @@ export type Life = {
   quest?: Quest;
   eye?: Eye;
   market?: Market;
+  spy?: Spy;
   good?: Good;
   rich?: Rich;
   // A working life after dark. Shown as private work with NSFW content off.
@@ -1517,6 +1526,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   goodYear(s);
   seaYear(s);
   marketYear(s);
+  spyYear(s);
   if (!abroad) workingYear(s);
   nightYear(s);
   richYear(s, netWorth(s));
@@ -1655,6 +1665,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
         lateBirthday(s) ??
         (wait ? null : roomsBirthday(s)) ??
         crossBirthday(s) ??
+        spyBirthday(s) ??
         abroadBirthday(s, wait) ??
         owed(near) ??
         habitBirthday(s) ??
@@ -1794,6 +1805,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       landBirthday(s, wait) ??
       eyeBirthday(s) ??
       marketBirthday(s) ??
+      spyBirthday(s) ??
       pathBirthday(s) ??
       richBirthday(s) ??
       nightBirthday(s) ??
@@ -2118,6 +2130,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
     if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
     if (id.startsWith("market:")) return marketAction(s, id) ? s : prev;
+    if (id.startsWith("spy:")) return spyAction(s, id) ? s : prev;
     if (id.startsWith("quest:")) return questAction(s, id, appoint) ? s : prev;
     if (id.startsWith("good:")) return goodAction(s, id) ? s : prev;
     if (id.startsWith("rich:"))
@@ -2923,6 +2936,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = eyePlan(s);
       return s;
     }
+    if (id === "spy:home" && canSpy(s)) {
+      s.choice = spyPlan(s);
+      return s;
+    }
     if (id === "market:home" && canMarket(s)) {
       s.choice = marketPlan(s);
       return s;
@@ -3181,6 +3198,7 @@ function available(s: Life) {
   if (canRescue(s)) options.rescue = "Animal rescue";
   if (onRun(s)) return runActions(s);
   if (s.age >= 18) options.abroad = "Somewhere else";
+  if (canSpy(s)) options["spy:home"] = "Spies and diplomats";
   const abroad = overseasStay(s);
   if (abroad) {
     options.bank = "Banking";

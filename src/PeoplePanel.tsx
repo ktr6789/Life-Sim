@@ -32,6 +32,10 @@ import {
   known,
   type Contact,
 } from "./relationships/shared";
+import { about } from "./look/about";
+import { Face, looks } from "./look/Face";
+import { Glyph } from "./look/Glyph";
+import { Label } from "./look/Label";
 import type { Life } from "./life";
 import { contactUpdate, sharedMemories } from "./contactHistory";
 import { canMeet, circleView, matesLabel } from "./friends";
@@ -39,6 +43,8 @@ import { canMeet, circleView, matesLabel } from "./friends";
 type Props = {
   life: Life;
   buttons: (keys: string[], labels: Record<string, string>) => ReactNode;
+  // Open on somebody in particular.
+  start?: string;
 };
 
 function storyHint(life: Life, id: Contact) {
@@ -56,8 +62,10 @@ function storyHint(life: Life, id: Contact) {
   return null;
 }
 
-export function PeoplePanel({ life, buttons }: Props) {
-  const [selected, select] = useState<Contact | null>(null);
+export function PeoplePanel({ life, buttons, start = "" }: Props) {
+  const [selected, select] = useState<Contact | null>(
+    contacts.find((id) => id === start) ?? null,
+  );
   const back = useRef<HTMLButtonElement>(null);
   const rows = useRef<Partial<Record<Contact, HTMLButtonElement | null>>>({});
   const previous = useRef<Contact | null>(null);
@@ -115,43 +123,72 @@ export function PeoplePanel({ life, buttons }: Props) {
             {buttons(Object.keys(mail), mail)}
           </section>
         )}
-        {contacts
-          .filter((id) => known(life, id))
-          .map((id) => (
-            <button
-              className="row contact"
-              key={id}
-              ref={(el) => {
-                rows.current[id] = el;
-              }}
-              onClick={() => select(id)}
-            >
-              <span>
-                {life.people[id].name}
-                <small>
-                  {[role(id), details(id), storyHint(life, id)]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </small>
-              </span>
-              <ArrowRight size={17} />
-            </button>
-          ))}
+        <div className="faces">
+          {contacts
+            .filter((id) => known(life, id))
+            .map((id) => (
+              <button
+                className="row contact"
+                key={id}
+                ref={(el) => {
+                  rows.current[id] = el;
+                }}
+                onClick={() => select(id)}
+              >
+                <Face
+                  life={life}
+                  name={life.people[id].name}
+                  {...looks(life, id)}
+                  warmth={life.people[id].closeness}
+                />
+                <span>
+                  {life.people[id].name}
+                  <small>
+                    <Label
+                      text={[role(id), details(id), storyHint(life, id)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    />
+                  </small>
+                  <span className="close-bar" aria-hidden="true">
+                    <i style={{ width: life.people[id].closeness + "%" }} />
+                  </span>
+                </span>
+                <ArrowRight size={17} />
+              </button>
+            ))}
+        </div>
         {Object.keys(introductions).length > 0 &&
           buttons(Object.keys(introductions), introductions)}
         {circle && (
           <section className="contact-update">
             <strong>Your circle</strong>
             {circle.friends.map((m) => (
-              <p key={m.name}>
-                {m.line}
-                {m.close ? " You’re close." : ""}
-              </p>
+              <div className="with-face" key={m.name}>
+                <Face
+                  life={life}
+                  name={m.name}
+                  age={life.age}
+                  warmth={m.close ? 70 : 50}
+                />
+                <p>
+                  {m.line}
+                  {m.close ? " You’re close." : ""}
+                </p>
+              </div>
             ))}
             {circle.enemy && (
-              <p>
-                {circle.enemy.name} · Enemy. {circle.enemy.line}
-              </p>
+              <div className="with-face">
+                <Face
+                  life={life}
+                  name={circle.enemy.name}
+                  age={life.age}
+                  warmth={10}
+                />
+                <p>
+                  {circle.enemy.name} · Enemy. {circle.enemy.line}
+                </p>
+              </div>
             )}
             {canMeet(life) &&
               !life.choice &&
@@ -170,9 +207,18 @@ export function PeoplePanel({ life, buttons }: Props) {
         )}
         {sibling && (
           <section className="contact-update">
-            <strong>
-              {sibling.name} · {sibling.role} · Age {sibling.age}
-            </strong>
+            <div className="with-face">
+              <Face
+                life={life}
+                name={sibling.name}
+                age={sibling.age}
+                warmth={sibling.bond}
+                kin="family"
+              />
+              <strong>
+                {sibling.name} · {sibling.role} · Age {sibling.age}
+              </strong>
+            </div>
             <p>
               {sibling.detail} Bond {sibling.bond}/100
               {life.sibling?.rift ? " · Fallen out" : ""}
@@ -182,9 +228,14 @@ export function PeoplePanel({ life, buttons }: Props) {
         )}
         {animal && (
           <section className="contact-update">
-            <strong>
-              {animal.name} · Pet {animal.pet.kind}
-            </strong>
+            <div className="with-face">
+              <span className="face">
+                <Glyph name="paw-print" />
+              </span>
+              <strong>
+                {animal.name} · Pet {animal.pet.kind}
+              </strong>
+            </div>
             <p>
               With you since age {animal.pet.arrival} · ${animal.monthly} a
               month
@@ -198,12 +249,22 @@ export function PeoplePanel({ life, buttons }: Props) {
           Object.assign(family, teenActions(life, child));
           return (
             <section key={child.id} className="contact-update">
-              <strong>
-                {child.name} ·{" "}
-                {child.age < 0
-                  ? "Arriving next year"
-                  : "Child · Age " + child.age}
-              </strong>
+              <div className="with-face">
+                {child.age >= 0 && (
+                  <Face
+                    life={life}
+                    name={child.name}
+                    age={child.age}
+                    kin="family"
+                  />
+                )}
+                <strong>
+                  {child.name} ·{" "}
+                  {child.age < 0
+                    ? "Arriving next year"
+                    : "Child · Age " + child.age}
+                </strong>
+              </div>
               {child.monthly > 0 && (
                 <p>
                   {child.solo
@@ -230,9 +291,12 @@ export function PeoplePanel({ life, buttons }: Props) {
           const visits = grandchildActions(life, g.id);
           return (
             <section key={g.id} className="contact-update">
-              <strong>
-                {g.name} · Grandchild · Age {g.age}
-              </strong>
+              <div className="with-face">
+                <Face life={life} name={g.name} age={g.age} kin="family" />
+                <strong>
+                  {g.name} · Grandchild · Age {g.age}
+                </strong>
+              </div>
               <p>{g.parent}’s child</p>
               {buttons(Object.keys(visits), visits)}
             </section>
@@ -252,9 +316,18 @@ export function PeoplePanel({ life, buttons }: Props) {
       <button ref={back} className="back" onClick={() => select(null)}>
         ← All people
       </button>
-      <strong>
-        {person.name} · {role(selected)}
-      </strong>
+      <div className="portrait">
+        <Face
+          life={life}
+          name={person.name}
+          {...looks(life, selected)}
+          warmth={person.closeness}
+        />
+        <strong>
+          {person.name} · {role(selected)}
+        </strong>
+      </div>
+      <p>{about(life, selected)}</p>
       <div className="bonds">
         {bars(life, selected).map(({ label, value }) => (
           <div className={"meter " + label.toLowerCase()} key={label}>

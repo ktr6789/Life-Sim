@@ -57,6 +57,7 @@ import { validCrossed } from "./cross/state";
 import { validSea } from "./sea/validate";
 import { validEye } from "./eye/state";
 import { validMarket } from "./market/state";
+import { validSpy } from "./spy/state";
 import { validQuest } from "./quest/state";
 import { validGood } from "./good/validate";
 import { validRich } from "./rich/validate";
@@ -214,6 +215,7 @@ function valid(s: Life | null): s is Life {
     validSea(s) &&
     validEye(s) &&
     validMarket(s) &&
+    validSpy(s) &&
     validQuest(s) &&
     validGood(s) &&
     validRich(s) &&

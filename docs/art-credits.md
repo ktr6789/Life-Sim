@@ -5,6 +5,7 @@ Who made every picture, icon and typeface in the game. Players see the same list
 | Art | Made by | Human or AI | Licence | Source |
 | --- | --- | --- | --- | --- |
 | Characters, including the app icon | Pablo Stanley, *Open Peeps* | Human, drawn by hand | CC0 1.0 | [openpeeps.com](https://www.openpeeps.com/), through [DiceBear](https://www.dicebear.com/styles/open-peeps/) (MIT code) |
+| Pictures beside activities, and on each screen | Helena Zhang and Tobias Fried, *Phosphor* | Human | MIT | [phosphoricons.com](https://phosphoricons.com/) |
 | Icons | Lucide contributors, with work from Feather by Cole Bemis | Human | ISC and MIT | [lucide.dev](https://lucide.dev/license) |
 | Bricolage Grotesque (headings) | Mathieu Triay | Human | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque) |
 | Atkinson Hyperlegible Next (text) | Braille Institute | Human | SIL OFL 1.1 | [Braille Institute](https://www.brailleinstitute.org/freefont/) |
