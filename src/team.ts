@@ -1,9 +1,9 @@
 import type { Life, Choice } from "./life";
-import { employers } from "./invest";
 import { canSchedule } from "./workload";
 import { clamp } from "./relationships/shared";
+import { first, who, workplace } from "./working/state";
 
-const teams: Record<string, [string, string, string]> = {
+export const teams: Record<string, [string, string, string]> = {
   food: [
     "Inez",
     "Drew",
@@ -45,9 +45,12 @@ export function hasTeam(s: Life) {
 }
 export function teamPlan(s: Life): Choice | null {
   if (!hasTeam(s)) return null;
-  const [peer, boss, project] = teams[s.track];
+  const [peer, manager, project] = teams[s.track];
+  // Bosses come and go. See working/.
+  const now = s.working?.track === s.track ? who(s, "boss") : undefined;
+  const boss = now ? first(now.name) : manager;
   const options: Record<string, string> = {};
-  let text = "You report to " + boss + " at " + employers[s.track] + ". ";
+  let text = "You report to " + boss + " at " + workplace(s) + ". ";
   if (mentored(s)) {
     text +=
       peer +

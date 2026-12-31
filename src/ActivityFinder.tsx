@@ -50,6 +50,7 @@ function takenUp(s: Life) {
 const shortcuts = {
   School: ["extras", "schools", "classmates", "subjects", "study"],
   Work: [
+    "working",
     "service",
     "practice",
     "hours",
@@ -129,6 +130,8 @@ const keywords: Record<string, string> = {
   empire:
     "business founder restaurant startup building shop franchise investors yacht",
   practice: "training skills",
+  working:
+    "boss rival trainee colleague climber coast union rep strike quit resign notice feud mutiny corner office walkout burnout sacked unemployed blacklisted",
   service:
     "police army military soldier detective fire firefighter ambulance paramedic uniform rescue deployment pension",
   team: "workplace colleagues mentors coworkers supervisor reference",
@@ -152,6 +155,7 @@ const later: Record<string, [string, number]> = {
   crime: ["Street life", 14],
   night: ["A night out", 19],
   substances: ["Drink and drugs", 18],
+  working: ["Your working life", 18],
   service: ["Join a uniformed service", 18],
   gamble: ["Gambling", 18],
   extras: ["Family extras", 6],
