@@ -384,7 +384,7 @@ export function playBand(s: Life, id: string) {
     feel(b, key === "shared" ? 2 : -4);
     note(
       key === "shared"
-        ? "You put all four names on the song. Tobe spelled his wrong."
+        ? `You put every name on the song.${b.mates.tobe.gone ? " It took a while to agree on the order." : " Tobe spelled his wrong."}`
         : "You put your own name on the song. The next rehearsal was very punctual and very quiet.",
     );
     settle(s, b);
@@ -392,7 +392,7 @@ export function playBand(s: Life, id: string) {
     b.split = s.age;
     mood(-5);
     note(
-      `You split up ${name}. Moss asked who would get the van, although it had always been his.`,
+      `You split up ${name}. ${b.mates.moss.gone ? "There was no van to argue over. Moss had taken it years ago." : "Moss asked who would get the van, although it had always been his."}`,
     );
   } else if (action === "reunite") {
     const came = willing(b);
@@ -430,13 +430,14 @@ export function playBand(s: Life, id: string) {
       );
     } else if (action === "tour") {
       const pay = tourPay(b);
+      const crowd = here(b).length === 3 ? "Four" : "Three";
       s.cash += pay;
       missWork(s);
       grow(b, 200 + 60 * b.tight + b.fans / 10);
       feel(b, -2);
       mood(2);
       note(
-        `${name} toured in Moss’s van and you earned ${money(pay)}. Four people, eleven towns and one phone charger.`,
+        `${name} toured in ${b.mates.moss.gone ? "a borrowed" : "Moss’s"} van and you earned ${money(pay)}. ${crowd} people, eleven towns and one phone charger.`,
       );
       settle(s, b);
     } else {

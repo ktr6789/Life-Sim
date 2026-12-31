@@ -89,6 +89,8 @@ The first batch under D138 builds a whole path.
 - **Money that matters.** New lives carry `s.living`, with tax, lower starting pay, slower promotions and **Assets → How you live**, from Scraping by to Extravagant. Lives without the field keep the old rules exactly. Tune with [the balance script](scripts/money-balance.ts). In 100 lives of each kind, median net worth at 65 is about $45,000 for a passive café worker, $675,000 for an ordinary worker and $1.2 million for a driven professional. [Lifestyle](src/lifestyle/index.ts) · [Tests](tests/lifestyle.test.ts)
 - **Raising them.** Choose what kind of parent to be, and find out who each child becomes. Children have a seeded nature and a saved history in `s.raising`, which later life, crime, the obituary and continuing as a child all read. Fostered children and stepchildren are guests there, so they cost nothing and inherit nothing. [Raising](src/raising/index.ts) · [Tests](tests/raising.test.ts)
 - **A love life.** From 19, open **Activities → Love life**. Choose how to love, meet 12 more people and go through the good, dull and terrible years of a long relationship. Partners have a seeded nature, wish, secret and limit, saved in `s.loveLife`. Controlling partners are always written seriously, and leaving is always free. Love and raising children take turns at going first on a birthday. [Love life](src/loveLife/index.ts) · [Tests](tests/loveLife.test.ts)
+- **Growing up.** Childhood has 55 scenes, five reputations and plans such as a tuckshop, a rivalry or a quiet room for school. They come back in adult life, the obituary and Life story. Saved in `s.youth`. [Youth](src/youth/index.ts) · [Tests](tests/youth.test.ts)
+- **Eight pastimes from the contributor (#15–#22).** Acting, boxing, a band, an animal rescue, an anonymous gossip account, the Long Edge walk, supporting Marrow Town and racing pigeons. Each is one file in `src/` with its own tests, and `src/luck.ts` gives them independent rolls. Seven share `src/ties.ts`, where whoever is closest reacts. When merging, the owner’s side moved them into existing Activities groups, capped the strain at home at one pastime a year, fixed band text for members who had left and added [obituary lines](src/lateLife/pastimes.ts). These remain the contributor’s area.
 - **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
 
@@ -98,7 +100,7 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Whatever is still missing from [the design](docs/design/play.md). A working life, belief and the player’s own childhood are being built now.
+1. Whatever is still missing from [the design](docs/design/play.md). A working life, belief, and friends and enemies are being built now.
 
 ## Where to look
 

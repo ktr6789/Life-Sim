@@ -21,6 +21,7 @@ export type Voice = {
 const again = 6,
   evening = 10,
   missed = 3;
+const strained = "tie:strain";
 const answers = ["time", "along", "refused", "alone"];
 // A partner, or your oldest friend when you’re single.
 const closest = (s: Life) =>
@@ -80,7 +81,12 @@ export function tieYear(s: Life, tie: Tie | undefined, ready: boolean) {
   const person = s.people[who];
   const answer = tie?.who === who ? tie.answer : undefined;
   const change = { time: 3, along: 4, refused: -1, alone: -4 };
-  person.closeness = clamp(person.closeness + (answer ? change[answer] : -2));
+  const by = answer ? change[answer] : -2;
+  // Several pastimes at once are still one complaint a year.
+  if (by > 0 || !s.used.includes(strained)) {
+    person.closeness = clamp(person.closeness + by);
+    if (by < 0) s.used.push(strained);
+  }
   if (answer === "time") s.energy = clamp(s.energy - evening);
 }
 

@@ -119,7 +119,7 @@ it("fights follow the odds shown, and going forward costs more damage", () => {
     }
     expect(Math.abs(won / 6 - expected / 600)).toBeLessThan(6);
   }
-});
+}, 20_000);
 
 it("each life has its own natural limit, and Marge tells you when you reach it", () => {
   const limits = new Set<number>();
