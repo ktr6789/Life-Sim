@@ -4,6 +4,7 @@ import { children } from "../relationships/parenting";
 import { clamp, familyParents, money } from "../relationships/shared";
 import { afterStories } from "./after";
 import { coverStories } from "./cover";
+import { crossStories } from "./cross";
 import { fraudStories } from "./frauds";
 import { heartStories } from "./hearts";
 import { idleStories } from "./idle";
@@ -30,6 +31,7 @@ import {
   finish,
   first,
   later,
+  metHunter,
   mixed,
   percent,
   take,
@@ -123,9 +125,11 @@ export function context(s: Life) {
     parent: familyParents(s)
       .filter((id) => s.people[id].lostAt > s.age)
       .map((id) => s.people[id].name)[0],
+    // Whether your real father is still about.
+    dad: familyParents(s).includes("dad") && s.people.dad.lostAt > s.age,
     kid: kid?.name,
     working: employed(s),
-    did: (key: string) => !!did(s, key),
+    did: (key: string) => (key === "met" ? metHunter(s) : !!did(s, key)),
     name: (key: string, otherwise = "somebody") =>
       did(s, key)?.name ?? otherwise,
     told: (topic: Topic) => on?.told.find((t) => t.topic === topic),
@@ -161,6 +165,7 @@ export type Story = {
 };
 const table = (): Record<string, Story> => ({
   ...coverStories,
+  ...crossStories,
   ...fraudStories,
   ...heartStories,
   ...afterStories,

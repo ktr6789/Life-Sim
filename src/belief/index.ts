@@ -44,10 +44,15 @@ const outside =
   "move property relocate neighbour business empire rentals athome politics publicLife service drift transport invest adopt introductions night heart terrace trail boxing acting band gossip rescue loft life:style".split(
     " ",
   );
+// Nor can you drop in on people, or be asked out by them. They write.
+const dropIns =
+  /^(flirt:|friend:|visit$|date$|ask$|groupDinner$|holiday$|trip$|practice$|afterdark$|(mum|dad):(time|advice)$|peer:(?!breakup$))/;
 export function beliefOptions(s: Life, options: Record<string, string>) {
   if (vocation(s)) for (const id of jobs) delete options[id];
   if (communal(s)) {
     for (const id of outside) delete options[id];
+    for (const id of Object.keys(options))
+      if (dropIns.test(id)) delete options[id];
     if (s.belief!.road === "cloister")
       for (const id of Object.keys(options))
         if (

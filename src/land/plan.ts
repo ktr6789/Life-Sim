@@ -5,6 +5,7 @@ import { canSwap, employed } from "../mask/state";
 import { children, type ChildId } from "../relationships/parenting";
 import { clamp, money } from "../relationships/shared";
 import { roll } from "../storyMix";
+import { vary } from "../wording";
 import { lookFor, so, around, years } from "./events";
 import {
   bankWays,
@@ -574,7 +575,7 @@ function perform(s: Life, id: string, appoint: Appoint): boolean {
         }[way],
       );
       say(
-        `There’s ${/^[aeiou]/.test(farmer(kind).beast) ? "an" : "a"} ${farmer(kind).beast}. You’ve called it ${x.beast.name}. It ${beastWays[x.beast.way]}.`,
+        `There’s ${/^[aeiou]/.test(farmer(kind).beast) ? "an" : "a"} ${farmer(kind).beast}. You’ve called it ${x.beast.name}. ${l.past.length ? "This one" : "It"} ${beastWays[x.beast.way]}.`,
       );
       s.choice = yearPage(s);
       return true;
@@ -605,7 +606,16 @@ function perform(s: Life, id: string, appoint: Appoint): boolean {
       spend(s, "graft", 20);
       so(s, { craft: 3, shape: 1, peer: -3 });
       say(
-        "You worked every hour that there was, and then a few that you’d borrowed. You fell asleep in your soup. When you woke up somebody had taken away the soup.",
+        vary(
+          s,
+          [
+            "You worked every hour that there was, and then a few that you’d borrowed. You fell asleep in your soup. When you woke up somebody had taken away the soup.",
+            "You did the whole of the bottom field by hand, because of something somebody had said in a shop.",
+            "You were out so late, and up so early, that you met yourself at the gate. Neither of you had anything to add.",
+            "You mended everything. By the end you were mending things that worked.",
+          ],
+          0,
+        ),
       );
       return true;
     case "insure":

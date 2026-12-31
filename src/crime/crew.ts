@@ -181,7 +181,7 @@ export function crewBirthday(s: Life): Choice | null {
       return null;
     return {
       title: "Easy money",
-      text: `You’re down to ${money(s.cash)}. ${mate} from the pub needs a driver for one evening and won’t say what’s in the boot. It pays $5,000.`,
+      text: `${s.cash < 0 ? `You owe ${money(-s.cash)}` : `You’re down to ${money(s.cash)}`}. ${mate} from the pub needs a driver for one evening and won’t say what’s in the boot. It pays $5,000.`,
       options: {
         "crime:ev:drive": "Drive the car",
         "crime:ev:refuse": "Go home",

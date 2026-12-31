@@ -713,8 +713,25 @@ function menu(s: Life, id: string): boolean {
         s,
         warm ? { cheer: 8, hope: 8 } : { cheer: -4, hope: -2 },
         warm
-          ? `You wrote to ${old.name}. You got four pages back. “I’ve still got your scissors,” it began. By the end you were both sorry about the same week.`
-          : `You wrote to ${old.name}. Your letter came back with the spelling corrected.`,
+          ? vary(
+              s,
+              [
+                `You wrote to ${old.name}. You got four pages back. “I’ve still got your scissors,” it began. By the end you were both sorry about the same week.`,
+                `You wrote to ${old.name}. There was a postcard by return, of a dam. It said, “Better now. You?” You’ve had it on the fridge since, facing in.`,
+                `You wrote to ${old.name}, and ${old.name} rang, which you hadn’t planned for. You talked about the letter as if somebody else had sent it.`,
+                `You wrote to ${old.name}. You got a recipe back, for the soup you used to say you liked. At the bottom it said, “I knew.”`,
+              ],
+              0,
+            )
+          : vary(
+              s,
+              [
+                `You wrote to ${old.name}. Your letter came back with the spelling corrected.`,
+                `You wrote to ${old.name}. It was three weeks before you found it, stamped, in your own coat. You left it there.`,
+                `You wrote to ${old.name}. ${old.name} has moved. The people there now have read it, and they’re on your side.`,
+              ],
+              0,
+            ),
       );
       return true;
     }

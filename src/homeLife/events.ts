@@ -257,7 +257,11 @@ export function homeBirthday(s: Life): Choice | null {
         [ev("shut")]: "Pack it in",
       },
     };
-  if (years >= 1 && arises(s, "flood", 0.55, 0.12))
+  if (
+    years >= 1 &&
+    !(s.missing !== undefined && s.home === "Temporary room") &&
+    arises(s, "flood", 0.55, 0.12)
+  )
     return {
       title: "The drains come up",
       text: "It has rained for nine days. The street is under a foot of water and your house is two steps higher than the rest. Four households are looking at your front door.",
@@ -831,7 +835,7 @@ export function joys(s: Life) {
     kid && kid.age >= 12
       ? `${kid.name} sat on the kitchen counter and told you everything, facing the other way. You kept chopping so they wouldn’t stop.`
       : "",
-    h.house >= 65
+    h.house >= 65 && (partnerPay(s) > 0 || kid)
       ? "First cold night. Soup on, lamp on, everyone home. You counted them the way you do."
       : "",
     "On a Wednesday in June you went to the sea because it was there. The car park was empty. So was the sea.",

@@ -281,6 +281,8 @@ export function workBirthday(s: Life): Choice | null {
   if (s.age >= s.end || away(s) || s.late?.due.length) return null;
   const w = begin(s);
   if (w.last === s.age) return null;
+  // Nobody hires a room for somebody who left years ago.
+  w.due = w.due.filter((d) => d.key !== "leaving" || s.age - d.age <= 1);
   for (const d of w.due) {
     const story = Object.hasOwn(stories(), d.key)
       ? stories()[d.key]

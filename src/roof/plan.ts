@@ -1,6 +1,7 @@
 import type { Choice, Life } from "../life";
 import { currentHousing, clamp, money } from "../relationships/shared";
 import { roll, yearRoll } from "../storyMix";
+import { vary } from "../wording";
 import {
   available,
   begin,
@@ -247,8 +248,16 @@ export function menuAction(s: Life, id: string, links: Record<string, string>) {
         r.mate = { id, bond: 48, debt: 0, known: false };
         note(
           s,
-          people[id][0] +
-            " moved in with a single spoon and six dining chairs.",
+          vary(
+            s,
+            [
+              " moved in with a single spoon and six dining chairs.",
+              " moved in with one bag, and a wardrobe that’s still on the stairs.",
+              " moved in after dark, with a fern, and asked which shelf was “the good one”.",
+              " moved in on the Sunday. By the Tuesday there was a rota, and you were on it twice.",
+            ].map((line) => people[id][0] + line),
+            0,
+          ),
         );
       } else if (m) {
         const [name, , secret] = people[m.id];

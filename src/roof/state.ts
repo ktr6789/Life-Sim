@@ -4,6 +4,7 @@ import { communal } from "../belief/state";
 import { away } from "../crime/state";
 import { city, currentHousing, clamp } from "../relationships/shared";
 import { roll } from "../storyMix";
+import { vary } from "../wording";
 import { scenes } from "./scenes";
 
 export const squat = "Printworks squat";
@@ -144,9 +145,15 @@ export function leave(s: Life) {
   record(s, "left", m.id);
   note(
     s,
-    people[m.id][0] +
-      " left the key in a mug." +
-      (m.debt ? " You never saw the $" + m.debt + " again." : ""),
+    vary(
+      s,
+      [
+        " left the key in a mug.",
+        " has gone, and has left you the fern.",
+        " moved out in one trip. There’s a pale square on the wall where you’d both stopped seeing the poster.",
+      ].map((line) => people[m.id][0] + line),
+      0,
+    ) + (m.debt ? " You never saw the $" + m.debt + " again." : ""),
   );
   delete r.mate;
 }

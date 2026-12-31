@@ -1,4 +1,5 @@
 import type { Life } from "../life";
+import { current as overseas } from "../abroad/state";
 import { cast as crew } from "../crime/state";
 import { money } from "../relationships/shared";
 import type { Story } from "./events";
@@ -248,7 +249,11 @@ export const singleStories: Record<string, Story> = {
     odds: 0.8,
     yearly: 0.2,
     style: ["romantic", "true"],
-    when: (s) => since(s, "passed") >= 3 && s.age < 75,
+    when: (s) =>
+      since(s, "passed") >= 3 &&
+      s.age < 75 &&
+      // It’s about somebody you never went out with.
+      !past(s).some((m) => m.name === did(s, "passed")!.name),
     scene: (s) => {
       const name = did(s, "passed")!.name!;
       const odds = percent(14 + begin(s).hope / 8);
@@ -262,7 +267,10 @@ export const singleStories: Record<string, Story> = {
               : `Go, and stand up when they ask if anyone objects · ${odds}%`,
             () => {
               if (wins(s, "gotaway", odds) && faces(s).length) {
-                const p = { ...face(s, 3), name };
+                const p = faces(s).find((x) => x.name === name) ?? {
+                  ...face(s, 3),
+                  name,
+                };
                 take(s, p, 70, { strain: 20 });
                 so(
                   s,
@@ -297,7 +305,7 @@ export const singleStories: Record<string, Story> = {
             () =>
               so(
                 s,
-                { cheer: -6 },
+                { cheer: -6, deed: "no nuts", name },
                 `You stayed in on the fourteenth. You’re not allergic to nuts. They saved you a special meal and somebody had to sit beside it.`,
               ),
           ],
@@ -467,7 +475,8 @@ export const singleStories: Record<string, Story> = {
     odds: 0.35,
     yearly: 0.14,
     style: ["digger"],
-    when: (s) => alone(s) && s.age >= 21 && s.age < 58,
+    // Somebody who needs papers wants a person who’s got some.
+    when: (s) => alone(s) && s.age >= 21 && s.age < 58 && !overseas(s),
     scene: (s) => {
       const p = face(s, 6);
       return {
@@ -726,7 +735,8 @@ export const singleStories: Record<string, Story> = {
     odds: 0.7,
     yearly: 0.22,
     style: ["single"],
-    when: (s) => single(s) && s.age >= 27 && s.age < 60 && !!parentOf(s),
+    when: (s) =>
+      single(s) && s.age >= 27 && s.age < 60 && !!parentOf(s) && !overseas(s),
     scene: (s) => {
       const mum = s.people[parentOf(s)!].name;
       const { aunt } = cast(s);
@@ -772,7 +782,7 @@ export const singleStories: Record<string, Story> = {
   },
   easter: {
     forced: true,
-    when: (s) => alone(s) && !!parentOf(s),
+    when: (s) => alone(s) && !!parentOf(s) && !overseas(s),
     scene: (s) => {
       const p = face(s, 2);
       const mum = s.people[parentOf(s)!].name;

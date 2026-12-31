@@ -5,6 +5,7 @@ import type { Choice, Life } from "../life";
 import { children } from "../relationships/parenting";
 import { clamp, familyParents, money } from "../relationships/shared";
 import { afterStories } from "./after";
+import { crossStories } from "./cross";
 import { groundStories } from "./ground";
 import { homeStories } from "./home";
 import { idleStories } from "./idle";
@@ -187,6 +188,7 @@ export const stories = (): Record<string, Story> =>
     ...groundStories,
     ...valleyStories,
     ...homeStories,
+    ...crossStories,
     ...afterStories,
     ...idleStories,
   });

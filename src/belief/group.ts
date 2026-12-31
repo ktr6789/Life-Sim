@@ -524,6 +524,8 @@ export const groupStories: Record<string, Story> = {
   },
   postcard: {
     forced: true,
+    // Shoes can come in the post. The frozen peas can’t.
+    out: (s) => !did(s, "gave shoes"),
     when: (s) => !!did(s, "gave shoes") || !!did(s, "told on"),
     scene: (s): Scene => {
       const good = did(s, "gave shoes");
@@ -582,6 +584,7 @@ export const groupStories: Record<string, Story> = {
   },
   cereal: {
     forced: true,
+    out: () => true,
     when: (s) => s.belief!.past.some((p) => p.road === "group" && p.rank > 0),
     scene: (s) => {
       const { mentor } = cast(s);

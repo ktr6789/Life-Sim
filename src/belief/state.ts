@@ -1,5 +1,5 @@
 import { away, begin as beginCrime, remember } from "../crime/state";
-import { homeJob } from "../homeLife/state";
+import { homeJob, leaveHome } from "../homeLife/state";
 import { loseJob } from "../justice";
 import type { Life } from "../life";
 import { takeHome } from "../lifestyle/wages";
@@ -450,6 +450,8 @@ export function takeUp(s: Life) {
   if (s.age < retirementAge) s.job = title(s);
 }
 export function moveIn(s: Life) {
+  // Nobody runs a home from a room with a stool in it.
+  leaveHome(s);
   takeUp(s);
   s.belief!.live = true;
   s.home = "Temporary room";

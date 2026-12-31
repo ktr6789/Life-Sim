@@ -10,6 +10,7 @@ import { show } from "./events";
 import { handOver } from "./group";
 import {
   asks,
+  been,
   begin,
   beliefIncome,
   cast,
@@ -146,6 +147,19 @@ const entry: Record<Exclude<Road, "own">, { label: string; line: string }> = {
     line: "You’ve decided there’s something. You don’t know what, and you’re not going to say. It’s like carrying an egg about.",
   },
 };
+// Nobody’s surprised by the room the second time.
+const returns: Partial<Record<Road, string>> = {
+  flock:
+    "You went back to the Ninth Bell. You’d thought there’d be a conversation about it. Somebody moved along, and somebody else passed you the book, open at the right page.",
+  stage:
+    "You hired the same room above the same pub. There was still one of your posters in the toilets. Some of them had come back to see if it had worked.",
+  group:
+    "You went back to supper with the people in yellow. They weren’t surprised, and you’d have liked them to be. Your jar still had your name on it.",
+  against:
+    "You’ve started writing letters again. The editor sent a card that said “At last”. You’ve found your old pen, and you’d been right about everything.",
+  quiet:
+    "It’s come back. You hadn’t told anybody that it had gone, so there was nobody to tell.",
+};
 function stop(s: Life, road: Road) {
   if (road !== "cloister") return "";
   const wall = obstacle(s, true);
@@ -170,9 +184,10 @@ function entrances(s: Life): Record<string, Act> {
           return;
         }
         s.used.push(set);
+        const back = been(s, road) && returns[road];
         setOut(s, road);
         shift(s, { faith: road === "against" ? -25 : 4 });
-        note(s, entry[road].line);
+        note(s, back || entry[road].line);
       },
     };
   }

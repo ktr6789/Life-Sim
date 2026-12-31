@@ -6,6 +6,7 @@ import { retirementAge } from "../retirementWork";
 import { serving } from "../politics/state";
 import { isBranch } from "../service/state";
 import { universityOption } from "../university";
+import { vary } from "../wording";
 import { around, lookFor } from "./events";
 import {
   digs,
@@ -466,11 +467,14 @@ export function studentAction(s: Life, id: string, appoint: Appoint): boolean {
       const g = who(s, "other")!;
       note(
         s,
-        arg === "home"
+        (arg === "home"
           ? "You’ve moved your things back. You’d left with two boxes, and you’ve come home with five and no kettle."
           : arg === "halls"
             ? `You’ve got a room in halls. It’s the size of a wardrobe, and it’s got a wardrobe in it. ${h.name}’s next door, and ${habits[h.trait]}. ${g.name}’s on the other side, and ${habits[g.trait]}.`
-            : `You’ve taken a room in a house on Tallow Street. Your window opens on to another window. ${h.name} ${habits[h.trait]}. ${g.name} ${habits[g.trait]}. The landlord’s Mr Hobday, and he’s got your deposit in a tin.`,
+            : `You’ve taken a room in a house on Tallow Street. Your window opens on to another window. ${h.name} ${habits[h.trait]}. ${g.name} ${habits[g.trait]}. The landlord’s Mr Hobday, and he’s got your deposit in a tin.`) +
+          (arg === "home" || s.home === "Family home"
+            ? ""
+            : " You’ve kept the old place on as well. It’s got the good saucepan, and it’s never where you are."),
       );
       return true;
     }
@@ -567,7 +571,17 @@ export function studentAction(s: Life, id: string, appoint: Appoint): boolean {
       st.doc = { from: s.age, done: 0, doubt: 10, topic };
       note(
         s,
-        `You’ve started a doctorate. It’s on ${topics[topic]}. It’ll take three years, they said, and somebody in the corridor laughed until they had to be sat down.`,
+        did(s, "gave up doctorate")
+          ? vary(
+              s,
+              [
+                `You’ve started a doctorate again. It’s on ${topics[topic]} this time. They’d kept your mug. Nobody said anything about the last one, all together, with their eyebrows.`,
+                `You’ve started another doctorate, on ${topics[topic]}. You filled in the form from memory. Under “reason for leaving last time” there wasn’t enough room.`,
+                `You’re back. It’s ${topics[topic]} now. The caretaker has run a sweepstake, and has told you which month to aim for.`,
+              ],
+              0,
+            )
+          : `You’ve started a doctorate. It’s on ${topics[topic]}. It’ll take three years, they said, and somebody in the corridor laughed until they had to be sat down.`,
       );
       return true;
     }
@@ -579,7 +593,15 @@ export function studentAction(s: Life, id: string, appoint: Appoint): boolean {
       deed(s, "gave up doctorate", topics[st.doc.topic]);
       note(
         s,
-        `You’ve given up the doctorate. Nobody’s read a word about ${topics[st.doc.topic]}, and it turns out that they’re all right.`,
+        vary(
+          s,
+          [
+            `You’ve given up the doctorate. Nobody’s read a word about ${topics[st.doc.topic]}, and it turns out that they’re all right.`,
+            `You’ve given up on ${topics[st.doc.topic]}. You took the notes to the tip in two trips, and went back for one page.`,
+            "You’ve stopped being nearly a doctor. You’d got used to the nearly. People asked how it was going for another two years.",
+          ],
+          0,
+        ),
       );
       s.mood = Math.min(100, s.mood + 5);
       delete st.doc;
@@ -813,7 +835,9 @@ function research(s: Life, how: "write" | "viva") {
       note(
         s,
         [
-          "You’ve finished a chapter. It’s the first one. It says what the other ones will say.",
+          did(s, "gave up doctorate")
+            ? `You’ve finished a first chapter. It isn’t your first first chapter. It’s about ${topics[doc.topic]}, and it’s got some of the old one’s commas in it.`
+            : "You’ve finished a chapter. It’s the first one. It says what the other ones will say.",
           `You’ve finished chapter two. It turns out that nobody’s ever properly looked at ${topics[doc.topic]}. You’re beginning to see why.`,
           "Chapter three’s done. You read it back, and didn’t recognise whoever wrote it, and envied them.",
           "It’s written. It’s three hundred and twelve pages long, and it weighs the same as a small dog. Now you’ve got to go into a room and defend it.",
@@ -823,9 +847,16 @@ function research(s: Life, how: "write" | "viva") {
       doc.doubt = Math.min(100, doc.doubt + 7);
       note(
         s,
-        doc.done % 2
-          ? "You wrote forty pages and threw away forty-one."
-          : "You spent the year on a footnote. It’s a wonderful footnote. It’s disproved the paragraph.",
+        vary(
+          s,
+          [
+            "You wrote forty pages and threw away forty-one.",
+            "You spent the year on a footnote. It’s a wonderful footnote. It’s disproved the paragraph.",
+            "You bought a new sort of folder. You’ve got eleven folders. There’s a chapter in one of them, or there was.",
+            "You found the book that already says all of it. It came out in 1931. You’ve put it back, spine to the wall.",
+          ],
+          doc.done % 2 ? 0 : 1,
+        ),
       );
     }
     return true;
