@@ -34,6 +34,7 @@ import {
   metHunter,
   mixed,
   percent,
+  reconcileCon,
   take,
   topics,
   wins,
@@ -311,6 +312,8 @@ export function conBirthday(s: Life, full = false): Choice | null {
   if (!mixed(s)) return null;
   // Something later life has already promised comes first.
   if (s.late?.due.length) return null;
+  // A partner who left this year takes the second family’s scenes with them.
+  if (s.con?.on?.kind === "double" && !s.dating) reconcileCon(s);
   const c = s.con;
   const turn = (key: string) => {
     begin(s).last = s.age;

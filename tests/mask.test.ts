@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { act, actions, start as born, type Life } from "../src/life";
-import { answer, context, fits, present, stories } from "../src/mask/events";
+import {
+  answer,
+  conBirthday,
+  context,
+  fits,
+  present,
+  stories,
+} from "../src/mask/events";
 import { kinds, markWays, type Kind, type MarkWay } from "../src/mask/kinds";
 import { conFacts, conStories } from "../src/mask/story";
 import {
@@ -533,4 +540,14 @@ describe("the rest of a life", () => {
       await expect(save(s), String(spoil)).rejects.toThrow();
     }
   });
+});
+
+it("ends a double life before choosing a scene when your partner has just left", () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = liar(seed, "double");
+    s.dating = false;
+    const id = Object.keys(conBirthday(s)?.options ?? {})[0];
+    expect(s.con!.on).toBeUndefined();
+    expect(stories()[id?.split(":")[2]]?.kind).not.toBe("double");
+  }
 });
