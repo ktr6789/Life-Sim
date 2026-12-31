@@ -10,7 +10,6 @@ import {
   depart,
   did,
   first,
-
   gather,
   lucky,
   percent,
@@ -89,7 +88,14 @@ export const stageStories: Record<string, Story> = {
           ],
           sack: [
             `Sack ${first(owed)}`,
-            { faith: 2, standing: -8, heat: 8, deed: "sacked", name: owed, due: ["expose", 3] },
+            {
+              faith: 2,
+              standing: -8,
+              heat: 8,
+              deed: "sacked",
+              name: owed,
+              due: ["expose", 3],
+            },
             `${first(owed)} wound up all the cables first, properly, over and under. “I only did it because I thought you were real,” said ${first(owed)}. You’ve gone over that sentence. It doesn’t get any better.`,
           ],
         },
@@ -109,7 +115,14 @@ export const stageStories: Record<string, Story> = {
         answers: {
           drive: [
             "Drive there now and get the boxes out of the bin",
-            { tire: 20, crowd: -0.1, faith: 6, cheer: 6, deed: "tablets", name: saved },
+            {
+              tire: 20,
+              crowd: -0.1,
+              faith: 6,
+              cheer: 6,
+              deed: "tablets",
+              name: saved,
+            },
             `You stood in the kitchen, next to the bin, and said it only worked if you took them. You’ve no idea if that was a lie. ${saved} took two in front of you, with squash, like a child. There’s a card every Christmas, in very strong handwriting.`,
           ],
           sign: [
@@ -153,7 +166,13 @@ export const stageStories: Record<string, Story> = {
         answers: {
           stop: [
             "Stop the show and tell them who it is",
-            { crowd: -0.45, faith: 12, heat: -15, cheer: 4, deed: "named them" },
+            {
+              crowd: -0.45,
+              faith: 12,
+              heat: -15,
+              cheer: 4,
+              deed: "named them",
+            },
             `You told them ${name}’s name and what you’d said and what happened. Some of them left. Some of them clapped, which was worse. She put the photograph back in her bag. Her seat was empty the next night, and you did the whole thing to it.`,
           ],
           bouncer: [
@@ -210,7 +229,14 @@ export const stageStories: Record<string, Story> = {
         answers: {
           buy: [
             "Buy it out of the donations",
-            { pot: -600000, crowd: 0.1, heat: 22, cheer: 12, faith: -10, deed: "jet" },
+            {
+              pot: -600000,
+              crowd: 0.1,
+              heat: 22,
+              cheer: 12,
+              faith: -10,
+              deed: "jet",
+            },
             "It’s got cream seats and a tap. You named it Humility. There’s a photograph of you coming down the steps, waving, with the name just over your shoulder. You’ll be seeing that photograph again.",
           ],
           bus: [
@@ -220,7 +246,14 @@ export const stageStories: Record<string, Story> = {
           ],
           give: [
             "Ask what it would cost to just give it back",
-            { pot: -600000, crowd: 0.05, heat: -25, faith: 14, standing: -10, deed: "gave it back" },
+            {
+              pot: -600000,
+              crowd: 0.05,
+              heat: -25,
+              faith: 14,
+              standing: -10,
+              deed: "gave it back",
+            },
             `You sent everybody a refund, with a note. Nobody in your line of work had ever done it before. The bank rang to ask if it was a mistake. ${first(owed)} sat on the stairs with a calculator and wept.`,
           ],
         },
@@ -264,7 +297,8 @@ export const stageStories: Record<string, Story> = {
     on: ["stage"],
     odds: 1,
     yearly: 0.5,
-    when: (s) => s.belief!.heat >= 45 && s.belief!.rank >= 1 && !did(s, "exposed"),
+    when: (s) =>
+      s.belief!.heat >= 45 && s.belief!.rank >= 1 && !did(s, "exposed"),
     scene: (s) => {
       const { press, owed } = cast(s);
       const tape = did(s, "earpiece");

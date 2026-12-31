@@ -1,5 +1,10 @@
 import type { Life } from "../life";
-import { clamp, familyParents, money, parentLabel } from "../relationships/shared";
+import {
+  clamp,
+  familyParents,
+  money,
+  parentLabel,
+} from "../relationships/shared";
 import { endRelationship } from "../relationships/romance";
 import {
   begin as beginRaising,
@@ -8,7 +13,7 @@ import {
   minor,
   shift as kidShift,
 } from "../raising/state";
-import type { Story } from "./events";
+import type { Scene, Story } from "./events";
 import {
   cast,
   cheer,
@@ -22,7 +27,6 @@ import {
   raise,
   setOut,
   shift,
-
   standDown,
   swindle,
 } from "./state";
@@ -58,7 +62,14 @@ export const groupStories: Record<string, Story> = {
         answers: {
           take: [
             `Be ${given}`,
-            { faith: 14, cheer: 12, standing: 14, friend: -10, deed: "renamed", name: given },
+            {
+              faith: 14,
+              cheer: 12,
+              standing: 14,
+              friend: -10,
+              deed: "renamed",
+              name: given,
+            },
             `You were ${given} by breakfast. It was like putting down a suitcase. When a letter came for ${name}, you’d said “Who?” before you’d thought.`,
           ],
           keep: [
@@ -221,12 +232,26 @@ export const groupStories: Record<string, Story> = {
         answers: {
           mine: [
             "Give them yours",
-            { faith: -6, cheer: 6, heat: 6, deed: "gave shoes", name: owed, due: ["postcard", 4] },
+            {
+              faith: -6,
+              cheer: 6,
+              heat: 6,
+              deed: "gave shoes",
+              name: owed,
+              due: ["postcard", 4],
+            },
             `They were two sizes too big. ${first(owed)} walked out across the beans at midnight, going flap, flap, flap. You said you’d lost your shoes in the pond. You had to go and look for them, in front of everybody, for a day and a half.`,
           ],
           tell: [
             `Tell ${zeal}, for ${first(owed)}’s own good`,
-            { standing: 20, faith: 4, cheer: -12, deed: "told on", name: owed, due: ["postcard", 6] },
+            {
+              standing: 20,
+              faith: 4,
+              cheer: -12,
+              deed: "told on",
+              name: owed,
+              due: ["postcard", 6],
+            },
             `They were very kind to ${first(owed)}. They were kind for eleven hours, in shifts. ${first(owed)} works in the pantry now, and never looks at the road. You were moved to a better table.`,
           ],
           with: [
@@ -264,7 +289,13 @@ export const groupStories: Record<string, Story> = {
           ],
           turn: [
             `Say you’ve noticed something about ${first(zeal)}`,
-            { standing: 6, faith: -6, cheer: -4, deed: "turned it", name: zeal },
+            {
+              standing: 6,
+              faith: -6,
+              cheer: -4,
+              deed: "turned it",
+              name: zeal,
+            },
             `You said you’d noticed ${first(zeal)} counting. There was a pause, and then all forty heads turned round, kindly. ${first(zeal)} was in the middle until breakfast. You had two helpings.`,
           ],
         },
@@ -284,7 +315,13 @@ export const groupStories: Record<string, Story> = {
         answers: {
           ring: [
             "Break the lock and ring for an ambulance",
-            { standing: -20, faith: -8, heat: 14, cheer: 8, deed: "rang for joy" },
+            {
+              standing: -20,
+              faith: -8,
+              heat: 14,
+              cheer: 8,
+              deed: "rang for joy",
+            },
             "They took her down the drive with the siren off, so as not to upset anybody. She was in hospital for a month. She sent you a lamp. You weren’t spoken to until harvest, and it was a lovely quiet summer.",
           ],
           obey: [
@@ -303,7 +340,14 @@ export const groupStories: Record<string, Story> = {
           ],
           drive: [
             "Take the bread van and drive her yourself, at night",
-            { tire: 20, standing: -8, faith: -6, heat: 6, cheer: 6, deed: "rang for joy" },
+            {
+              tire: 20,
+              standing: -8,
+              faith: -6,
+              heat: 6,
+              cheer: 6,
+              deed: "rang for joy",
+            },
             "You pushed the van to the road before you started it. The doctor asked for your name and you gave the wrong one, and then the other wrong one. You were back before the bell, with the bread. Joy never came back at all. You got quite good at saying you didn’t know.",
           ],
         },
@@ -360,7 +404,14 @@ export const groupStories: Record<string, Story> = {
         answers: {
           name: [
             "With your name",
-            { faith: 4, cheer: 10, voice: 8, standing: -40, deed: "witness", name: press },
+            {
+              faith: 4,
+              cheer: 10,
+              voice: 8,
+              standing: -40,
+              deed: "witness",
+              name: press,
+            },
             () => {
               if (still) depart(s, "right");
               s.cash += 9000;
@@ -438,12 +489,25 @@ export const groupStories: Record<string, Story> = {
         answers: {
           phones: [
             "Say it’s for whoever wants it, and give back the phones",
-            { standing: -20, heat: -25, faith: 8, cheer: 10, deed: "phones back" },
+            {
+              standing: -20,
+              heat: -25,
+              faith: 8,
+              cheer: 10,
+              deed: "phones back",
+            },
             "For a week there was no sound but people saying “Hello, it’s me.” Half of them left. The rest have got jobs and grumble about the washing-up. It’s just a big house with a lot of beans now. You sleep in your own name.",
           ],
           kindly: [
             `Suggest that ${first(doubt)} has a Kind Hour`,
-            { standing: 12, faith: -14, heat: 14, cheer: -10, deed: "became them", name: doubt },
+            {
+              standing: 12,
+              faith: -14,
+              heat: 14,
+              cheer: -10,
+              deed: "became them",
+              name: doubt,
+            },
             `${first(doubt)} doesn’t ask things now. ${first(doubt)} is called Gently and does the stairs. You passed a mirror in the hall with both your hands out in front of you, and for a moment you thought it was somebody else coming.`,
           ],
           resign: [
@@ -461,7 +525,7 @@ export const groupStories: Record<string, Story> = {
   postcard: {
     forced: true,
     when: (s) => !!did(s, "gave shoes") || !!did(s, "told on"),
-    scene: (s) => {
+    scene: (s): Scene => {
       const good = did(s, "gave shoes");
       const owed = (good ?? did(s, "told on"))!.name!;
       return good
@@ -493,7 +557,13 @@ export const groupStories: Record<string, Story> = {
             answers: {
               pay: [
                 "Pay the deposit on a new one",
-                { cash: -12000, cheer: 6, faith: 2, deed: "made it right", name: owed },
+                {
+                  cash: -12000,
+                  cheer: 6,
+                  faith: 2,
+                  deed: "made it right",
+                  name: owed,
+                },
                 `You paid it. ${first(owed)} didn’t say thank you, and you’d have hated it. There was a card at Christmas with a drawing of a door on it. You’ve not been asked in, but you’ve seen the drawing.`,
               ],
               sorry: [
@@ -563,7 +633,14 @@ export const groupStories: Record<string, Story> = {
           ],
           stay: [
             "Stay where you are",
-            { standing: 20, faith: 8, kids: -8, load: 8, deed: "let go", name: peer.name },
+            {
+              standing: 20,
+              faith: 8,
+              kids: -8,
+              load: 8,
+              deed: "let go",
+              name: peer.name,
+            },
             () => {
               endRelationship(
                 s,

@@ -6,7 +6,9 @@ import { cast, deed, first, setOut, shift } from "./state";
 const hooked = (s: Life) =>
   (["drink", "drugs", "gambling"] as const)
     .map((k) => s.habits?.[k])
-    .find((h) => h && (h.hooked || (h.clean !== undefined && s.age - h.clean < 3)));
+    .find(
+      (h) => h && (h.hooked || (h.clean !== undefined && s.age - h.clean < 3)),
+    );
 const lost = (s: Life) =>
   familyParents(s).find(
     (id) => s.people[id].lostAt === s.age || s.people[id].lostAt === s.age - 1,

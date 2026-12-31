@@ -9,15 +9,7 @@ import {
   shift as kidShift,
 } from "../raising/state";
 import type { Scene, Story } from "./events";
-import {
-  cast,
-  deed,
-  first,
-  kidsAt,
-  lucky,
-  roadName,
-  shift,
-} from "./state";
+import { cast, deed, first, kidsAt, lucky, roadName, shift } from "./state";
 
 const leads = (s: Life) => {
   const b = s.belief!;

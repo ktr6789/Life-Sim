@@ -50,7 +50,9 @@ export function beliefOptions(s: Life, options: Record<string, string>) {
     for (const id of outside) delete options[id];
     if (s.belief!.road === "cloister")
       for (const id of Object.keys(options))
-        if (/^(date|propose|wedding|switch:|gamble$|substances$|family$)/.test(id))
+        if (
+          /^(date|propose|wedding|switch:|gamble$|substances$|family$)/.test(id)
+        )
           delete options[id];
   }
   return options;

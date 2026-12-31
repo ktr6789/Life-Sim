@@ -6,6 +6,7 @@ import { grade, grow } from "./plan";
 import {
   cast,
   cheer,
+  depart,
   did,
   first,
   fund,
@@ -74,7 +75,13 @@ export function beliefYear(s: Life) {
   const { friend, peer } = s.people;
   if (away(s)) {
     // It goes on without you, and gets you slightly wrong.
-    gather(s, -b.crowd * 0.15);
+    gather(s, Math.min(-1, -b.crowd * 0.15));
+    if (b.crowd < 3 && (b.road === "own" || b.road === "stage"))
+      depart(
+        s,
+        "ruined",
+        "The last of them wrote to say that they’d stopped meeting. They’d like to know what to do with the chairs.",
+      );
     return;
   }
   switch (b.road) {
@@ -93,7 +100,9 @@ export function beliefYear(s: Life) {
     case "own": {
       const { take, creed } = b;
       const come = takings(s);
-      const mine = b.full ? Math.min(takes[take].cap, come * takes[take].share) : 0;
+      const mine = b.full
+        ? Math.min(takes[take].cap, come * takes[take].share)
+        : 0;
       fund(s, (come - mine) * 12 * (b.road === "own" ? 0.35 : 0.25));
       grow(s, b.road === "own" && b.standing >= 50 ? 0.02 : -0.05);
       shift(s, {
@@ -107,6 +116,14 @@ export function beliefYear(s: Life) {
         standing: b.standing > 60 ? -1 : 0,
       });
       grade(s);
+      if (b.crowd < 3 && yearsOn(s) >= 3)
+        depart(
+          s,
+          "ruined",
+          b.road === "own"
+            ? "You put out the chairs on Thursday, and then you put them away. You’d made far too much soup."
+            : "Nobody came. You did half of it anyway, for the caretaker, who’d got a bad neck and still has.",
+        );
       break;
     }
     case "group":

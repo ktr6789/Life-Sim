@@ -38,7 +38,6 @@ import {
   rules,
   setOut,
   shift,
-
   takes,
   takeUp,
   yearsOn,
@@ -95,11 +94,19 @@ export function grade(s: Life) {
     note(s, grown[b.road!]![b.rank - 1]);
   }
 }
-// Growth slows down once everybody’s heard of you.
+// How far a voice carries. Most people’s would fill a hall, and a few would fill a stadium.
+const reach = (s: Life) =>
+  (s.belief!.road === "stage" ? 900 : 60) * 400 ** (gift(s) - 0.5);
+// Growth nearly stops once everybody who’d like you has heard of you.
 export function grow(s: Life, by: number, least = 0) {
   const { crowd } = s.belief!;
-  const slow = crowd > 100000 ? 0.35 : crowd > 20000 ? 0.7 : 1;
-  gather(s, Math.max(least, crowd * by * (by > 0 ? gift(s) * slow : 1)));
+  const slow = crowd > reach(s) ? 0.1 : 1;
+  gather(
+    s,
+    by < 0
+      ? Math.min(-1, crowd * by)
+      : Math.max(least * slow, crowd * by * gift(s) * slow),
+  );
   grade(s);
 }
 const estimate = (s: Life) => {
@@ -195,7 +202,10 @@ function creedPlan(core?: Creed["core"], rule?: Creed["rule"]): Choice {
       ? {
           title: "What do they have to do?",
           text: `“${cores[core]},” you said. Nobody laughed. Now they’d like to know what to do about it. People want something to do.`,
-          options: { ...list(rules, core + ":"), "faith:back": "Talk about the soup" },
+          options: {
+            ...list(rules, core + ":"),
+            "faith:back": "Talk about the soup",
+          },
         }
       : {
           title: "What does it cost?",
@@ -259,12 +269,15 @@ function poverty(s: Life): Choice {
     title: "The Quiet House at Sallow Point",
     text:
       `There’s a hatch in the door. Nobody speaks before supper, and supper is short. You’d give up your job, your home and your savings, and they’d feed you for the rest of your life. Shares, pensions and anything with wheels wait outside in your name. After two years they’ll ask if you’re staying.` +
-      (s.dating ? ` ${s.people.peer.name} would be on the other side of the hatch.` : ""),
+      (s.dating
+        ? ` ${s.people.peer.name} would be on the other side of the hatch.`
+        : ""),
     options,
   };
 }
 function enter(s: Life, to: string) {
-  if (s.belief?.road || stop(s, "cloister") || s.used.includes(set)) return false;
+  if (s.belief?.road || stop(s, "cloister") || s.used.includes(set))
+    return false;
   if (!Object.hasOwn(poverty(s).options, "faith:poor:" + to)) return false;
   s.used.push(set);
   if (s.dating)
@@ -308,7 +321,8 @@ function step(s: Life): Act {
           },
         };
   if (b.rank === 1) {
-    if (s.age < 24 || s.age >= 75 || yearsOn(s) < 3 || obstacle(s, false)) return none;
+    if (s.age < 24 || s.age >= 75 || yearsOn(s) < 3 || obstacle(s, false))
+      return none;
     const odds = percent(b.standing * 0.95);
     return {
       label: `Ask to be Keeper · ${odds}% chance · ${money(2900)}/mo before tax, and you give up your job`,
@@ -340,7 +354,10 @@ function step(s: Life): Act {
       label: "Take the coat back full-time · you give up your job",
       run: () => {
         takeUp(s);
-        note(s, "You’ve got the coat back. They’d let out the shoulders for somebody else.");
+        note(
+          s,
+          "You’ve got the coat back. They’d let out the shoulders for somebody else.",
+        );
       },
     };
   }
@@ -369,8 +386,9 @@ function step(s: Life): Act {
   }
   // The First Keeper is chosen every four years, by people with long memories.
   if (b.rank === 3) {
-    if (held < 4 || b.standing < 60 || (s.age + s.seed) % 4) return none;
-    const odds = percent((b.standing - 50) * 0.4);
+    if (held < 4 || b.standing < 65 || s.age >= 78 || (s.age + s.seed) % 4)
+      return none;
+    const odds = percent((b.standing - 60) * 0.3);
     return {
       label: `Let them put your name forward for First Keeper · ${odds}% chance`,
       run: () => {
@@ -427,7 +445,10 @@ const roadActs: Record<Road, (s: Life) => Record<string, Act>> = {
         },
       },
       speak: {
-        label: b.rank >= 2 ? "Say what you really think on Sunday · 60% chance it lands" : null,
+        label:
+          b.rank >= 2
+            ? "Say what you really think on Sunday · 60% chance it lands"
+            : null,
         run: () => {
           if (lucky(s, "speak", 60)) {
             shift(s, { standing: 13, faith: 5 });
@@ -678,7 +699,9 @@ const roadActs: Record<Road, (s: Life) => Record<string, Act>> = {
           : b.rank === 1
             ? {
                 label:
-                  b.standing >= 50 ? "Ask for a table of your own to look after" : null,
+                  b.standing >= 50
+                    ? "Ask for a table of your own to look after"
+                    : null,
                 run: () => {
                   raise(s, 2);
                   note(
@@ -778,7 +801,10 @@ const roadActs: Record<Road, (s: Life) => Record<string, Act>> = {
       },
     },
     pairs: {
-      label: s.belief!.crowd >= 12 ? "Send them out in pairs to knock on doors" : null,
+      label:
+        s.belief!.crowd >= 12
+          ? "Send them out in pairs to knock on doors"
+          : null,
       run: () => {
         const before = s.belief!.crowd;
         grow(s, 0.22, 3);
@@ -812,7 +838,9 @@ const roadActs: Record<Road, (s: Life) => Record<string, Act>> = {
     day: {
       free: true,
       label:
-        s.belief!.crowd >= 25 && s.belief!.clock === undefined && !did(s, "theday")
+        s.belief!.crowd >= 25 &&
+        s.belief!.clock === undefined &&
+        !did(s, "theday")
           ? "Talk about when it’s going to happen"
           : null,
       run: () => {
@@ -1031,7 +1059,8 @@ const looks = (s: Life) => {
           : "They’re still making up their minds about you.",
     );
   if (b.heat >= 60) lines.push("Somebody’s asking questions about you.");
-  else if (b.heat >= 35) lines.push("One or two people have started taking notes.");
+  else if (b.heat >= 35)
+    lines.push("One or two people have started taking notes.");
   if (communal(s))
     lines.push("Food, bed and bills are covered, and you’ve got no wage.");
   return lines.join(" ");
@@ -1060,7 +1089,8 @@ export function beliefPlan(s: Life): Choice {
   return {
     title: beliefLabel(s) ?? "Something to believe in",
     text: road
-      ? looks(s) + (s.used.includes(turn) ? " You’ve done what you can this year." : "")
+      ? looks(s) +
+        (s.used.includes(turn) ? " You’ve done what you can this year." : "")
       : s.used.includes(set)
         ? "You’ve only just stopped. Give it until next year."
         : "People give their lives to things nobody can prove, and some of them seem to sleep very well. You could sit at the back, shut the door on the world, fill a tent, eat somebody’s beans, start your own, or spend forty years telling everybody that it’s nonsense." +
@@ -1081,14 +1111,19 @@ export function beliefDo(s: Life, id: string) {
 }
 export function beliefTake(s: Life, id: string) {
   const b = s.belief;
-  if (!b?.full || !Object.hasOwn(takes, id) || (!on(s, "stage") && !on(s, "own")))
+  if (
+    !b?.full ||
+    !Object.hasOwn(takes, id) ||
+    (!on(s, "stage") && !on(s, "own"))
+  )
     return false;
   b.take = id as keyof typeof takes;
   if (id === "lots") shift(s, { heat: 6 });
   note(
     s,
     {
-      little: "You’ve cut what you take to what you need. The accountant asked if everything was all right at home.",
+      little:
+        "You’ve cut what you take to what you need. The accountant asked if everything was all right at home.",
       fair: "You’ve put yourself on a proper salary, with a payslip. It’s got your title on it, in capitals.",
       lots: "You take what you like now. You bought a watch. Then you bought long sleeves.",
     }[b.take],

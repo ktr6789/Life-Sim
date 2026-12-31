@@ -1,4 +1,5 @@
 import { arrest } from "../crime/law";
+import { begin as beginCrime } from "../crime/state";
 import type { Life } from "../life";
 import type { Story } from "./events";
 import {
@@ -8,7 +9,6 @@ import {
   deed,
   depart,
   did,
-  due,
   first,
   lucky,
   raise,
@@ -141,13 +141,20 @@ export const flockStories: Record<string, Story> = {
           ],
           blame: [
             `Say ${first(mentor)} had the key`,
-            { standing: -4, faith: -14, cheer: -10, deed: "blamed", name: mentor },
+            {
+              standing: -4,
+              faith: -14,
+              cheer: -10,
+              deed: "blamed",
+              name: mentor,
+            },
             `${first(mentor)} is seventy and had the key. ${first(mentor)} looked at you across the committee table and said, “Then I must have,” and resigned. The coat was left on the hook for whoever was next.`,
           ],
           police: [
             "Say what you did, out loud, on a Sunday",
             { faith: 12, standing: -25, deed: "confessed" },
             () => {
+              beginCrime(s);
               arrest(s, "fraud", 60);
               return "You stood up after the eighth bell and told them. Nobody shouted. Somebody’s grandmother said, “Oh, love.” Then the treasurer rang the police, because you have to.";
             },
@@ -169,12 +176,26 @@ export const flockStories: Record<string, Story> = {
         answers: {
           keep: [
             "Say that’s right",
-            { faith: -4, cheer: -8, standing: 2, due: ["told2", 4], deed: "kept it", name: saved },
+            {
+              faith: -4,
+              cheer: -8,
+              standing: 2,
+              due: ["told2", 4],
+              deed: "kept it",
+              name: saved,
+            },
             `You said that was right. Every Sunday Mrs Dunmore shakes your hand at the door, and every Sunday ${saved} is behind her in the queue.`,
           ],
           walk: [
             `Walk ${saved} to the police station yourself`,
-            { faith: 6, cheer: 2, standing: 6, tire: 20, deed: "walked them", name: saved },
+            {
+              faith: 6,
+              cheer: 2,
+              standing: 6,
+              tire: 20,
+              deed: "walked them",
+              name: saved,
+            },
             `It’s a twenty-minute walk and it took three hours. You sat on a wall for one of them. ${saved} went in alone and came out a different size. The Dunmores have a date now, and a reason. They still come.`,
           ],
           ring: [
@@ -349,7 +370,14 @@ export const flockStories: Record<string, Story> = {
           ],
           ring: [
             "Go and ring it. Nine times. It’s forbidden",
-            { faith: 14, standing: -12, cheer: 10, deed: "rang nine", name: mentor, due: ["trial", 1] },
+            {
+              faith: 14,
+              standing: -12,
+              cheer: 10,
+              deed: "rang nine",
+              name: mentor,
+              due: ["trial", 1],
+            },
             `You broke the seal on the rope and rang nine. The whole valley heard it. People came out of the shops. In the bed with the bar on it, ${first(mentor)} opened one eye, said, “Oh, it’s in F,” and went.`,
           ],
         },
@@ -418,12 +446,25 @@ export const flockStories: Record<string, Story> = {
         answers: {
           publish: [
             "Ring the paper back",
-            { standing: -20, faith: 10, voice: 6, cheer: 4, deed: "opened it", name: press },
+            {
+              standing: -20,
+              faith: 10,
+              voice: 6,
+              cheer: 4,
+              deed: "opened it",
+              name: press,
+            },
             "It ran for nine days. A third of the bellhouses stopped paying in. The widows were paid out of the roof fund, the car fund and the First Keeper’s salary. Six of them came to your office with a cake. It hadn’t got any writing on it. They said they didn’t know what you put.",
           ],
           back: [
             "Put them back in better order",
-            { standing: 10, faith: -18, cheer: -8, deed: "shut it", due: ["leak", 5] },
+            {
+              standing: 10,
+              faith: -18,
+              cheer: -8,
+              deed: "shut it",
+              due: ["leak", 5],
+            },
             "You added an index. It’s the best-kept secret in the building, in both senses.",
           ],
           pay: [
@@ -446,7 +487,15 @@ export const flockStories: Record<string, Story> = {
         answers: {
           mine: [
             "Say it’s yours",
-            { faith: 6, voice: -8, standing: -30, kids: -5, cheer: -8, deed: "exposed", name: press },
+            {
+              faith: 6,
+              voice: -8,
+              standing: -30,
+              kids: -5,
+              cheer: -8,
+              deed: "exposed",
+              name: press,
+            },
             () => {
               if (s.belief!.road === "flock") depart(s, "scandal");
               return "You said it was yours. It was on every front page, very clearly reproduced. A handwriting expert said that you were tidy and tired. You were asked to give back the ring, the car and the office. You asked if you could keep the potato fork.";

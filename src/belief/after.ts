@@ -2,20 +2,12 @@ import type { Life } from "../life";
 import { endRelationship } from "../relationships/romance";
 import { familyParents, parentLabel } from "../relationships/shared";
 import type { Story } from "./events";
-import {
-  been,
-  cast,
-  depart,
-  did,
-  first,
-  raise,
-  setOut,
-  shift,
-} from "./state";
+import { been, cast, depart, did, first, raise, setOut, shift } from "./state";
 
 const old = (s: Life) =>
   familyParents(s).find(
-    (id) => s.people[id].lostAt > s.age && s.age >= 35 && s.people[id].trust > 20,
+    (id) =>
+      s.people[id].lostAt > s.age && s.age >= 35 && s.people[id].trust > 20,
   );
 // The last road that ended, for people who are between things.
 const lastRoad = (s: Life) => s.belief?.past.at(-1);
@@ -34,7 +26,14 @@ export const afterStories: Record<string, Story> = {
         answers: {
           sheep: [
             "Do the sheep",
-            { standing: 16, faith: -4, cheer: 5, voice: 3, deed: "sheep", name: zeal },
+            {
+              standing: 16,
+              faith: -4,
+              cheer: 5,
+              voice: 3,
+              deed: "sheep",
+              name: zeal,
+            },
             () => {
               if (s.belief!.rank === 0) raise(s, 1);
               return `It was very funny. People have it as a ringtone. You’ve been offered a column. ${first(zeal)} laughed as well, being polite, and then had to look for a tissue, and it wasn’t altogether the cold.`;
@@ -70,7 +69,14 @@ export const afterStories: Record<string, Story> = {
         answers: {
           tea: [
             `Go and sit with ${saved}`,
-            { cheer: -4, faith: 6, standing: 2, tire: 20, deed: "alec", name: saved },
+            {
+              cheer: -4,
+              faith: 6,
+              standing: 2,
+              tire: 20,
+              deed: "alec",
+              name: saved,
+            },
             `You were let in. There were two cups out. “I did know,” said ${saved}. “I’m not stupid. I just liked the going.” You go on Fridays now. You talk about Alec. He sounds awful.`,
           ],
           slide: [
@@ -83,7 +89,13 @@ export const afterStories: Record<string, Story> = {
           ],
           money: [
             "Get the money back",
-            { standing: 8, cheer: 8, heat: 4, deed: "got it back", name: saved },
+            {
+              standing: 8,
+              cheer: 8,
+              heat: 4,
+              deed: "got it back",
+              name: saved,
+            },
             `You stood on his doorstep with a camera until he paid back all of it, for ${saved} and sixty others. He said, “You think they’ll thank you?” Four of them did. One sent you a message from her husband, telling you to mind your own business.`,
           ],
         },
@@ -182,7 +194,14 @@ export const afterStories: Record<string, Story> = {
         answers: {
           tell: [
             "Say what you’re doing",
-            { faith: 6, cheer: 8, peer: s.dating ? 10 : 0, friend: s.dating ? 0 : 8, deed: "told one", name: who },
+            {
+              faith: 6,
+              cheer: 8,
+              peer: s.dating ? 10 : 0,
+              friend: s.dating ? 0 : 8,
+              deed: "told one",
+              name: who,
+            },
             `You said it. It took about eleven words and you went red. ${who} thought about it, turned off the light again and put a hand on the edge of the sink, next to yours. Neither of you said when to stop.`,
           ],
           tap: [
@@ -237,7 +256,9 @@ export const afterStories: Record<string, Story> = {
     scene: (s) => {
       const { mentor, zeal } = cast(s);
       const gone =
-        !!did(s, "lied kindly") || !!did(s, "told the truth") || !!did(s, "rang nine");
+        !!did(s, "lied kindly") ||
+        !!did(s, "told the truth") ||
+        !!did(s, "rang nine");
       const who = gone || did(s, "blamed") ? zeal : mentor;
       return {
         title: "In the queue at the post office",
@@ -270,7 +291,10 @@ export const afterStories: Record<string, Story> = {
     odds: 0.7,
     yearly: 0.25,
     when: (s) =>
-      (been(s, "group") || been(s, "own") || been(s, "stage") || been(s, "cloister")) &&
+      (been(s, "group") ||
+        been(s, "own") ||
+        been(s, "stage") ||
+        been(s, "cloister")) &&
       (lastRoad(s)?.to ?? s.age) <= s.age - 3,
     scene: (s) => {
       const { press } = cast(s);
@@ -280,7 +304,14 @@ export const afterStories: Record<string, Story> = {
         answers: {
           sell: [
             "Sit in the chair",
-            { cash: 14000, standing: -6, faith: -4, voice: 3, deed: "programme", name: press },
+            {
+              cash: 14000,
+              standing: -6,
+              faith: -4,
+              voice: 3,
+              deed: "programme",
+              name: press,
+            },
             "You told it well. They cut the part where you said that you’d been happy. A stranger hugged you at a bus stop, and somebody who’d been there with you wrote to say, “That isn’t how it was. You were the one who made us laugh.”",
           ],
           fair: [
@@ -306,13 +337,17 @@ export const afterStories: Record<string, Story> = {
       const peer = s.people.peer;
       const loud = s.belief!.road === "against";
       return {
-        title: loud ? `${peer.name} has found something` : `${peer.name} wants out of Sundays`,
+        title: loud
+          ? `${peer.name} has found something`
+          : `${peer.name} wants out of Sundays`,
         text: loud
           ? `${peer.name} has been going to a bellhouse on Wednesdays, for six months, and telling you it was Pilates. You found out from the lack of a mat. “I was going to say,” says ${peer.name}. “It’s just that you’ve got a show about it.”`
           : `${peer.name} came with you for years and sat on the outside edge. “I can’t do it any more,” says ${peer.name}. “I’m not cross. I’d just like to have Sundays. I’d like to have them with you, but I know that’s not how it works.”`,
         answers: {
           both: [
-            loud ? "Drive there and wait in the car" : "Say you’ll be back by twelve",
+            loud
+              ? "Drive there and wait in the car"
+              : "Say you’ll be back by twelve",
             { peer: 16, cheer: 6, faith: loud ? 6 : -2 },
             loud
               ? `You wait in the car with the radio on. In March it was cold, and somebody came out with a cup of tea and didn’t say a word about anything. ${peer.name} comes out looking rinsed. You’ve cut eleven minutes from the show.`

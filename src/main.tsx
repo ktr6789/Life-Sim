@@ -14,6 +14,7 @@ import { away, inside, onRun } from "./crime";
 import { home as homeLabel } from "./dropout/state";
 import { lawIncome, officeTitle, serving } from "./politics";
 import { atHome, homeIncome, homeSummary } from "./homeLife";
+import { beliefIncome, beliefSummary, vocation } from "./belief";
 import { pension, serviceSummary } from "./service";
 import { grossPay, income, workSummary } from "./workload";
 import { jobless, promotionAdvice } from "./lifestyle";
@@ -265,6 +266,7 @@ function WorkOutlook({ life }: { life: Life }) {
     );
   }
   if (atHome(life)) return <p>{homeSummary(life)}</p>;
+  if (vocation(life)) return <p>{beliefSummary(life)}</p>;
   const search = jobSearch(life);
   if (search)
     return (
@@ -433,6 +435,8 @@ function App() {
             id === "night" ||
             id === "heart" ||
             id.startsWith("heart:") ||
+            id === "faith" ||
+            id.startsWith("faith:") ||
             id === "substances" ||
             id === "gamble" ||
             id === "habit" ||
@@ -520,7 +524,8 @@ function App() {
     id.startsWith("mail:"),
   ).length;
   const careCost = monthlyCareCost(s);
-  const monthlyIncome = income(s) + homeIncome(s, livingExpenses(s));
+  const monthlyIncome =
+    income(s) + homeIncome(s, livingExpenses(s)) + beliefIncome(s);
   const pet = companion(s);
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
@@ -1143,7 +1148,11 @@ function App() {
                       {support.energy} energy next birthday
                     </p>
                   )}
-                  {(s.pay > 0 || jobSearch(s) || serving(s) || atHome(s)) && (
+                  {(s.pay > 0 ||
+                    jobSearch(s) ||
+                    serving(s) ||
+                    atHome(s) ||
+                    vocation(s)) && (
                     <p className="contact-update">
                       {balanceLabel(monthlyBalance(s))}
                       <br />

@@ -234,7 +234,9 @@ export function validBelief(s: Life) {
     b.seen.every((k) => words(k)) &&
     Array.isArray(b.due) &&
     b.due.length <= 20 &&
-    b.due.every((d) => only(d, "key age") && words(d.key) && whole(d.age, 140)) &&
+    b.due.every(
+      (d) => only(d, "key age") && words(d.key) && whole(d.age, 140),
+    ) &&
     (b.last === undefined || age(b.last))
   );
 }
@@ -352,8 +354,7 @@ export const kidsAt = (s: Life, from: number, to: number) => {
   if (!s.memories.some((k) => k.includes(":arrival:")) && !s.raising) return [];
   beginRaising(s);
   return brood(s).filter(
-    (c) =>
-      c.age >= from && c.age <= to && c.kid.guest?.left === undefined,
+    (c) => c.age >= from && c.age <= to && c.kid.guest?.left === undefined,
   );
 };
 
@@ -374,7 +375,8 @@ export function title(s: Life) {
   const b = s.belief;
   if (!b?.road) return "";
   if (b.road === "own") return `Founder of ${b.creed!.name}`;
-  if (b.road === "stage") return ["Healer", "Healer", "Healer", "Broadcaster"][b.rank];
+  if (b.road === "stage")
+    return ["Healer", "Healer", "Healer", "Broadcaster"][b.rank];
   return roads[b.road].ranks[b.rank];
 }
 const flockPay = [0, 0, 2900, 4300, 6600];
@@ -403,15 +405,16 @@ export function beliefIncome(s: Life) {
 export function takings(s: Life) {
   const b = s.belief!;
   const each =
-    b.road === "stage" ? 0.6 : { tin: 2.5, tenth: 14, all: 32 }[b.creed?.ask ?? "tin"];
+    b.road === "stage"
+      ? 0.6
+      : { tin: 2.5, tenth: 14, all: 32 }[b.creed?.ask ?? "tin"];
   return Math.round(b.crowd * each);
 }
 
 export function obstacle(s: Life, live: boolean) {
   if (s.dropout) return "Return to town first.";
   if (away(s)) return "Not from here.";
-  if (s.business || s.empire?.firm)
-    return "Sell or close your business first.";
+  if (s.business || s.empire?.firm) return "Sell or close your business first.";
   if (serving(s) || inOffice(s) || seated(s))
     return "Finish your term in office first.";
   if (!s.rank && (s.track === "tech" || s.track === "trade"))
@@ -510,7 +513,8 @@ export function reconcileBelief(s: Life) {
     !!s.late?.place ||
     s.job === homeJob ||
     (s.age < retirementAge && s.pay > 0);
-  const moved = b.live && (s.mortgage !== undefined || s.home !== "Temporary room");
+  const moved =
+    b.live && (s.mortgage !== undefined || s.home !== "Temporary room");
   if (!elsewhere && !moved) {
     if (s.age < retirementAge) s.job = title(s);
     return;

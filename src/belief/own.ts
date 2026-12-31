@@ -66,7 +66,14 @@ export const ownStories: Record<string, Story> = {
           ],
           book: [
             "Offer to look over the notebook for $30",
-            { cash: 240, faith: -10, crowd: 1, heat: 4, deed: "salt sold", name: zeal },
+            {
+              cash: 240,
+              faith: -10,
+              crowd: 1,
+              heat: 4,
+              deed: "salt sold",
+              name: zeal,
+            },
             () => {
               s.belief!.fraud = true;
               return `You corrected the spelling and charged $30. Eight people wanted a copy. ${first(zeal)} said it was the most beautiful thing anybody had ever proofread.`;
@@ -122,7 +129,13 @@ export const ownStories: Record<string, Story> = {
         ],
         nephew: [
           "Give it back to the nephew",
-          { standing: 4, faith: 10, heat: -12, cheer: 6, deed: "gave farm back" },
+          {
+            standing: 4,
+            faith: 10,
+            heat: -12,
+            cheer: 6,
+            deed: "gave farm back",
+          },
           "You gave him the key. He stood there for a bit and then asked if you’d all like to stay for lunch. It’s once a year now, in August. He doesn’t believe a word, and does the barbecue.",
         ],
         sell: [
@@ -146,17 +159,35 @@ export const ownStories: Record<string, Story> = {
         answers: {
           zeal: [
             `Put ${first(zeal)} in it`,
-            { standing: 12, heat: 10, crowd: 0.15, deed: "right hand zeal", name: zeal },
+            {
+              standing: 12,
+              heat: 10,
+              crowd: 0.15,
+              deed: "right hand zeal",
+              name: zeal,
+            },
             `${first(zeal)} hasn’t slept since. Everything’s laminated. You’ve stopped mentioning things you like, because the next day there’s forty of them.`,
           ],
           doubt: [
             `Put ${first(doubt)} in it`,
-            { heat: -14, faith: 4, standing: -2, deed: "right hand doubt", name: doubt },
+            {
+              heat: -14,
+              faith: 4,
+              standing: -2,
+              deed: "right hand doubt",
+              name: doubt,
+            },
             `Whenever you start a sentence with “I’ve had a vision”, ${first(doubt)} says, “Have you?” It’s saved you twice from a lake.`,
           ],
           owed: [
             `Put ${first(owed)} in it`,
-            { faith: 8, cheer: 6, standing: 4, deed: "right hand owed", name: owed },
+            {
+              faith: 8,
+              cheer: 6,
+              standing: 4,
+              deed: "right hand owed",
+              name: owed,
+            },
             `${first(owed)} looked behind to see who you meant. ${first(owed)} sat down very carefully, as if it might be somebody else’s. The chairs have never been stacked right since.`,
           ],
         },
@@ -181,7 +212,14 @@ export const ownStories: Record<string, Story> = {
           ],
           throw: [
             `Tell ${first(zeal)} to go`,
-            { crowd: -0.3, standing: 6, heat: 14, deed: "cast out", name: zeal, due: ["coup", 4] },
+            {
+              crowd: -0.3,
+              standing: 6,
+              heat: 14,
+              deed: "cast out",
+              name: zeal,
+              due: ["coup", 4],
+            },
             `${first(zeal)} went, with a third of the hall and the good urn. It was all very quiet. At the door ${first(zeal)} turned round and forgave you, at some length.`,
           ],
           debate: [
@@ -208,7 +246,9 @@ export const ownStories: Record<string, Story> = {
     odds: 1,
     yearly: 0.45,
     when: (s) =>
-      s.belief!.crowd >= 25 && s.belief!.clock === undefined && !did(s, "theday"),
+      s.belief!.crowd >= 25 &&
+      s.belief!.clock === undefined &&
+      !did(s, "theday"),
     scene: (s) => ({
       title: "They’d like a date",
       text: `${by(s, { lost: "They’re very happy that everything lost will be given back. They’d like to know when, because one of them has been without a brother since 1988.", guests: "They’ve made up the spare room. They’ve made up every spare room. They’d like to know which night the guests are coming, because of the milk.", end: "They’ve accepted that it’s a Tuesday. They’d like to know which one, because there’s a caravan booked.", me: "They’re all agreed that the answer’s you. They’d like to know when it starts." })} ${n(s.belief!.crowd)} people have got their diaries out.`,
@@ -246,7 +286,15 @@ export const ownStories: Record<string, Story> = {
         answers: {
           sorry: [
             "Say you were wrong",
-            { crowd: -0.55, faith: 10, standing: 10, cheer: 6, heat: -15, deed: "theday", due: ["house", 1] },
+            {
+              crowd: -0.55,
+              faith: 10,
+              standing: 10,
+              cheer: 6,
+              heat: -15,
+              deed: "theday",
+              due: ["house", 1],
+            },
             () => {
               delete s.belief!.clock;
               deed(s, "said sorry");
@@ -255,7 +303,14 @@ export const ownStories: Record<string, Story> = {
           ],
           inside: [
             "Say it’s happened, but on the inside",
-            { crowd: -0.2, faith: -12, standing: 4, heat: 6, deed: "theday", due: ["house", 1] },
+            {
+              crowd: -0.2,
+              faith: -12,
+              standing: 4,
+              heat: 6,
+              deed: "theday",
+              due: ["house", 1],
+            },
             () => {
               delete s.belief!.clock;
               deed(s, "inside");
@@ -264,7 +319,13 @@ export const ownStories: Record<string, Story> = {
           ],
           again: [
             "Say you got the sum wrong. It’s in four years",
-            { crowd: -0.35, standing: -10, heat: 14, faith: -8, deed: "theday" },
+            {
+              crowd: -0.35,
+              standing: -10,
+              heat: 14,
+              faith: -8,
+              deed: "theday",
+            },
             () => {
               deed(s, "again");
               promise(s, 4);
@@ -273,7 +334,14 @@ export const ownStories: Record<string, Story> = {
           ],
           party: [
             "Ask who’s brought music",
-            { crowd: -0.3, cheer: 16, standing: 12, heat: -8, faith: 4, deed: "theday" },
+            {
+              crowd: -0.3,
+              cheer: 16,
+              standing: 12,
+              heat: -8,
+              faith: 4,
+              deed: "theday",
+            },
             () => {
               delete s.belief!.clock;
               deed(s, "party");
@@ -294,7 +362,13 @@ export const ownStories: Record<string, Story> = {
         answers: {
           pay: [
             "Buy it back for them",
-            { cash: -30000, cheer: 10, faith: 6, deed: "house back", name: owed },
+            {
+              cash: -30000,
+              cheer: 10,
+              faith: 6,
+              deed: "house back",
+              name: owed,
+            },
             `You put down ${money(30000)} and signed for the rest. ${first(owed)} walked round every room and turned on all the taps. “You didn’t have to,” said ${first(owed)}, which isn’t true, and you both let it stand.`,
           ],
           room: [
@@ -383,7 +457,14 @@ export const ownStories: Record<string, Story> = {
         answers: {
           ring: [
             "Ring for everybody. Ambulances, the army, the nephew",
-            { standing: -10, heat: 16, faith: 6, crowd: -0.2, cheer: 4, deed: "rang" },
+            {
+              standing: -10,
+              heat: 16,
+              faith: 6,
+              crowd: -0.2,
+              cheer: 4,
+              deed: "rang",
+            },
             `They came with helicopters. It was on the news, with an arrow. ${first(owed)} went out on a stretcher, waving, like the Queen. The council has condemned the sheds. Nobody died. You say that a lot, and it’s the only thing about that winter that you do say.`,
           ],
           hold: [
@@ -404,7 +485,14 @@ export const ownStories: Record<string, Story> = {
           ],
           walk: [
             "Walk out for help yourself, eleven kilometres",
-            { tire: 30, fit: -6, standing: 20, heat: 4, cheer: 8, deed: "walked" },
+            {
+              tire: 30,
+              fit: -6,
+              standing: 20,
+              heat: 4,
+              cheer: 8,
+              deed: "walked",
+            },
             "You walked eleven kilometres in the snow, in a robe, talking to yourself. The man at the garage thought you were somebody else and gave you soup. You came back on the snowplough. It’s the only miracle you’re sure about, and it was a snowplough.",
           ],
         },
@@ -461,7 +549,14 @@ export const ownStories: Record<string, Story> = {
           ],
           shovel: [
             "Hang up and go and dig",
-            { tire: 25, standing: 14, faith: 10, heat: -20, cheer: 6, deed: "flood" },
+            {
+              tire: 25,
+              standing: 14,
+              faith: 10,
+              heat: -20,
+              cheer: 6,
+              deed: "flood",
+            },
             `You dug for nine days with everybody you could fit on a bus. Nobody mentioned the thing you’d said. A man gave you a tin of peaches out of his roof. ${first(press)} turned up on the third day, without a notebook, and asked where you kept the shovels.`,
           ],
         },
@@ -582,11 +677,13 @@ export const ownStories: Record<string, Story> = {
         answers: {
           child: [
             child ? `Ask ${child.name}` : null,
-            { deed: "gave to child", name: child?.name },
+            {},
             () => {
-              const willing = !!child && child.kid.warm >= 45 && lucky(s, "heir", 60);
+              const willing =
+                !!child && child.kid.warm >= 45 && lucky(s, "heir", 60);
               if (willing) {
                 kids(s, 6, 10);
+                deed(s, "gave to child", child!.name);
                 depart(s, "handed on");
                 return `${child!.name} thought about it for a long time. “Can I change the scones thing?” said ${child!.name}. Attendance has doubled. You sit in the third row, and you’ve been asked, very nicely, not to nod.`;
               }

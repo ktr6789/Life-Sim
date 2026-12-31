@@ -154,7 +154,14 @@ export const cloisterStories: Record<string, Story> = {
         answers: {
           go: [
             "Go, now, in the habit",
-            { friend: child ? 0 : 20, standing: -14, tire: 20, cheer: 6, deed: "went out", name: who },
+            {
+              friend: child ? 0 : 20,
+              standing: -14,
+              tire: 20,
+              cheer: 6,
+              deed: "went out",
+              name: who,
+            },
             () => {
               if (child) kids(s, 16);
               return `You walked out at breakfast and got a lift with a fishmonger. It had all been over for ten months. ${who} opened the door and laughed until they had to hold on to the frame, and then didn’t. You stayed three days. They’ve kept your place at the table, but it’s been noted.`;
@@ -170,7 +177,14 @@ export const cloisterStories: Record<string, Story> = {
           ],
           shelf: [
             "Put it back in the envelope",
-            { faith: 6, standing: 8, friend: child ? 0 : -18, cheer: -8, deed: "didn’t go", name: who },
+            {
+              faith: 6,
+              standing: 8,
+              friend: child ? 0 : -18,
+              cheer: -8,
+              deed: "didn’t go",
+              name: who,
+            },
             () => {
               if (child) kids(s, -15, 6);
               return "You put it back in the envelope. The Head of the house said it was the hardest thing there is, and well done. You looked at the envelope during every meal until about November.";

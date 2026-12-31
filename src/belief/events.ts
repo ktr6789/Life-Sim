@@ -130,7 +130,11 @@ export function answer(s: Life, key: string, id: string) {
 }
 export function apply(s: Life, c: Change) {
   const b = begin(s);
-  shift(s, { faith: c.faith ?? 0, standing: c.standing ?? 0, heat: c.heat ?? 0 });
+  shift(s, {
+    faith: c.faith ?? 0,
+    standing: c.standing ?? 0,
+    heat: c.heat ?? 0,
+  });
   if (c.crowd) gather(s, b.crowd * c.crowd);
   if (c.pot) fund(s, c.pot);
   if (c.cheer) cheer(s, c.cheer);
