@@ -392,3 +392,13 @@ it("starts a working life after a uniform, and loads one saved the old way", asy
   w.track = "nonsense";
   await expect(load()).rejects.toThrow();
 });
+
+it("keeps a speciality, and the save, after starting again at the bottom", async () => {
+  const s = life(7, 45, "tech");
+  Object.assign(s, { rank: 2, job: "Unemployed", pay: 0 });
+  s.specialities = [{ job: 0, id: "access", done: false }];
+  const low = pick(s, "working", "work:bottom");
+  expect(low.rank).toBe(1);
+  expect(low.specialities).toHaveLength(1);
+  expect(await restore(low)).toEqual(low);
+});

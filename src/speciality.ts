@@ -79,8 +79,8 @@ export function validSpecialities(s: Life) {
       return false;
     const job = jobs[entry.job];
     return (
-      job?.rank >= 2 &&
-      job.track === fields[entry.id].track &&
+      // Going back to the bottom keeps what you know, so the rank can be lower now.
+      job?.track === fields[entry.id].track &&
       (i === 0 || entry.job > records[i - 1].job)
     );
   });
@@ -100,7 +100,7 @@ export function specialityStories(s: Life) {
 }
 export function specialitySummary(s: Life) {
   const entry = current(s);
-  if (!entry || !canSchedule(s)) return;
+  if (!entry || s.rank < 2 || !canSchedule(s)) return;
   return (
     fields[entry.id].name +
     " specialist · " +
