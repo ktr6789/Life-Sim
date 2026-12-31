@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { pinSeed } from "./pinSeed";
 test("choose family resources and keep a graduation deposit offline", async ({
   page,
   context,
 }) => {
+  await pinSeed(page);
   await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

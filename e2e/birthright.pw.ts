@@ -1,8 +1,10 @@
 ﻿import { expect, test } from "@playwright/test";
+import { pinSeed } from "./pinSeed";
 test("choose a royal birth and perform a duty by keyboard", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await pinSeed(page);
   await page.goto("./");
   const button = (name: string | RegExp) =>
     page.getByRole("button", { name, exact: typeof name === "string" });
