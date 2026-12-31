@@ -565,6 +565,19 @@ import {
   richYear,
   type Rich,
 } from "./rich";
+import {
+  nightAction,
+  nightBirthday,
+  nightChoice,
+  nightIncome,
+  nightLabel,
+  nightsMenu,
+  nightRites,
+  nightWorth,
+  nightYear,
+  reconcileNights,
+  type Nights,
+} from "./nights";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -815,6 +828,8 @@ export type Life = {
   eye?: Eye;
   good?: Good;
   rich?: Rich;
+  // A working life after dark. Shown as private work with NSFW content off.
+  nights?: Nights;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1057,7 +1072,12 @@ const left = (s: Life, housing?: Housing) => (spent: number) => {
   const costs = cost(s, housing) + otherExpenses(s) + spent;
   if (overseasStay(s)) return income(s) + pension(s) + rentalIncome(s) - costs;
   return (
-    (away(s) ? 0 : income(s) + lawIncome(s, income(s)) + jobless(s)) +
+    (away(s)
+      ? 0
+      : income(s) +
+        lawIncome(s, income(s)) +
+        (nightIncome(s) > 0 ? 0 : jobless(s))) +
+    nightIncome(s) +
     homeIncome(s, costs) +
     beliefIncome(s) +
     pension(s) +
@@ -1221,6 +1241,7 @@ export function netWorth(s: Life) {
     landEquity(s) +
     bigWorth(s) +
     richWorth(s) +
+    nightWorth(s) +
     (s.homeLife?.tin ?? 0) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
@@ -1472,6 +1493,7 @@ function advance(s: Life, housingConfirmed = false) {
   goodYear(s);
   seaYear(s);
   if (!abroad) workingYear(s);
+  nightYear(s);
   richYear(s, netWorth(s));
   s.used = [];
   if (fallen(s)) {
@@ -1499,6 +1521,7 @@ function advance(s: Life, housingConfirmed = false) {
               "."),
     );
     funeral(s);
+    nightRites(s);
     return;
   }
   if (
@@ -1742,6 +1765,7 @@ function advance(s: Life, housingConfirmed = false) {
       eyeBirthday(s) ??
       pathBirthday(s) ??
       richBirthday(s) ??
+      nightBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
@@ -1870,6 +1894,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.good?.charged) reconcileGood(next);
   if (next !== prev && next.land) reconcileLand(next);
   if (next !== prev && next.rich) reconcileRich(prev, next, id);
+  if (next !== prev && next.nights && id !== "toggle") reconcileNights(next);
   if (next !== prev) reconcileRooms(prev, next);
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
@@ -1919,11 +1944,11 @@ function applyAction(prev: Life, id: string): Life {
     };
   }
   if (id === "toggle")
-    return {
+    return nightChoice({
       ...prev,
       nsfw: !prev.nsfw,
       choice: intimateChoice(prev.choice) ? null : prev.choice,
-    };
+    });
   if (id.startsWith("pace:")) {
     const pace = id.slice(5);
     if (!Object.hasOwn(paces, pace)) return prev;
@@ -2027,6 +2052,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("good:")) return goodAction(s, id) ? s : prev;
     if (id.startsWith("rich:"))
       return richAction(s, id, netWorth(s)) ? s : prev;
+    if (id.startsWith("night:")) return nightAction(s, id) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
       return s;
@@ -2815,6 +2841,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = richPlan(s, netWorth(s));
       return s;
     }
+    if (id === "night:home") {
+      s.choice = nightsMenu(s);
+      return s;
+    }
     if (id === "good:home") {
       s.choice = goodPlan(s);
       return s;
@@ -3111,6 +3141,8 @@ function available(s: Life) {
   if (canQuest(s)) options["quest:home"] = "A life’s work";
   if (canGood(s)) options["good:home"] = "Doing good";
   if (canRich(s, netWorth(s))) options["rich:home"] = "Filthy rich";
+  const nights = nightLabel(s);
+  if (nights) options["night:home"] = nights;
   if (canMeet(s)) options.mates = matesLabel(s);
   if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));

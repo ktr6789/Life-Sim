@@ -83,6 +83,7 @@ import { eyeStories } from "./eye/story";
 import { questStories } from "./quest/story";
 import { goodStories } from "./good/state";
 import { richStories } from "./rich/story";
+import { nightStories } from "./nights/story";
 import { roomsStories } from "./rooms";
 import { loveStories } from "./relationships/affair";
 import { toyStories } from "./relationships/afterDark";
@@ -177,6 +178,7 @@ export function storyDetails(life: Life) {
   work.push(...questStories(life));
   work.push(...goodStories(life));
   work.push(...crossStories(life), ...richStories(life));
+  work.push(...nightStories(life));
   work.push(...roomsStories(life));
   work.push(...roofStories(life));
   work.push(...dropoutStories(life), ...birthStories(life));
@@ -382,7 +384,13 @@ export function storyDetails(life: Life) {
 }
 
 export const storyVersion = 1;
-export function storySnapshot(life: Life) {
+export function storySnapshot(life: Life): {
+  version: number;
+  name: string;
+  lifespan: string;
+  text: string;
+  plain?: string;
+} {
   const story = storyDetails(life);
   const text = [
     "Years Between",
@@ -407,10 +415,15 @@ export function storySnapshot(life: Life) {
     ]),
     "",
   ].join("\n");
+  // A kept story can be read later with NSFW content off, so it carries both versions.
+  const plain: string | undefined = life.nsfw
+    ? storySnapshot({ ...life, nsfw: false }).text
+    : undefined;
   return {
     version: storyVersion,
     name: story.name,
     lifespan: story.lifespan,
     text,
+    ...(plain && plain !== text ? { plain } : {}),
   };
 }

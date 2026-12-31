@@ -116,6 +116,7 @@ import { companion } from "./pets";
 import { familyNotice } from "./relationships/parentCare";
 import { beneficiary, supportPlan } from "./laterLife";
 import { richWorth } from "./rich";
+import { nightIncome } from "./nights";
 import { promiseReminder } from "./contactHistory";
 import { duePromises } from "./relationships/promises";
 import "./style.css";
@@ -488,6 +489,7 @@ function App() {
             id.startsWith("quest:") ||
             id.startsWith("good:") ||
             id.startsWith("rich:") ||
+            id.startsWith("night:") ||
             id.startsWith("rooms:") ||
             id === "afterdark" ||
             id === "sex" ||
@@ -608,7 +610,10 @@ function App() {
   ).length;
   const careCost = monthlyCareCost(s);
   const monthlyIncome =
-    income(s) + homeIncome(s, livingExpenses(s)) + beliefIncome(s);
+    income(s) +
+    homeIncome(s, livingExpenses(s)) +
+    beliefIncome(s) +
+    nightIncome(s);
   const pet = companion(s);
   const support = supportPlan(s);
   const milestone = options["peer:plan"] ? anniversary(s) : null;
@@ -681,7 +686,10 @@ function App() {
           : "Birth";
     if (!history.has(heading))
       history.set(heading, { start: fromAge ?? age, end: age, lines: [] });
-    history.get(heading)!.lines.push(display(entry, s.nsfw));
+    const { lines } = history.get(heading)!;
+    const line = display(entry, s.nsfw);
+    // Several hidden things in one year only need saying once.
+    if (!entry.private || s.nsfw || !lines.includes(line)) lines.push(line);
   }
   const stage = stageOf(s.age);
   const names = pattern(namesIn(s));
@@ -1119,7 +1127,7 @@ function App() {
           {panel === "Checkpoints and branches" && (
             <Checkpoints slot={slot} opened={openedPath} />
           )}
-          {panel === "Finished lives" && <FinishedLives />}
+          {panel === "Finished lives" && <FinishedLives nsfw={s.nsfw} />}
           {panel === "Challenges" && (
             <ChallengeLibrary slot={slot} opened={openedPath} />
           )}
@@ -1355,7 +1363,7 @@ function App() {
                   {taxPaid(s) > 0 && (
                     <p>Tax already taken out · {money(taxPaid(s))} per month</p>
                   )}
-                  {!abroadLocation(s) && jobless(s) > 0 && (
+                  {!abroadLocation(s) && jobless(s) > 0 && !nightIncome(s) && (
                     <p>
                       Support while you look for work · {money(jobless(s))} per
                       month
@@ -1407,7 +1415,8 @@ function App() {
                     jobSearch(s) ||
                     serving(s) ||
                     atHome(s) ||
-                    vocation(s)) && (
+                    vocation(s) ||
+                    nightIncome(s) > 0) && (
                     <p className="contact-update">
                       {balanceLabel(monthlyBalance(s))}
                       <br />

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { deleteStory, finishedStories } from "./save";
 import { downloadStory } from "./LifeStory";
 
-export function FinishedLives() {
+export function FinishedLives({ nsfw }: { nsfw: boolean }) {
   const [archive, setArchive] =
     useState<Awaited<ReturnType<typeof finishedStories>>>();
   const [query, setQuery] = useState("");
@@ -46,7 +46,10 @@ export function FinishedLives() {
     ) : (
       <p role="status">Loading stories…</p>
     );
-  const { readable: stories, unreadable } = archive;
+  const { readable, unreadable } = archive;
+  const stories = nsfw
+    ? readable
+    : readable.map((story) => ({ ...story, text: story.plain ?? story.text }));
   const warning = unreadable > 0 && (
     <aside role="alert">
       {unreadable === 1 ? "1 story" : unreadable + " stories"} couldn’t be
