@@ -43,6 +43,7 @@ const groups: Record<string, string[]> = {
   "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
     "eye:home",
+    "market:home",
     "good:home",
     "sea:home",
     "land:home",
@@ -85,6 +86,7 @@ const paths: Record<string, string> = {
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
   "eye:home": "Clients, clues and three suspects",
+  "market:home": "Bets on prices, clients and a rival",
   "land:home": "Fields, animals and a feud next door",
   student: "Lectures, housemates and a degree",
   politics: "Join a party and stand for something",
@@ -153,6 +155,7 @@ function takenUp(s: Life) {
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
     "eye:home": s.eye && !s.eye.end,
+    "market:home": s.market && !s.market.end,
     "quest:home": s.quest?.on,
     "good:home": s.good && !s.good.end,
     ambition: activeAmbition(s),
@@ -281,6 +284,8 @@ const keywords: Record<string, string> = {
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
   "eye:home":
     "private detective investigator agency mystery clues cases murder gnome suspects cold case",
+  "market:home":
+    "trading trader stocks shares bet speculate gamble hedge fund clients broker currency crop bubble crash short insider pyramid",
   "quest:home":
     "obsession quest inventor invention scientist experiment explorer caves treasure hunter monster lake giant record breaker collector keys aliens signal fridge jellyfish cards",
   "land:home":
@@ -334,6 +339,7 @@ const later: Record<string, [string, number]> = {
   "land:home": ["On the land", 18],
   "sea:home": ["At sea", 16],
   "eye:home": ["Private eye", 18],
+  "market:home": ["Playing the markets", 18],
   "quest:home": ["A life’s work", 16],
   "good:home": ["Doing good", 16],
   heart: ["Love life", 19],

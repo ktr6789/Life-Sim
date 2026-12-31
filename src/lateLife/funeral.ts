@@ -14,6 +14,7 @@ import { landFacts } from "../land/story";
 import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
 import { eyeNotice } from "../eye/story";
+import { marketNotice } from "../market/story";
 import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { coParent } from "../relationships/connections";
@@ -331,6 +332,8 @@ function facts(s: Life) {
   if (sea) lines.push(sea);
   const eye = eyeNotice(s);
   if (eye) lines.push(eye);
+  const market = marketNotice(s);
+  if (market) lines.push(market);
   const quest = questNotice(s);
   if (quest) lines.push(quest);
   const good = goodNotice(s);

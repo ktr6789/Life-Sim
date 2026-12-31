@@ -1,6 +1,7 @@
 import { away } from "../crime/state";
 import type { Choice, Life } from "../life";
 import { inCare } from "../lateLife/state";
+import { wipeMarket } from "../market/state";
 import { clamp, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
 import { vary, lately } from "../wording";
@@ -135,6 +136,7 @@ function settleDebt(s: Life, way: string) {
       s.portfolio.auto = false;
       delete s.portfolio.issuer;
     }
+    wipeMarket(s);
     s.mood = clamp(s.mood - 15);
     note(
       s,

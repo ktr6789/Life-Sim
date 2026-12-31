@@ -80,6 +80,7 @@ import { landStories } from "./land";
 import { crossStories } from "./cross/state";
 import { seaStories } from "./sea/story";
 import { eyeStories } from "./eye/story";
+import { marketStories } from "./market/story";
 import { questStories } from "./quest/story";
 import { goodStories } from "./good/state";
 import { roomsStories } from "./rooms";
@@ -173,6 +174,7 @@ export function storyDetails(life: Life) {
   work.push(...landStories(life));
   work.push(...seaStories(life));
   work.push(...eyeStories(life));
+  work.push(...marketStories(life));
   work.push(...questStories(life));
   work.push(...goodStories(life));
   work.push(...crossStories(life));

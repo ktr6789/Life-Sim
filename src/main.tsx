@@ -484,6 +484,7 @@ function App() {
             id.startsWith("cross:") ||
             id.startsWith("sea:") ||
             id.startsWith("eye:") ||
+            id.startsWith("market:") ||
             id.startsWith("quest:") ||
             id.startsWith("good:") ||
             id.startsWith("rooms:") ||
