@@ -171,7 +171,7 @@ const settings: Record<string, (seed: number) => Life> = {
   },
   ward: (n) => {
     const s = gather(mixed(n, 45), 2);
-    begin(s).ward = { name: "Wilf", from: "Kofi", since: 38, was: 7 };
+    begin(s).ward = { name: "Edwin", from: "Kofi", since: 38, was: 7 };
     return s;
   },
   wardGrown: (n) => {
@@ -615,7 +615,7 @@ describe("every scene and every save", () => {
       const s = gather(adult(), 3);
       rift(s, pals(s)[0], pals(s)[1]);
       hate(s, "space");
-      begin(s).ward = { name: "Wilf", from: "Kofi", since: 29, was: 7 };
+      begin(s).ward = { name: "Edwin", from: "Kofi", since: 29, was: 7 };
       begin(s).shack = { with: pals(s)[0].id, since: 25 };
       begin(s).tontine = { since: 25, pot: 2000 };
       mark(s, pals(s)[0], "wed");

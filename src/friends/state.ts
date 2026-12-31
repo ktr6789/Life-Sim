@@ -454,7 +454,7 @@ export const wardAge = (s: Life) => {
 };
 export const wardName = (s: Life) => {
   const used = taken(s);
-  return wards.find((n) => !used.has(n)) ?? "Wilf";
+  return wards.find((n) => !used.has(n)) ?? "Edwin";
 };
 export function wed(s: Life, m: Mate) {
   const used = new Set([...taken(s), ...begin(s).mates.map((x) => x.spouse)]);

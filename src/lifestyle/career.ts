@@ -2,6 +2,7 @@ import { careers } from "../careers";
 import type { Life } from "../life";
 import { roll } from "../storyMix";
 import { mentored } from "../team";
+import { edge } from "../working/state";
 
 // Years people usually spend in a role before the next one, by rank.
 const usual = [7, 9, 10];
@@ -43,7 +44,8 @@ export function promotion(s: Life) {
     Math.max(-40, Math.min(15, (s.skill - target) * 0.8)) +
     (mentored(s) ? 10 : 0) +
     (long ? 5 : 0) +
-    (lead ? 5 : 0);
+    (lead ? 5 : 0) +
+    edge(s);
   return {
     years,
     served,

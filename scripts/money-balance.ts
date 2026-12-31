@@ -55,7 +55,11 @@ class Player {
   }
   answer(turn: number) {
     const all = Object.keys(this.s.choice!.options);
-    const keys = turn > 25 ? all : all.filter((k) => !never.test(k));
+    // Nobody hands in their notice by accident either. Risky answers stay in.
+    const leaving = (k: string) =>
+      / · you (leave|lose) the job$/.test(this.s.choice!.options[k]);
+    const keys =
+      turn > 25 ? all : all.filter((k) => !never.test(k) && !leaving(k));
     const open = keys.length ? keys : all;
     // Short of money for the year. Cut back, move somewhere cheaper, then owe it.
     if (all.includes("reviewBudget")) {
@@ -270,8 +274,12 @@ function play(name: string, seed: number) {
     room = 0,
     last = 0;
   while (p.s.age < p.s.end) {
+    // A birthday question gets its answer before the year’s plans.
+    p.settle();
     style.year?.(p);
     p.settle();
+    // Anyone who loses a job that year looks for another.
+    if (p.s.job === "Unemployed") p.do("apply");
     const before = p.s.age;
     for (let i = 0; p.s.age === before && p.s.age < p.s.end; i++) {
       if (i > 60) throw Error(`${name} ${seed} can’t get past ${p.s.age}`);

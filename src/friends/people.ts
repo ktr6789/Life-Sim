@@ -10,14 +10,14 @@ export const names = {
   kofi: "Kofi",
   stavros: "Stavros",
   ngaire: "Ngaire",
-  imogen: "Imogen",
+  junia: "Junia",
   rafferty: "Rafferty",
   soledad: "Soledad",
   ludo: "Ludo",
-  ansel: "Ansel",
+  percival: "Percival",
   gideon: "Gideon",
-  hettie: "Hettie",
-  anouk: "Anouk",
+  sorrel: "Sorrel",
+  ondine: "Ondine",
 };
 export const natures = {
   blunt: {
@@ -170,13 +170,13 @@ export const causes = {
 };
 export type Cause = keyof typeof causes;
 export const foes = [
-  "Howard Plumb",
-  "Celeste Tunks",
+  "Clifford Plumb",
+  "Henrietta Tunks",
   "Duncan Sprott",
   "Nadine Bisset",
   "Conrad Slade",
   "Marcia Loftus",
-  "Trevor Marr",
+  "Ambrose Crewe",
   "Sabine Crumb",
 ];
 export const spouses = [
@@ -189,4 +189,4 @@ export const spouses = [
   "Lachlan",
   "Ida",
 ];
-export const wards = ["Wilf", "Tilda", "Rory"];
+export const wards = ["Edwin", "Tilda", "Linus"];
