@@ -57,7 +57,14 @@ function takenUp(s: Life) {
   return Object.keys(mine).filter((id) => mine[id]);
 }
 const shortcuts = {
-  School: ["extras", "schools", "classmates", "subjects", "study"],
+  School: [
+    "extras",
+    "schools",
+    "classmates",
+    "subjects",
+    "study",
+    "youth:menu",
+  ],
   Work: [
     "service",
     "practice",
@@ -136,6 +143,7 @@ const keywords: Record<string, string> = {
   extras: "pocket money lessons graduation savings",
   schools: "education high school",
   classmates: "project referral",
+  "youth:menu": "growing up school crush hustle rivalry rebellion quiet room",
   hours: "burnout overtime schedule",
   business: "company Tideway cleaning",
   empire:

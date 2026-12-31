@@ -6,6 +6,9 @@ import {
   birthAction,
 } from "./birthright";
 import type { Birthright } from "./birthright/state";
+import { youthAction, youthBirthday } from "./youth";
+import { canPlan, menu as youthMenu } from "./youth/plans";
+import { youthStories, type Youth } from "./youth/state";
 import {
   type Dropout,
   dropoutAction,
@@ -523,6 +526,7 @@ export type Choice = {
 };
 export type Life = {
   birthright?: Birthright;
+  youth?: Youth;
   // Spending, tax and slower careers. Lives begun before those rules don’t have it.
   living?: Living;
   dropout?: Dropout;
@@ -1074,13 +1078,15 @@ function advance(s: Life, housingConfirmed = false) {
       payGraduation(s);
       paySportsGrant(s);
       s.job = "School leaver";
+      for (const line of youthStories(s)) note(s, line);
       s.choice = schoolOffers(s, school);
       note(s, "You finished school with " + money(s.cash) + " in savings.");
       return;
     }
     const year = schoolYear(s);
     note(s, year.text);
-    s.choice = year.choice ?? marketCheckIn(s) ?? birthBirthday(s);
+    s.choice =
+      year.choice ?? marketCheckIn(s) ?? birthBirthday(s) ?? youthBirthday(s);
     return;
   }
   const net = monthlyBalance(s);
@@ -1340,6 +1346,7 @@ function advance(s: Life, housingConfirmed = false) {
       homeBirthday(s) ??
       lateBirthday(s) ??
       laterBirthday(s) ??
+      (wait ? null : youthBirthday(s)) ??
       familyRequest(s) ??
       writingRequest(s) ??
       partnerCheckIn(s) ??
@@ -1469,6 +1476,7 @@ function applyAction(prev: Life, id: string): Life {
   if (prev.choice) {
     s.choice = null;
     if (id.startsWith("birth:")) return birthAction(s, id) ? s : prev;
+    if (id.startsWith("youth:")) return youthAction(s, id) ? s : prev;
     if (id.startsWith("life:"))
       return lifestyleAction(s, id, left(s)) ? s : prev;
     if (id.startsWith("drift:"))
@@ -1881,6 +1889,10 @@ function applyAction(prev: Life, id: string): Life {
     if (!Object.hasOwn(actions(s), id)) return prev;
     if (id === "birth:family") {
       s.choice = birthPlan(s);
+      return s;
+    }
+    if (id === "youth:menu") {
+      s.choice = youthMenu(s);
       return s;
     }
     if (id === "life:style") {
@@ -2388,6 +2400,7 @@ function available(s: Life) {
     grandchildActions(s, "second"),
   );
   if (comparingSchools(s)) options.schools = "Compare high schools";
+  if (canPlan(s)) options["youth:menu"] = "Growing up";
   const project = classAction(s);
   if (project) options.classmates = project;
   Object.assign(options, connectionActions(s));

@@ -1,5 +1,7 @@
 # Playing Years Between
 
+**Growing up.** From 5, open **School → Growing up** to work towards a quiet room for the school. At 10 you can trade sweets or take on a rival. At 13 you can ask Darcy out for chips or run a disco without permission. One plan costs 20 energy each year. The Life story remembers what you were known for.
+
 **Born into it.** In **New life**, leave **Family background** on Random for a mostly ordinary start, or choose Ordinary, Old money, Royalty, Hard up or A famous parent. Play school for the early decisions. From 18, look in **Activities → Born into it** for work, family money and ways out. Personal savings still pass through **People** when a parent dies.
 
 You can answer one family scene or take one family action a year. Check Activities after a busy birthday. Different lives get different scenes, and walking away can still leave you with people who remember you.

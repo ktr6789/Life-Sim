@@ -25,6 +25,7 @@ import { validIncident } from "./justice";
 import { validCrime } from "./crime";
 import { validLiving } from "./lifestyle/state";
 import { validBirthright } from "./birthright/state";
+import { validYouth } from "./youth";
 import { validDropout } from "./dropout/state";
 import { validExes } from "./relationships/exes";
 import { validHabits } from "./habits";
@@ -160,6 +161,7 @@ function valid(s: Life | null): s is Life {
     validLoveLife(s) &&
     validHabits(s) &&
     validBirthright(s) &&
+    validYouth(s) &&
     validLiving(s) &&
     validDropout(s) &&
     validPolitics(s) &&

@@ -2,6 +2,7 @@
 
 | Try this | Expected outcome | Where to look |
 | --- | --- | --- |
+| Start school at 5, draw the map, then choose **School → Growing up**. Pitch the quiet room. Reload and try again next year. | A setback leaves the pitch open. Success takes you to signatures, then the board. Look for your school reputation at 18. | School, journal and Life story |
 | Skip to 18, work at the café and open Assets → How you live with the keyboard at 320px. Choose Scraping by. | The journal gives the new amount. Reload and Assets still shows Scraping by at $450 a month. Age to 30 and compare mood and savings with a life left on automatic. In a new life with another seed, spend into debt and agree a repayment plan. | [Lifestyle tests](../tests/lifestyle.test.ts), [keyboard route](../e2e/lifestyle.pw.ts) and [balance script](../scripts/money-balance.ts) |
 | Choose Royalty, skip to 18 and train as an electrician. Reload at 320px. | Open Activities → Born into it with Enter. Open the ferry season for $165,000. Compare with abdication. In a school run, try promising Ivo the throne and watching for the guard’s decree. | [Family paths](../tests/birthright.test.ts) and [keyboard route](../e2e/birthright.pw.ts) |
 | Start in Old money. Work for the trust and win the vote. At probate, compare selling with keeping Grebe Hall. | A sale pays $26 million once. Keeping it risks losing the Hall at the next levy. A parent’s savings still pass separately. | [Estate tests](../tests/birthright.test.ts) |
