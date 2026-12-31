@@ -14,7 +14,7 @@ const title="Spies and diplomats";
 function entry(s:Life,d:Desk){
 const offer=(way:Way,label:string)=>d.add(way,label,()=>join(s,way));
 offer("desk","Take a junior posting at the trade desk");
-if(s.student||s.degree||s.track==="tech")offer("college","Have a quiet word after the university lecture");
+if(s.student||s.degree||s.track==="tech")offer("college","Have a quiet word after the university lecture · Vasko knows your tutor");
 if(s.service&&[s.service,...s.service.past].some(v=>v.branch==="army"||v.branch==="police"))offer("uniform","Take a reference from your old unit · one briefing on file");
 if(s.con)offer("con","Take the offer from the woman who saw through your act · easier introductions");
 if(s.abroad?.some(a=>a.language>=40))offer("language","Interpret for the delegation · credit for two agreements");
@@ -55,12 +55,12 @@ return d.choice("After the service","Your file says “"+p.end+"”. "+(p.end===
 }
 if(p.post!=="basement clerk"){
 if(p.side!=="both")d.work("sell","Sell a paper to Kestane · $12,000 and a second employer",()=>{
-p.side="both";p.sales++;s.cash+=12000;p.heat+=2;
+p.side="both";p.sales++;s.cash+=12000;p.heat+=2;p.demand=s.age+1;
 note(s,"The money arrived before you got home. So did a request for next year’s list.",-3)
 });
 else{
 d.work("again","Give Kestane another file · $8,000 and an inquiry",()=>{
-p.sales++;s.cash+=8000;p.heat+=2;p.inquiry ||=s.age+2;note(s,"They paid you in full. A clerk kept the receipt. The auditors will see it in two years.")
+p.sales++;s.cash+=8000;p.heat+=2;p.demand=0;p.inquiry ||=s.age+2;note(s,"They paid you in full. A clerk kept the receipt. The auditors will see it in two years.")
 });
 d.work("confess","Tell your own side · accept recall",()=>{p.side="confessed";p.heat=5;if(p.sales)p.inquiry ||=s.age+2;note(s,"You put both passes on the table. The director recognised one of the signatures.")});
 }
@@ -85,7 +85,7 @@ return d.choice("Other loyalties","A second salary can land you in prison. Leavi
 function screen(s:Life,d:Desk){
 const p=s.spy;
 if(!p)return d.page==="join"?entry(s,d):null;
-if(d.page==="event")return event(s,d,p);
+if(d.page==="event")return event(s,d,p,true);
 if(d.page==="exit")return exit(s,d,p);
 if(p.end)return null;
 const base=p.post==="basement clerk";

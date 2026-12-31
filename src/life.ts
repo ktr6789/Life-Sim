@@ -1658,6 +1658,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
         lateBirthday(s) ??
         (wait ? null : roomsBirthday(s)) ??
         crossBirthday(s) ??
+        spyBirthday(s) ??
         abroadBirthday(s, wait) ??
         owed(near) ??
         habitBirthday(s) ??

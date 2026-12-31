@@ -18,7 +18,7 @@ export function spyYear(s:Life){
  const p=s.spy;
  if(p?.end==="retired")s.cash+=4800;
 }
-export function event(s:Life,d:Desk,p:Spy){
+export function event(s:Life,d:Desk,p:Spy,answering=false){
 if(p.inquiry&&s.age>=p.inquiry){
 d.add("admit","Give evidence · face a charge of selling secrets",()=>charge(s));
 d.add("deny","Deny it · risk a trial",()=>{
@@ -27,6 +27,25 @@ if(p.sales>1||yearRoll(s,"spy:witness")<0.55){charge(s);return}
 p.end="burned";note(s,"The witness wouldn’t come into court. They let you go. Your photograph was on every front page.",-7)
 });
 return d.choice("The second salary","A clerk in Kestane kept both sets of books. Your signature is in one. The prosecutor has offered to hear you out.");
+}
+if(p.demand&&s.age>=p.demand){
+const i=p.sources.findIndex(a=>["working","frightened","in love"].includes(a.state));
+if(i>=0&&!p.end&&p.side==="both")d.add("betray","Give them "+names[i]+"’s name · $6,000",()=>{
+p.demand=0;p.inquiry ||=s.age+2;p.sales++;s.cash+=6000;p.sources[i].state="walked";
+note(s,`${names[i]} recognised the man who came asking questions. You got one last call. “How much?”`,-10)
+});
+d.add("refuse","Refuse · let them publish your file",()=>{
+p.demand=0;if(p.sales)p.inquiry ||=s.age+2;
+if(!p.end)p.end="burned";
+if(s.dating)s.people.peer.trust=clamp(s.people.peer.trust-12);
+note(s,"The story ran on page three. Your address was wrong. The rest was right.",-7)
+});
+d.add("warn","Tell the service first · risk prosecution",()=>{
+p.demand=0;p.side="confessed";if(p.sales)p.inquiry ||=s.age+2;
+if(!p.end)p.post="basement clerk";
+note(s,"You named your other employer. The woman taking notes asked you to slow down. She was doing two jobs too.")
+});
+return d.choice("A call from Kestane",i>=0&&!p.end&&p.side==="both"?"They want the name of a source. They have your file ready for the morning papers.":"They want you back on the payroll. Your file goes to the papers in the morning.");
 }
 if(p.archive&&s.age>=p.archive){
 const lost=p.sources.findIndex(a=>a.state==="dead");
@@ -38,8 +57,8 @@ note(s,lost>=0?`The family of ${names[lost]} finally learnt who signed the order
 d.add("seal","Keep the names out",()=>{p.archive=0;note(s,"They displayed a blank page under glass. A class of nine-year-olds copied it into their books.")});
 return d.choice("Twenty-five years under seal",lost>=0?`The family of ${names[lost]} want the file on the death.`:p.hunt==="wrong"?"The person you wrongly accused wants the record put straight.":"The archive wants your account of the Orvela years. The official one runs to six lines.");
 }
-if(p.end||s.missing===undefined||s.seed===42||quietYear(s,true)||yearRoll(s,"spy:visit")>=0.22||s.age-p.family<4)return null;
-const kid=children(s).find(c=>c.age>=7);
+if(p.end||s.missing===undefined||s.seed===42||(!answering&&quietYear(s,true))||yearRoll(s,"spy:visit")>=0.22||s.age-p.family<4)return null;
+const kid=children(s).find(c=>c.age>=7&&c.age<18);
 const who=kid&&(!s.dating||yearRoll(s,"spy:kid")<0.5)?kid:null;
 const person=s.dating?s.people.peer:s.people.friend;
 const name=who?.name??person.name;

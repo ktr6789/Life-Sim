@@ -18,7 +18,7 @@ from:number;way:Way;post:typeof posts[number];end:typeof ends[number];
 worked:number;official:number;briefs:number;heat:number;sales:number;
 side:"home"|"both"|"confessed";hunt:"open"|"right"|"wrong";
 book:boolean;pass:boolean;photo:boolean;crisis:"waiting"|"settled"|"failed";
-archive:number;inquiry:number;family:number;lies:number;sources:Source[];
+archive:number;inquiry:number;demand:number;family:number;lies:number;sources:Source[];
 };
 export const canSpy=(s:Life)=>s.age>=18&&s.age<s.end&&!away(s)&&!communal(s)&&!s.dropout;
 export function join(s:Life,way:Way){
@@ -26,8 +26,8 @@ const forced=way==="forced";
 const p:Spy={from:s.age,way,post:"junior diplomat",end:"",worked:0,
 official:way==="language"?2:0,briefs:way==="uniform"?1:0,heat:forced?2:0,sales:0,
 side:forced?"both":"home",hunt:"open",book:false,pass:way==="eye",photo:false,
-crisis:"waiting",archive:s.age+25,inquiry:0,family:0,lies:0,
-sources:names.map(()=>({state:"unknown",trust:way==="con"?2:1,risk:0,reports:0}))};
+crisis:"waiting",archive:s.age+25,inquiry:0,demand:forced?s.age+2:0,family:0,lies:0,
+sources:names.map((_,i)=>({state:"unknown",trust:way==="con"||way==="college"&&i===1?2:1,risk:0,reports:0}))};
 s.spy=p;
 note(s,forced?"They had the file on you. You agreed to work for both offices. Neither would put it in writing.":"You took a part-time posting with the Orvela desk. Your first official duty was to find a flag that would fit in a taxi.");
 }
@@ -40,12 +40,12 @@ const p=s.spy;
 if(p===undefined)return true;
 const shape=(v:unknown,keys:string)=>!!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(" ")===keys.split(" ").sort().join(" ");
 const count=(v:number,max=1000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
-return shape(p,"from way post end worked official briefs heat sales side hunt book pass photo crisis archive inquiry family lies sources")&&
+return shape(p,"from way post end worked official briefs heat sales side hunt book pass photo crisis archive inquiry demand family lies sources")&&
 ways.includes(p.way)&&posts.includes(p.post)&&ends.includes(p.end)&&
 ["home","both","confessed"].includes(p.side)&&["open","right","wrong"].includes(p.hunt)&&["waiting","settled","failed"].includes(p.crisis)&&
 [p.pass,p.photo,p.book].every(v=>typeof v==="boolean")&&
 count(p.from,s.age)&&p.from>=18&&count(p.worked,s.age)&&
-[p.archive,p.inquiry,p.family,p.official,p.briefs,p.heat,p.sales,p.lies].every(n=>count(n))&&
+[p.archive,p.inquiry,p.demand,p.family,p.official,p.briefs,p.heat,p.sales,p.lies].every(n=>count(n))&&
 Array.isArray(p.sources)&&p.sources.length===names.length&&p.sources.every(a=>shape(a,"state trust risk reports")&&states.includes(a.state)&&count(a.trust,5)&&count(a.risk,5)&&count(a.reports));
 }
 export function spyStories(s:Life){
@@ -54,6 +54,8 @@ const lines=[`You joined the Orvela desk at ${p.from}. Your last post was ${p.po
 if(p.hunt!=="open")lines.push(p.hunt==="right"?`You caught ${suspects[mole(s)]} passing the embassy minutes to Kestane.`:"You named the wrong person. The minutes kept getting out.");
 p.sources.forEach((a,i)=>{if(a.state!=="unknown")lines.push(`${names[i]} gave you ${a.reports} reports. ${a.state==="dead"?"You sent them back once too often. They were killed.":a.state==="safe"?"You got them out.":a.state==="walked"?"They left on their own terms.":a.state==="exposed"?"They worked for both sides.":"Their file stayed open."}`)});
 if(p.sales)lines.push(`You sold ${p.sales} confidential papers to Kestane.`);
+if(p.crisis==="settled")lines.push("You brought the trawler crews home.");
+if(p.lies)lines.push(`You told the trade story at home ${p.lies===1?"once":p.lies+" times"}.`);
 if(p.end)lines.push(`The last entry on your file read “${p.end}”.`);
 if(p.book)lines.push("Your memoir ran to forty pages after clearance.");
 return lines;
