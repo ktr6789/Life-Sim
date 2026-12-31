@@ -859,6 +859,10 @@ legend {
   .numeral {
     font-size: 5rem;
   }
+  .tabs {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+  }
   .tabs button {
     font-size: 0.72rem;
   }
