@@ -86,11 +86,8 @@ Street life is a whole criminal path. It runs from shoplifting to leading a crew
 
 ## The owner’s ideas, 31 December 2026
 
-No fixed date. Everything here involves adults only.
+No fixed date. Everything here involves adults only. The love and lust bars, flirting, seducing and nights without a relationship are built (D141).
 
-- **Bars for each person.** Tap someone to see their bars. The list keeps the bar it has now. Love is red. Lust is black and only appears for somebody you’ve flirted with. Relatives and anyone under 18 never have it. Black needs a light edge in dark mode.
-- **Flirt and seduce.** Both can fail. A no is respected, and can cost trust or be funny.
-- **Intimacy without a relationship.** Two willing adults don’t need to be dating.
 - **Detailed loving mode.** Pressing the NSFW switch five times leaves it on and unlocks this, with a pop-up. It asks the player to confirm they’re 18. Scenes become longer and franker, with more to do.
 - **An intimacy menu.** Open it from a person, then choose what to do together. The owner is open to something more fluid, such as a scene that moves with each choice and shows what the other person enjoys. Toys say you have none until you buy some.
 - **An adult shop.** Visit it or order online, with the parcel going wrong in the usual ways.

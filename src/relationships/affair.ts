@@ -5,6 +5,7 @@ import { roll, yearRoll } from "../storyMix";
 import { fedByFling } from "../habits";
 import { available, becomePartner } from "./connections";
 import { endRelationship, married } from "./romance";
+import { deeplyLoved } from "./flirting";
 import { clamp } from "./shared";
 import { vary } from "../wording";
 
@@ -442,7 +443,11 @@ export function loveBirthday(s: Life): Choice | null {
         "love:ev:wonder": "Say nothing",
       },
     };
-  if (s.age >= 28 && arises("restless", peer.closeness < 50 ? 0.4 : 0.15, 0.08))
+  if (
+    s.age >= 28 &&
+    !deeplyLoved(s) &&
+    arises("restless", peer.closeness < 50 ? 0.4 : 0.15, 0.08)
+  )
     return {
       title: "It isn’t anything you did",
       text: `${peer.name} has taken a flat by the sea. “I’ve been trying to want this for a year. I don’t know how to explain it better than that.”`,

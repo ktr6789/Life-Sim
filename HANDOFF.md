@@ -96,6 +96,8 @@ The first batch under D138 builds a whole path.
 - **Somewhere else.** From 18, move to one of several invented places for work, study, love, debts or retirement. Visas, language, local work and the people left behind carry on each year. Saved in `s.abroad`; `current` in `src/abroad/state.ts` means they live there now, and local systems must check it. You can’t emigrate while a movement needs you, or join one abroad. [Abroad](src/abroad/index.ts) · [Tests](tests/abroad.test.ts)
 - **Friends and enemies.** From 19, keep a circle of up to six friends who live their own lives, choose what kind of friend to be, and settle things with enemies. Friends fade slowly while you live abroad or in a movement. Saved in `s.friends`. [Friends](src/friends/index.ts) · [Tests](tests/friends.test.ts)
 - **A new look (D139).** The game opens on a title screen and changes colour as you age. Four tabs sit above one wide **Turn 25** button, Things to do has coloured groups, and a sideways or desktop screen adds stats, shortcuts and close friends beside the journal. Tap your face to change it. Settings has light and dark. How to play is a short placeholder for a tutorial. Colours come from `--stage` in [style.css](src/style.css) and [stage.ts](src/look/stage.ts). New activities need a group in [ActivityFinder](src/ActivityFinder.tsx). Browser tests skip the title through `years-title`. [Look](src/look/drawing.ts) · [Tests](tests/look.test.ts) · [Browser route](e2e/title.pw.ts)
+- **Flirting (D141).** People pages show bars for closeness, trust, love and lust. Flirt with your school friend or whoever you’ve met, seduce them without dating and answer for it next year. Saved in `s.sparks`, by person. [Flirting](src/relationships/flirting.ts) · [Tests](tests/flirting.test.ts)
+- **Under one roof.** From 18, choose house rules, take in a housemate and run street campaigns from rent strikes to squats. Saved in `s.roof`. [Roof](src/roof/index.ts) · [Tests](tests/roof.test.ts) · [Route](e2e/roof.pw.ts)
 - **Scripted browser tests** that start a new life call `pinSeed` from `e2e/pinSeed.ts`. Without it a random childhood scene can interrupt them.
 - **Version 0.3.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
@@ -106,8 +108,8 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. [The owner’s ideas](ROADMAP.md#the-owners-ideas-31-december-2026): bars for each person, flirting that can fail, intimacy without a relationship and the hidden Detailed loving mode.
-2. Student life and life at home (`campus:` and `roof:`) are being built now.
+1. [The owner’s ideas](ROADMAP.md#the-owners-ideas-31-december-2026): the hidden Detailed loving mode, its menu and the adult shop.
+2. Student life (`campus:`) is being built now.
 3. Whatever is still missing from [the design](docs/design/play.md).
 
 ## Where to look

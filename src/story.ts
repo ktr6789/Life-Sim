@@ -75,6 +75,7 @@ import {
 import { mateStories } from "./friends";
 import { studentStories } from "./student";
 import { loveStories } from "./relationships/affair";
+import { flirtStories } from "./relationships/flirting";
 import { caseStory, recoveryStory } from "./justice";
 
 // Both the screen and download use these public details, never the raw journal.
@@ -148,7 +149,12 @@ export function storyDetails(life: Life) {
   work.push(...recoveryStory(life));
   if (record) work.push(record);
   work.push(...serviceStories(life));
-  work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
+  work.push(
+    ...crimeStories(life),
+    ...loveStories(life),
+    ...flirtStories(life),
+    ...habitStories(life),
+  );
   work.push(...heartStories(life), ...beliefStories(life));
   work.push(...mateStories(life));
   work.push(...studentStories(life));

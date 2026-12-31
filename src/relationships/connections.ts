@@ -121,7 +121,7 @@ export function connectionActions(s: Life) {
 // Only move memories and yearly limits belonging to this particular person.
 function personal(key: string) {
   return (
-    /^(peer|date|anniversary|vows|dinner|match):/.test(key) ||
+    /^(peer|date|anniversary|vows|dinner|match):|^flirt:\w+:peer$/.test(key) ||
     ["date", "ask", "propose", "wedding", "groupDinner"].includes(key)
   );
 }

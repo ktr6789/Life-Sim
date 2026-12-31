@@ -17,6 +17,7 @@ import {
 } from "./relationships/grandchildren";
 import { teenActions } from "./relationships/teenager";
 import { portrait, raised } from "./raising";
+import { bars } from "./relationships/flirting";
 import { closeToPeer } from "./relationships/peer";
 import { isEx } from "./relationships/romance";
 import { pendingMoney, moneyMemory } from "./relationships/sharedMoney";
@@ -249,9 +250,15 @@ export function PeoplePanel({ life, buttons }: Props) {
       <strong>
         {person.name} · {role(selected)}
       </strong>
-      <p>
-        Trust {person.trust} · Closeness {person.closeness}
-      </p>
+      <div className="bonds">
+        {bars(life, selected).map(({ label, value }) => (
+          <div className={"meter " + label.toLowerCase()} key={label}>
+            <span>{label}</span>
+            <b>{value}</b>
+            <i style={{ width: value + "%" }} />
+          </div>
+        ))}
+      </div>
       {plan && <p className="contact-update">{moneyMemory(plan)}</p>}
       {update && <p className="contact-update">{update}</p>}
       {memories.length > 0 && (

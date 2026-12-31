@@ -30,7 +30,7 @@ export function warning(s: Life, source: Source) {
   const odds = chance(s, source);
   return odds ? ` · ${odds}% chance of pregnancy` : "";
 }
-export function surprise(s: Life, source: Source) {
+export function surprise(s: Life, source: Source, who?: string) {
   const odds = chance(s, source);
   if (!odds) return;
   s.used.push("baby:check");
@@ -39,7 +39,7 @@ export function surprise(s: Life, source: Source) {
   const outside = source === "fling" || source === "affair";
   const name =
     source === "fling"
-      ? "the person from the bar"
+      ? (who ?? "the person from the bar")
       : source === "affair"
         ? s.lovers!.affair!.name
         : peer.name;
@@ -77,7 +77,7 @@ export function surprise(s: Life, source: Source) {
     text: [
       carrying
         ? `You’re pregnant. You tell ${name}.`
-        : `${source === "fling" ? "The person from the bar" : name} is pregnant. They send you a photo of the test.`,
+        : `${source === "fling" && !who ? "The person from the bar" : name} is pregnant. They send you a photo of the test.`,
       doubt ? "The dates overlap. Neither of you knows who the father is." : "",
       s.dating
         ? `${peer.name} ${willing ? "clears a shelf for baby clothes." : "won’t raise this child. “I can’t promise you that.”"}`
