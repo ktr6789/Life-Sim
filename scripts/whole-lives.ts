@@ -159,6 +159,9 @@ const politics: [string, ...RegExp[]][] = [
   ["politics", /^pol:stand/],
 ];
 export const lives: Record<string, Plan> = {
+  // A family and nothing else.
+  parent: { seed: 126, year: family },
+  electrician: { seed: 127, begin: "trade", year: family },
   // Two of these paths and a family.
   trawlerman: {
     seed: 101,

@@ -17,7 +17,7 @@ export type Turn = {
 const memory = 4;
 const patience = 24;
 // The share of birthdays each setting steers towards. Something every year never rests.
-const aims = { quiet: 0.35, normal: 0.85 };
+const aims = { quiet: 0.35, normal: 0.8 };
 const mixed = (s: Life) => s.missing !== undefined && s.seed !== 42;
 
 // How full life has been lately: 0 when nobody’s asked for anything, 1 when every birthday did.
