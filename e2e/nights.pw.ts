@@ -54,14 +54,14 @@ test("work nights, write a rule, then turn the switch off, by keyboard at 320px 
   await called("The list on the fridge");
   await press(/^Write “Home by two/);
   await expect(button(/^Cross out “Home by two/)).toBeVisible();
-  await press("Close");
+  await button("Close").first().press("Enter");
   await expect(dialog).toBeHidden();
   await page.reload();
   await large();
   // With the switch off it’s private work, and it can still be stopped.
   await press("Settings");
   await page.getByLabel("NSFW content").press("Space");
-  await page.keyboard.press("Escape");
+  await button("Close").first().press("Enter");
   await expect(dialog).toBeHidden();
   await expect(main).not.toContainText("headset");
   await press("Things to do");
