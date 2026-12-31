@@ -29,6 +29,8 @@ test("join a bellhouse, start a movement and move into the Quiet House by keyboa
       buffer: Buffer.from(await exportBackup(life)),
     });
     await button("Replace and restore").click();
+    // The game closes this once it has saved.
+    await expect(dialog).toBeHidden();
   };
   await restore("jo", s);
   await expect(button(/Jo 38 /)).toBeVisible();
