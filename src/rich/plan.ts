@@ -1254,9 +1254,9 @@ export function section(s: Life, key: string): Choice | null {
             "Nobody works for you. You open your own post. People who stay a long time and like you may still be there when the money isn’t.",
           way: `${r.way ? `You’re ${ways[r.way].name.toLowerCase()} for now. ` : ""}What sort of rich person are you? It changes every year that follows, and who turns up. You can change your mind.`,
           people: `You have more money than anybody you know, and they all know it. ${r.kids ? { spoil: "The children get whatever they ask for.", earn: "The children start at the bottom.", none: "The children get nothing." }[r.kids] : ""}`,
-          power: `You’ve ${size(r.pull)} pull. A law needs 35.${r.fund ? ` Your foundation was set up to ${missions[r.fund.mission]}. Good done, ${r.fund.good} out of 100.` : ""}${r.town ? ` Dunmarrow’s faith in you is ${r.town.faith} out of 100.` : ""}${r.shore ? ` There’s ${money(r.shore)} somewhere warm.` : ""}`,
+          power: `You have ${size(r.pull)} pull. A law needs 35.${r.fund ? ` Your foundation was set up to ${missions[r.fund.mission]}. Good done, ${r.fund.good} out of 100.` : ""}${r.town ? ` Dunmarrow’s faith in you is ${r.town.faith} out of 100.` : ""}${r.shore ? ` There’s ${money(r.shore)} somewhere warm.` : ""}`,
           end: `Now · ${wills[r.will]}. This covers what you own here. Money in the bank follows your ordinary will. The choices marked “finish” end this part of your life.`,
-        }[key as "own" | "staff" | "way" | "people" | "power" | "end"],
+        }[key as "own" | "staff" | "way" | "people" | "power" | "end"].trim(),
     options,
   };
 }

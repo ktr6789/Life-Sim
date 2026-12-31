@@ -22,6 +22,7 @@ import { validRich } from "../src/rich/validate";
 import { richYear } from "../src/rich/year";
 import { debtPlan } from "../src/lifestyle";
 import { begin as startKids } from "../src/raising/state";
+import { exportBackup, readBackup } from "../src/save";
 import { mixStories } from "../src/storyMix";
 
 function rich(cash = 2e7, seed = 5): Life {
@@ -279,6 +280,34 @@ describe("Filthy rich", () => {
     const other = act(mixStories(start(9, "Sam", 18)), "food");
     const cash = other.cash;
     expect(inheritRich(handed, other).cash).toBe(cash);
+  });
+  it("carries on as the child, with the house or with what’s left of the money", async () => {
+    for (const how of ["keep", "heir"]) {
+      let s = rich();
+      s.age = 60;
+      s.end = 62;
+      s.memories.push("child:arrival:24", "child:name:Kit");
+      startKids(s);
+      fill(s);
+      s.rich!.due = [];
+      s = press(
+        s,
+        "rich:home",
+        "rich:open:end",
+        how === "keep" ? "rich:do:will:keep" : "rich:do:heir:child",
+      );
+      if (how === "heir") expect(did(s.rich!, "heir")?.name).toBe("Kit");
+      for (let n = 0; n < 60 && s.age < s.end; n++)
+        s = press(s, s.choice ? Object.keys(s.choice.options)[0] : "age");
+      expect(s.rich!.own).toEqual({});
+      expect(s.rich!.left).toBeGreaterThan(1000000);
+      const next = press(s, "continueChild");
+      expect(next.name).toBe("Kit");
+      expect(!!next.rich?.own.house).toBe(how === "keep");
+      if (how === "heir") expect(next.cash).toBeGreaterThan(1000000);
+      const file = new File([await exportBackup(next)], "kit.json");
+      expect(await readBackup(file)).toEqual(next);
+    }
   });
   it("refuses records that don’t add up", () => {
     const wrong: ((r: NonNullable<Life["rich"]>) => void)[] = [

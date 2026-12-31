@@ -95,7 +95,7 @@ export const staff = {
     name: "Casimir",
     role: "a driver",
     wage: 52000,
-    text: "Halves the danger of being followed home. He hears everything and says a third of it.",
+    text: "Nobody follows you home, unless you get famous. He hears everything and says a third of it.",
   },
   tollemache: {
     name: "Lucian Tollemache",
