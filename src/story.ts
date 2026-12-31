@@ -72,6 +72,7 @@ import {
   history as abroadStories,
   location as abroadLocation,
 } from "./abroad/state";
+import { roofStories } from "./roof/story";
 import { mateStories } from "./friends";
 import { studentStories } from "./student";
 import { loveStories } from "./relationships/affair";
@@ -158,6 +159,7 @@ export function storyDetails(life: Life) {
   work.push(...heartStories(life), ...beliefStories(life));
   work.push(...mateStories(life));
   work.push(...studentStories(life));
+  work.push(...roofStories(life));
   work.push(...dropoutStories(life), ...birthStories(life));
   work.push(...youthStories(life));
   const books = bookStory(life);

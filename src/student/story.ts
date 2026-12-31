@@ -58,7 +58,7 @@ const lines: Record<string, (name: string) => string> = {
     "They gave you a degree, and you told nine hundred graduates to leave.",
   stripped: (x) =>
     `They took your ${x} degree back. There’s a pale square on the wall.`,
-  "norbert let": () =>
+  "wilmot let": () =>
     "You were left a house by a man from an airing cupboard, and gave it to students.",
   "second sit-in": () =>
     "You were carried out of the same building twice, thirty years apart.",

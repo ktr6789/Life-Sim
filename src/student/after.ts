@@ -54,20 +54,20 @@ export const afterStories: Record<string, Story> = {
       };
     },
   },
-  norbert: {
+  wilmot: {
     forced: true,
     scene: () => ({
       title: "The man from the airing cupboard",
-      text: "Norbert has died. He was ninety. He’d no family. He’s left you his house. It’s a whole house. It’s got nine bedrooms, and all of the beds are made. He seems to have slept in the airing cupboard.",
+      text: "Wilmot has died. He was ninety. He’d no family. He’s left you his house. It’s a whole house. It’s got nine bedrooms, and all of the beds are made. He seems to have slept in the airing cupboard.",
       answers: {
         sell: a(
           "Sell it",
-          { cash: 24000, cheer: 3, deed: "norbert house" },
+          { cash: 24000, cheer: 3, deed: "wilmot house" },
           "It wasn’t in good order. After the solicitor, the tax and a man about the damp you got $24,000. You kept a blanket. It’s very neatly folded, and you haven’t been able to undo it.",
         ),
         let: a(
           "Let students have it, for next to nothing",
-          { cash: 6000, cheer: 12, deed: "norbert let" },
+          { cash: 6000, cheer: 12, deed: "wilmot let" },
           "You sold the garden for $6,000 to pay for a roof. There are nine of them in there now. There’s a rule. If they find anyone in the cupboard, he can stay.",
         ),
       },

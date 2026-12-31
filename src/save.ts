@@ -32,6 +32,7 @@ import { validLoft } from "./loft";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
 import { validLiving } from "./lifestyle/state";
+import { validRoof } from "./roof/state";
 import { validWorking } from "./working/state";
 import { validBirthright } from "./birthright/state";
 import { validYouth } from "./youth";
@@ -192,6 +193,7 @@ function valid(s: Life | null): s is Life {
     validBirthright(s) &&
     validYouth(s) &&
     validLiving(s) &&
+    validRoof(s) &&
     validWorking(s) &&
     validDropout(s) &&
     validPolitics(s) &&

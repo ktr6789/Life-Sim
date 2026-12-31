@@ -253,8 +253,7 @@ export function PeoplePanel({ life, buttons }: Props) {
       <div className="bonds">
         {bars(life, selected).map(({ label, value }) => (
           <div className={"meter " + label.toLowerCase()} key={label}>
-            <span>{label}</span>
-            <b>{value}</b>
+            <span>{label}</span> <b>{value}</b>
             <i style={{ width: value + "%" }} />
           </div>
         ))}

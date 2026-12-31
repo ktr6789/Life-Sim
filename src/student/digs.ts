@@ -113,7 +113,7 @@ export const digStories: Record<string, Story> = {
     odds: 0.7,
     scene: ({ h }) => ({
       title: "The airing cupboard",
-      text: `There’s a man living in the airing cupboard. He’s called Norbert. He’s been there since February. He thought you knew. He’s been putting money in the biscuit tin, and it’s him who’s been buying the milk.`,
+      text: `There’s a man living in the airing cupboard. He’s called Wilmot. He’s been there since February. He thought you knew. He’s been putting money in the biscuit tin, and it’s him who’s been buying the milk.`,
       answers: {
         keep: a(
           "Let him stay",
@@ -121,10 +121,10 @@ export const digStories: Record<string, Story> = {
             cash: 300,
             mate: 5,
             cheer: 5,
-            deed: "norbert",
-            due: ["norbert", 24],
+            deed: "wilmot",
+            due: ["wilmot", 24],
           },
-          `Norbert stayed until June. He was the best housemate you had. ${h} cried when he went. He’d ironed the towels.`,
+          `Wilmot stayed until June. He was the best housemate you had. ${h} cried when he went. He’d ironed the towels.`,
         ),
         out: a(
           "Ask him to go",
