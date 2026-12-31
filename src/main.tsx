@@ -433,6 +433,8 @@ function App() {
             id === "night" ||
             id === "heart" ||
             id.startsWith("heart:") ||
+            id === "mates" ||
+            id.startsWith("mate:") ||
             id === "substances" ||
             id === "gamble" ||
             id === "habit" ||

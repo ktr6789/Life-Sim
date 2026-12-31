@@ -7,6 +7,7 @@ import { serving } from "../politics/state";
 import { children, type ChildId } from "../relationships/parenting";
 import { upbringing } from "../raising/state";
 import { clamp } from "../relationships/shared";
+import { grudge } from "../friends/state";
 import { retirementAge } from "../retirementWork";
 import { cast as serviceCast } from "../service/state";
 import { roll, yearRoll } from "../storyMix";
@@ -290,6 +291,9 @@ export const favourite = (s: Life) =>
 
 // The oldest grudge this life can offer.
 export function nemesis(s: Life): { name: string; why: string; ex?: boolean } {
+  // An enemy you kept for years comes before any the life happened to hand you.
+  const kept = grudge(s);
+  if (kept) return kept;
   const bitter = s.exes?.find((e) => e.temper === "bitter");
   const ex =
     bitter &&

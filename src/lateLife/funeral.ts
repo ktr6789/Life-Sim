@@ -4,6 +4,7 @@ import { away, cast as crimeCast, offences, onRun } from "../crime/state";
 import { beneficiaryId } from "../laterLife";
 import { homeYears } from "../homeLife/state";
 import { heartFacts, heartMourners } from "../loveLife/story";
+import { mateFacts, mateMourners, mateRites } from "../friends/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
@@ -101,6 +102,7 @@ export function mourners(s: Life) {
     grandchildren(s).length +
     (s.dating ? 1 : 0) +
     Math.round(s.people.friend.closeness / 25) +
+    mateMourners(s) +
     (long ? 40 : 0) +
     [0, 12, 25, 60, 240][s.politics?.best ?? 0] +
     (s.crime?.seen.includes("boss") ? 35 : 0) +
@@ -163,6 +165,7 @@ export function funeral(s: Life) {
     );
   const rows = heartMourners(s);
   if (rows && send !== "secret" && n >= 6) lines.push(rows);
+  if (send !== "secret" && n > 0) lines.push(...mateRites(s));
   if (best && warmth(s, best.id) >= 30 && send !== "secret")
     lines.push(
       warmth(s, best.id) >= 65
@@ -340,6 +343,7 @@ function facts(s: Life) {
     );
   lines.push(...raisingFacts(s));
   lines.push(...heartFacts(s));
+  lines.push(...mateFacts(s));
   const l = s.late!;
   const late: [string, string][] = [
     ["job:caught", "Was arrested in old age beside a pork pie."],
