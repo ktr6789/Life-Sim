@@ -468,6 +468,7 @@ function App() {
             id.startsWith("late:") ||
             id === "working" ||
             id.startsWith("roof:") ||
+            id.startsWith("mask:") ||
             id === "afterdark" ||
             id === "sex" ||
             id.startsWith("bed:") ||

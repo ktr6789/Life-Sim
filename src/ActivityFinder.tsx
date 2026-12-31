@@ -51,7 +51,13 @@ const groups: Record<string, string[]> = {
     "ambition",
   ],
   "After dark": ["night", "afterdark", "substances", "gamble", "habit"],
-  "Outside the law": ["crime", "crime:office", "crime:run", "prison"],
+  "Outside the law": [
+    "crime",
+    "mask:home",
+    "crime:office",
+    "crime:run",
+    "prison",
+  ],
 };
 const styles: Record<string, [colour: string, icon: LucideIcon]> = {
   "Love and friends": ["#b0356b", Heart],
@@ -106,6 +112,7 @@ function takenUp(s: Life) {
     kids: Object.keys(s.raising?.kids ?? {}).length,
     crime: s.crime?.jobs && s.crime.left === undefined,
     "crime:office": s.crime?.scheme,
+    "mask:home": s.con?.on,
     ambition: activeAmbition(s),
     film: s.studio,
     books: s.books,
@@ -224,6 +231,8 @@ const keywords: Record<string, string> = {
   substances: "drink drugs alcohol addiction help recovery",
   gamble: "casino bet poker cards races addiction",
   habit: "sex addiction support recovery",
+  "mask:home":
+    "con artist swindle fraud impostor fake doctor pilot heir forger forgery art psychic medium guru wellness spy informer double life second family marriage lie identity alias undercover",
   "crime:office": "work fraud skim invoices insider secrets whistleblow boss",
   "crime:run": "fugitive hide escape false name surrender",
   prison: "jail custody sentence visit parole",
@@ -269,6 +278,7 @@ const later: Record<string, [string, number]> = {
   interests: ["Interests and values", 5],
   acting: ["Acting", 18],
   crime: ["Street life", 14],
+  "mask:home": ["The con", 18],
   heart: ["Love life", 19],
   faith: ["Something to believe in", 18],
   mates: ["Friends and enemies", 19],

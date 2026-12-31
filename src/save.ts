@@ -50,6 +50,7 @@ import { validBelief } from "./belief";
 import { validAbroad } from "./abroad/state";
 import { validFriends } from "./friends";
 import { validStudent } from "./student";
+import { validCon } from "./mask";
 import { validLovers } from "./relationships/affair";
 import { validToys } from "./relationships/afterDark";
 import { validBed } from "./relationships/bedroom";
@@ -193,6 +194,7 @@ function valid(s: Life | null): s is Life {
     validAbroad(s) &&
     validFriends(s) &&
     validStudent(s) &&
+    validCon(s) &&
     validHabits(s) &&
     validBirthright(s) &&
     validYouth(s) &&
