@@ -84,6 +84,18 @@ Street life is a whole criminal path. It runs from shoplifting to leading a crew
 3. Basketball now offers a 3x3 knockout cup with junior grants, adult prizes and a Coast Tour. The same rules resolve manual and simulated possessions.
 4. Extend towards [the full sporting design](GAME_DESIGN.md) with more leagues, coaching, ownership, optional 2D presentation and other sports. Verify that switching clubs preserves history. No 3D work is planned.
 
+## The owner’s ideas, 31 December 2026
+
+No fixed date. Everything here involves adults only.
+
+- **Bars for each person.** Tap someone to see their bars. The list keeps the bar it has now. Love is red. Lust is black and only appears for somebody you’ve flirted with. Relatives and anyone under 18 never have it. Black needs a light edge in dark mode.
+- **Flirt and seduce.** Both can fail. A no is respected, and can cost trust or be funny.
+- **Intimacy without a relationship.** Two willing adults don’t need to be dating.
+- **Detailed loving mode.** Pressing the NSFW switch five times leaves it on and unlocks this, with a pop-up. It asks the player to confirm they’re 18. Scenes become longer and franker, with more to do.
+- **An intimacy menu.** Open it from a person, then choose what to do together. The owner is open to something more fluid, such as a scene that moves with each choice and shows what the other person enjoys. Toys say you have none until you buy some.
+- **An adult shop.** Visit it or order online, with the parcel going wrong in the usual ways.
+- **How far to go.** GitHub’s [rules](https://docs.github.com/en/site-policy/acceptable-use-policies/github-sexually-obscene-content) don’t allow content that is mainly there to arouse, and they cover the code as well as the published game. The owner is happy to move the game off GitHub if that gets in the way. Until it moves, keep scenes frank and sensual, about these two people, and short of pornographic. It’s words only, with no sexual pictures. This would loosen “non-explicit” in D128 and D131, so record the new limit when it’s built.
+
 ## Career expansion after the prototype
 
 The agreed direction for a substantial release is roughly 100 occupations including 10-15 deeply developed paths. Eventually aim for 300-500 occupations, counting junior and senior roles together. These targets do not expand M1. See [career decisions D55-D58](DECISIONS.md).
