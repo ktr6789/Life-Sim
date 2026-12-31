@@ -2,7 +2,9 @@ import type { Choice, Life } from "../life";
 import { loseJob } from "../justice";
 import { money, spendEnergy } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
-import { startAfresh } from "../working/state";
+import { careers } from "../careers";
+import { isBranch } from "../service/state";
+import { shunned, startAfresh } from "../working/state";
 import { candidate } from "./scenes";
 import {
   add,
@@ -22,6 +24,7 @@ import {
   kinds,
   later,
   mixed,
+  paused,
   plainly,
   prices,
   projectIds,
@@ -535,7 +538,16 @@ const steps: Record<
 export const stepOdds = (s: Life, kind: Project, step: number) =>
   Math.round(Math.min(90, steps[kind][step][2](s)));
 
-export function deals(s: Life): Map<string, Deal> {
+// A straight job has to be there to be got.
+const hiring = (s: Life) =>
+  s.pay > 0 ||
+  (s.job === "Unemployed" &&
+    !!careers[s.track]?.[s.rank] &&
+    !isBranch(s.track) &&
+    !shunned(s) &&
+    !paused(s));
+
+export function deals(s: Life, appoint?: (s: Life) => void): Map<string, Deal> {
   const n = s.nights!;
   const all = new Map<string, Deal>();
   const offer = (key: string, deal: Deal) => all.set("night:do:" + key, deal);
@@ -809,6 +821,7 @@ export function deals(s: Life): Map<string, Deal> {
     plain?: string,
     more?: () => void,
     mood = 4,
+    last?: () => void,
   ) =>
     offer("out:" + key, {
       section: "out",
@@ -817,12 +830,17 @@ export function deals(s: Life): Map<string, Deal> {
       run: () => {
         more?.();
         finish(s, how, text, mood);
+        last?.();
       },
     });
   const sale = buildingWorth(n)
     ? ` · sell the building for ${money(buildingWorth(n))}`
     : "";
-  if (s.age < retirementAge && n.years) {
+  if (s.age < retirementAge && n.years && hiring(s)) {
+    const hired = () => {
+      s.skill = Math.min(100, s.skill + 6);
+      if (!s.pay) appoint?.(s);
+    };
     const word = " · finish" + sale;
     leave(
       "truth",
@@ -830,10 +848,9 @@ export function deals(s: Life): Map<string, Deal> {
       "Get a straight job, and tell them what you did" + word,
       "They’d asked about the gap. You told them. There were three of them, and the one in the middle put a tick. You’ve got a lanyard.",
       undefined,
-      () => {
-        s.skill = Math.min(100, s.skill + 6);
-        learn(s, "boss", "told", 14);
-      },
+      hired,
+      4,
+      () => learn(s, "boss", "told", 14),
     );
     leave(
       "vague",
@@ -842,7 +859,7 @@ export function deals(s: Life): Map<string, Deal> {
       "You put “hospitality”. It was, in its way. You’ve got a lanyard, and a small cold spot behind it.",
       undefined,
       () => {
-        s.skill = Math.min(100, s.skill + 6);
+        hired();
         if (mixed(s)) later(s, "gap", 3);
       },
     );
@@ -853,7 +870,7 @@ export function deals(s: Life): Map<string, Deal> {
       "You said that you’d been looking after your aunt. They were very moved. They asked what her name was, and you looked round the room, and said Lamp.",
       undefined,
       () => {
-        s.skill = Math.min(100, s.skill + 6);
+        hired();
         if (mixed(s)) later(s, "aunt", 4);
       },
     );
@@ -1045,7 +1062,7 @@ function section(s: Life, id: Section): Choice | null {
     },
   };
 }
-export function act(s: Life, id: string): boolean {
+export function act(s: Life, id: string, appoint: (s: Life) => void): boolean {
   const [, verb, a, b, c] = id.split(":");
   if (id === "night:close") return true;
   if (verb === "start" || verb === "why" || verb === "as") {
@@ -1106,7 +1123,7 @@ export function act(s: Life, id: string): boolean {
     s.choice = next;
     return true;
   }
-  const deal = deals(s).get(id);
+  const deal = deals(s, appoint).get(id);
   if (!deal || (!s.nsfw && !deal.plain)) return false;
   deal.run();
   setWage(s);

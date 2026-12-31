@@ -378,7 +378,10 @@ export function nightLabel(s: Life) {
   return n && (!n.end || n.owed || n.held) ? "Private work" : null;
 }
 
-const share = [0, 0.2, 0.5, 1];
+const share = [0, 0.2, 0.45, 1];
+// Past a certain size somebody has to be paid to read the messages, or to mend the roof.
+const costs = (gross: number, from: number, keep: number) =>
+  gross > from ? from + (gross - from) * keep : gross;
 export function before(s: Life) {
   const n = s.nights!;
   const luck = chance(s, "takings");
@@ -423,10 +426,8 @@ export function before(s: Life) {
       );
     case "page":
       return (
-        n.crowd *
-        prices[n.price] *
-        0.65 *
-        [0, 0.5, 0.8, 1][n.hours] *
+        costs(n.crowd * prices[n.price] * 0.65, 3500, 0.25) *
+        [0, 0.25, 0.5, 1][n.hours] *
         kept *
         (0.85 + luck * 0.3)
       );
@@ -436,9 +437,13 @@ export function before(s: Life) {
       );
     case "house":
       return (
-        (n.staff * 2700 * (n.cut / 100) * (0.7 + n.name / 170) -
-          (did(n, "coop") ? 2300 : 3000)) *
-        [0, 0.5, 0.8, 1][n.hours] *
+        costs(
+          n.staff * 2700 * (n.cut / 100) * (0.7 + n.name / 170) -
+            (did(n, "coop") ? 2300 : 3000),
+          3000,
+          0.45,
+        ) *
+        [0, 0.25, 0.5, 1][n.hours] *
         (0.75 + luck * 0.5)
       );
   }

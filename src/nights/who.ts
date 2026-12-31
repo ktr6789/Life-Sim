@@ -38,10 +38,11 @@ export function nameOf(s: Life, who: Who): string | null {
       return s.people.friend.name;
     case "mum":
     case "dad":
-      return familyParents(s).includes(who) && s.age < s.people[who].lostAt
-        ? s.lineage
-          ? s.people[who].name
-          : parentLabel(s, who)
+      // Somebody who carried a family on had other parents, and the lines are about these two.
+      return !s.lineage &&
+        familyParents(s).includes(who) &&
+        s.age < s.people[who].lostAt
+        ? parentLabel(s, who)
         : null;
     case "child":
     case "second":

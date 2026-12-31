@@ -2052,7 +2052,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("good:")) return goodAction(s, id) ? s : prev;
     if (id.startsWith("rich:"))
       return richAction(s, id, netWorth(s)) ? s : prev;
-    if (id.startsWith("night:")) return nightAction(s, id) ? s : prev;
+    if (id.startsWith("night:")) return nightAction(s, id, appoint) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
       return s;

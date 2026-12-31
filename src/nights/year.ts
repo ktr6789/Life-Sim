@@ -4,7 +4,6 @@ import { retirementAge } from "../retirementWork";
 import { vary } from "../wording";
 import {
   add,
-  before,
   buildingWorth,
   chance,
   deed,
@@ -56,7 +55,7 @@ const years: Record<Nights["kind"], string[]> = {
     "The switchboard got new headsets. You can hear people thinking now.",
   ],
   house: [
-    "You’ve been a plumber, a bouncer, a referee and a mother this year. The licence says “proprietor”.",
+    "You’ve been a plumber, a bouncer, a referee and a night nurse this year. The licence says “proprietor”.",
     "Somebody proposed at table six. She said yes, and he dropped the ring through the stage, and you had to take up the boards. There were four others down there.",
     "You’ve counted the tills every night for a year. You’re four dollars out, and you know whose four dollars.",
     "The wages went out on time, every Friday. Nobody mentioned it. It’s how you know that you’re doing it right.",
@@ -92,7 +91,7 @@ export function wear(s: Life) {
     [-15, 4, 11, 19][n.hours] +
     { floor: 3, company: 2, page: 4, line: 5, house: 5 }[n.kind] +
     // Two jobs is two jobs.
-    (n.hours === 2 && s.pay > 0 && s.age < retirementAge ? 9 : 0) +
+    (n.hours === 2 && s.pay > 0 && s.age < retirementAge ? 12 : 0) +
     (n.why === "rent" && n.years < 4 ? 3 : n.why === "curious" ? -1 : 0) +
     (n.kind === "company" ? 4 * n.book.filter(trouble).length : 0) -
     kept -
@@ -250,4 +249,3 @@ export function reconcileNights(s: Life) {
   }
   setWage(s);
 }
-export const takings = (s: Life) => Math.round(before(s));

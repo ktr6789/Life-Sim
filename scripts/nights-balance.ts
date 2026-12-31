@@ -59,7 +59,8 @@ function play(kind: Kind | "none", full: boolean, seed: number) {
           }
           if (s.nights) {
             const want = s.nights.strain > 72 ? 1 : full ? 3 : 2;
-            if (s.nights.hours !== want) visit("hours", "night:do:hours:" + want);
+            if (s.nights.hours !== want)
+              visit("hours", "night:do:hours:" + want);
             const best = {
               floor: ["friday", "lesson"],
               company: ["meet", "papers"],
@@ -68,7 +69,9 @@ function play(kind: Kind | "none", full: boolean, seed: number) {
               house: ["hire", "open"],
             }[kind];
             if (s.nights.strain > 60) visit("work", "night:do:push:rest");
-            else for (const id of best) if (visit("work", "night:do:push:" + id)) break;
+            else
+              for (const id of best)
+                if (visit("work", "night:do:push:" + id)) break;
           }
         }
         press("practice");
@@ -85,15 +88,28 @@ function play(kind: Kind | "none", full: boolean, seed: number) {
     }
     s.log = s.log.slice(-50);
   }
-  return { left: netWorth(s), made: s.nights?.made ?? 0, scenes, by, n: s.nights, strain };
+  return {
+    left: netWorth(s),
+    made: s.nights?.made ?? 0,
+    scenes,
+    by,
+    n: s.nights,
+    strain,
+  };
 }
-const mid = (l: number[]) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
+const mid = (l: number[]) =>
+  [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
 const m = (n: number) => Math.round(n / 1000) + "k";
 const count = Number(process.argv[2] ?? 24);
-console.log("| Work | Net worth at 50, middle | top tenth | From nights | $/month at 25 | 35 | 45 | Scenes a year | Burnouts |\n|---|---|---|---|---|---|---|---|---|");
+console.log(
+  "| Work | Net worth at 50, middle | top tenth | From nights | $/month at 25 | 35 | 45 | Scenes a year | Burnouts |\n|---|---|---|---|---|---|---|---|---|",
+);
 for (const [kind, full] of [
   ["none", false],
-  ...(["floor", "company", "page", "line", "house"] as const).flatMap((k) => [[k, true], [k, false]]),
+  ...(["floor", "company", "page", "line", "house"] as const).flatMap((k) => [
+    [k, true],
+    [k, false],
+  ]),
 ] as [Kind | "none", boolean][]) {
   const runs = Array.from({ length: count }, (_, i) => play(kind, full, i + 1));
   const sorted = runs.map((r) => r.left).sort((a, b) => a - b);

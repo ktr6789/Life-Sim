@@ -302,7 +302,7 @@ const people: Record<string, Scene> = {
       ],
       [
         "Ask her to write down what ought to change",
-        { energy: -5, deed: "ashby’s folder", mood: 4 },
+        { deed: "ashby’s folder", mood: 4 },
         "She gave you the folder. It’s all in there, in order, with tabs.",
       ],
     ],
@@ -614,7 +614,7 @@ const people: Record<string, Scene> = {
       ],
       [
         "Take the card and the notebook to the police",
-        { energy: -15, strain: -4, deed: "order" },
+        { strain: 2, deed: "order" },
         "It was the second one again. She’d kept a file. They went to see him that night. He told them that he’d thought you’d be pleased.",
       ],
     ],
@@ -1007,7 +1007,7 @@ const rounds: Record<string, Scene> = {
   silent: {
     title: "He doesn’t say anything",
     on: ["line"],
-    text: "There’s one who rings at ten past three and doesn’t speak. You can hear a clock. Your supervisor says to hang up after a minute. It’s somebody breathing the way people do when they’re trying to be quiet about it.",
+    text: "There’s one who rings at ten past three and doesn’t speak. You can hear a clock. Your supervisor says to hang up after a minute. After four, there’s a small knock, like somebody tapping a table to say that they’re still there.",
     answers: [
       [
         "Stay on. Tell him about your day",
@@ -1015,9 +1015,9 @@ const rounds: Record<string, Scene> = {
         "You told him about the bus, and a pigeon, and what you’re having for your tea. At the end he put the phone down very gently.",
       ],
       [
-        "Give him the number for the people who are trained",
+        "Say that one knock can be yes, and two can be no",
         { mates: 4, mood: 3, then: [["silent2", 4]] },
-        "You read it out twice, slowly. You heard a pencil.",
+        "He likes football. He doesn’t like the government. He knocked four times about the government.",
       ],
       [
         "Hang up at a minute. That’s the rule",
@@ -1158,7 +1158,7 @@ const rounds: Record<string, Scene> = {
       ],
       [
         "Move the bins",
-        { cash: -80 },
+        { name: -1 },
         "You moved the bins. They’ve written again. They miss the bins. It’s the foxes.",
       ],
     ],
@@ -1571,6 +1571,7 @@ const found = (who: Who, r: Found): Scene => {
 const after: Record<string, Scene> = {
   "after:straight": {
     title: "Twenty years of lanyards",
+    when: (c) => c.s.pay > 0 || c.s.age >= 65,
     text: "They’re giving you a clock. There’s a speech, and it’s all about reliability. A young one from accounts asks what you did before. The room leans in, because nobody’s ever asked. You’ve still got the lanyard on.",
     answers: [
       [
