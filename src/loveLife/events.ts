@@ -1,3 +1,4 @@
+import { quietYear } from "../storyMix";
 import type { Choice, Life } from "../life";
 import { away, inside } from "../crime/state";
 import { coupleStories } from "./couple";
@@ -103,6 +104,7 @@ export function heartBirthday(s: Life, full = false): Choice | null {
   // Something later life has already promised comes first.
   if (s.late?.due.length) return null;
   const busy = active(s);
+  if (quietYear(s, busy)) return null;
   const last = s.loveLife?.last;
   if (
     !busy &&

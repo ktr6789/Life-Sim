@@ -1,3 +1,4 @@
+import { quietYear } from "../storyMix";
 import { careers } from "../careers";
 import type { Choice, Life } from "../life";
 import { clamp, money } from "../relationships/shared";
@@ -289,7 +290,7 @@ export function workBirthday(s: Life): Choice | null {
     w.last = s.age;
     return present(s, d.key);
   }
-  if (!mixed(s) || s.age < firstYear) return null;
+  if (!mixed(s) || s.age < firstYear || quietYear(s, !!w.way)) return null;
   const gap = w.last === undefined ? 9 : s.age - w.last;
   if (chance(s, "pace") > (gap < 2 ? 0.4 : busy)) return null;
   const open = Object.entries(stories()).filter(

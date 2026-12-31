@@ -118,4 +118,31 @@ describe("detailed loving mode", () => {
       await expect(valid(couple(6, patch as never))).rejects.toThrow();
     expect(Object.keys(toys)).toHaveLength(6);
   });
+
+  it("works with somebody new, and with somebody secret", async () => {
+    const affair = { id: "wyn", name: "Wyn", since: 25, bond: 40 };
+    for (const [patch, action, name] of [
+      [{ dating: false }, "love:fling", undefined],
+      [
+        { lovers: { affair, risk: 10, flings: 0, seen: [] } },
+        "love:meet",
+        "Wyn",
+      ],
+    ] as const)
+      for (let seed = 1; seed <= 12; seed++) {
+        let s = act(act(couple(seed, patch as never), "night"), action);
+        expect(s.choice!.title).toBe("With " + (name ?? s.bed!.name));
+        const who = s.choice!.title.slice(5);
+        for (let i = 0; s.bed; i++) {
+          const ids = moves(s);
+          s = act(s, ids[(seed + i * 3) % ids.length]);
+          expect(await valid(s)).toBe(true);
+        }
+        const told = s.log.at(-1)!;
+        expect(told.private).toBe("solo");
+        expect(told.text).not.toMatch(/@|undefined| {2}/);
+        expect(told.text.includes("stayed at a friend’s")).toBe(s.dating);
+        expect(who).not.toBe("They");
+      }
+  });
 });

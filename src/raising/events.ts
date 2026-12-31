@@ -1,6 +1,6 @@
 import type { Choice, Life } from "../life";
 import { away } from "../crime/state";
-import { roll } from "../storyMix";
+import { quietYear, roll } from "../storyMix";
 import { clamp, money } from "../relationships/shared";
 import { earlyStories } from "./early";
 import { grownStories } from "./grown";
@@ -191,7 +191,7 @@ export function raisingBirthday(s: Life): Choice | null {
     r.last = s.age;
     return show(s, key, c);
   }
-  if (!mixed(s) || s.age >= s.end - 1) return null;
+  if (!mixed(s) || s.age >= s.end - 1 || quietYear(s, true)) return null;
   const family = brood(s);
   // Children at home take up more of your life than children who’ve left it.
   const gap = family.some((c) => c.age < 18) ? 2 : s.age < 60 ? 3 : 4;

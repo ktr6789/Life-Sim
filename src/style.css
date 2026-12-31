@@ -353,6 +353,25 @@ b.down {
 .decision button:hover {
   background: #ffffffe0;
 }
+.tip {
+  margin-block: 14px 2px;
+  padding: 12px 14px 6px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--act) 26%, transparent);
+}
+.tip div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 4px;
+}
+.tip button {
+  min-height: 44px;
+  font: 700 1rem/1.2 var(--display);
+}
+.tip button + button {
+  font-weight: 500;
+}
 .early {
   margin-top: 1.25rem;
   display: grid;

@@ -1,3 +1,4 @@
+import { quietYear } from "../storyMix";
 import type { Choice, Life } from "../life";
 import { away } from "../crime/state";
 import { clamp, money } from "../relationships/shared";
@@ -169,7 +170,7 @@ export function beliefBirthday(s: Life): Choice | null {
     b.last = s.age;
     return show(s, d.key);
   }
-  if (!mixed(s) || s.age >= s.end - 1) return null;
+  if (!mixed(s) || s.age >= s.end - 1 || quietYear(s, true)) return null;
   // Something already on its way leaves room for itself.
   if (b.due.some((d) => d.age === s.age + 1)) return null;
   const gap = b.road && b.road !== "quiet" ? quietYears : 4;

@@ -59,7 +59,7 @@ import {
   reflect,
   interests,
 } from "./personality";
-import { leftOut, yearRoll } from "./storyMix";
+import { leftOut, yearRoll, paces } from "./storyMix";
 import { vary } from "./wording";
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
@@ -469,6 +469,17 @@ import {
   roofYear,
   type Roof,
 } from "./roof";
+import {
+  canCon,
+  conAction,
+  conBirthday,
+  conBrush,
+  conLabel,
+  conPlan,
+  conYear,
+  reconcileCon,
+  type Con,
+} from "./mask";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -700,6 +711,8 @@ export type Life = {
   sparks?: Sparks;
   // Detailed loving mode, on top of the NSFW switch.
   frank?: true;
+  // How often everyday surprises interrupt a birthday.
+  pace?: "quiet" | "busy";
   toys?: Toy[];
   bed?: Bed;
   loveLife?: LoveLife;
@@ -708,6 +721,7 @@ export type Life = {
   abroad?: Stay[];
   friends?: Friends;
   student?: Student;
+  con?: Con;
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -1310,6 +1324,7 @@ function advance(s: Life, housingConfirmed = false) {
   beliefYear(s);
   lifestyleYear(s, style);
   if (!abroad) studentYear(s);
+  conYear(s);
   if (!abroad) workingYear(s);
   s.used = [];
   if (fallen(s)) return;
@@ -1553,6 +1568,7 @@ function advance(s: Life, housingConfirmed = false) {
         ? roofBirthday(s)
         : null) ??
       studentBirthday(s, wait) ??
+      conBirthday(s, wait) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
@@ -1577,7 +1593,9 @@ function advance(s: Life, housingConfirmed = false) {
       playerFeedback(s) ??
       workBirthday(s) ??
       lifestyleBirthday(s) ??
-      (wait ? null : (calling(s) ?? wrongedBirthday(s) ?? notice(s)));
+      (wait
+        ? null
+        : (calling(s) ?? wrongedBirthday(s) ?? notice(s) ?? conBrush(s)));
   // Letters still get through.
   if (!s.choice && inside(s)) s.choice = heartBirthday(s) ?? mateBirthday(s);
 }
@@ -1638,6 +1656,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.late) reconcileLate(next);
   if (next !== prev && next.belief) reconcileBelief(next);
   if (next !== prev && next.roof) reconcileRoof(next);
+  if (next !== prev && next.con) reconcileCon(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
 }
@@ -1673,6 +1692,7 @@ function applyAction(prev: Life, id: string): Life {
       log: [...prev.log, ...next.log.filter((entry) => entry.age > 0)],
       nsfw: prev.nsfw,
       ...(prev.frank ? { frank: true as const } : {}),
+      ...(prev.pace ? { pace: prev.pace } : {}),
     };
   }
   if (id === "toggle")
@@ -1681,6 +1701,14 @@ function applyAction(prev: Life, id: string): Life {
       nsfw: !prev.nsfw,
       choice: intimateChoice(prev.choice) ? null : prev.choice,
     };
+  if (id.startsWith("pace:")) {
+    const pace = id.slice(5);
+    if (!Object.hasOwn(paces, pace)) return prev;
+    const next = { ...prev };
+    delete next.pace;
+    if (pace !== "normal") next.pace = pace as Life["pace"];
+    return next;
+  }
   if (id === "frank") {
     if (!prev.nsfw) return prev;
     const next = { ...prev };
@@ -1766,6 +1794,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("faith:")) return beliefAction(s, id) ? s : prev;
     if (id.startsWith("mate:")) return mateAction(s, id) ? s : prev;
     if (id.startsWith("quad:")) return studentAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
       return s;
@@ -2477,6 +2506,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "mask:home") {
+      s.choice = conPlan(s);
+      return s;
+    }
     if (id === "roof:home") {
       s.choice = roofPlan(s, actions(s));
       return s;
@@ -2739,6 +2772,7 @@ function available(s: Life) {
   const faith = beliefLabel(s);
   if (faith) options.faith = faith;
   if (canRoof(s)) options["roof:home"] = "Under one roof";
+  if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canMeet(s)) options.mates = matesLabel(s);
   if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));
