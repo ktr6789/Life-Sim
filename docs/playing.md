@@ -138,6 +138,8 @@ From 18, open **Things to do → Under one roof** to set house rules, take in a 
 
 From 18, open **Things to do → Private eye**. Take a case and follow one lead a year, or two if you split the fee with Dulcie. Pick a suspect and decide what to put in writing before the third year ends. The tram archive opens in stages over twenty years.
 
+From 18, open **Things to do → Playing the markets** to bet on what things will be worth in a year. Read what can be found out about each one, spend energy on another fact, then choose a side, how much and whether to borrow. Facts are always true and gossip means nothing, but even good evidence is wrong about a quarter of the time. Results arrive on your birthday. After four years and enough reputation you can look after somebody else’s money, then start a fund. **Ways out** lists the endings open to you. The Harbour Fund in **Investments** is still the simple choice.
+
 From 16, open **Things to do → A life’s work**. Chase the lake giant, find a lost payroll or try one of six other pursuits. Check your rival’s progress before spending another year on a lead. A patron can cover the bills for a share of the sale. False evidence can land you in court. A buyer may read doubtful figures first, and a patron wants the advance back if you give up.
 
 From 16, open **Things to do → At sea**. Pick a berth and sail once a year. From 18 you can smuggle or leave shore work for a longer voyage. Watch the hull and take a season in dry dock before it reaches zero. Earn the crew’s backing to take command, buy the ship and build a fleet, or turn down promotion for good. A long voyage replaces a year’s wages, and the menu says when something else already has your year.

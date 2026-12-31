@@ -109,6 +109,8 @@ The first batch under D138 builds a whole path.
 - **Lives that hold together.** A pass over 30 played lives fixed contradictions between paths, added twelve scenes where paths meet (`cross.ts` in `src/mask/`, `src/land/` and `src/belief/`), and limits debt interest to the first $60,000. `vary` in [wording](src/wording.ts) now treats the same line about a different person as already seen. [Tests](tests/crossPaths.test.ts)
 - **Private eye.** From 18, run a detective agency with 15 cases to solve from their clues, over up to three years each. Name the wrong person twice and you lose the licence. Planting evidence, selling notes and covering for people come back later, and the tram case opens over 20 years. Each case always has the same culprit. Actions start `eye:` and it’s saved in `s.eye`. [Cases](src/eye/cases.ts) · [Tests](tests/eye.test.ts) · [Route](e2e/eye.pw.ts)
 - **New paths meet the old ones.** Sixteen scenes where the sea, a life’s work or a cause meets another path, saved in `s.crossed`. `pathBirthday` in [cross](src/cross/index.ts) gives those three one shared place in the year. A nine-month voyage takes the whole year, so check `atSea(s)` before offering work on land. Sea pay is lower for captains and owners. **Things to do → Whole paths** lists the long paths, and a new one needs a line in `paths` in [ActivityFinder](src/ActivityFinder.tsx). [Whole-life script](scripts/whole-lives.ts) · [Tests](tests/cross.test.ts)
+- **Filthy rich.** Opens at $3 million, counting half of any company, and remembers where the money came from. Own a great house, an island, a yacht, a plane, paintings or a newspaper, hire people, choose one of five ways to be rich, and fall below $750,000 and carry on. 98 scenes, five endings and five wills. About 35% of lives given wholly to a company get there, and 2% or less of ordinary ones. Actions start `rich:` and it’s saved in `s.rich`. [Wealth](src/rich/state.ts) · [Tests](tests/rich.test.ts) · [Balance script](scripts/rich-balance.ts) · [Route](e2e/rich.pw.ts)
+- **Playing the markets.** From 18, read the evidence on two or three things a year, pick a side and decide how much to risk. Facts are always true and gossip means nothing. Careful play beats the ordinary fund 60% of the time. Run other people’s money, bet against the home loans or get caught inventing statements. Actions start `market:`, because `trade:` belongs to [invest](src/invest.ts), and it’s saved in `s.market`. [Prices](src/market/prices.ts) · [Tests](tests/market.test.ts) · [Balance script](scripts/market-balance.ts) · [Route](e2e/market.pw.ts)
 - **Dark mode is the default (D144).** A saved choice in Settings → Appearance still wins.
 - **Under one roof.** From 18, choose house rules, take in a housemate and run street campaigns from rent strikes to squats. Saved in `s.roof`. [Roof](src/roof/index.ts) · [Tests](tests/roof.test.ts) · [Route](e2e/roof.pw.ts)
 - **Scripted browser tests** that start a new life call `pinSeed` from `e2e/pinSeed.ts`. Without it a random childhood scene can interrupt them.
@@ -121,8 +123,8 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Being built now: Filthy rich (`rich:`, D84 and D88) and spies and diplomats (`spy:`, D71).
-2. Then playing the markets (D91 to D93) and adult work, which is about money, privacy and reputation (D57).
+1. Being built now: adult work, which is about money, privacy and reputation (D57), and spies and diplomats (`spy:`, D71).
+2. Rare jobs the design promises, such as astronaut, Antarctic researcher and reporter.
 3. In scripted family lives, 90% of birthdays on Normal ask for a decision, against 73% in D143. Most come from love, children and work.
 4. Build on the first-life tips in [Tips](src/look/Tips.tsx), then whatever is still missing from [the design](docs/design/play.md).
 

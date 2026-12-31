@@ -4,6 +4,7 @@ import { businessEquity } from "../business";
 import { away } from "../crime/state";
 import { empireWorth, luxuries, share, value } from "../empire/state";
 import { holdings } from "../invest";
+import { profit } from "../market/state";
 import { equity as landEquity } from "../land/state";
 import type { Life } from "../life";
 import { equity } from "../property";
@@ -398,7 +399,7 @@ export function sourceOf(s: Life): Source {
           : n,
       0,
     ),
-    market: holdings(s),
+    market: holdings(s) + (s.market ? Math.max(0, profit(s.market)) : 0),
     property: rentalValue(s) + equity(s),
     work: 1000000,
   };

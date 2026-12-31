@@ -485,6 +485,7 @@ function App() {
             id.startsWith("cross:") ||
             id.startsWith("sea:") ||
             id.startsWith("eye:") ||
+            id.startsWith("market:") ||
             id.startsWith("quest:") ||
             id.startsWith("good:") ||
             id.startsWith("rich:") ||
@@ -1448,6 +1449,9 @@ function App() {
                   )}
                   {!!richWorth(s) && (
                     <p>Houses, boats and the rest · {money(richWorth(s))}</p>
+                  )}
+                  {!!s.market?.pot && (
+                    <p>Trading account · {money(s.market.pot)}</p>
                   )}
                   {s.business && (
                     <p>
