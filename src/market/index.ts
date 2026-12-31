@@ -11,6 +11,8 @@ import { vary } from "../wording";
 import { charge, exposed, owing, reply } from "./events";
 import { items, kindName, type ItemId } from "./items";
 import {
+  inText,
+  nameOf,
   board,
   chatter,
   clues,
@@ -68,7 +70,6 @@ const rent = 25000;
 const fee = (m: Market) => Math.floor(m.clients / (m.dull ? 150 : 100));
 const bills = (m: Market) =>
   m.rank === 2 ? rent + Math.floor(m.clients / 500) : 0;
-const nameOf = (id: Offer) => (id === "homes" ? homes.name : items[id].name);
 const signed = (n: number) => (n < 0 ? "down " : "up ") + money(Math.abs(n));
 
 const starts: Record<Way, (s: Life) => string | null> = {
@@ -258,7 +259,7 @@ export function marketPlan(s: Life): Choice {
   const open = m.bets
     .map(
       (b) =>
-        `${nameOf(b.id)} to ${b.side > 0 ? "rise" : "fall"} with ${b.stake ? money(b.stake) : b.share + "% of the clients’ money"}${b.lev > 1 ? " and twice that borrowed" : ""}`,
+        `${inText(b.id)} to ${b.side > 0 ? "rise" : "fall"} with ${b.stake ? money(b.stake) : b.share + "% of the clients’ money"}${b.lev > 1 ? " and twice that borrowed" : ""}`,
     )
     .join(", ");
   const result = profit(m);
@@ -368,7 +369,7 @@ function sizePlan(s: Life, id: Offer, side: "up" | "down"): Choice {
       (id === "homes"
         ? "This is four times back or nothing."
         : (items[id].kind === "bond"
-            ? "Bonds move a little, five or six per cent."
+            ? "Bonds move a little, five or six per cent. That’s less than it costs to borrow."
             : items[id].kind === "currency"
               ? "Currencies move about a tenth in a year."
               : items[id].kind === "craze"
@@ -599,16 +600,17 @@ function ask(s: Life) {
   const list = board(s, m).filter((id): id is ItemId => id !== "homes");
   const murky = list.find((id) => nature(s, id, s.age).strength === "murky");
   const plain = list.find((id) => nature(s, id, s.age).strength === "plain");
-  note(
-    s,
-    `${mentor} read everything twice. ` +
+  s.choice = {
+    title: mentor,
+    text:
+      `${first(mentor)} reads everything twice. ` +
       (murky
-        ? `“I’d leave ${nameOf(murky)} alone. That isn’t a bet, it’s a coat with nobody in it.”`
+        ? `“${nameOf(murky)}? Leave it alone. That isn’t a bet, it’s a coat with nobody in it.”`
         : plain
-          ? `“${nameOf(plain)} is the only one where the facts agree with each other. I’m not telling you which way. You can read.”`
-          : "“I’d leave the lot alone and go for a walk.” They went for a walk."),
-  );
-  s.choice = marketPlan(s);
+          ? `“The facts only agree with each other on one of these. ${nameOf(plain)}. I’m not telling you which way. You can read.”`
+          : "“I’d leave the lot alone and go for a walk.” The coat’s already on."),
+    options: { "market:home": "Back" },
+  };
 }
 function climb(s: Life, rank: number) {
   const m = s.market!;
@@ -687,7 +689,8 @@ function settle(s: Life, m: Market) {
   let yours = 0;
   for (const b of m.bets) {
     const { ratio, won, text } = outcome(s, b);
-    const gain = Math.trunc((b.stake * ratio) / 10000);
+    // Adding nothing turns a rounded-away loss of −0 into 0, which a save can hold.
+    const gain = Math.trunc((b.stake * ratio) / 10000) + 0;
     m.pot += gain;
     yours += gain;
     moved += b.share * ratio;

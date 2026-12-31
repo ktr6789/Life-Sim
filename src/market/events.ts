@@ -957,16 +957,19 @@ scenes.student.show = (s) => {
 scenes.faced.show = (s) => {
   const { ruined, client } = cast(s);
   const was = did(s, "ruined")!.age;
-  const known =
-    did(s, "exposed") ||
-    did(s, "confessed") ||
-    did(s, "burned") ||
-    did(s, "default");
-  const who =
-    did(s, "talked") || did(s, "knew") ? ruined : `${client}’s nephew`;
+  // The one you never met, or the family of the one you did.
+  const stranger = did(s, "talked") || did(s, "knew") || did(s, "asked:inside");
+  const who = stranger ? ruined : `${client}’s nephew`;
+  const what = did(s, "knew")
+    ? "It was one of the flats. You remember the suitcase."
+    : did(s, "talked")
+      ? "It was a redundancy cheque, and you were on the breakfast show, smiling."
+      : stranger
+        ? "They’d sold you their shares, on a Tuesday, and heard the news on the Thursday."
+        : "It was everything the family had. You remember the marmalade.";
   return {
     title: "Somebody you ought to know",
-    text: `It takes you a minute. You were ${was}. ${who} has sat down at your table in the café with a tray. “You won’t remember me,” they say, and then they tell you, and you do. ${known && who !== ruined ? "It was everything the family had. You remember the marmalade." : "It was a flat, or a redundancy cheque. You remember the suitcase, or you’ve read about it."} They’re not angry. They wanted to see if you’d got old too.`,
+    text: `It takes you a minute. You were ${was}. ${who} has sat down at your table in the café with a tray. “You won’t remember me,” they say, and then they tell you, and you do. ${what} They’re not angry. They wanted to see if you’d got old too.`,
     answers: {
       sorry: {
         label: "Say you’re sorry, and don’t explain",

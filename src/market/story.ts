@@ -1,11 +1,8 @@
 import type { Life } from "../life";
 import { money } from "../relationships/shared";
-import { items } from "./items";
-import { homes } from "./prices";
+import { inText } from "./prices";
 import { cast, did, ends, profit, type Call } from "./state";
 
-const what = (c: Call) =>
-  c.id === "homes" ? homes.name.toLowerCase() : items[c.id].name;
 export function marketNotice(s: Life) {
   const m = s.market;
   if (!m) return null;
@@ -50,11 +47,11 @@ export function marketStories(s: Life) {
   );
   if (best && best.gain >= 500)
     lines.push(
-      `Your best bet was on ${what(best)} at ${best.age}. It made ${money(best.gain)}.`,
+      `Your best bet was on ${inText(best.id)} at ${best.age}. It made ${money(best.gain)}.`,
     );
   if (worst && worst.gain <= -500)
     lines.push(
-      `Your worst was ${what(worst)} at ${worst.age}. It cost ${money(-worst.gain)}.`,
+      `Your worst was ${inText(worst.id)} at ${worst.age}. It cost ${money(-worst.gain)}.`,
     );
   const clients = did(s, "clients");
   if (clients)

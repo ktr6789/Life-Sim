@@ -147,6 +147,13 @@ export const homes = {
     "The bank that sells the bundles has quietly stopped keeping any for itself.",
   ],
 };
+export const nameOf = (id: Offer) =>
+  id === "homes" ? homes.name : items[id].name;
+// Firms and towns keep their capital in the middle of a sentence. Wool doesn’t.
+export const inText = (id: Offer) =>
+  id === "homes" || !["firm", "bond"].includes(items[id].kind)
+    ? nameOf(id)[0].toLowerCase() + nameOf(id).slice(1)
+    : nameOf(id);
 export const homesClues = (s: Life, age: number) =>
   rot(s, age) === "late" ? homes.late : homes.early;
 export const homesReady = (s: Life, age: number) => rot(s, age) === "late";

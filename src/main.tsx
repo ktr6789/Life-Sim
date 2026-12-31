@@ -1445,6 +1445,9 @@ function App() {
                   {s.empire && (
                     <p>Company stake and luxuries · {money(empireWorth(s))}</p>
                   )}
+                  {!!s.market?.pot && (
+                    <p>Trading account · {money(s.market.pot)}</p>
+                  )}
                   {s.business && (
                     <p>
                       Business assets · {money(businessEquity(s.business))}
