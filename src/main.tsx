@@ -487,6 +487,7 @@ function App() {
             id.startsWith("sea:") ||
             id.startsWith("eye:") ||
             id.startsWith("market:") ||
+            id.startsWith("spy:") ||
             id.startsWith("quest:") ||
             id.startsWith("good:") ||
             id.startsWith("rich:") ||
