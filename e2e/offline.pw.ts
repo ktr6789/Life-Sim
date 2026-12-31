@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { pinSeed } from "./pinSeed";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { once } from "node:events";
@@ -7,6 +8,7 @@ import { act, start } from "../src/life";
 import { exportBackup } from "../src/save";
 
 test("resume offline, then start a named life", async ({ page, context }) => {
+  await pinSeed(page);
   await page.goto("./");
   await expect(page.getByText("Skip to 18")).toBeVisible();
   const scope = await page.evaluate(async () => {
@@ -70,6 +72,7 @@ test("a stale tab cannot archive a finished life after another tab opted out", a
   page,
   context,
 }) => {
+  await pinSeed(page);
   await page.goto("./");
   await restoreFinished(page, "trade");
   const keep = "Keep this life story on this device";
@@ -95,6 +98,7 @@ test("a stale tab cannot archive a finished life after another tab opted out", a
 test("same-name stories stay private and deleting a search result keeps the other career", async ({
   page,
 }) => {
+  await pinSeed(page);
   await page.goto("./");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
@@ -135,6 +139,7 @@ test("unreadable stories leave healthy stories and the active save intact", asyn
   page.on("pageerror", (error) => errors.push(error.message));
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  await pinSeed(page);
   await page.goto("./");
   await restoreFinished(page, "trade");
   await page.getByLabel("Your name").fill("Lee");
@@ -255,6 +260,7 @@ test("an update replaces cached HTML and opens the new version offline", async (
     if (!address || typeof address === "string")
       throw new Error("Missing port");
     await page.setViewportSize({ width: 320, height: 720 });
+    await pinSeed(page);
     await page.goto("http://127.0.0.1:" + address.port);
     await page.getByText("Skip to 18").click();
     await expect(page.getByText("Choose your path")).toBeVisible();
@@ -302,6 +308,7 @@ test("check for updates offline and retry online", async ({
   page,
   context,
 }) => {
+  await pinSeed(page);
   await page.goto("./");
   await page.getByRole("button", { name: "Settings" }).click();
   await page.evaluate(async () => {
@@ -324,6 +331,7 @@ test("portable backup restores a pending choice offline only after confirmation"
 }) => {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
+  await pinSeed(page);
   await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -381,6 +389,7 @@ test("a transferred backup cannot overwrite progress from another tab", async ({
   context,
   browser,
 }) => {
+  await pinSeed(page);
   await page.goto("./");
   const source = await browser.newPage();
   await source.goto(page.url());

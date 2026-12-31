@@ -64,6 +64,7 @@ import { politicsStories } from "./politics";
 import { homeStories } from "./homeLife";
 import { serviceStories } from "./service";
 import { lateStories } from "./lateLife";
+import { workingStories } from "./working";
 import { raisedGuests, raisedMemories, raisingStories } from "./raising";
 import { heartStories } from "./loveLife";
 import { history as abroadStories } from "./abroad/state";
@@ -188,6 +189,7 @@ export function storyDetails(life: Life) {
     );
   if (life.memories.includes("unit:sold"))
     work.push("You sold your Wattle Street flat and returned to renting.");
+  work.push(...workingStories(life));
   work.push(...lifestyleStories(life));
   if (life.memories.includes("housing:temporary"))
     work.push(
