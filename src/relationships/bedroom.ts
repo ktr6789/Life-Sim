@@ -1,13 +1,19 @@
 import type { Choice, Life } from "../life";
+import { yearRoll } from "../storyMix";
 import { vary } from "../wording";
 import { isToy, takesTo, toys, type Toy } from "./afterDark";
 import { afterNight, begin, bondWith, crushKey, type Crush } from "./flirting";
+import { surprise } from "./pregnancy";
 import { clamp } from "./shared";
 
 // Detailed loving mode. A night is three moments, and the other person answers each one.
 // Everyone is an adult, everyone can stop, and a “not that” is always the end of it.
+// Somebody you’re seeing in secret, or somebody you met tonight.
+type Who = Crush | "affair" | "fling";
 export type Bed = {
-  with: Crush;
+  with: Who;
+  // Only a one-night stand needs this. Everybody else has a name elsewhere.
+  name?: string;
   heat: number;
   done: string[];
 };
@@ -105,24 +111,40 @@ const toyLines: Record<Toy, [loved: string, fine: string]> = {
   ],
 };
 const beats = 3;
-const nameOf = (s: Life, bed: Bed) => s.people[bed.with].name;
+const strangers = ["Romy", "Lowell", "Lux", "Dale", "Casper", "Emrys"];
+const crushed = (who: Who): who is Crush => who === "friend" || who === "peer";
+const nameOf = (s: Life, bed: Bed) =>
+  crushed(bed.with)
+    ? s.people[bed.with].name
+    : bed.with === "affair"
+      ? (s.lovers?.affair?.name ?? "They")
+      : (bed.name ?? "They");
+// Their tastes belong to them, whoever they are.
+const tasteKey = (s: Life, who: Who) =>
+  crushed(who)
+    ? crushKey(s, who)
+    : who === "affair"
+      ? "affair:" + s.lovers?.affair?.id
+      : "fling:" + s.age;
+const memory = (s: Life, who: Who) =>
+  crushed(who) ? bondWith(s, who) : undefined;
 const said = (text: string, name: string) => text.replaceAll("@", name);
 
-const ranked = (s: Life, who: Crush) =>
+const ranked = (s: Life, who: Who) =>
   Object.keys(moves).sort(
-    (a, b) => takesTo(s, crushKey(s, who), a) - takesTo(s, crushKey(s, who), b),
+    (a, b) => takesTo(s, tasteKey(s, who), a) - takesTo(s, tasteKey(s, who), b),
   );
 // Three things they love, and one they’d rather not do.
-export const loves = (s: Life, who: Crush) => ranked(s, who).slice(0, 3);
-const limit = (s: Life, who: Crush) => ranked(s, who).at(-1)!;
-const loved = (s: Life, who: Crush, move: string) =>
+export const loves = (s: Life, who: Who) => ranked(s, who).slice(0, 3);
+const limit = (s: Life, who: Who) => ranked(s, who).at(-1)!;
+const loved = (s: Life, who: Who, move: string) =>
   isToy(move)
-    ? takesTo(s, crushKey(s, who), move) < 0.6
+    ? takesTo(s, tasteKey(s, who), move) < 0.6
     : loves(s, who).includes(move);
 
 export function likes(s: Life, who: Crush) {
   if (!s.nsfw || !s.frank) return "";
-  const known = bondWith(s, who)?.likes ?? [];
+  const known = memory(s, who)?.likes ?? [];
   return known
     .map((id) =>
       (isToy(id) ? toys[id][0] : moves[id].label).replace(/^./, (c) =>
@@ -131,8 +153,8 @@ export function likes(s: Life, who: Crush) {
     )
     .join(", ");
 }
-function learn(s: Life, who: Crush, move: string) {
-  const bond = bondWith(s, who);
+function learn(s: Life, who: Who, move: string) {
+  const bond = memory(s, who);
   if (bond && !bond.likes?.includes(move)) (bond.likes ??= []).push(move);
 }
 
@@ -152,10 +174,41 @@ function scene(s: Life, text: string): Choice {
   options["bed:stop"] = "Stop here and stay close";
   return { title: `With ${name}`, text, options };
 }
-export function startBed(s: Life, who: Crush) {
-  begin(s, who);
-  s.bed = { with: who, heat: 0, done: [] };
-  const name = s.people[who].name;
+export function startBed(s: Life, who: Who) {
+  if (crushed(who)) begin(s, who);
+  s.bed = {
+    with: who,
+    heat: 0,
+    done: [],
+    ...(who === "fling"
+      ? {
+          name: strangers[
+            Math.floor(yearRoll(s, "bed:name") * strangers.length)
+          ],
+        }
+      : {}),
+  };
+  const name = nameOf(s, s.bed);
+  if (who === "fling") {
+    s.choice = scene(
+      s,
+      vary(s, [
+        `Their name is ${name}. They tell you twice, over the music and again on the stairs. “This is me,” ${name} says, and drops the keys.`,
+        `${name} apologises for the flat, the bike in the hall and the cat. Then ${name} runs out of things to apologise for. “Can I kiss you?”`,
+      ]),
+    );
+    return;
+  }
+  if (who === "affair") {
+    s.choice = scene(
+      s,
+      vary(s, [
+        `${name} has put a chair against the hotel door, which opens outwards. “We’ve got until six,” they say.`,
+        `${name} turns your phone face down on the table, next to theirs. “Hello, you.”`,
+      ]),
+    );
+    return;
+  }
   s.choice = scene(
     s,
     vary(s, [
@@ -166,11 +219,15 @@ export function startBed(s: Life, who: Crush) {
   );
 }
 
+const alibi = (s: Life) =>
+  s.dating && !s.lovers?.open
+    ? ` You told ${s.people.peer.name} you’d stayed at a friend’s.`
+    : "";
 function finish(s: Life, last: string, stopped = false) {
   const bed = s.bed!;
   const { heat, with: who } = bed;
   const name = nameOf(s, bed);
-  const bond = bondWith(s, who);
+  const bond = memory(s, who);
   delete s.bed;
   const good = heat >= 80 ? 2 : heat >= 50 ? 1 : 0;
   if (stopped) {
@@ -178,7 +235,7 @@ function finish(s: Life, last: string, stopped = false) {
     s.mood = clamp(s.mood + 4);
     s.log.push({
       age: s.age,
-      private: true,
+      private: who === "peer" && s.dating ? true : "solo",
       text: `You and ${name} stopped there and lay with your feet tangled up, talking about nothing.`,
     });
     return;
@@ -200,7 +257,10 @@ function finish(s: Life, last: string, stopped = false) {
     ]),
   ][good];
   // The last moment reads on into how it ended.
-  afterNight(s, who, said(last, name).trim() + " " + end);
+  const told = said(last, name).trim() + " " + end;
+  if (crushed(who)) return afterNight(s, who, told);
+  s.log.push({ age: s.age, private: "solo", text: told + alibi(s) });
+  if (who === "fling" || s.lovers?.affair) surprise(s, who);
 }
 
 export function bedAction(s: Life, command: string) {
@@ -222,7 +282,7 @@ export function bedAction(s: Life, command: string) {
   }
   if (id === "ask") {
     bed.done.push("ask");
-    const known = bondWith(s, bed.with)?.likes ?? [];
+    const known = memory(s, bed.with)?.likes ?? [];
     const next = loves(s, bed.with).find((x) => !known.includes(x));
     if (next) learn(s, bed.with, next);
     bed.heat += 10;
@@ -267,7 +327,8 @@ export function validBed(s: Life) {
     b === undefined ||
     (!!b &&
       s.age >= 19 &&
-      (b.with === "friend" || b.with === "peer") &&
+      ["friend", "peer", "affair", "fling"].includes(b.with) &&
+      (b.name === undefined || strangers.includes(b.name)) &&
       Number.isInteger(b.heat) &&
       b.heat >= 0 &&
       b.heat <= 200 &&

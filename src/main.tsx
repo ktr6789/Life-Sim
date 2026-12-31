@@ -428,7 +428,7 @@ function App() {
         );
       set(saved);
       notify("");
-      if (id !== "toggle" && id !== "frank")
+      if (id !== "toggle" && id !== "frank" && !id.startsWith("pace:"))
         open(
           (panel === "People" ||
             id === "move" ||
@@ -961,6 +961,17 @@ function App() {
                       {name}
                     </option>
                   ))}
+                </select>
+              </label>
+              <label>
+                How much happens
+                <select
+                  value={s.pace ?? "normal"}
+                  onChange={(e) => void play("pace:" + e.target.value)}
+                >
+                  <option value="quiet">Quiet years</option>
+                  <option value="normal">Normal</option>
+                  <option value="busy">Something every year</option>
                 </select>
               </label>
               {!ended && (

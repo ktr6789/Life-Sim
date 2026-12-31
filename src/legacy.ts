@@ -97,6 +97,7 @@ export function continueChild(parent: Life, create: typeof start): Life {
   s.cash += child.inheritance;
   s.nsfw = parent.nsfw;
   if (parent.frank) s.frank = true;
+  if (parent.pace) s.pace = parent.pace;
   if (parent.sandbox) s.sandbox = { promotion: "normal" };
   // Keep the two original contact slots. Descendant screens use neutral labels.
   s.people.mum.name = parent.name;

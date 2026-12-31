@@ -1,6 +1,6 @@
 import type { Choice, Life } from "../life";
 import { clamp } from "../relationships/shared";
-import { roll, yearRoll } from "../storyMix";
+import { quietYear, roll, yearRoll } from "../storyMix";
 import {
   available,
   begin,
@@ -156,7 +156,8 @@ export function roofBirthday(s: Life) {
     s.seed === 42 ||
     (!s.roof?.active && s.age < 21) ||
     !available(s) ||
-    s.late?.due.length
+    s.late?.due.length ||
+    quietYear(s, !!s.roof?.active)
   )
     return null;
   reconcileRoof(s);

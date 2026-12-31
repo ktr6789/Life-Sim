@@ -5,6 +5,7 @@ import { roll, yearRoll } from "../storyMix";
 import { fedByFling } from "../habits";
 import { available, becomePartner } from "./connections";
 import { endRelationship, married } from "./romance";
+import { startBed } from "./bedroom";
 import { deeplyLoved } from "./flirting";
 import { clamp } from "./shared";
 import { vary } from "../wording";
@@ -139,6 +140,11 @@ export function loveAction(s: Life, id: string): boolean {
       l.flings++;
       fedByFling(s);
       s.mood = clamp(s.mood + 5);
+      if (s.dating && !l.open) l.risk = clamp(l.risk + 18);
+      if (s.frank) {
+        startBed(s, "fling");
+        return true;
+      }
       const nights = [
         "You went home with someone from the bar. In the morning they made eggs and got your name nearly right.",
         "You spent the night with a stranger who had a very old dog. You think about the dog sometimes.",
@@ -149,7 +155,6 @@ export function loveAction(s: Life, id: string): boolean {
       ];
       const text = vary(s, nights);
       if (s.dating && !l.open) {
-        l.risk = clamp(l.risk + 18);
         s.log.push({
           age: s.age,
           text: text + ` You told ${peer.name} you’d stayed at a friend’s.`,
@@ -192,6 +197,10 @@ export function loveAction(s: Life, id: string): boolean {
       a.bond = clamp(a.bond + 15);
       s.mood = clamp(s.mood + 5);
       if (s.dating && !l.open) l.risk = clamp(l.risk + 14);
+      if (s.nsfw && s.frank) {
+        startBed(s, "affair");
+        return true;
+      }
       // Nobody left to hide from means no airport hotels.
       const lines =
         s.dating && !l.open

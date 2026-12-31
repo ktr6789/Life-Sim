@@ -47,6 +47,13 @@ export function roll(seed: number, story: string) {
 // Repeatable for the same life and year, so reloading never changes the result.
 export const yearRoll = (s: Life, tag: string) =>
   roll((s.seed + Math.imul(s.age, 7919)) >>> 0, tag);
+// The share of years without everyday surprises. Anything you set in motion still arrives,
+// and a path you’ve chosen (mine) only slows down when you ask for quiet years.
+export const paces = { quiet: 0.6, normal: 0.25, busy: 0 } as const;
+export const quietYear = (s: Life, mine = false) =>
+  (!!s.pace || !!s.missing) &&
+  (!mine || s.pace === "quiet") &&
+  yearRoll(s, "pace") < paces[s.pace ?? "normal"];
 // Halves the gap to certain for a story the last life left out. One it included is a fifth less likely.
 function chance(story: Story, last?: string[]) {
   const odds = storyOdds[story];

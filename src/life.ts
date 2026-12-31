@@ -59,7 +59,7 @@ import {
   reflect,
   interests,
 } from "./personality";
-import { leftOut, yearRoll } from "./storyMix";
+import { leftOut, yearRoll, paces } from "./storyMix";
 import { vary } from "./wording";
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
@@ -711,6 +711,8 @@ export type Life = {
   sparks?: Sparks;
   // Detailed loving mode, on top of the NSFW switch.
   frank?: true;
+  // How often everyday surprises interrupt a birthday.
+  pace?: "quiet" | "busy";
   toys?: Toy[];
   bed?: Bed;
   loveLife?: LoveLife;
@@ -1690,6 +1692,7 @@ function applyAction(prev: Life, id: string): Life {
       log: [...prev.log, ...next.log.filter((entry) => entry.age > 0)],
       nsfw: prev.nsfw,
       ...(prev.frank ? { frank: true as const } : {}),
+      ...(prev.pace ? { pace: prev.pace } : {}),
     };
   }
   if (id === "toggle")
@@ -1698,6 +1701,14 @@ function applyAction(prev: Life, id: string): Life {
       nsfw: !prev.nsfw,
       choice: intimateChoice(prev.choice) ? null : prev.choice,
     };
+  if (id.startsWith("pace:")) {
+    const pace = id.slice(5);
+    if (!Object.hasOwn(paces, pace)) return prev;
+    const next = { ...prev };
+    delete next.pace;
+    if (pace !== "normal") next.pace = pace as Life["pace"];
+    return next;
+  }
   if (id === "frank") {
     if (!prev.nsfw) return prev;
     const next = { ...prev };

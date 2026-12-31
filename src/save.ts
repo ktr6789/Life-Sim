@@ -188,6 +188,7 @@ function valid(s: Life | null): s is Life {
     validSparks(s) &&
     validToys(s) &&
     validBed(s) &&
+    (s.pace === undefined || s.pace === "quiet" || s.pace === "busy") &&
     validLoveLife(s) &&
     validLook(s) &&
     validBelief(s) &&

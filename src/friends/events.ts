@@ -1,3 +1,4 @@
+import { quietYear } from "../storyMix";
 import type { Choice, Life } from "../life";
 import { away, inside } from "../crime/state";
 import { inCare } from "../lateLife/state";
@@ -218,8 +219,8 @@ export function mateBirthday(s: Life, full = false): Choice | null {
     if (id ? !mate(s, id) : x.who && !subject(s, key, x)) continue;
     return show(key, id ?? (x.who ? subject(s, key, x) : undefined));
   }
-  if (!mixed(s)) return null;
   const busy = active(s);
+  if (!mixed(s) || quietYear(s, busy)) return null;
   const gap = s.friends?.last === undefined ? 9 : s.age - s.friends.last;
   if (
     busy
