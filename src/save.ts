@@ -63,6 +63,7 @@ import { validGood } from "./good/validate";
 import { validRich } from "./rich/validate";
 import { nightChoice } from "./nights";
 import { validNights } from "./nights/validate";
+import { validOrbit } from "./orbit/validate";
 import { validRooms } from "./rooms";
 import { validLovers } from "./relationships/affair";
 import { validToys } from "./relationships/afterDark";
@@ -220,6 +221,7 @@ function valid(s: Life | null): s is Life {
     validGood(s) &&
     validRich(s) &&
     validNights(s) &&
+    validOrbit(s) &&
     validRooms(s) &&
     validHabits(s) &&
     validBirthright(s) &&

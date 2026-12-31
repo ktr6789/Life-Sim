@@ -599,6 +599,21 @@ import {
   reconcileNights,
   type Nights,
 } from "./nights";
+import {
+  aloft,
+  canOrbit,
+  comingDown,
+  offWorld,
+  onStaff,
+  orbitAction,
+  orbitBirthday,
+  orbitDeath,
+  orbitLabel,
+  orbitPlan,
+  orbitYear,
+  reconcileOrbit,
+  type Orbit,
+} from "./orbit";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -708,6 +723,7 @@ import {
 import { magazineRequest, magazineOutcome } from "./schoolMagazine";
 import { anniversary, datePlans, finishDate, returnInvitation } from "./dates";
 import {
+  closeMoney,
   moneyTalk,
   moneyReply,
   moneyYear,
@@ -855,6 +871,8 @@ export type Life = {
   rich?: Rich;
   // A working life after dark. Shown as private work with NSFW content off.
   nights?: Nights;
+  // An astronaut’s life, and the ice.
+  orbit?: Orbit;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1007,7 +1025,7 @@ export function jobSearch(s: Life) {
   const lostAt =
     release && !s.memories.includes("hall:rehired") ? release : closureAge;
   const barred = shunned(s);
-  const sailed = atSea(s);
+  const sailed = atSea(s) || offWorld(s);
   const ready =
     !barred &&
     !sailed &&
@@ -1020,7 +1038,7 @@ export function jobSearch(s: Life) {
   const guidance = barred
     ? `Nobody in the trade will hire you before you’re ${s.working!.black}. Try “Out of work” for ways round it.`
     : sailed
-      ? "You’ve been at sea for most of this year. You can apply after your next birthday."
+      ? `You’ve been ${atSea(s) ? "at sea" : "away"} for most of this year. You can apply after your next birthday.`
       : s.used.includes("apply")
         ? "Another opening is guaranteed next year."
         : ready
@@ -1042,7 +1060,7 @@ export function nextRole(s: Life) {
   if (overseasStay(s)) return null;
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
-  if (vocation(s)) return null;
+  if (vocation(s) || onStaff(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
   const [title, pay] = next;
@@ -1406,6 +1424,26 @@ function appoint(s: Life) {
       " a month.",
   );
 }
+// Somebody who didn’t come back still leaves a house, a farm or a flat with a plant in it.
+function buried(s: Life) {
+  s.choice = null;
+  if (s.dating) closeMoney(s, "estate");
+  if (s.bank) {
+    s.cash += s.bank.balance - s.bank.debt;
+    s.bank.balance = s.bank.debt = 0;
+    s.bank.auto = false;
+  }
+  if (s.homeLife?.tin) {
+    s.cash += s.homeLife.tin;
+    s.homeLife.tin = 0;
+  }
+  nightYear(s);
+  landEstate(s);
+  richEstate(s);
+  settleEstate(s);
+  marketEstate(s);
+  note(s, orbitDeath(s)!);
+}
 function advance(s: Life, housingConfirmed = false) {
   const was = s.age;
   turnYear(s, housingConfirmed);
@@ -1415,6 +1453,12 @@ function advance(s: Life, housingConfirmed = false) {
 }
 function turnYear(s: Life, housingConfirmed: boolean) {
   const abroad = overseasStay(s);
+  // You have to come down before you can turn a year older.
+  const landing = comingDown(s);
+  if (landing) {
+    s.choice = landing;
+    return;
+  }
   if (caseDue(s)) {
     s.choice = casePlan(s);
     return;
@@ -1529,6 +1573,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   spyYear(s);
   if (!abroad) workingYear(s);
   nightYear(s);
+  orbitYear(s);
   richYear(s, netWorth(s));
   s.used = [];
   if (fallen(s)) {
@@ -1764,6 +1809,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     !atHome(s) &&
     !s.dropout &&
     !isBranch(s.track) &&
+    !onStaff(s) &&
     !serving(s)
   ) {
     s.choice = {
@@ -1809,6 +1855,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       pathBirthday(s) ??
       richBirthday(s) ??
       nightBirthday(s) ??
+      orbitBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
@@ -1934,6 +1981,7 @@ const packed = (s: Life) =>
   yearRoll(s, "packed") < 0.5;
 export function canSkipYears(s: Life) {
   if (away(s)) return !s.choice && s.age < s.end - 1;
+  if (aloft(s)) return false;
   return (
     (!s.challenge ||
       s.challenge.won !== undefined ||
@@ -1976,6 +2024,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.land) reconcileLand(next);
   if (next !== prev && next.rich) reconcileRich(prev, next, id);
   if (next !== prev && next.nights && id !== "toggle") reconcileNights(next);
+  if (next !== prev && next.orbit) reconcileOrbit(next);
   if (next !== prev) reconcileRooms(prev, next);
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
@@ -2136,6 +2185,11 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("rich:"))
       return richAction(s, id, netWorth(s)) ? s : prev;
     if (id.startsWith("nights:")) return nightAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("orbit:")) {
+      if (!orbitAction(s, id)) return prev;
+      if (orbitDeath(s) && s.age === s.end) buried(s);
+      return s;
+    }
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
       return s;
@@ -2924,6 +2978,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = richPlan(s, netWorth(s));
       return s;
     }
+    if (id === "orbit:home") {
+      s.choice = orbitPlan(s);
+      return s;
+    }
     if (id === "nights:home") {
       s.choice = nightsMenu(s);
       return s;
@@ -3185,8 +3243,12 @@ const dayJob = [
 ];
 export function actions(s: Life) {
   const options = available(s);
-  if (serving(s) || atSea(s)) for (const id of dayJob) delete options[id];
-  if (atSea(s))
+  if (serving(s) || atSea(s) || offWorld(s) || onStaff(s))
+    for (const id of dayJob) delete options[id];
+  // The Office has your weekdays, and it isn’t the job in your career record.
+  if (onStaff(s))
+    for (const id of ["hours", "relocate", "empire"]) delete options[id];
+  if (atSea(s) || offWorld(s) || onStaff(s))
     for (const id of ["apply", "assignment", "raise", "working", "service"])
       delete options[id];
   return beliefOptions(s, atDistance(s, options));
@@ -3197,6 +3259,13 @@ function available(s: Life) {
   if (inside(s)) return prisonActions(s);
   if (canRescue(s)) options.rescue = "Animal rescue";
   if (onRun(s)) return runActions(s);
+  // There’s a telephone up there, and nothing else.
+  if (aloft(s))
+    return {
+      "orbit:home": orbitLabel(s),
+      bank: "Banking",
+      invest: "Investments",
+    };
   if (s.age >= 18) options.abroad = "Somewhere else";
   if (canSpy(s)) options["spy:home"] = "Spies and diplomats";
   const abroad = overseasStay(s);
@@ -3237,6 +3306,7 @@ function available(s: Life) {
   if (canRich(s, netWorth(s))) options["rich:home"] = "Filthy rich";
   const nights = nightLabel(s);
   if (nights) options["nights:home"] = nights;
+  if (canOrbit(s)) options["orbit:home"] = orbitLabel(s);
   if (canMeet(s)) options.mates = matesLabel(s);
   if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));

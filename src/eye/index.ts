@@ -1,6 +1,7 @@
 import type { Choice, Life } from "../life";
 import { elsewhere } from "../land/state";
 import { atSea } from "../sea/state";
+import { offWorld, whereabouts } from "../orbit/state";
 import { begin, remember, inside } from "../crime/state";
 import { arrest } from "../crime/law";
 import { money, spendEnergy } from "../relationships/shared";
@@ -98,6 +99,8 @@ function desk(s: Life, q: Eye, options: Record<string, string>) {
     }
   }
   if (atSea(s)) text += " You’ve been at sea for most of this year.";
+  else if (offWorld(s))
+    text += ` You’ve been ${whereabouts(s)} for most of this year.`;
   else if (q.reports.at(-1)?.age === s.age)
     text += " Take another case next year.";
   else
@@ -151,6 +154,8 @@ export function eyePlan(s: Life): Choice {
       notebook(f.id, f.leads);
     if (f.pick < 0) {
       if (atSea(s)) text += " You’ve been at sea for most of this year.";
+      else if (offWorld(s))
+        text += ` You’ve been ${whereabouts(s)} for most of this year.`;
       else if (f.year !== s.age || f.count < (q.partner === "in" ? 2 : 1)) {
         c.leads.forEach(([label], i) => {
           if (f.leads.includes(i)) return;

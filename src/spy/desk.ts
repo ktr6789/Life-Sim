@@ -2,8 +2,16 @@ import type { Choice, Life } from "../life";
 import { roll, yearRoll } from "../storyMix";
 import { spendEnergy } from "../relationships/shared";
 import { vary } from "../wording";
-import { atSea } from "../sea/state";
-import { alive, mole, names, note, queue, suspects, type Spy } from "./state";
+import {
+  alive,
+  mole,
+  names,
+  note,
+  queue,
+  suspects,
+  type Spy,
+  gone,
+} from "./state";
 
 // Rebuild the same available options when answering, including after a restore.
 export class Desk {
@@ -29,7 +37,7 @@ export class Desk {
   work(key: string, label: string, run: () => void) {
     const s = this.s,
       p = s.spy!;
-    if (p.worked === s.age || s.energy < 15 || atSea(s)) return;
+    if (p.worked === s.age || s.energy < 15 || gone(s)) return;
     this.add(key, label, () => {
       p.worked = s.age;
       spendEnergy(s, 15);

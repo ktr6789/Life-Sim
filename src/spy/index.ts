@@ -1,13 +1,21 @@
 import type { Life } from "../life";
 import { inOffice } from "../publicLife";
 import { seated } from "../parliament";
-import { atSea } from "../sea/state";
 import { vary } from "../wording";
 import { clamp, money } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
 import { Desk, hunt, source } from "./desk";
 import { event, answer } from "./events";
-import { alive, canSpy, join, names, note, type Spy, type Way } from "./state";
+import {
+  alive,
+  canSpy,
+  join,
+  names,
+  note,
+  type Spy,
+  type Way,
+  gone,
+} from "./state";
 export { canSpy, type Spy } from "./state";
 export { spyYear, spyBirthday } from "./events";
 
@@ -310,7 +318,7 @@ function screen(s: Life, d: Desk) {
   if (d.page === "exit") return exit(s, d, p);
   if (p.end) return null;
   const base = p.post === "basement clerk";
-  const ready = p.worked !== s.age && s.energy >= 15 && !atSea(s);
+  const ready = p.worked !== s.age && s.energy >= 15 && !gone(s);
   if (d.page === "home") {
     const go = (page: string, label: string) =>
       d.add(page, label, () => {
@@ -337,7 +345,7 @@ function screen(s: Life, d: Desk) {
     go("exit", "Other loyalties and leaving");
     return d.choice(
       title,
-      `You’re the ${p.post}. Cover — ${s.job || "trade assistant"}. Agreements ${p.official}. Sound briefings ${p.briefs}. Suspicion ${p.heat} of 5. ${p.side === "both" ? "Kestane expects another file." : ""} ${p.inquiry ? "An inquiry is coming." : ""} ${atSea(s) ? "You’re at sea." : p.worked === s.age ? "You’ve done this year’s assignment." : s.energy < 15 ? "An assignment needs 15 energy." : "One assignment this year · 15 energy."}`,
+      `You’re the ${p.post}. Cover — ${s.job || "trade assistant"}. Agreements ${p.official}. Sound briefings ${p.briefs}. Suspicion ${p.heat} of 5. ${p.side === "both" ? "Kestane expects another file." : ""} ${p.inquiry ? "An inquiry is coming." : ""} ${gone(s) ? "You’ve been away for most of this year." : p.worked === s.age ? "You’ve done this year’s assignment." : s.energy < 15 ? "An assignment needs 15 energy." : "One assignment this year · 15 energy."}`,
     );
   }
   if (!ready || base) return null;
@@ -365,7 +373,7 @@ export function spyAction(s: Life, id: string) {
     return true;
   }
   const page = id.split(":")[1];
-  if (page === "event" && (s.crime?.case || s.late?.due.length || atSea(s)))
+  if (page === "event" && (s.crime?.case || s.late?.due.length || gone(s)))
     return false;
   const d = new Desk(s, page);
   if (!screen(s, d)) return false;

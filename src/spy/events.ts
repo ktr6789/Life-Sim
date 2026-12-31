@@ -3,7 +3,6 @@ import { arrest } from "../crime/law";
 import { begin, remember } from "../crime/state";
 import { children } from "../relationships/parenting";
 import { clamp, money } from "../relationships/shared";
-import { atSea } from "../sea/state";
 import { quietYear, yearRoll } from "../storyMix";
 import { Desk } from "./desk";
 import {
@@ -15,6 +14,7 @@ import {
   mole,
   suspects,
   type Spy,
+  gone,
 } from "./state";
 import { scenes, parentOf, type Context, type Line } from "./scenes";
 
@@ -196,7 +196,7 @@ export function event(s: Life, d: Desk, p: Spy, answering = false) {
   );
 }
 export function spyBirthday(s: Life) {
-  if (!s.spy || !canSpy(s) || s.crime?.case || s.late?.due.length || atSea(s))
+  if (!s.spy || !canSpy(s) || s.crime?.case || s.late?.due.length || gone(s))
     return null;
   const p = s.spy;
   const priority = event(s, new Desk(s, "event"), p);

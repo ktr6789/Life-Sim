@@ -115,6 +115,7 @@ The first batch under D138 builds a whole path.
 - **Quieter family years (D143).** Love, children, work, friends and the street share one unprompted scene a year, and whoever has waited longest goes first. Add a new everyday scene through `homely` in [life](src/life.ts), and mark a story `soon` if it follows from something already under way. A child at home who’s had no scene for four years goes before a path. A year that asks nothing gets a line from [ordinary](src/ordinary.ts). [Turns](src/turns.ts) · [Tests](tests/turns.test.ts) · `pace` in the [whole-life script](scripts/whole-lives.ts)
 - **Dark mode is the default (D144).** A saved choice in Settings → Appearance still wins.
 - **Spies and diplomats.** From 18, take a posting at the Orvela desk beside your ordinary job, by one of seven ways in. Look after three sources, find who’s leaking the minutes, settle the trawler crisis, sell papers or defect. 54 scenes, seven endings, and an archive that opens after 25 years. About 29% of birthdays while you serve and 7% afterwards. Actions start `spy:` and it’s saved in `s.spy`. [Desk](src/spy/desk.ts) · [Scenes](src/spy/scenes.ts) · [Tests](tests/spy.test.ts) · [Route](e2e/spy.pw.ts)
+- **The long way up.** From 18, train for the Space Office, which opens every four years between 21 and 45. Miss out and there’s a winter in Antarctica, mission control or a private launch company. 127 scenes, ten endings, and secrets that come out 20 years later. Devoted players are picked 45% of the time and fly 38%. Every risk of death is on the button. Check `offWorld(s)` as well as `atSea(s)` before offering work. Actions start `orbit:` and it’s saved in `s.orbit`. Weak spots: yearly lines repeat over a long career, and a winter is easy to get. [State](src/orbit/state.ts) · [Tests](tests/orbit.test.ts) · [Balance script](scripts/orbit-balance.ts) · [Route](e2e/orbit.pw.ts)
 - **A screen that feels alive (D145).** Work, People, Money and Things to do are full screens in their own colours (`screens` in [main](src/main.tsx)). [parts](src/look/parts.ts) splits every option into a name, details and tags, so keep writing labels as “Name · detail · $60 · 20 energy”. A new activity needs a picture in `byId` in [Glyph](src/look/Glyph.tsx), and a new menu needs its pictures in [menuPictures](src/look/menuPictures.ts). Add the drawing’s name to the list in Glyph as well. Faces, person descriptions, stat pages and the numbers that float past are in `src/look/`. [Tests](tests/parts.test.ts) · [Route](e2e/screens.pw.ts) · [What’s next](docs/design/play.md#a-screen-that-feels-alive)
 - **Under one roof.** From 18, choose house rules, take in a housemate and run street campaigns from rent strikes to squats. Saved in `s.roof`. [Roof](src/roof/index.ts) · [Tests](tests/roof.test.ts) · [Route](e2e/roof.pw.ts)
 - **Scripted browser tests** that start a new life call `pinSeed` from `e2e/pinSeed.ts`. Without it a random childhood scene can interrupt them.
@@ -127,8 +128,8 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Being built now: astronaut and Antarctic researcher (`orbit:`).
-2. Reporter, and other rare jobs the design promises.
+1. Reporter, and other rare jobs the design promises.
+2. The three next steps in [a screen that feels alive](docs/design/play.md#a-screen-that-feels-alive).
 3. A life with several paths at once still asks for a decision on about 88–92% of birthdays on Normal, and hears little from work and friends.
 4. Build on the first-life tips in [Tips](src/look/Tips.tsx), then whatever is still missing from [the design](docs/design/play.md).
 

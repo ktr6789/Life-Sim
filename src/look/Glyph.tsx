@@ -48,6 +48,7 @@ const byId: Record<string, string> = {
   "eye:home": "detective",
   "market:home": "chart-line-up",
   "spy:home": "envelope-simple",
+  "orbit:home": "rocket-launch",
   "good:home": "hand-heart",
   "rich:home": "crown",
   "sea:home": "sailboat",
