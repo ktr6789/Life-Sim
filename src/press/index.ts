@@ -170,6 +170,7 @@ export function pressPlan(s: Life): Choice {
         if (!f.last)
           text += " You need at least 6 energy for a free interview.";
       } else if (!f.checked) text += " Next enquiry after your birthday.";
+      text+=shifts(s,add)
       add("drop", "Discard notes · return to the desk");
       if (f.last) {
         add("yes", "Believe the witness · accuse " + c.subject);
@@ -188,8 +189,7 @@ export function pressPlan(s: Life): Choice {
       " published · readership " +
       q.readers +
       "/100 · " +
-      money(rate(q)) +
-      " a year. " +
+      (q.desk==="war"?"paid by the trip. ":money(rate(q))+" a year. ") +
       (q.source === "out"
         ? "Merritt won’t take your calls."
         : "Your source Merritt Foy takes your calls.");
@@ -266,7 +266,7 @@ function fileStory(s: Life, method: Method) {
       c.title +
         (ad
           ? " · You took $5,000 to lose the file. The next advert thanked you by name."
-          : " · You put the file through the shredder for a friend. Nix found another copy."),
+          : " · You put the file through the shredder for a friend. Another copy went into the files."),
       -2,
       -6,
     );
@@ -291,7 +291,7 @@ function fileStory(s: Life, method: Method) {
   if (method === "crusade") spendEnergy(s, 12);
   s.cash += fee - (r.sued ? 8000 : 0);
   const line = {
-    plain:
+    plain:q.run?.answers.peace?(fee===2000?"You had the story to yourself.":"The morning edition was already out."):
       fee === 2000
         ? [
             "You beat Nix to it.",
@@ -401,7 +401,7 @@ export function pressAction(s: Life, id: string) {
       );
       if (desk === "independent") s.cash -= 3000;
       if (desk === "pr") s.cash += 18000;
-      note(s, moves[desk]);
+      note(s, q.run?.answers.pencil&&desk==="editor"?"The board gave you the blue pencil and a set of keys.":q.run?.answers.pencil&&desk==="local"?"You signed on for local shifts at the Dispatch.":moves[desk]);
       if (desk === "pr") finish(s, "sold");
       return true;
     }

@@ -280,8 +280,7 @@ function next(s: Life, pending: boolean, key?:string): Scene | null {
       return [
         "cuts",
         "Eight pages thinner",
-        q.paper +
-          " is dropping the Saturday section. Dot Fane is dividing a map of the suburbs with scissors. Pay on the desk will fall.",
+        q.paper + " is dropping the Saturday section. "+(q.run?.answers.pencil?"The news desk":"Dot Fane")+" is dividing a map of the suburbs with scissors."+(q.desk==="editor"?"":" Pay on the desk will fall."),
         [
           "Take the outer suburbs",
           "You acquired a stretch of coast and both sides of a notorious roundabout.",
@@ -417,7 +416,7 @@ function next(s: Life, pending: boolean, key?:string): Scene | null {
         -3,
       ],
     ];
-  if (q.desk === "editor" && owed("staff"))
+  if (q.desk === "editor" && owed("staff")&&!q.run?.answers.peace)
     return [
       "staff",
       "Your blue pencil",
@@ -471,7 +470,7 @@ function next(s: Life, pending: boolean, key?:string): Scene | null {
         1,
       ],
     ];
-  const left = briefs.map((_, i) => i).filter((i) => !q.briefs.includes(i));
+  const left = briefs.map((_, i) => i).filter((i) => !q.briefs.includes(i)&&(key||!(q.run?.answers.peace&&[0,6,18].includes(i))&&!(q.run?.answers.pencil&&i===2)));
   if (!left.length) return null;
   const i = left[Math.floor(yearRoll(s, "newsroom:brief") * left.length)];
   const [title, text, a, b] = briefs[i];

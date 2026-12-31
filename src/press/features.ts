@@ -28,28 +28,28 @@ export function candidates(s:Life){
  const grown=brood(s).find(c=>!c.kid.guest&&c.age>=20&&c.kid.gone===undefined)
  const subject=bad&&leads[bad.id].subject
  const title=clips.length?leads[clips[0].id].title:""
- offer(tv,"producer","The finger in your ear","Your producer Fen taps the glass once for stop, twice for keep going. Tonight a guest asks who paid for the poll. Fen drums a tattoo.",
+ offer(tv&&!a.slot,"producer","The finger in your ear","Your producer Fen taps the glass once for stop, twice for keep going. Tonight a guest asks who paid for the poll. Fen drums a tattoo.",
  ["Read the sponsor’s name","Fen took a long walk round the car park. The poll disappeared from the next bulletin.",0,6,points(-4)],
  ["Go to the weather","Fen brought you a slice of the sponsor’s birthday cake.",500,-4,points(6)])
- offer(tv,"double","The other stool","Your co-presenter Lou Sedge is better at crying than you are. Tonight Lou’s hands are shaking. “Can you do the bit about the little boat?”",
+ offer(tv&&!a.slot,"double","The other stool","Your co-presenter Lou Sedge is better at crying than you are. Tonight Lou’s hands are shaking. “Can you do the bit about the little boat?”",
  ["Swap scripts","Lou did the interest rates with wet eyes. Thousands rang the banks.",0,3,points(3)],
  ["Leave it to Lou","Lou got through the names. In the lift they turned to face the wall.",800,-3,points(8)])
- offer(tv,"debate","Both lights are red","Live debate. The challenger calls a nurse a thief. Your researcher shakes their head. The nurse is on the line. Through the glass Fen is pointing at the clock.",
+ offer(tv&&!a.camera,"debate","Both lights are red","Live debate. The challenger calls a nurse a thief. Your researcher shakes their head. The nurse is on the line. Through the glass Fen is pointing at the clock.",
  ["Put the nurse on","The nurse read out the acquittal. The challenger walked off with a live microphone and asked outside if they could start again.",0,8,points(-6)],
  ["Let the row run","You broke the audience record. A brick went through the nurse’s window.",1200,-12,points(18)])
- offer(tv&&(first("debate")===false||t?.distort),"camera","Straight down the lens",first("debate")===false?"The nurse wants the same minute of the same programme. The station has written you an apology starting “If anybody”.":"A viewer has cut your headline together with the facts that followed it. Fen slides a card across the desk. “We regret any confusion.”",
+ offer(tv&&(first("debate")===false||t?.distort),"camera","Straight down the lens",first("debate")===false?"The nurse wants the same minute of the same programme. The station has written you an apology starting “If anybody”.":"A viewer has cut your headline together with the facts that followed it. Your producer Fen slides a card across the desk. “We regret any confusion.”",
  ["Say what you got wrong","You said “I”. The station lawyer took off both earphones at once.",0,12,points(-10)],
  ["Read the card","They played you saying it in a class on how to avoid the question.",0,-7,points(3)])
  offer(tv,"chemist","Number thirty-six","At the chemist somebody recognises your voice. They ask for a picture. Behind you the pharmacist is spelling out the name of your prescription.",
  ["Ask for a minute","They guarded the queue for you, facing outwards like a very small police force.",0,3],
  ["Pose with the bag","A rival bulletin enlarged the receipt. You’d bought a comb.",350,-2])
- offer(tv&&ratings(q)>=65,"slot","A whole hour","Six at Six has won its slot. Fen offers you the whole hour. Lou has already moved a box of things off the desk.",
+ offer(tv&&!first("sponsor")&&ratings(q)>=65,"slot","A whole hour","Six at Six has won its slot. Fen offers you the whole hour. Lou has already moved a box of things off the desk.",
  ["Share the hour","Lou unpacked a pear, two socks and a letter from somebody who’d named a baby after you both.",0,6,points(5)],
  ["Take it alone","By minute forty you were interviewing a man about a large spoon.",3000,-3,points(-8)])
- offer(tv&&ratings(q)<35,"sponsor","The half past eleven","They’re moving you to the hour when the kitchen staff get home. A mattress firm can save your slot if you do the news lying down.",
+ offer(tv&&!a.slot&&ratings(q)<35,"sponsor","The half past eleven","They’re moving you to the hour when the kitchen staff get home. A mattress firm can save your slot if you do the news lying down.",
  ["Take the late shift","The first caller had finished washing up. You could hear the plates still settling.",0,6,points(12)],
  ["Lie down","A spring gave way in the middle of the budget. You’ve never had such figures.",1500,-7,points(30)])
- offer(tv&&since("double")>=4,"clip","Sound only",first("double")?"Lou kept a recording of the night you took over. “You can hear me breathing again.”":"Lou plays you the boat story. “That’s what it sounds like when I’m trying to get out of a room.”",
+ offer(tv&&since("double")>=4&&first("slot")!==false,"clip","Sound only",first("double")?"Lou kept a recording of the night you took over. “You can hear me breathing again.”":"Lou plays you the boat story. “That’s what it sounds like when I’m trying to get out of a room.”",
  ["Give Lou the final edit","The programme went to air over a still photograph of the water.",0,5],
  ["Keep the close-up","Lou stopped looking across at you between items.",600,-5])
  offer(tv&&age>=50&&age-q.moved>=5,"younger","A face for the future","The new presenter used to stay up past bedtime to see you. They’ve been given your chair. Fen can find room for you on the research desk.",
@@ -59,13 +59,13 @@ export function candidates(s:Life){
  ["Send the outtakes","They ended on the time you got the hiccups in a lift.",350,3],
  ["Let it stand","You watched the credits. There were people on there you’d never thanked.",0,1])
 
- offer(war&&trips,"hotel","The Hotel Minnow","Seli Venn knocks with a kettle and three passports. The laundry roof has gone. Can their father and the two children have your room for a few nights?",
+ offer(war&&trips&&!a.visa&&!a.museum,"hotel","The Hotel Minnow","Seli Venn knocks with a kettle and three passports. The laundry roof has gone. Can their father and the two children have your room for a few nights?",
  ["Sleep in the press room","At breakfast one child showed you a drawing of your room. The windows were immense.",0,4],
  ["Keep the room","Seli took the night shift to pay for another room. You waited until noon for a translation.",0,-3])
  offer(war&&trips,"checkpoint","The third barrier","Watching the checkpoint tape back at the hotel, Seli spots a cousin waving a van through. “You can tell them about the flour without showing that face.”",
  ["Cut the face","The desk wanted proof. Seli counted every sack on the tape aloud for them.",0,4],
  ["Send it uncut","The cousin lost the job. The next tape arrived without sound.",2400,-6])
- offer(war&&trips,"photo","The washing line","In your photograph, a child has hung a white shirt between two ruined houses. Seli points to a school badge. “That’s my youngest. They’ll know which street.”",
+ offer(war&&trips&&!a.visa,"photo","The washing line","In your photograph, a child has hung a white shirt between two ruined houses. Seli points to a school badge. “That’s my youngest. They’ll know which street.”",
  ["Enter it as it is · earn $4,000","You won the Glass Plate. By the time you got the cheque the family had moved twice.",4000,7],
  ["Crop it down to the pegs","The judges wanted a face. Seli sent you a photograph of the shirt dry.",0,2])
  offer(since("photo")>=2,"cost","The price of the frame",first("photo")?"Seli sends a list. Two deposits, three fares, a different uniform. At the bottom, the exact dimensions of your prize.":"Seli’s youngest has entered a school exhibition. It’s a photograph of you cropping the photograph.",
@@ -133,7 +133,7 @@ export function candidates(s:Life){
  ["Publish the minutes","The chair resigned over a paragraph about catering. You got a Christmas card with nothing inside.",0,9],
  ["Make peace with Ash","The doors opened for you. The public still had to wait outside.",2800,-8])
  const lies=clips.filter(r=>wrong(s,r))
- offer(lies.length>=2&&bad&&age-bad.age>=15,"cub","Every single issue","A cub called Bev has read everything you filed. On the desk are "+lies.length+" slips of paper. The top one says ‘"+(bad&&leads[bad.id].title)+"”. “Can I see the original?”",
+ offer(lies.length>=2&&bad&&age-bad.age>=15,"cub","Every single issue","A cub called Bev has read everything you filed. On the desk are "+lies.length+" slips of paper. The top one says ‘"+(bad&&leads[bad.id].title)+"’. “Can I see the original?”",
  ["Open the files","Bev spent all night checking. By dawn the slips had names and telephone numbers.",0,-5],
  ["Shut the drawer","Bev had copies. One of them had your thumb over the date.",0,-10])
  offer(since("cub")>=1,"ledger","The corrections page",first("cub")?"Bev has given you the whole page to put things right. There’s a space at the bottom for your signature.":"Bev’s account runs to a pull-out section. A lawyer offers to hold the presses for an hour.",
@@ -146,7 +146,7 @@ export function candidates(s:Life){
  ["Supply the receipts","The paperback came with a twelve-page correction.",0,4],
  ["Sign a copy","It went for more than the hardback at auction.",450,-3])
 
- offer(active&&years>=1,"nix","A line down the middle","Nix Peel draws a line through the phone book. “You do up to L. Ring if somebody dies with a hyphen.”",
+ offer(active&&years>=1&&years<=25,"nix","A line down the middle","Nix Peel draws a line through the phone book. “You do up to L. Ring if somebody dies with a hyphen.”",
  ["Share the numbers","You both rang the same widow. She put you on a conference call.",0,4],
  ["Take the book","Nix pinched your chair on the way out.",300,-1])
  offer(since("nix")>=7,"scoop","Under the door",first("nix")?"Nix slips you half a story. The other half is in a locked cabinet.":"Nix slips you an invitation to a press conference that took place yesterday.",
@@ -164,7 +164,7 @@ export function candidates(s:Life){
  offer(since("pencil")>=10,"drawer","Effects of D. Fane",first("pencil")?"Dot has left you a drawer of openings cut from other people’s work. Yours is on top.":"In the box Dot left you is a recording of the farewell. It runs to three discs.",
  ["Give it to the trainees","For the first time in years a roomful of beginners was frightened of Dot Fane.",0,4],
  ["Keep it private","You put it beside the good cutlery. Both came out on special occasions.",0,1])
- offer(q.source!=="out"&&active,"list","A list of callers","Merritt Foy wants to know where you keep your numbers. “It’s the people either side of me I’m worried about.”",
+ offer(q.source!=="out"&&active&&!q.seen.includes("promise"),"list","A list of callers","Merritt Foy wants to know where you keep your numbers. “It’s the people either side of me I’m worried about.”",
  ["Use a code","You spent a week trying to remember who “Dentist Two” was.",0,4],
  ["Keep the names","Merritt stopped leaving messages with anybody else.",400,-2])
  offer(years>=10&&(a.list||q.source==="out"),"retire","Records, lower ground",q.source==="out"?"You spot Merritt at a records reunion. They turn their badge round.":first("list")?"At a records reunion a badge says “Dentist Two”. Merritt winks.":"Merritt is collecting old staff directories. Your number is in every one.",
@@ -173,7 +173,7 @@ export function candidates(s:Life){
  offer(since("retire")>=9,"seal","Closed records",q.source==="safe"?"Merritt has deposited a statement about your year inside. You can decide when it opens.":q.source==="out"?"The archivist shows you Merritt’s instructions. “No interviews. Especially that one.”":"Merritt has sent the library a sealed directory of sources. There’s a blank for a closing date.",
  ["Ask for fifty years","The archivist did the arithmetic twice. “That should do it.”",0,5],
  ["Leave it to the library","Your access card stopped working before you reached the door.",0,-2])
- offer(active&&years>=2,"crisp","The spare notebook","Yolande Crisp is training a new intake. “Can you show them how you write standing up?” There’s one chair between twelve.",
+ offer(active&&years>=2&&years<=30,"crisp","The spare notebook","Yolande Crisp is training a new intake. “Can you show them how you write standing up?” There’s one chair between twelve.",
  ["Let the trainees interview you","You discovered the difference between being quoted and being understood.",0,5],
  ["Invoice the course","Yolande paid you in front of the class. The next lesson was expenses.",450,-1])
  offer(since("crisp")>=9,"witness","The class of that year",first("crisp")?"One of Yolande’s trainees has kept the interview with you.":"Yolande Crisp has kept your invoice. The trainees want to know what you’d charge now.",
@@ -204,7 +204,7 @@ export function candidates(s:Life){
  ["Stay out of it","You typed three introductions and deleted all three.",0,2,()=>shift(s,grown!,{warm:8})],
  ["Make a call","Word got back before you put the phone down.",0,-2,()=>shift(s,grown!,{warm:-10})])
 
- offer(clips.length&&age-clips[0].age>=20,"reopen","Exhibit A","An inquiry has reopened ‘"+title+"”. There’s a note in the margin of the exhibit in your own handwriting. “Check this.”",
+ offer(clips.length&&age-clips[0].age>=20,"reopen","Exhibit A","An inquiry has reopened ‘"+title+"’. There’s a note in the margin of the exhibit in your own handwriting. “Check this.”",
  ["Read the original aloud","The chair made everybody wait while the clerk fetched the second page.",0,5],
  ["Stick to what ran","Your paragraph took forty seconds. The questions took two days.",500,-2])
  offer(clips.length&&years>=25,"thesis","Chapter four","A student’s thesis begins with ‘"+title+"’. You appear fifty-six times under ‘sources of error’.",

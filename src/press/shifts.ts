@@ -12,6 +12,13 @@ const bulletins=[
  ["the school closure","You read out the dates of the plumbing work. Three days off.","You sent a crew for the last farewell. Classes resumed on Thursday."],
  ["a poisoned lake","The lab rang back. The pink was a reflection off the new flats.","The swimming club heard your warning halfway through its fundraiser."],
  ["the minister’s car","The driver was teaching a learner. You cropped out the shaking hands.","You played the swerve six times. The learner gave up driving."],
+ ["an empty dam","You showed the second reservoir. The fishing boats were still tied up there.","The line outside the bottled water depot stretched past a working fountain."],
+ ["a teachers’ walkout","You caught the teachers on their way back from a fire drill.","Parents took the day off. The teachers turned up."],
+ ["a hospital ghost","It was a light coat on the back of a moving trolley. The porter took a bow.","A crowd gathered by the ward. The night porter took the back stairs."],
+ ["a bridge for sale","You found the missing word on the second page. Model.","The minister had to go on air in a hard hat."],
+ ["a town with no doctor","You waited for the surgery to open. The new doctor let you take the first number.","The new doctor spent the morning answering calls from recruiters."],
+ ["a sinking tower","The surveyor showed you the old photographs. The whole street leans.","The estate agent cancelled six viewings. The pavement filled with tripods."],
+ ["a break at the mint","You let the union explain the difference between a break and a break-in.","The guard on the gate watched himself running backwards on the news."],
 ]
 const bulletin=(s:Life)=>bulletins[(s.age-s.press!.moved)%bulletins.length]
 export function shifts(s:Life,add:Add){
@@ -19,10 +26,10 @@ export function shifts(s:Life,add:Add){
  const open=t?.shift!==s.age
  if(q.desk==="tv"){
   if(open){
-   add("shift:verify","Check before air · ratings −5 · gain trust",5)
-   add("shift:hype","Lead with the rumour · ratings +13 · lose trust")
+   add("shift:verify","Check before air · ratings −5 · gain 6 readership",5)
+   add("shift:hype","Lead with the rumour · ratings +13 · lose 7 readership")
   }
-  return " Six at Six · ratings "+ratings(q)+"/100. At 65 the sponsor pays another $3,000 a year."+(open?" Tonight’s lead is "+bulletin(s)[0]+".":"")
+  return " "+(t?.answers.sponsor?.first?"Late edition":"Six at Six")+" · ratings "+ratings(q)+"/100. At 65 ratings the sponsor pays another $3,000 a year."+(open?" Tonight’s lead is "+bulletin(s)[0]+".":"")
  }
  if(q.desk==="war"){
   if(open){
@@ -43,6 +50,11 @@ export function shifts(s:Life,add:Add){
  return ""
 }
 
+// Recurring paid work gets a short receipt with this year's figures.
+function receipt(s:Life,text:string,mood:number,reach:number){
+ const before=s.press!.readers
+ note(s,text+" Readership "+before+" → "+clamp(before+reach)+".",mood,reach)
+}
 export function work(s:Life,job:string){
  const q=s.press!,t=run(q)
  t.shift=s.age
@@ -87,11 +99,11 @@ export function work(s:Life,job:string){
  }
  case "wire":
  spendEnergy(s,5);s.cash+=1800
- note(s,"You split the wire fee with Seli Venn in Orra. Your share was $1,800. Seli’s paid the rent above the laundry.",2,2);break
+ receipt(s,["Seli translated the list of missing people.","You checked a convoy report with Seli.","Seli filed the prices at the market.","You helped Seli put the school roll on the wire.","Seli counted the lights burning after curfew."][s.age%5]+" You each earned $1,800.",2,2);break
  case "free":
- spendEnergy(s,5);s.cash-=650;note(s,"You left bundles outside the clinic. By lunch the string was all that was left.",2,9);break
- case "ads":s.cash+=1200;note(s,"The front page came with a detachable price list. Several readers detached the paper.",-1,-6);break
- case "staff":spendEnergy(s,8);note(s,"You gave the desk a week without a deadline. They came back with a month of front pages.",3,7);break
- case "chain":s.cash+=900;note(s,"The shopping insert weighed more than the rest of the paper.",-1,-4)
+ spendEnergy(s,5);s.cash-=650;receipt(s,"Free copies went to "+["the clinic","the wharf","the library","the station","the market"][s.age%5]+" for $650.",2,9);break
+ case "ads":s.cash+=1200;receipt(s,["A furniture shop","A garage","A baker","A carpet warehouse","A builder","An auctioneer","A courier"][s.age%7]+" bought the cover for $1,200.",-1,-6);break
+ case "staff":spendEnergy(s,8);receipt(s,"You backed a month’s reporting on "+["council expenses","water bills","the courts","school lunches","emergency beds"][s.age%5]+".",3,7);break
+ case "chain":s.cash+=900;receipt(s,"The chain paid $900 for "+["a shopping insert","a travel guide","a property pull-out","the centre spread","a list of bargains"][s.age%5]+".",-1,-4)
  }
 }

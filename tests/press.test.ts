@@ -1,9 +1,12 @@
 import { it, expect } from "vitest";
 import { act, actions, start, type Life } from "../src/life";
-import { mixStories, roll } from "../src/storyMix";
+import { mixStories, yearRoll, roll } from "../src/storyMix";
 import { exportBackup, readBackup } from "../src/save";
 import { pressBirthday, pressYear, canPress } from "../src/press";
-import { events, validPress, wrong, type Desk } from "../src/press/state";
+import { candidates } from "../src/press/features";
+import { begin as family } from "../src/raising/state";
+import { begin as late } from "../src/lateLife/state";
+import { events, features, run, endings, type Ending, validPress, wrong, type Desk } from "../src/press/state";
 import { leads, substantiated } from "../src/press/leads";
 import { briefs } from "../src/press/briefs";
 import { pressNotice, pressStories } from "../src/press/story";
@@ -155,7 +158,7 @@ it("rejects malformed records and pauses every hook away", () => {
   }
   expect(pressBirthday({ ...later(s), seed: 42 })).toBeNull();
   expect(pressBirthday({ ...later(s), missing: undefined })).toBeNull();
-  expect(pressBirthday(later(s))?.title).toBe("The same size type");
+  expect(pressBirthday(later(s,33))?.title).toBe("The same size type");
   const second = pick(later(s), "home", "take:1", "heard", "no", "print:quote");
   expect(second.press!.end).toBeNull();
 });
@@ -184,17 +187,20 @@ it("plays both answers of every birthday, including a delayed court order, prize
     "blog",
     "independent",
   ] as Desk[]) {
-    let s = join();
+    for(let seed=1;seed<=7;seed++){
+    let s = join(seed);
     s.press!.desk = desk;
+    if(desk==="war")Object.assign(run(s.press!),{trips:1,shift:18})
     for (let age = 19; age < 88; age++) {
       s = later(s, age);
       s.press!.years = age - 18;
       s = await answer(s);
     }
   }
+  }
   for (
     let seed = 1;
-    seed <= 31 && seen.size < events.length + briefs.length;
+    seed <= 180 && !briefs.every((_,i)=>seen.has(String(i)));
     seed++
   ) {
     let s = join(seed);
@@ -241,14 +247,29 @@ it("plays both answers of every birthday, including a delayed court order, prize
 it("plays seeded whole lives through birthdays and resume", async () => {
   const years = [0, 0],
     calls = [0, 0];
-  for (let seed = 1; seed <= 18; seed++) {
+  const routes=["tv","war","independent","liar","careful"]
+  for (let seed = 1; seed <= 25; seed++) {
+    const route=routes[(seed-1)%routes.length]
+    const trace:string[]=[]
+    function log(s:Life){trace.push(s.age+" "+s.log.at(-1)?.text)}
     let s = join(seed);
 
     while (s.age < s.end) {
       if (canPress(s) && actions(s)["newsroom:home"] && !s.choice) {
+        const before=s.log.length
+        if(s.age<65&&s.press!.clips.length>=2&&!s.press!.file&&["tv","war","independent"].includes(route)){
+          if(s.press!.desk!==route&&s.age<=40){
+           const menu=pick(s,"home")
+           if(menu.choice?.options["newsroom:move:"+route]){s=pick(menu,"move:"+route);log(s)}
+          }
+          const job=route==="tv"?s.age%3?"verify":"hype":route==="war"?s.age<35?"cross":"wire":s.age%4?"free":"ads"
+          const menu=pick(s,"home")
+          if(menu.choice?.options["newsroom:shift:"+job]&&(s.age%2===0||route==="war"&&s.age<35)){s=pick(menu,"shift:"+job);log(s)}
+          if(s.age>=s.end)break
+        }
         const q = s.press!;
         if (s.age >= 65 && !q.file) s = pick(s, "home", "archive");
-        else if (q.file && s.energy >= 10) {
+        else if (q.file && s.energy >= 20) {
           const i = q.file.id;
           s = pick(
             s,
@@ -260,10 +281,11 @@ it("plays seeded whole lives through birthdays and resume", async () => {
         } else if (!q.file && q.clips.length < leads.length && s.energy >= 6) {
           s = pick(s, "home", "take:" + q.clips.length, "heard");
           s =
-            seed % 3 === 0 && q.clips.length === 0
+            route==="liar" && q.clips.length<4
               ? pick(s, "yes", "print:quote")
               : pick(s, "close");
         }
+        if(s.log.length>before&&s.log.at(-1)?.text!==trace.at(-1)?.slice(3))log(s)
       }
       const age = s.age,
         after = Number(!!s.press!.end);
@@ -279,13 +301,14 @@ it("plays seeded whole lives through birthdays and resume", async () => {
       }
       for (let j = 0; s.choice && j < 30 && s.age < s.end; j++) {
         const ids = Object.keys(s.choice.options);
-        s = act(
-          s,
-          ids[0].startsWith("newsroom:") && seed % 2 === 0 ? ids[1] : ids[0],
-        );
+        const report=ids[0].startsWith("newsroom:")
+        if(report)trace.push(s.age+" "+s.choice.text)
+        s=act(s,report&&seed%2===0?ids[1]:ids[0])
+        if(report)log(s)
       }
       expect(validPress(s)).toBe(true);
     }
+    if(seed===2||seed===9)console.log(route,trace.join("\n"),pressStories(s))
     expect(pressNotice(s)).toContain("Reporter");
   }
   console.log("Reporter birthdays", calls, years);
@@ -305,4 +328,92 @@ it("lets a broadcaster choose one lead per year and keeps the ratings on reload"
  expect(tv.choice?.options["newsroom:shift:verify"]).toBeUndefined()
  expect(await restore(tv)).toEqual(tv)
  expect(pick(later(tv),"home","shift:verify").press!.run?.ratings).toBe(53)
+})
+
+it("resolves both answers of every feature, including family and old age",()=>{
+ const seen=new Set<string>(),finished=new Set<Ending>()
+ for(const desk of ["tv","war","editor","independent","tip"] as Desk[]){
+  let s=published()
+  for(const i of [2,3,4]){
+    s=later(pick(s,"home","take:"+i,"heard",...(i===4?["print:friend"]:["yes","print:quote"])))
+  }
+  s.dating=true
+  s.memories.push("child:arrival:28")
+  s.cash=50000
+  const q=s.press!
+  q.desk=desk
+  q.seen.push("wrong")
+  const t=run(q)
+  for(const age of [24,36,49,62,78,82]){
+   s.age=age
+   if(age===36){q.seen.push("return"); family(s)}
+   if(age===78)late(s).fog=22
+   if(age===82){q.end="archive";q.to=age}
+   if(desk==="war")Object.assign(t,{trips:4,shift:24,captured:1})
+   if(desk==="tip")Object.assign(t,{trips:1,shift:24})
+   t.ratings=age<30?70:25
+   for(const [k,title,text,l,r] of candidates(s)){
+    if(seen.has(k))continue
+    seen.add(k)
+    expect(text,k).not.toMatch(/undefined|null|NaN/)
+    expect(r[2]).toBeGreaterThanOrEqual(0)
+    const id="newsroom:event:"+k+":"
+    s.choice={title,text,options:{[id+"a"]:l[0],[id+"b"]:r[0]}}
+    for(const letter of ["a","b"]){
+      const after=pick(s,"event:"+k+":"+letter)
+      expect(after.cash).toBe(s.cash+(letter==="a"?l:r)[2])
+      expect(after.press!.run?.answers[k]).toEqual({age,first:letter==="a"})
+      if(after.press!.end)finished.add(after.press!.end)
+    }
+    s.choice=null
+    t.answers[k]={age,first:k!=="debate"&&k!=="strike"}
+   }
+  }
+ }
+ expect(features.filter(k=>!seen.has(k))).toEqual([])
+ expect([...finished]).toEqual(expect.arrayContaining(["exposed","signoff","union","liquidated","last","handed"]))
+})
+it("keeps the pre-expansion record and pending correction playable",async()=>{
+ const s=later(pick(join(),"home","take:0","heard","yes","print:quote"))
+ expect(s.press).not.toHaveProperty("run")
+ s.choice={title:"The same size type",text:"A correction",options:{"newsroom:event:wrong:a":"Run a full correction","newsroom:event:wrong:b":"Stand by it"}}
+ const resumed=await restore(s)
+ expect(pick(resumed,"event:wrong:a").press!.corrected).toBe(true)
+ const old=pick(later(s),"home","take:1","heard","no","print:quote")
+ old.press!.end="fired";old.press!.to=old.age
+ expect(pressNotice(await restore(old))).toContain("second false")
+ const t=run(old.press!)
+ for(const patch of [{trips:1},{ratings:101},{shift:999},{answers:{cub:{age:7,first:true}}},{answers:{nope:{age:20,first:true}}},{captured:-1},{injured:1},{bogus:1}]){
+  expect(validPress({...old,press:{...old.press!,run:{...t,...patch}}})).toBe(false)
+ }
+})
+it("shows every crossing risk, settles death once and never rolls a risk for staying home",async()=>{
+ const found=new Set<string>()
+ for(let seed=1;seed<3000&&found.size<4;seed++){
+  const roll=yearRoll({seed,age:20} as Life,"newsroom:cross")
+  const result=roll<.01?"lost":roll<.16?"injured":roll<.26?"captured":"safe"
+  if(found.has(result))continue
+  found.add(result)
+  const menu=pick(published(seed),"home","move:war","home")
+  const button=menu.choice!.options["newsroom:shift:cross"]
+  expect(button).toMatch(/1% death.*15% injury.*15 fitness.*10% capture/)
+  const safe=pick(menu,"shift:wire")
+  expect(safe.cash).toBe(menu.cash+1800)
+  expect(safe.fitness).toBe(menu.fitness)
+  const after=pick(menu,"shift:cross")
+  if(result==="lost"){
+    expect(after.age).toBe(after.end)
+    expect(after.choice).toBeNull()
+    expect(after.log.at(-1)?.text).toContain("Hotel Minnow")
+    expect(after.press?.end).toBe("lost")
+  }else if(result!=="safe"){
+    expect(after.press?.run?.[result]).toBe(1)
+    expect(after.press?.desk).toBe("tip")
+  }else expect(after.cash).toBe(menu.cash+10500)
+  expect(await restore(after)).toEqual(after)
+ }
+ expect(found.size).toBe(4)
+ const many=later(pick(published(),"home","move:war"),30)
+ Object.assign(run(many.press!),{trips:4,shift:29})
+ expect(pick(many,"home").choice!.options["newsroom:shift:cross"]).toContain("3% death")
 })
