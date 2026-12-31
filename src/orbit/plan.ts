@@ -220,7 +220,9 @@ export function orbitPlan(s: Life): Choice {
       );
   }
   if (!staff || o?.post === "control" || o?.post === "upward") {
-    if (s.age <= oldest) {
+    if (did(now, "in"))
+      lines.push("The Office doesn’t take anybody back. It’s on the pass.");
+    else if (s.age <= oldest) {
       const open = intake(s) && s.age >= 21;
       if (!open)
         lines.push(
@@ -281,7 +283,9 @@ export function orbitPlan(s: Life): Choice {
     )
       act("chair", `Ask for Bridie Strood’s chair · ${chairOdds(s)}% chance`);
     if (staff)
-      options["orbit:do:leave"] = "Hand in your pass · you’d leave your job";
+      options["orbit:do:leave"] =
+        "Hand in your pass · you’d leave your job" +
+        (o.post === "corps" ? ", and they don’t take people back" : "");
     options["orbit:open:ends"] = "Stopping for good";
   }
   options["orbit:close"] = "Close";
@@ -347,9 +351,11 @@ function stop(s: Life, how: End) {
       "You took off the headset, and there was still a voice, for a second, very small, on the desk. Somebody else picked it up. “We’re here,” they said.",
     shares: `You sold your share of Upward for ${money(value)}. ${value > 50000 ? "The man at the bank asked to see the napkin." : "Rex Halcyon says you’ve got out at exactly the wrong time. He’s said that every year since he started."}`,
     ice: "You’ve stopped asking about the sky. You’ve been to a place that’s as far away as that, and it had soup. You’ve written to Gudrun Thule. “Good,” she wrote back. It’s the longest letter she’s ever sent.",
-    nearly: did(o, "met")
-      ? "You got as far as the pool, and then you didn’t go. It’s a good story, and it’s true, and you’ve decided to stop adding to it."
-      : "You filled in the form. It’s a short story, and it’s true, and you’ve decided to stop adding to it.",
+    nearly: did(o, "in")
+      ? "You were an astronaut who never went. You’ve got the pin, and you’ve got the lanyard, and when people ask, you’ve decided to tell them exactly that."
+      : did(o, "met")
+        ? "You got as far as the pool, and then you didn’t go. It’s a good story, and it’s true, and you’ve decided to stop adding to it."
+        : "You filled in the form. It’s a short story, and it’s true, and you’ve decided to stop adding to it.",
     quit: "You put the rope in a box, and the box in a cupboard. That night there was something bright, going over, left to right. You drew the curtains, quite gently.",
   };
   note(s, lines[how]!, how === "quit" ? -4 : 6);
@@ -415,9 +421,27 @@ const did12: Record<string, string[]> = {
     "You stood in a shopping centre for nine Saturdays. One boy came every week, and never said anything.",
     "You were on the radio. They’d wanted a chef.",
   ],
+  bolts: [
+    "You checked four hundred and eleven bolts, and then you checked them in the other order.",
+    "You found a loose one on the last day of the year. It was only a small one. You sat down for a bit.",
+    "Somebody painted over the warning, because it clashed. You’ve painted it back, slightly larger.",
+    "You wrote NO on things, in chalk, all year. You’ve gone through nine boxes of chalk.",
+    "You were asked to be “less of a no person”. You said no.",
+    "The tail fell off in March, very quietly, with nobody near it. You’ve kept your lunch in the other shed since.",
+    "You taught the new ones to listen to it. If you tap it, a good one sounds like a bell, and a bad one sounds like a shed.",
+    "You worked through three birthdays, and one was yours. There was a biscuit, with a match in it.",
+    "The countdown’s been changed so that it starts at eleven. It’s Rex Halcyon’s lucky number. You’ve stopped asking.",
+    "You signed for nine thousand things. You’ve read every one of them, and it’s made you very little fun at a restaurant.",
+    "You took the whole door apart, and put it back together, and there was nothing left over. You went home early.",
+  ],
   shift: [
     "You did the nights. The vending machine’s started giving you two.",
-    "You found a loose one on the last day of the year. It was only a small one. You sat down for a bit.",
+    "They’ve put in a new clock. It counts up, and the old one counts down, and at ten past four on most mornings they agree.",
+    "You talked somebody through mending a tap, for six hours, by describing your own tap.",
+    "There’s a plant on the desk that’s only ever seen the night shift. It’s doing better than any of you.",
+    "You learned all of their coughs. You can tell who’s awake up there before they’ve said anything.",
+    "You lost the signal for nine minutes in August. Nobody in the room breathed, and then there was somebody up there, singing.",
+    "You ate your lunch at midnight for a year. You’ve started saying good morning to the moon.",
     "You worked through three birthdays, and one was yours. There was a biscuit, with a match in it.",
     "You read every number twice. On a Thursday in May, one of them was wrong, and nothing happened, because of you, and nobody knows.",
     "You were asked if it’s exciting. You said that if you’re any good at it, it isn’t.",
@@ -465,7 +489,7 @@ function daily(s: Life, id: string) {
     add(o, "body", 3);
     s.fitness = clamp(s.fitness + 4);
   }
-  note(s, vary(s, did12[id]));
+  note(s, vary(s, did12[id === "shift" && o.post === "upward" ? "bolts" : id]));
 }
 function pastime(s: Life, id: string) {
   const o = s.orbit!;
@@ -518,9 +542,17 @@ function pastime(s: Life, id: string) {
       note(
         s,
         c.peer
-          ? `You rang ${c.peer} for no reason. You could hear the radio on in the kitchen. You asked them to leave it on.`
+          ? vary(s, [
+              `You rang ${c.peer} for no reason. You could hear the radio on in the kitchen. You asked them to leave it on.`,
+              `You rang ${c.peer}, who was cross about a gutter. It was lovely. You asked a lot of questions about the gutter.`,
+              `You rang ${c.peer}, and neither of you had any news. You stayed on until they cut you off, not having any.`,
+            ])
           : c.kids
-            ? `You rang home. ${c.kids} told you about a tooth, a fight and a sandwich, in that order, with no gaps.`
+            ? vary(s, [
+                `You rang home. ${c.kids} told you about a tooth, a fight and a sandwich, in that order, with no gaps.`,
+                `You rang home, and ${c.kids} put the phone down by the television, so that you could hear it. You listened to all of it.`,
+                `You rang home. ${c.kids} asked what you’d had for tea. It was the thing in the tube. There was a very respectful silence.`,
+              ])
             : vary(s, [
                 `You rang ${c.friend}, who was on the bus, and described the bus to you.`,
                 `You rang ${c.friend}, who put you on speaker at a barbecue. Everybody said hello, and then somebody burned something.`,

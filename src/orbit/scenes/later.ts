@@ -389,7 +389,7 @@ export const later: Record<string, Scene> = {
     text: "You stopped telling people years ago. There’s a very old man in the café. He’s Baxter Lorimer. He doesn’t know you. He’s explaining to the waiter that he’s been to space, and the waiter’s being kind. “Of course you have,” says the waiter. Baxter’s teeth are still very good.",
     answers: [
       [
-        "“He has. I was in that queue.”",
+        "“He has. I was there when he was picked.”",
         { mood: 13 },
         "He looked up. He hadn’t a clue who you were. “Were you?” he said. “What happened to you?” “I had lunch,” you said, and you sat down and had it with him.",
       ],

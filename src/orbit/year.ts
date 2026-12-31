@@ -38,11 +38,15 @@ const years = {
     "Nothing went wrong, all year, and you all went home every morning exhausted by it.",
     "You’ve seen eleven thousand sunrises on a screen this year. You’ve seen two out of a window.",
     "Somebody’s put a cushion on your chair. Nobody’s owned up. It’s stopped the squeak, and you miss it.",
+    "They’ve moved the coffee machine, and the whole of row two has asked for counselling.",
+    "The big screen went blank for a day. Somebody drew the station on the wall in pencil, and moved it round with a rubber.",
   ],
   upward: [
     "Rex Halcyon’s had the shed painted black, so that it looks faster.",
     "The rocket’s been renamed for the fourth time. It’s Courage. It’s still got Value on the other side.",
     "You were all given shares in a smaller rocket.",
+    "Rex Halcyon’s replaced the word “crash” in all the documents. It’s “early arrival”.",
+    "There’s a new slogan over the door. It says WHY NOT? You’ve been keeping a list.",
   ],
 };
 export function orbitYear(s: Life) {

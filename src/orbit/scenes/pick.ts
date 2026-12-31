@@ -13,9 +13,11 @@ export const pick: Record<string, Scene> = {
     title: "Section nine",
     pass: true,
     text: (c) =>
-      c.o.tries > 1
-        ? "The form’s changed since last time. It’s now forty-two pages, and the question about dentistry has moved. Section nine is the same: “Why you?” There’s a box for it the size of a stamp."
-        : "The Southern Space Office works out of an old carpet warehouse behind the airport. It has eleven thousand forms to read and six places. Yours is forty-one pages long. Section nine says “Why you?” and leaves a box the size of a stamp.",
+      c.o.tries > 2
+        ? `You could do it with your eyes shut. It’s ${c.o.tries > 3 ? "forty-four" : "forty-three"} pages now, and they’ve started asking about soup. Section nine hasn’t moved: “Why you?” The box hasn’t got any bigger. You’ve been thinking about it for four years, in the shower, mostly.`
+        : c.o.tries > 1
+          ? "The form’s changed since last time. It’s now forty-two pages, and the question about dentistry has moved. Section nine is the same: “Why you?” There’s a box for it the size of a stamp."
+          : "The Southern Space Office works out of an old carpet warehouse behind the airport. It has eleven thousand forms to read and six places. Yours is forty-one pages long. Section nine says “Why you?” and leaves a box the size of a stamp.",
     answers: [
       [
         "Answer what it asks, in the order it asks it",
@@ -39,11 +41,18 @@ export const pick: Record<string, Scene> = {
       [
         "Say you’ve done some flying. You were near the wing",
         { next: "pick:week", deed: "fibbed", mood: 2 },
-        "It worked. You’re down as “some flying”. You’ve started standing more like it.",
+        [
+          "It worked. You’re down as “some flying”. You’ve started standing more like it.",
+          "It worked, somehow. There’s a note asking you to bring your logbook. You’ve bought a logbook.",
+        ],
         [
           fail(paperOdds, 7),
           { next: "pick:no", mood: -8 },
-          "They rang the airline. You could tell from the thickness of the letter, and from the first word, which was “However”.",
+          [
+            "They rang the airline. You could tell from the thickness of the letter, and from the first word, which was “However”.",
+            "It’s a no. Somebody’s underlined “near the wing”, and put a small drawing of a wing, and an arrow, and a seat.",
+            "It’s a no. They’ve sent you a leaflet about flying lessons. It’s got a voucher in it, and it’s run out.",
+          ],
         ],
       ],
       [
@@ -231,7 +240,9 @@ export const pick: Record<string, Scene> = {
         "It’s one page. It says that the standard was “extraordinarily high” and that you were “part of that”. Eleven thousand people have had this letter. The signature’s real, though. You licked it to check.",
         "It’s the same letter. They’ve spelled your name right this time. You’ve got two now, and you could do a pair of frames.",
         "It’s the same letter, with a note on it in biro. “Sorry. Again. B.S.” You’ve looked at that for longer than you’d like. Those are her initials.",
-      ][Math.min(2, Math.max(0, c.o.tries - 1))],
+        "It’s the same letter. They’ve stopped folding it. It came in a card-backed envelope, so as not to crease, like something that you’d want to keep.",
+        "It’s the letter. “I’ll miss reading yours,” it says at the bottom, in biro. You’ve read that a few ways, and there’s only one way to read it.",
+      ][Math.min(4, Math.max(0, c.o.tries - 1))],
     answers: [
       [
         "Start getting ready for the next one",

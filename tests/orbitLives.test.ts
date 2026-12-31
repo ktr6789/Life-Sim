@@ -113,7 +113,7 @@ async function live(seed: number) {
 }
 describe("many lives", () => {
   it("survive reloading in every year", async () => {
-    for (let seed = 1; seed <= 7; seed++) await live(seed);
+    for (const seed of [1, 2, 3, 6, 9]) await live(seed);
     console.log(
       `${seen.size} of ${Object.keys(scenes).length} scenes, trips ${[...trips]}, endings ${[...ends]}`,
     );

@@ -327,7 +327,7 @@ describe("every scene", () => {
             o.ready = o.favour = o.crew = o.fame = 60;
             // What comes back has nearly always been a while.
             o.deeds = past.map((k) => ({ key: k, age: 22 }));
-            if (post) setPost(s, post, post === "corps" && flew ? 1 : 0);
+            if (post) setPost(s, post, flew && post !== "chair" ? 1 : 0);
             if (flew)
               o.trips = [
                 { kind: "orbit", age: 30, how: "rough" },

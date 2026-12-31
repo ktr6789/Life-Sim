@@ -74,6 +74,13 @@ export function live(plan: Plan, seed: number, read = false) {
   let asked = 0;
   while (s.age < s.end) {
     const age = s.age;
+    // One life in three has a child at home.
+    if (
+      age === 30 &&
+      seed % 3 === 1 &&
+      s.memories.every((m) => !m.startsWith("child:"))
+    )
+      s.memories.push("child:arrival:29", "child:name:Kit");
     for (let i = 0; i < 70 && s.age === age && s.age < s.end; i++) {
       if (s.choice) {
         answer(i);

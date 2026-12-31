@@ -1,5 +1,5 @@
 import type { Scene } from "../context";
-import { flown } from "../state";
+import { flown, intake } from "../state";
 
 // The part they don’t train you for.
 export const home: Record<string, Scene> = {
@@ -523,7 +523,12 @@ export const desks: Record<string, Scene> = {
   invite: {
     title: "Bridie Strood wants the biro back",
     on: "control",
-    when: (c) => c.o.favour >= 55 && c.s.age <= 45 && c.o.tries > 0,
+    when: (c) =>
+      c.o.favour >= 55 &&
+      c.s.age <= 45 &&
+      c.o.tries > 0 &&
+      !c.has("in") &&
+      intake(c.s),
     text: "You’d borrowed it in the spring. She’s come down for it herself. She stands there. “We open the forms next month,” she says. “I can’t tell you to fill one in.” She puts the biro back down on your desk, and goes.",
     answers: [
       [
@@ -535,6 +540,167 @@ export const desks: Record<string, Scene> = {
         "Take it back up to her",
         { mood: 3, crew: 5, deed: "content" },
         "“I like it down here,” you said. She looked at you for a while. “So did I,” she said.",
+      ],
+    ],
+  },
+  lasttape: {
+    title: "Somebody’s first night",
+    on: "control",
+    when: (c) => c.o.rank > 0,
+    text: "There’s a new one in the fourth row. She’s twenty-two, and she’s got her headset on upside down. She’s just told five people in space to press a button, and it was the wrong button. It’s only turned the lights off. She’s looking at you.",
+    answers: [
+      [
+        "“Room, this is me. That was mine.”",
+        { crew: 14, favour: -6, mood: 4 },
+        "You had to write it up. It’s the only mistake on your file, and you didn’t make it. She’s never mentioned it. She’s never once pressed anything since without saying its name.",
+      ],
+      [
+        "Tell her which button turns them on",
+        { crew: 6, ready: 3 },
+        "She found it. There was a small cheer, a long way up. “Again,” said Rask’s voice. “We liked it.”",
+      ],
+      [
+        "Report it",
+        { favour: 8, crew: -8, mood: -3 },
+        "She got a letter. She got through it. She’s very good now, and very quiet, and she eats at her desk.",
+      ],
+    ],
+  },
+  sums: {
+    title: "The number that’s nearly right",
+    on: "control",
+    text: "You’ve done the sum four times. Everybody else in the building has got 212, and you’ve got 211.4. It’s where they’ll come down. It’s the difference between a field and somebody’s wedding. It’s ten to six, and the man who did the other sum has got a prize for sums.",
+    answers: [
+      [
+        "Say so, out loud, now",
+        { favour: 8, mood: 6, energy: -6 },
+        "It went very quiet. He came over with a pencil. He looked at it for the length of a cup of tea, and then he shook your hand, and then he had to go and ring a church hall.",
+        [
+          30,
+          { favour: -8, mood: -5 },
+          "It was 212. You’d carried a one that wasn’t yours. They all waited for you, very politely, while you found it. He’s had it printed on a mug.",
+        ],
+      ],
+      [
+        "Tell only him, by the lifts",
+        { crew: 8, favour: 3 },
+        "“Point four,” he said. “Oh, God.” He put it right himself. He leaves a pear on your desk every Thursday. You don’t like pears, and it’s far too late to say.",
+      ],
+      [
+        "It’s only point six",
+        { mood: -6 },
+        "They came down on a tent. There was nobody in it. They were all outside, looking up, and it’s in every one of the photographs.",
+      ],
+    ],
+  },
+  strike: {
+    title: "Everybody out",
+    on: "control",
+    text: "It’s the biscuits. It’s eleven years without a pay rise as well, but it’s mostly the biscuits. Everybody’s walking out at noon. There are five people up there who can’t. Somebody’s got to stay on the headset, and whoever does will have crossed the line.",
+    answers: [
+      [
+        "Stay, and don’t take the day’s pay",
+        { crew: -4, favour: 6, mood: 3 },
+        "They booed you in, and at one o’clock somebody passed you a sandwich through the window. It was from the picket. It had been voted on.",
+      ],
+      [
+        "Go out, and take the headset with you",
+        { crew: 14, favour: -10, mood: 5 },
+        "The wire just reached the car park. You ran the station for six hours from a folding chair, next to a brazier. The minister saw it on the news. There are biscuits now.",
+      ],
+      [
+        "Tell the ones up there, and let them decide",
+        { crew: 8, fame: 5, favour: -4 },
+        "They came out too. They stopped sending back the readings, and put a sign up in the window. It’s the first strike there’s been at that height, and it was over by tea.",
+      ],
+    ],
+  },
+  goldfish: {
+    title: "The passenger list",
+    on: "upward",
+    text: "Rex Halcyon’s sold a seat to a man who’s bought it for his mother. She’s eighty-three. She’s got two new hips and a hat. The form asks if she’s fit to fly, and he’s ticked it for her. She’s taken you to one side. “I don’t want to go,” she says. “It was a lot of money. How do I not go?”",
+    answers: [
+      [
+        "Fail her, kindly, on paper",
+        { mood: 7, crew: 4, favour: -4 },
+        "You put down “ears”. She was marvellous. She cried in front of him, and winked at you round the handkerchief. She’s sent you a hat.",
+      ],
+      [
+        "Tell her son the truth",
+        { mood: 2, crew: 3 },
+        "“But she’s always wanted to,” he said. “No,” said his mother. “You have.” There was a pause of about forty years. He went. She waved from a deckchair.",
+      ],
+      [
+        "Tell her that it’s only eleven minutes",
+        { favour: 8, mood: -6 },
+        "She went. She came down very white, holding the hat. “Well,” she said, “that’s done,” in the voice of somebody who’s been to a funeral.",
+      ],
+    ],
+  },
+  tour: {
+    title: "The investors would like to see it",
+    on: "upward",
+    text: "There are nine of them, in white hard hats, and they’ve come to see the engine. There isn’t an engine. It’s in a lorry, in a lay-by, in another country, because somebody hasn’t paid the lorry. Rex Halcyon’s hung a sheet over some scaffolding. He’d like you to stand by it and hum.",
+    answers: [
+      [
+        "Hum",
+        { favour: 10, mood: -2, fame: 2 },
+        "You hummed for twenty minutes. One of them said that you could really feel the power. You’ve been given a badge that says ENGINE.",
+      ],
+      [
+        "Pull off the sheet",
+        { favour: -12, crew: 10, mood: 7 },
+        "There was a long silence, and a pigeon. Then the smallest one laughed. She paid the lorry herself, there and then, with a card. She’s the only one of them who made any money.",
+      ],
+      [
+        "Go and get the engine",
+        { energy: -14, crew: 8, ready: 5, favour: 4 },
+        "It took two days, and your own money for the ferry. You drove back with it behind you, under a tarpaulin, very slowly, being overtaken by caravans.",
+      ],
+    ],
+  },
+  poach: {
+    title: "A lunch with somebody else",
+    on: "upward",
+    when: (c) => c.o.rank > 0,
+    text: "It’s another company. It’s called Beyond Beyond. It’s got a better shed. They’ll give you nine thousand dollars today, only for the drawings of the door. It’s a good door. You drew most of it. Rex Halcyon’s name is in the corner, very large.",
+    answers: [
+      [
+        "“It’s not for sale.” And have the pudding",
+        { mood: 5, favour: 4 },
+        "It was a very good pudding. They built their own door. It’s in the sea.",
+      ],
+      [
+        "Sell it",
+        { cash: 9000, mood: -4, crew: -8, favour: -8 },
+        "Rex Halcyon knew by the Friday. He wasn’t cross. “That’s my door,” he told everybody, for years, about somebody else’s rocket.",
+      ],
+      [
+        "Give it to everybody, for nothing",
+        { favour: -14, crew: 14, mood: 8, fame: 6 },
+        "You put it up where anybody could find it. It’s on every one of them now, everybody’s. There’s a small mark by the hinge that nobody can explain. It’s where you’d put your cup.",
+      ],
+    ],
+  },
+  boom: {
+    title: "The test stand",
+    on: "upward",
+    text: "It was only a test. Nobody was in it. It went up about as high as a church, and thought better of it. There’s a hole that you could keep a bus in, and it’s raining bits. Rex Halcyon’s next to you with his arms out. “We learned so much!” he’s shouting. He’s got no eyebrows.",
+    answers: [
+      [
+        "Pick up every piece, and lay it all out on the floor",
+        { energy: -14, ready: 9, crew: 8, favour: 4 },
+        "It took five weeks. It was a rag. Somebody had left a rag in a pipe. You’ve got it in a jar, and you’ve put the jar where people come in.",
+      ],
+      [
+        "Tell Yolande Crisp what it’s like here",
+        { fame: 6, favour: -16, mood: 3 },
+        "“THEY LEARNED SO MUCH.” There were inspectors for a month. They’ve made him buy a second fire extinguisher.",
+      ],
+      [
+        "Ask him if he’s all right",
+        { favour: 8, mood: 3 },
+        "He put his arms down. “My wife’s left,” he said. You sat on the edge of the hole with him, and shared a flask. By morning he was calling it a crater.",
       ],
     ],
   },
@@ -624,6 +790,28 @@ export const desks: Record<string, Scene> = {
         "Pour the water yourself, in front of them, and see who looks sorry",
         { crew: 8, mood: 5 },
         "Four did. The fifth got up and helped. The sixth drank it.",
+      ],
+    ],
+  },
+  chairroof: {
+    title: "A letter in capitals",
+    on: "chair",
+    text: "There’s a boy of eleven who writes every week. It’s always in capitals. This week it’s “WHY DO YOU ONLY TAKE SIX”. You’ve got a drawer of real answers. There’s the money, and the seats, and the minister. You’ve been sitting here with the biro since four o’clock.",
+    answers: [
+      [
+        "“Because I haven’t fought hard enough for seven.” And go and fight",
+        { energy: -12, favour: -6, crew: 12, mood: 6 },
+        "It took two years, and you had to be photographed with a goat. There are seven now. The seventh is always the one that everybody argued about.",
+      ],
+      [
+        "Ask him to come and see",
+        { mood: 7, fame: 3 },
+        "He brought his gran and a list. He sat in your chair and turned round once. “It squeaks,” he said. He’s been to a lot of places since. He always writes.",
+      ],
+      [
+        "Send him the leaflet",
+        { mood: -4 },
+        "He sent it back with the spelling corrected, in capitals. It was the last one he sent.",
       ],
     ],
   },
