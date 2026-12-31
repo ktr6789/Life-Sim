@@ -449,6 +449,8 @@ function App() {
             id === "jobs" ||
             id.startsWith("hire:") ||
             id === "retrain" ||
+            id === "boxing" ||
+            id.startsWith("box:") ||
             id === "hours" ||
             id === "acting" ||
             id.startsWith("role:") ||

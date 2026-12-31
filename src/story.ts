@@ -7,6 +7,7 @@ import { careerPath, money, type Life } from "./life";
 import { sharedMemories } from "./contactHistory";
 import { introductionStory, coParent } from "./relationships/connections";
 import { contacts, known, city, parentLabel } from "./relationships/shared";
+import { boxingStory } from "./boxing";
 import { magazineOutcome } from "./schoolMagazine";
 import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
@@ -143,6 +144,8 @@ export function storyDetails(life: Life) {
   work.push(...musicStory(life));
   work.push(...civicStories(life), ...politicsStories(life));
   if (sport) work.push(sport);
+  const boxed = boxingStory(life);
+  if (boxed) work.push(boxed);
   if (city(life) === "Newcastle")
     work.push("You moved from Sydney to Newcastle.");
   else if (life.memories.includes("city:returned"))

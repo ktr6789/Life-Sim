@@ -153,6 +153,13 @@ import {
   type PastJob,
 } from "./careers";
 import { duePromises } from "./relationships/promises";
+import {
+  boxingPlan,
+  boxingYear,
+  canBox,
+  doBoxing,
+  type Boxing,
+} from "./boxing";
 import type { Sandbox } from "./sandbox";
 import {
   type Pet,
@@ -569,6 +576,7 @@ export type Life = {
   tuitionDebt?: number;
   workload?: Workload;
   wellness?: Wellness;
+  boxing?: Boxing;
   course?: Course;
   festival?: Festival;
   nightShow?: NightShow;
@@ -1119,6 +1127,7 @@ function advance(s: Life, housingConfirmed = false) {
   musicYear(s);
   socialYear(s);
   advanceLoan(s);
+  boxingYear(s);
   tuitionYear(s);
   const invested = investYear(s, afterBank);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
@@ -1496,6 +1505,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("meet:")) return introductions(s, id) ? s : prev;
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
+    if (id.startsWith("box:")) return doBoxing(s, id) ? s : prev;
     if (id.startsWith("hours:")) return setHours(s, id) ? s : prev;
     if (id.startsWith("rent:"))
       return manageRental(s, id, prev.choice) ? s : prev;
@@ -1962,6 +1972,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = schedulePlan(s, livingExpenses(s) - pension(s));
       return s;
     }
+    if (id === "boxing") {
+      s.choice = boxingPlan(s);
+      return s;
+    }
     if (id === "retrain") {
       s.choice = coursePlan(s);
       return s;
@@ -2423,6 +2437,7 @@ function available(s: Life) {
   Object.assign(options, laterOptions(s));
   Object.assign(options, ambitionOptions(s));
   Object.assign(options, petActions(s));
+  if (canBox(s)) options.boxing = "Boxing gym";
   if (s.age >= 18) options.transport = "Transport";
   const route = delivery(s);
   if (route) options.deliver = route;
