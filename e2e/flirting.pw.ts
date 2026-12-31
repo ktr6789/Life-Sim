@@ -117,6 +117,8 @@ test("find detailed loving mode, buy something and choose what happens", async (
     true,
   );
   await button("Use a silk blindfold").press("Enter");
+  // Presses are ignored until the last choice has saved.
+  await expect(button("Use a silk blindfold")).toBeHidden();
   await button("Stop here and stay close").press("Enter");
   await expect(page.getByRole("main")).toContainText("feet tangled up");
 });
