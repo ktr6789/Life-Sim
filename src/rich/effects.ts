@@ -81,8 +81,7 @@ export function terms(s: Life, fx: Fx) {
     if (fx[key] && (key !== "love" || s.dating))
       list.push(label + " " + signed(fx[key] as number));
   const kid = grownKids(s)[0];
-  if (fx.kid && kid)
-    list.push(kid.name + (fx.kid > 0 ? " warmer" : " colder"));
+  if (fx.kid && kid) list.push(kid.name + (fx.kid > 0 ? " warmer" : " colder"));
   if (fx.way) list.push(ways[fx.way].terms);
   if (fx.leaves) list.push(staff[fx.leaves].name + " leaves");
   if (fx.charge) list.push("you’re charged");

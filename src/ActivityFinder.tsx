@@ -40,6 +40,7 @@ const groups: Record<string, string[]> = {
   "Out in the world": [
     "eye:home",
     "good:home",
+    "rich:home",
     "sea:home",
     "land:home",
     "student",
@@ -123,6 +124,7 @@ function takenUp(s: Life) {
     "eye:home": s.eye && !s.eye.end,
     "quest:home": s.quest?.on,
     "good:home": s.good && !s.good.end,
+    "rich:home": s.rich && !s.rich.end,
     ambition: activeAmbition(s),
     film: s.studio,
     books: s.books,
@@ -245,6 +247,8 @@ const keywords: Record<string, string> = {
     "con artist swindle fraud impostor fake doctor pilot heir forger forgery art psychic medium guru wellness spy informer double life second family marriage lie identity alias undercover",
   "sea:home":
     "sail sailor ship boat captain trawler fishing cargo freight cruise yacht smuggler stowaway salvage voyage deckhand fleet ocean harbour",
+  "rich:home":
+    "filthy rich wealth fortune millionaire mansion island yacht private jet plane art collection newspaper staff butler driver foundation offshore prenup will money manager",
   "good:home":
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
   "eye:home":

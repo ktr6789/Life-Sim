@@ -58,7 +58,8 @@ export function answer(s: Life, id: string) {
   note(s, text);
   apply(s, wrong ? bad[1] : fx);
   // A bigger bill than the one on the button still can’t put you in debt.
-  if (wrong && s.cash < 0 && fx.cash === undefined) s.cash = Math.min(0, s.cash);
+  if (wrong && s.cash < 0 && fx.cash === undefined)
+    s.cash = Math.min(0, s.cash);
   return true;
 }
 export function richBirthday(s: Life): Choice | null {
@@ -82,7 +83,8 @@ export function richBirthday(s: Life): Choice | null {
   const pace = r.way === "recluse" ? 0.24 : r.way === "showoff" ? 0.46 : 0.36;
   if (chance(s, "pace") >= pace) return null;
   const pool = Object.keys(scenes).filter(
-    (k) => !scenes[k].due && roll(s.seed, "rich:has:" + k) < 0.75 && ready(s, k),
+    (k) =>
+      !scenes[k].due && roll(s.seed, "rich:has:" + k) < 0.75 && ready(s, k),
   );
   if (!pool.length) return null;
   return present(s, pool[Math.floor(chance(s, "scene") * pool.length)]);

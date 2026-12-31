@@ -161,12 +161,12 @@ export const scenes: Record<string, Scene> = {
   lodger: {
     title: "A room that isn’t on the plans",
     when: has("house"),
-    text: "You’ve found a door behind the linen. There’s a made bed, a kettle and a man of about seventy doing a crossword. He’s paid his rent on the first of the month since before you were born. He’s been paying it to somebody called Cuthbert.",
+    text: "You’ve found a door behind the linen. There’s a made bed, a kettle and a man of about seventy doing a crossword. He’s paid his rent on the first of the month since before you were born. He’s been paying it to somebody called Wilbur.",
     answers: [
       [
         "Tell him to stay",
         { mood: 6, rooke: 8, deed: "lodger", then: [["lodger2", 9]] },
-        "He asked whether you’d be taking over from Cuthbert. You said that Cuthbert had retired.",
+        "He asked whether you’d be taking over from Wilbur. You said that Wilbur had retired.",
       ],
       [
         "Ask for the rent yourself",
@@ -184,12 +184,12 @@ export const scenes: Record<string, Scene> = {
     title: "Seven across",
     due: true,
     fell: "either",
-    text: "The man behind the linen has died, in his chair, with one clue left. He’s left you a biscuit tin. It has forty years of rent in it. Cuthbert had never come to collect.",
+    text: "The man behind the linen has died, in his chair, with one clue left. He’s left you a biscuit tin. It has forty years of rent in it. Wilbur had never come to collect.",
     answers: [
       [
         "Spend it on his funeral",
         { mood: 8 },
-        "There were five of you. Nobody had known his name but the tax office, which had it down as Cuthbert.",
+        "There were five of you. Nobody had known his name but the tax office, which had it down as Wilbur.",
       ],
       [
         "Keep it. It’s rent",
@@ -656,7 +656,7 @@ export const scenes: Record<string, Scene> = {
     answers: [
       [
         "Go, and stay on table fourteen",
-        { casimir: 22, mood: 10, energy: -5 },
+        { casimir: 22, mood: 10 },
         "The uncle taught you a dance with a chair in it. Casimir’s mother held your face in both hands and told you that you were too thin. You were home at five. He drove. He was crying.",
       ],
       [
@@ -867,7 +867,7 @@ export const scenes: Record<string, Scene> = {
     answers: [
       [
         "Fix the sink",
-        { cash: -300, mood: 9 },
+        { mood: 9 },
         "It took you all of a Saturday. You did it yourself, and badly. The bucket’s still there. It’s for the bucket’s sake, now.",
       ],
       [
@@ -1088,8 +1088,7 @@ export const scenes: Record<string, Scene> = {
   // A threat that you have to take seriously.
   letter: {
     title: "Cut from a magazine",
-    when: (c) =>
-      c.r.shine >= 25 || c.r.way === "showoff" || !c.r.posts.casimir,
+    when: (c) => c.r.shine >= 25 || c.r.way === "showoff" || !c.r.posts.casimir,
     text: (c) =>
       `The letters have been cut out and glued down very neatly. It knows what time ${c.young ? c.young.name + " leaves school" : c.s.dating ? c.peer + " walks home" : "you walk home"}. It knows the colour of the coat. It says what will happen, and it says ninety thousand dollars. You read it standing up. Then you find that you’re sitting down.`,
     answers: [
@@ -1388,7 +1387,7 @@ export const scenes: Record<string, Scene> = {
     answers: [
       [
         "Wait your turn",
-        { energy: -10, mood: -4 },
+        { mood: -4 },
         "It was five hours. The man beside you had done it every month for years. He gave you half a sandwich, and told you who he blamed. He’d got the name nearly right.",
       ],
       [
@@ -2306,11 +2305,7 @@ export const scenes: Record<string, Scene> = {
         { mood: 15 },
         "You stood on the jetty in a blanket. “A great deal,” you said. There was a scream, and then a lot of rowing. Halfway across, one of them shouted back, “Thank you!”",
       ],
-      [
-        "Put out the lamp",
-        { mood: 6 },
-        "They’ve got a much better story now.",
-      ],
+      ["Put out the lamp", { mood: 6 }, "They’ve got a much better story now."],
     ],
   },
   sold3: {

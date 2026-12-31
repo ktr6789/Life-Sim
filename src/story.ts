@@ -81,6 +81,7 @@ import { seaStories } from "./sea/story";
 import { eyeStories } from "./eye/story";
 import { questStories } from "./quest/story";
 import { goodStories } from "./good/state";
+import { richStories } from "./rich/story";
 import { roomsStories } from "./rooms";
 import { loveStories } from "./relationships/affair";
 import { toyStories } from "./relationships/afterDark";
@@ -174,6 +175,7 @@ export function storyDetails(life: Life) {
   work.push(...eyeStories(life));
   work.push(...questStories(life));
   work.push(...goodStories(life));
+  work.push(...richStories(life));
   work.push(...landStories(life), ...roomsStories(life));
   work.push(...roofStories(life));
   work.push(...dropoutStories(life), ...birthStories(life));

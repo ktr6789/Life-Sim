@@ -273,8 +273,7 @@ export const saleOf = (o: Own) =>
   Math.floor((o.value * 0.88 * (1 - o.wear / 300)) / 1000) * 1000;
 // Decided when you buy them. You only find out by looking, or by being told in front of people.
 export const forged = (s: Life) =>
-  !!s.rich?.own.art &&
-  roll(s.seed, "rich:heron" + s.rich.own.art.since) < 0.45;
+  !!s.rich?.own.art && roll(s.seed, "rich:heron" + s.rich.own.art.since) < 0.45;
 export const bent = (s: Life) =>
   !!s.rich?.posts.tollemache &&
   roll(s.seed, "rich:lucian" + s.rich.posts.tollemache.since) < 0.45;
@@ -379,8 +378,7 @@ export function sourceOf(s: Life): Source {
     con:
       (s.con?.on?.taken ?? 0) +
       (s.con?.past ?? []).reduce((n, p) => n + p.taken, 0),
-    land:
-      landEquity(s) + (s.land?.past ?? []).reduce((n, p) => n + p.made, 0),
+    land: landEquity(s) + (s.land?.past ?? []).reduce((n, p) => n + p.made, 0),
     family:
       (s.lineage?.inheritance ?? 0) +
       (s.birthright && ["old", "royal", "famous"].includes(s.birthright.kind)

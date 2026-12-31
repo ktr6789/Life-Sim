@@ -167,7 +167,10 @@ export function deals(s: Life) {
           }[id],
         );
       },
-      { cost: mend, ok: o.wear >= 15 && !(id === "art" && o.known && forged(s)) },
+      {
+        cost: mend,
+        ok: o.wear >= 15 && !(id === "art" && o.known && forged(s)),
+      },
     );
     offer(
       id,
@@ -980,7 +983,8 @@ export function deals(s: Life) {
     },
     { cost: 25000, ok: !!r.fell },
   );
-  const saviour = roles.some((id) => did(r, "kept:" + id)) ||
+  const saviour =
+    roles.some((id) => did(r, "kept:" + id)) ||
     r.deeds.filter((d) => d.key === "paid").length >= 2;
   offer(
     "top",
@@ -990,10 +994,7 @@ export function deals(s: Life) {
       s.choice = present(s, saviour ? rescuer(s) : "cutoff");
     },
     {
-      ok:
-        !!r.fell &&
-        ready(s, saviour ? "rescue" : "cutoff") &&
-        s.age > r.fell,
+      ok: !!r.fell && ready(s, saviour ? "rescue" : "cutoff") && s.age > r.fell,
     },
   );
 

@@ -1,5 +1,4 @@
 import type { Life } from "../life";
-import { closeSold, estateLines } from "./estate";
 import {
   add,
   begin,
@@ -196,4 +195,3 @@ export function richYear(s: Life, worth: number) {
     if (mixed(s)) later(s, "back", 0);
   }
 }
-export { closeSold, estateLines };
