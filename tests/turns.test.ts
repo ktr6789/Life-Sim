@@ -47,7 +47,7 @@ describe("whose turn it is", () => {
   it("doesn’t let a partner or a child go silent, even in a full life", () => {
     for (const n of seeds) {
       const s = life(n, { asked: busy, pace: "quiet" });
-      const child = { last: 35, close: 12, ask: () => scene("child") };
+      const child = { last: 33, close: 12, ask: () => scene("child") };
       expect(takeTurns(s, [child])?.title).toBe("child");
     }
   });
@@ -71,7 +71,7 @@ describe("whose turn it is", () => {
     let due = 0;
     const waits = ["heart", "kid", "mate", "work", "roof", "life", "late"];
     const callers = ["faith", "mask", "land"];
-    for (const n of [101, 104, 107, 110, 113, 116]) {
+    for (const n of [101, 104, 107, 110, 113, 116, 119, 122]) {
       let s = life(n, { age: 18, pace: "quiet" });
       for (let i = 0; i < 900 && s.age < s.end - 1; i++) {
         if (s.choice) {

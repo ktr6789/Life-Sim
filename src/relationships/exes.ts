@@ -294,7 +294,16 @@ export function exAction(s: Life, id: string) {
     note(
       verb === "retry"
         ? "“I miss you. I don’t miss us.” You talked until the battery went flat."
-        : "You swapped photos and agreed the chips were awful.",
+        : vary(
+            s,
+            [
+              "You swapped photos and agreed the chips were awful.",
+              `${old.name} has taken up something with a paddle. You stayed for a second coffee, and nobody looked at a phone.`,
+              `You and ${old.name} compared doctors, landlords and knees. It was easier than it had ever been when you were together.`,
+              `${old.name} still tells the one about the ferry. You let it get to the end. It’s better than it was.`,
+            ],
+            0,
+          ),
     );
   }
   return true;

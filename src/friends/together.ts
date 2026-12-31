@@ -16,6 +16,7 @@ import {
   isOld,
   mark,
   mate,
+  mixed,
   near,
   old,
   onTerms,
@@ -23,12 +24,18 @@ import {
   shackStake,
   since,
   tie,
+  leftAt,
+  living,
   wardAge,
   wardName,
   type Mate,
 } from "./state";
 
 const lent = 4000;
+const words =
+  "_ one two three four five six seven eight nine ten eleven twelve thirteen fourteen".split(
+    " ",
+  );
 const named = (s: Life, key: string) => {
   const d = did(s, key);
   return begin(s).mates.find((m) => m.name === d?.name);
@@ -612,9 +619,10 @@ export const togetherStories: Record<string, Story> = {
       const kid = wardName(s);
       const w = byName(s, from);
       const jailed = w?.place === "inside";
+      const was = leftAt(s, w);
       return {
         title: `${kid} and a rucksack`,
-        text: `${kid} is seven. ${kid} is ${from}’s, and ${jailed ? `${from} won’t be home for years` : `${from} isn’t coming home`}. There was a form. In the box for who, ${from} had written your name, and in the box for why, “because they’ll be surprised”. ${kid} has a rucksack in the shape of a frog and wants to know where the toilet is.`,
+        text: `${kid} is ${words[was]}. ${kid} is ${from}’s, and ${jailed ? `${from} won’t be home for years` : `${from} isn’t coming home`}. There was a form. In the box for who, ${from} had written your name, and in the box for why, “because they’ll be surprised”. ${kid} has a rucksack in the shape of a frog and wants to know where the toilet is.`,
         answers: {
           yes: a(
             "Second door on the left",
@@ -626,7 +634,7 @@ export const togetherStories: Record<string, Story> = {
               deed: "ward",
               name: kid,
               do: () => {
-                begin(s).ward = { name: kid, from, since: s.age, was: 7 };
+                begin(s).ward = { name: kid, from, since: s.age, was };
               },
             },
             `You’ve been bringing up ${kid} for about four hours. You’ve got a spare toothbrush and no plan. It costs $2,500 a year, and more on the days there’s a shoe. ${kid} has asked if you’re nice. You’ve said you’ll have to see.`,
@@ -641,7 +649,7 @@ export const togetherStories: Record<string, Story> = {
               deed: "ward",
               name: kid,
               do: () => {
-                begin(s).ward = { name: kid, from, since: s.age, was: 7 };
+                begin(s).ward = { name: kid, from, since: s.age, was };
                 deed(s, "shared ward", old(s).name);
               },
             },
@@ -667,9 +675,10 @@ export const togetherStories: Record<string, Story> = {
       wardAge(s) <= 17,
     scene: (s) => {
       const w = begin(s).ward!;
+      const here = mixed(s) && living(s, w.from);
       return {
-        title: "The box marked theirs",
-        text: `${w.name} is ${wardAge(s)}, and has found the box you kept. It’s ${w.from}’s things. There’s a photo of you and ${w.from}, sunburnt, holding up a fish that’s clearly from a shop. “What were they like?” says ${w.name}. “And don’t say lovely. Everybody says lovely.”`,
+        title: here ? "The box in the wardrobe" : "The box marked theirs",
+        text: `${w.name} is ${wardAge(s)}, and has found the box you kept. It’s ${w.from}’s things. There’s a photo of you and ${w.from}, sunburnt, holding up a fish that’s clearly from a shop. “What were they like${here ? ", before" : ""}?” says ${w.name}. “And don’t say lovely. Everybody says lovely.”`,
         answers: {
           true: a(
             "Tell the truth, including the fish",
@@ -682,7 +691,9 @@ export const togetherStories: Record<string, Story> = {
             `“Right,” said ${w.name}, and took the photo upstairs. You heard the drawing pin go in. It’s up there next to the frog.`,
           ),
           bad: a(
-            "Say they’d have been hopeless at this",
+            here
+              ? "Say they’d still be hopeless at this"
+              : "Say they’d have been hopeless at this",
             { cheer: 2, deed: "told ward", name: w.name },
             `“Worse than you?” said ${w.name}. You said much worse. ${w.name} had a look at you burning the rice and said it was hard to picture.`,
           ),

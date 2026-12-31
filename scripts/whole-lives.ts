@@ -31,7 +31,7 @@ export class Player {
   years = 0;
   reading = false;
   story: string[] = [];
-  told = 0;
+  told = new Set<string>();
   // Called on every birthday with how many scenes each system had shown the day before.
   turned?: (was: Record<string, number>) => void;
   constructor(
@@ -40,9 +40,12 @@ export class Player {
   ) {}
   tell() {
     if (!this.reading) return;
-    for (const line of this.s.log.slice(this.told))
-      this.story.push(`${line.age}  ${line.text}`);
-    this.told = this.s.log.length;
+    // Running totals move to the end of the log, so its length doesn’t say what’s new.
+    for (const line of this.s.log) {
+      const text = `${line.age}  ${line.text}`;
+      if (!this.told.has(text)) this.story.push(text);
+      this.told.add(text);
+    }
   }
   do(id: string) {
     const c = this.s.choice;
@@ -52,7 +55,6 @@ export class Player {
       this.story.push(
         `${this.s.age}    ? ${c.title}: ${c.text}\n        > ${c.options[id]}`,
       );
-    if (next.log.length < this.told) this.told = next.log.length;
     this.s = next;
     this.tell();
     return true;
@@ -115,7 +117,6 @@ export class Player {
       if (this.s.choice) this.asked.push(this.s.choice.title);
       if (trim && !this.reading && this.s.log.length > 90) {
         this.s.log = this.s.log.slice(-60);
-        this.told = 0;
       }
       this.settle();
     }

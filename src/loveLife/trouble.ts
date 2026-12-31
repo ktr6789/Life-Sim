@@ -23,6 +23,7 @@ import {
   together,
   wins,
   type Match,
+  mixed,
 } from "./state";
 
 const pair = (s: Life) => s.dating && them(s).nature !== "grip";
@@ -953,9 +954,12 @@ export const troubleStories: Record<string, Story> = {
       const n = s.people.peer.name;
       const told = !!did(s, "told someone");
       const who = helper(s);
+      const again =
+        mixed(s) &&
+        s.log.some((x) => x.text.startsWith("You stayed. It wasn’t"));
       return {
         title: "The door was locked",
-        text: `${n} locked the door and stood in front of it, and you were frightened. It was the first time you’d used the word, even in your head. Afterwards ${n} cried, and there were flowers. You’ve put the flowers in water. ${told ? `${who} texts every night at nine, about nothing, and you text back a full stop.` : `There’s a poster in the doctor’s toilets with a number on strips of paper. Most of the strips are gone.`}`,
+        text: `${again ? `It happened again. ${n} said it wouldn’t, last time, and there were flowers then too. You knew the sound of the lock. You’ve started keeping your shoes by the bed.` : `${n} locked the door and stood in front of it, and you were frightened. It was the first time you’d used the word, even in your head. Afterwards ${n} cried, and there were flowers. You’ve put the flowers in water.`} ${told ? `${who} texts every night at nine, about nothing, and you text back a full stop.` : `There’s a poster in the doctor’s toilets with a number on strips of paper. Most of the strips are gone.`}`,
         answers: {
           line: [
             "Ring the helpline and make a plan",

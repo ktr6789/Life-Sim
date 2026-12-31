@@ -9,6 +9,7 @@ import {
   promoteOver,
   startAfresh,
   who,
+  mixed,
 } from "./state";
 
 // The boss, the rival, the friend and the trainee. They have careers of their own.
@@ -274,7 +275,9 @@ export const peopleStories: Record<string, Story> = {
   monster: {
     odds: 0.6,
     yearly: 0.09,
-    when: ({ w }) => w.served >= 2,
+    // Nobody’s replaced in the week they arrive.
+    when: ({ s, w }) =>
+      w.served >= 2 && !(mixed(s) && (who(s, "boss")?.from ?? 0) > s.age - 2),
     scene: ({ s, boss, mate, liked }) => {
       const next = first(peek(s, "boss"));
       const arrive = () => {
