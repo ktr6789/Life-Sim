@@ -13,6 +13,7 @@ import { conFacts } from "../mask/story";
 import { landFacts } from "../land/story";
 import { seaNotice } from "../sea/story";
 import { questNotice } from "../quest/story";
+import { goodNotice } from "../good/state";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
@@ -328,6 +329,8 @@ function facts(s: Life) {
   if (sea) lines.push(sea);
   const quest = questNotice(s);
   if (quest) lines.push(quest);
+  const good = goodNotice(s);
+  if (good) lines.push(good);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3
