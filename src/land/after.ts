@@ -1,5 +1,5 @@
 import { a, bet, years, type Context, type Scene, type Story } from "./events";
-import type { End } from "./state";
+import { landless, type End } from "./state";
 import type { Kind } from "./kinds";
 
 const place = (c: Context, how: End) => c.ended(how)?.name ?? "the farm";
@@ -459,6 +459,8 @@ export const afterStories: Record<string, Story> = {
   "after-beast": {
     forced: true,
     at: "any",
+    // A poacher hasn’t got a fence to look over.
+    when: (c) => c.l.past.length > 0 && !landless(c.l.past.at(-1)!),
     scene: (c) => {
       const beast = c.l.past.at(-1)?.beast ?? c.beast;
       return {

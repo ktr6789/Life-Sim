@@ -2712,6 +2712,10 @@ function applyAction(prev: Life, id: string): Life {
                   "The job went to someone from outside. You were asked to show them where things are.",
                   "They thanked you for asking and gave you a bigger lanyard.",
                   "Your manager said the timing wasn’t right and looked at a clock to prove it.",
+                  "You were told there’d be news by Friday. It didn’t say which one.",
+                  "They’ve made you “acting”. There’s no more money in it, and nobody can say what you’re acting.",
+                  "Your manager read out your own form to you, slowly, as if it were by somebody else, and sighed at the end.",
+                  "They said it was between you and one other person, and then they told you about the other person for half an hour.",
                 ])
               : "Your manager suggested more training before the next promotion review.",
           );

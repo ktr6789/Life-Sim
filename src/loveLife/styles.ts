@@ -25,6 +25,14 @@ const years = (s: Life, way: "single" | "true" | "breaker" | "open") =>
 const hearts = (s: Life) => s.loveLife?.tally.hearts ?? 0;
 const altars = (s: Life) => s.loveLife?.tally.altars ?? 0;
 const alone = (s: Life) => !s.dating && !!face(s);
+// Going back to somebody doesn’t make two of them.
+const leftOver = (s: Life) => [
+  ...new Set(
+    past(s)
+      .filter((m) => m.how !== "died")
+      .map((m) => m.name),
+  ),
+];
 const rich = (s: Life) => s.dating && wealth(them(s)) >= 3;
 const third = (s: Life) => s.loveLife?.third;
 
@@ -33,12 +41,9 @@ export const styleStories: Record<string, Story> = {
     odds: 0.7,
     yearly: 0.2,
     style: ["serial", "breaker"],
-    when: (s) => past(s).filter((m) => m.how !== "died").length >= 3,
+    when: (s) => leftOver(s).length >= 3,
     scene: (s) => {
-      const list = past(s)
-        .filter((m) => m.how !== "died")
-        .slice(-3)
-        .map((m) => m.name);
+      const list = leftOver(s).slice(-3);
       const { pal } = cast(s);
       return {
         title: "They’ve started a group",

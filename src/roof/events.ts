@@ -64,18 +64,22 @@ export function fitsScene(s: Life, key: string) {
       return r.way === t;
   }
 }
-export function present(s: Life, key: string): Choice {
-  const r = begin(s);
-  const { title, text, answers } = scenes[key];
+// Puts this life’s names into a line.
+function filler(s: Life) {
   const { next, other, agent } = locals(s);
   const names: Record<string, string> = {
     next,
     other,
     agent,
-    mate: people[r.mate?.id ?? 0][0],
+    mate: people[s.roof?.mate?.id ?? 0][0],
     old: people[former(s)?.who ?? 0][0],
   };
-  const fill = (v: string) => v.replace(/@(\w+)/g, (_, k) => names[k]);
+  return (v: string) => v.replace(/@(\w+)/g, (_, k) => names[k]);
+}
+export function present(s: Life, key: string): Choice {
+  begin(s);
+  const { title, text, answers } = scenes[key];
+  const fill = filler(s);
   return {
     title,
     text: fill(text),
@@ -143,7 +147,9 @@ export function answer(s: Life, id: string) {
     !["0", "1"].includes(reply)
   )
     return false;
-  const [, after, e] = scenes[key].answers[Number(reply)];
+  const [, line, e] = scenes[key].answers[Number(reply)];
+  // The housemate may be gone by the time the answer has happened.
+  const after = filler(s)(line);
   s.roof.seen.push({ age: s.age, key, answer: Number(reply) });
   if (key.startsWith("old")) record(s, "return");
   apply(s, e);

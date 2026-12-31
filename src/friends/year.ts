@@ -577,7 +577,20 @@ function against(s: Life) {
     return;
   }
   if (e.heat <= 8 && years >= 3) {
-    if (mixed(s)) due(s, "foe-tired");
+    // It only surprises you the first time.
+    const before = ["nodded", "read the notes", "the chemist’s"].some((k) =>
+      did(s, k),
+    );
+    if (mixed(s) && before) {
+      settle(s, "tired");
+      note(
+        s,
+        vary(s, [
+          `You realised in the queue at the bank that you hadn’t thought about ${n} since the spring. You knew what it was this time. You let it go, and it went.`,
+          `${n} held a door for you. You were through it before either of you noticed. That’ll be that, then.`,
+        ]),
+      );
+    } else if (mixed(s)) due(s, "foe-tired");
     else {
       settle(s, "tired");
       note(s, `You saw ${n} in the street and forgot to cross it.`);

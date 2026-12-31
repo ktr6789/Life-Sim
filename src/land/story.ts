@@ -171,7 +171,7 @@ export function landFacts(s: Life) {
           : has("cow spoke")
             ? "A cow was present, and declined to comment."
             : has("chapel")
-              ? "Is survived by a godchild, who’s a bull."
+              ? "Is survived by a girl whose godfather was a bull."
               : has("drove on")
                 ? "There was a pair of tyre marks by the grave, going past."
                 : has("sat with")

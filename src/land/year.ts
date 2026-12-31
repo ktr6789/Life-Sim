@@ -141,7 +141,6 @@ const common = {
     "You were asked how it was going, and you said “mustn’t grumble”, which up here is a sort of scream of joy.",
     "Nothing broke. You kept going out to look at things, in case, and they went on not being broken.",
     "You had the hay in on the Friday, and it rained on the Saturday, and you stood in the doorway of the barn with your arms folded.",
-    "There was a day in May when it all came right at once. You didn’t have anybody to tell, so you told the tractor.",
     "You’ve bought a new hat. It’s been noticed.",
   ],
   bad: [
@@ -222,6 +221,13 @@ export function landYear(s: Life) {
         : vary(s, [
             ...(won ? k.lines.good : k.lines.bad),
             ...(landless(o) ? [] : won ? common.good : common.bad),
+            ...(landless(o) || !won
+              ? []
+              : [
+                  s.dating
+                    ? `There was a day in May when it all came right at once. You ran in to tell ${s.people.peer.name}, who’d seen it from the window, and had put the kettle on.`
+                    : "There was a day in May when it all came right at once. You didn’t have anybody to tell, so you told the tractor.",
+                ]),
           ])) +
         ` ${net >= 0 ? `It left you ${money(net)}` : `It cost you ${money(-net)}`}${wages && due ? ", after wages and the bank" : wages ? ", after wages" : due ? ", after the bank" : ""}.` +
         (short

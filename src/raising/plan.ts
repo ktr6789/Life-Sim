@@ -349,7 +349,21 @@ function deals(s: Life, c: Ctx) {
     { cash: -5000, warm: 6, other: -4 },
     () => {
       const o = sibling(s, c);
-      return `You gave ${name} ${money(5000)} and said not to tell anyone. ${o && o.age >= 18 ? `${o.name} rang on Thursday to ask how you were, twice, in a particular way.` : `${name} said, “Are you ill?”`}`;
+      return `You gave ${name} ${money(5000)} and said not to tell anyone. ${
+        o && o.age >= 18
+          ? `${o.name} rang on Thursday to ask how you were, twice, in a particular way.`
+          : `${vary(
+              s,
+              [
+                `${name} said, “Are you ill?”`,
+                `${name} has told everyone, and says it was a loan, and says so fondly.`,
+                `${name} spent it on a boiler and sent you a photograph of the boiler.`,
+                `${name} gave it back in your coat pocket. You found it in March, and gave it again.`,
+                `${name} didn’t ask this time. You both looked at the envelope as though it had come in by itself.`,
+              ],
+              0,
+            )}`
+      }`;
     },
   );
   offer(

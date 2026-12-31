@@ -2,6 +2,7 @@ import { changeCareer } from "../careers";
 import type { Choice, Life } from "../life";
 import { clamp, money, type Contact } from "../relationships/shared";
 import { endRelationship } from "../relationships/romance";
+import { vary } from "../wording";
 import { around, lookFor, present, so } from "./events";
 import {
   chumWays,
@@ -23,6 +24,7 @@ import {
   evidence,
   finish,
   first,
+  metHunter,
   mixed,
   note,
   percent,
@@ -384,7 +386,7 @@ function peoplePage(s: Life): Choice {
   const { chum, hunter, on } = c;
   const k = first(chum.name);
   const h = first(hunter.name);
-  const met = did(s, "met");
+  const met = metHunter(s);
   const lines = [
     chum.as === "in"
       ? `${chum.name} ${chumWays[chum.way]}, and ${feeling(chum.bond)}.`
@@ -611,13 +613,22 @@ function perform(s: Life, id: string, appoint: Appoint): boolean {
     case "practise":
       spend(s, "practise", 10);
       so(s, { gift: 4, cheer: 2 });
-      say(small[(s.seed + s.age) % small.length]);
+      say(vary(s, small));
       return true;
     case "lie": {
       const kind = arg as Kind;
       const x = start(s, kind);
       say(
-        `You’re going to be ${x.name}. You said it out loud in the bathroom until it stopped sounding like a name. ${x.mark.name} ${markWays[x.mark.way]}, and it starts there.`,
+        vary(
+          s,
+          [
+            `You’re going to be ${x.name}. You said it out loud in the bathroom until it stopped sounding like a name.`,
+            `You’re going to be ${x.name}. You tried it on a taxi driver first, and he’s asked to be remembered to your mother.`,
+            `You’re going to be ${x.name}. You’ve signed it forty times on the back of the gas bill, and by the last one it was somebody’s.`,
+            `You’re going to be ${x.name}. You bought the shoes first. The rest generally comes up from the shoes.`,
+          ],
+          0,
+        ) + ` ${x.mark.name} ${markWays[x.mark.way]}, and it starts there.`,
       );
       s.choice = pushPage(s);
       return true;
@@ -717,7 +728,15 @@ function perform(s: Life, id: string, appoint: Appoint): boolean {
       if (arg === "chum") {
         so(s, { chum: 10, cheer: 4, gift: 2 });
         say(
-          `You and ${c.chum.name} sat up until two, telling each other the truth. You’re almost certain that you were.`,
+          vary(
+            s,
+            [
+              `You and ${c.chum.name} sat up until two, telling each other the truth. You’re almost certain that you were.`,
+              `${c.chum.name} taught you a thing with a coin. You taught ${first(c.chum.name)} a thing with a cheque. You’ve both counted your spoons.`,
+              `You and ${c.chum.name} went to the pictures. It was about two swindlers. You had to leave, you were laughing so much, and then you thought about it.`,
+            ],
+            0,
+          ),
         );
       } else if (arg === "cut") {
         so(s, { chum: 20 });
@@ -727,7 +746,15 @@ function perform(s: Life, id: string, appoint: Appoint): boolean {
       } else if (arg === "hunter") {
         so(s, { warm: 13, close: 3, cheer: 5 });
         say(
-          `You and ${c.hunter.name} had an egg each, in the car, and watched your own front door. “Quiet tonight,” said ${first(c.hunter.name)}.`,
+          vary(
+            s,
+            [
+              `You and ${c.hunter.name} had an egg each, in the car, and watched your own front door. “Quiet tonight,” said ${first(c.hunter.name)}.`,
+              `You took ${c.hunter.name} a flask. ${first(c.hunter.name)} moved the file off the seat, so that you could sit down. It was your file.`,
+              `${c.hunter.name} asked what you’d do with a day off. Neither of you could think of anything. You watched a cat cross the road, and it was discussed.`,
+            ],
+            0,
+          ),
         );
       } else if (arg === "trail") {
         const won = wins(s, "trail", trailOdds(s));
@@ -759,7 +786,15 @@ function perform(s: Life, id: string, appoint: Appoint): boolean {
     case "home":
       finish(s, "left");
       say(
-        "You went home. Nobody had noticed that you’d gone, because you hadn’t. You’ve still got the coat.",
+        vary(
+          s,
+          [
+            "You went home. Nobody had noticed that you’d gone, because you hadn’t. You’ve still got the coat.",
+            "You let that one go before anybody had met them. You were surprised to miss them. They’d had such good shoes.",
+            "You thought better of it. You’ve put the name in a drawer with the others, and they’ll be company for each other.",
+          ],
+          0,
+        ),
       );
       return true;
     case "vanish":

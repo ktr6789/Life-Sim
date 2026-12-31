@@ -1,5 +1,6 @@
 import { a, bet, say, type Context, type Story } from "./events";
 import { loseJob } from "../justice";
+import { vary } from "../wording";
 import { first, topics, type Topic } from "./state";
 
 // What you’ve said about yourself. You only have to say it once, and then you have to have said it.
@@ -8,7 +9,7 @@ const asks: Record<
   {
     title: string;
     ask: (c: Context) => string;
-    say: Record<string, [label: string, after: string]>;
+    say: Record<string, [label: string, after: string, late?: string]>;
     again: string;
     test: (c: Context) => string;
     right: string;
@@ -23,6 +24,7 @@ const asks: Record<
       sea: [
         "Lost at sea",
         "You drowned him off Norway, in fog. There was a hand on your arm. You’ve never been anywhere near Norway, and nor has he. He’s in front of the television.",
+        "You drowned him off Norway, in fog. There was a hand on your arm. He’d been dead a good while by then, in a bed, in the usual way. You’d never drowned him before, and you didn’t enjoy it.",
       ],
       surgeon: [
         "A surgeon, and never at home",
@@ -138,7 +140,8 @@ const tells = Object.fromEntries(
           " Whatever you say, you’ll be asked again one day.",
         answers: Object.fromEntries(
           topics[topic].map((said) => {
-            const [label, after] = asks[topic].say[said];
+            const [label, said1, late] = asks[topic].say[said];
+            const after = late && !c.dad ? late : said1;
             return [
               said,
               a(
@@ -197,7 +200,15 @@ const tests = Object.fromEntries(
             faint: a(
               "Knock something over",
               { fray: 5, do: asked },
-              "It was a whole trifle. Everybody was very busy for ten minutes, and nobody asked again. There’s only so much trifle in the world.",
+              vary(
+                c.s,
+                [
+                  "It was a whole trifle. Everybody was very busy for ten minutes, and nobody asked again. There’s only so much trifle in the world.",
+                  "It was the gravy. It went a long way. Nobody asked again, and somebody lent you a pair of trousers with a crest on.",
+                  "It was a harp. You hadn’t known that they had a harp. It went on making a noise for some time after everybody had stopped.",
+                ],
+                0,
+              ),
             ),
           },
         };

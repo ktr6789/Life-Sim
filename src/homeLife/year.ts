@@ -1,3 +1,4 @@
+import { communal } from "../belief/state";
 import { away, inside } from "../crime/state";
 import type { Life } from "../life";
 import { careWindow } from "../relationships/parentCare";
@@ -40,7 +41,7 @@ export function homeYear(s: Life) {
   if (!h) return;
   if (s.job === homeJob && h.since === undefined && !serving(s))
     h.since = s.age;
-  if (!atHome(s)) leaveHome(s);
+  if (!atHome(s) || communal(s)) leaveHome(s);
   syncPartner(s);
   if (h.saving && !earner(s)) delete h.saving;
   if (s.age >= s.end) {
@@ -183,7 +184,13 @@ function spendYear(s: Life) {
   if (h.house >= 70) content(s, 2);
   if (h.house < 20) content(s, -3);
   if (h.terms === "grudging") content(s, -3);
-  if (was < 75 && h.house >= 75)
+  const lodging = s.missing !== undefined && s.home === "Temporary room";
+  if (was < 75 && h.house >= 75 && lodging)
+    note(
+      s,
+      "The room is right. It’s only got one shelf, and you’ve done the shelf.",
+    );
+  else if (was < 75 && h.house >= 75)
     note(
       s,
       "The house is right. Everything has a place, and people who come for ten minutes stay for supper.",

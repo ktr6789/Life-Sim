@@ -243,7 +243,18 @@ export function loveAction(s: Life, id: string): boolean {
         );
       } else {
         peer.closeness = clamp(peer.closeness - 10);
-        note(s, `“No,” ${peer.name} said. They went to bed early.`);
+        note(
+          s,
+          vary(
+            s,
+            [
+              `“No,” ${peer.name} said. They went to bed early.`,
+              `“You’ve asked me that before,” said ${peer.name}. “It was no then as well.” The dishwasher was emptied quite loudly.`,
+              `${peer.name} laughed, and then saw your face, and stopped. It’s a no. It was a long evening.`,
+            ],
+            0,
+          ),
+        );
       }
       return true;
     }

@@ -18,6 +18,11 @@ import {
 import { obituary } from "../src/lateLife/funeral";
 import { begin as beginLate } from "../src/lateLife/state";
 import { exportBackup, readBackup } from "../src/save";
+import { setOut } from "../src/belief/state";
+import { start as plough } from "../src/land/state";
+import { begin as beginPolitics } from "../src/politics/state";
+import { begin as beginRaising, welcome } from "../src/raising/state";
+import { begin as beginRoof } from "../src/roof/state";
 import { mixStories } from "../src/storyMix";
 import { storySnapshot } from "../src/story";
 
@@ -331,6 +336,21 @@ function setting(key: string, kind: Kind, way: MarkWay): Life {
     ];
   }
   if (key === "chess") deed(s, "met", s.con!.hunter.name);
+  // The rest of a life that some scenes need.
+  if (key === "tractor") plough(s, "small", "bought");
+  if (key === "lodger") {
+    s.home = "Studio";
+    const r = beginRoof(s);
+    Object.assign(r, { active: true, turn: 1 });
+    r.mate = { id: 0, bond: 50, debt: 0, known: false };
+  }
+  if (key === "ownreview") setOut(s, "against");
+  if (key === "question6")
+    Object.assign(beginPolitics(s), { party: "common", candidate: true });
+  if (key === "caseworker") {
+    beginRaising(s);
+    welcome(s, "foster", 9);
+  }
   return s;
 }
 

@@ -177,7 +177,8 @@ export function matesPlan(s: Life): Choice {
   if (!f && onTerms(s)) options[go("all")] = "Your people";
   if (room(s) && ready(s, "meet"))
     options[act("meet")] = `Make a friend · ${meetOdds(s)}% · ${effort} energy`;
-  if (near(s).length >= 2 && ready(s, "party", effort, party))
+  // You need a kitchen of your own to stand in with a tray.
+  if (near(s).length >= 2 && !s.dropout && ready(s, "party", effort, party))
     options[act("party")] =
       `Have everybody round · ${money(party)} · ${effort} energy`;
   if (near(s).length) options[go("things")] = "Do something together";
@@ -303,7 +304,10 @@ const things: Record<string, Thing> = {
       deed(s, "trip", m.name);
       note(
         s,
-        `You and ${m.name} set off with a cool box, one tape and no plan. It was marvellous as far as kilometre 611.`,
+        did(s, "ditch") ||
+          (s.friends?.deeds.filter((d) => d.key === "trip").length ?? 0) > 1
+          ? `You and ${m.name} set off with the same cool box and the same tape. You’ve done this before, and you’d told ${m.name} all about it. ${m.name} said it’d be different. You slowed down a bit after kilometre 600.`
+          : `You and ${m.name} set off with a cool box, one tape and no plan. It was marvellous as far as kilometre 611.`,
       );
       s.choice = present(s, "trip", m.id);
     },
@@ -762,7 +766,16 @@ function menu(s: Life, id: string): boolean {
       so(s, { cheer: 5 });
       note(
         s,
-        `You’ve decided you don’t like ${made.name}, who ${causes[made.why]}. There were other candidates. It’s wonderful to have it settled. You slept right through.`,
+        vary(
+          s,
+          [
+            `You’ve decided you don’t like ${made.name}, who ${causes[made.why]}. There were other candidates. It’s wonderful to have it settled. You slept right through.`,
+            `It’s ${made.name}, who ${causes[made.why]}. You’d been without one for a while, and you’d started being short with the kettle.`,
+            `You’ve taken against ${made.name}, who ${causes[made.why]}. You’ve got the old notebook out. There were some good ideas in it that you’d never used.`,
+            `You weren’t going to have another enemy. Then there was ${made.name}, who ${causes[made.why]}, and you felt ten years fall off you.`,
+          ],
+          0,
+        ),
       );
       return true;
     }

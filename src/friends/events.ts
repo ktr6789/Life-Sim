@@ -216,6 +216,9 @@ export function mateBirthday(s: Life, full = false): Choice | null {
     const f = begin(s);
     f.due = f.due.filter((k) => k !== entry);
     if (!x || (x.foe && !foe(s)) || (x.when && !x.when(s))) continue;
+    // Nobody keeps a service waiting for you to come home from another country.
+    const died = id && key.startsWith("wake") ? mate(s, id)?.gone?.age : null;
+    if (died && s.age - died > 1) continue;
     if (id ? !mate(s, id) : x.who && !subject(s, key, x)) continue;
     return show(key, id ?? (x.who ? subject(s, key, x) : undefined));
   }

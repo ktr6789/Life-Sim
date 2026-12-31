@@ -7,6 +7,7 @@ import { leaveDistrict } from "../relocation";
 import { city, clamp, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
 import { income } from "../workload";
+import { vary } from "../wording";
 import {
   dependants,
   localBudget,
@@ -70,7 +71,16 @@ function home(s: Life, a: Stay, ending: NonNullable<Stay["ending"]>) {
         ? friend.name + " met you with the spare key. It no longer fitted."
         : s.age - a.from >= 5
           ? "the tram ran straight through the site of your old kitchen."
-          : "your old room had a tenant.") +
+          : vary(
+              s,
+              [
+                "your old room had a tenant.",
+                "nobody had noticed you were gone except the library.",
+                "the man at the kiosk asked where you’d been. You told him, and he gave you the wrong paper.",
+                "you stood at the wrong bus stop for forty minutes. It had been the right one when you left.",
+              ],
+              0,
+            )) +
       (a.roots > 55
         ? " You woke up homesick for " + places[a.place].name + "."
         : ""),
@@ -249,7 +259,15 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
           s.cash -= 100;
           note(
             s,
-            "The refusal arrived with a receipt for $100. Both sheets were stamped APPROVED FOR POSTAGE.",
+            vary(
+              s,
+              [
+                "The refusal arrived with a receipt for $100. Both sheets were stamped APPROVED FOR POSTAGE.",
+                "They turned you down. It cost $100. The officer said that your photograph looked like somebody who was going to be turned down.",
+                "It was a no, and $100. There was a survey in the envelope, asking how you’d found it.",
+              ],
+              0,
+            ),
             -4,
           );
           return;
