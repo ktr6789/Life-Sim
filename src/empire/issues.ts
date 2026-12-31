@@ -1,4 +1,5 @@
 import type { Life } from "../life";
+import { children } from "../relationships/parenting";
 import { money, clamp } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
 import {
@@ -105,7 +106,12 @@ export function dispute(s: Life, f: Firm, offer: Offer) {
       );
       return t.harm + " The supplier warned you in March.";
     case "birthday": {
-      const name = (partyChild(s) ?? childrenAtHome(s)[0]!).name;
+      // They can turn 18 while you’re abroad and the question waits.
+      const name = (
+        partyChild(s) ??
+        childrenAtHome(s)[0] ??
+        children(s).at(-1) ?? { name: "Your child" }
+      ).name;
       offer("cake", "Leave on time · Miss the order", () => {
         s.mood = clamp(s.mood + 5);
         resolve(
