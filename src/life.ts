@@ -408,6 +408,7 @@ import {
   specialityOffer,
   type Speciality,
 } from "./speciality";
+import { bandPlan, bandYear, canBand, playBand, type Band } from "./band";
 import { addDish, menuOffer, menuYear } from "./menu";
 import {
   festivalAction,
@@ -600,6 +601,7 @@ export type Life = {
   report?: Report;
   sibling?: Sibling;
   vehicle?: Vehicle;
+  band?: Band;
   lineage?: Lineage;
   connections?: Connections;
   seed: number;
@@ -1131,6 +1133,7 @@ function advance(s: Life, housingConfirmed = false) {
   tuitionYear(s);
   const invested = investYear(s, afterBank);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
+  bandYear(s);
   partnerYear(s);
   heartYear(s);
   moneyYear(s);
@@ -1511,6 +1514,7 @@ function applyAction(prev: Life, id: string): Life {
       return manageRental(s, id, prev.choice) ? s : prev;
     if (id.startsWith("role:")) return playPart(s, id) ? s : prev;
     if (id.startsWith("campus:")) return enrolSchool(s, id) ? s : prev;
+    if (id.startsWith("band:")) return playBand(s, id) ? s : prev;
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
       return attend(s, id, prev.choice.degreeTrack, appoint) ? s : prev;
@@ -1990,6 +1994,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "clinic") {
       s.choice = clinicPlan(s);
+      return s;
+    }
+    if (id === "band") {
+      s.choice = bandPlan(s);
       return s;
     }
     if (id === "news") {
@@ -2480,6 +2488,7 @@ function available(s: Life) {
     options.repayTuition = "Clear tuition debt";
   if (canAct(s)) options.acting = "Acting";
   if (s.age >= 18) options.news = "Local news";
+  if (canBand(s)) options.band = "Band";
   if (s.age >= 18) options.mind = "Emotional wellbeing";
   if (s.age >= 18) options.health = "Health and routines";
   if (canVisitClinic(s)) options.clinic = "Community legal clinic";

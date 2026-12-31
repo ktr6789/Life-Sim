@@ -13,6 +13,7 @@ import { raceMemory } from "./running";
 import { weekendMemory } from "./weekendWork";
 import { actingStory } from "./acting";
 import { menuStories } from "./menu";
+import { bandStory } from "./band";
 import { festivalStories } from "./finance";
 import { nightShowStories } from "./nightShow";
 import { classroomStories } from "./classroom";
@@ -99,6 +100,8 @@ export function storyDetails(life: Life) {
         ? "Someone close helped with errands during your recovery."
         : "You finished a recovery plan for your wrist.",
     );
+  const bandLine = bandStory(life);
+  if (bandLine) work.push(bandLine);
   const record = caseStory(life);
   work.push(...degreeStory(life));
   const clinic = clinicStory(life);

@@ -35,6 +35,7 @@ const groups = {
   Home: ["kids", "athome", "birth:family"],
   "Later years": ["late"],
   "After dark": ["night", "substances", "gamble", "habit"],
+  "Live music": ["band"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
 };
 // Things you've already taken up. They come first once there are any.
@@ -117,6 +118,7 @@ const keywords: Record<string, string> = {
   acting: "film movie television series audition fame agent",
   football: "soccer league club transfer",
   game: "developer release project",
+  band: "music guitar drums tour album reunion friends",
   books: "write author novel story memoir royalties publishing fantasy mystery",
   film: "movie cinema director video",
   social: "Dayline followers livestream post creator photo",
@@ -177,6 +179,7 @@ const later: Record<string, [string, number]> = {
   acting: ["Acting", 18],
   crime: ["Street life", 14],
   heart: ["Love life", 19],
+  band: ["Band", 16],
   night: ["A night out", 19],
   substances: ["Drink and drugs", 18],
   service: ["Join a uniformed service", 18],

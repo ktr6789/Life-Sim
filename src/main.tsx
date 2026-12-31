@@ -458,6 +458,8 @@ function App() {
             id === "repayTuition" ||
             id.startsWith("uni:") ||
             id === "subjects" ||
+            id === "band" ||
+            id.startsWith("band:") ||
             id === "schools" ||
             id === "classmates" ||
             id === "youth:menu" ||
