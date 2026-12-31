@@ -43,6 +43,24 @@ const profiles = [
       "Mina sent a photo of the waterfall. The ribbons were still swaying when the cast took their bows.",
   },
 ];
+// People you only meet through Love life. They never fill the profiles list.
+const strangers = [
+  ["quinn", "Quinn", "You met Quinn on a night Quinn nearly didn’t go out."],
+  ["wyn", "Wyn", "You met Wyn in a queue that wasn’t moving."],
+  ["indra", "Indra", "You met Indra by arguing about a parking space."],
+  ["remy", "Remy", "You met Remy when one of you had the other’s coat."],
+  ["tamar", "Tamar", "You met Tamar at a party neither of you liked."],
+  ["vesna", "Vesna", "You met Vesna on the last train."],
+  ["soren", "Soren", "You met Soren in the rain, under the wrong awning."],
+  ["blythe", "Blythe", "You met Blythe over the last loaf in the shop."],
+  ["marlowe", "Marlowe", "You met Marlowe in a lift with a broken light."],
+  ["harper", "Harper", "You met Harper at somebody else’s birthday."],
+  ["toni", "Toni", "You met Toni because Toni sat in your seat."],
+  ["teddy", "Teddy", "You met Teddy while running for the same bus."],
+].map(([id, name, reply]) => ({ id, name, reply }));
+const everyone = [...profiles, ...strangers];
+export const isContact = (id: unknown) =>
+  id === "original" || everyone.some((p) => p.id === id);
 type Connection = {
   id: string;
   person: People["peer"];
@@ -58,7 +76,7 @@ export type Connections = {
 export function validConnections(s: Life) {
   const c = s.connections;
   if (c === undefined) return true;
-  if (!c || !Array.isArray(c.others) || c.others.length > profiles.length)
+  if (!c || !Array.isArray(c.others) || c.others.length > everyone.length)
     return false;
   const ids = new Set([c.active, ...c.others.map((r) => r?.id)]);
   const strings = (a: string[]) =>
@@ -66,9 +84,7 @@ export function validConnections(s: Life) {
   return (
     ids.size === 1 + c.others.length &&
     ids.has("original") &&
-    [...ids].every(
-      (id) => id === "original" || profiles.some((p) => p.id === id),
-    ) &&
+    [...ids].every(isContact) &&
     (c.parent === undefined || ids.has(c.parent)) &&
     c.others.every(
       (r) =>
@@ -86,13 +102,13 @@ export function coParent(s: Life) {
   const c = s.connections;
   return c?.others.find((r) => r.id === c.parent)?.person ?? s.people.peer;
 }
-export const available = (s: Life) =>
-  profiles.filter(
-    (p) =>
-      p.id !== s.connections?.active &&
-      p.id !== s.lovers?.affair?.id &&
-      !s.connections?.others.some((r) => r.id === p.id),
-  );
+const unmet = (s: Life) => (p: { id: string; name: string }) =>
+  p.id !== s.connections?.active &&
+  p.id !== s.lovers?.affair?.id &&
+  !s.connections?.others.some((r) => r.id === p.id);
+export const available = (s: Life) => profiles.filter(unmet(s));
+// Everyone this life hasn’t met yet, on the profiles list or not.
+export const newFaces = (s: Life) => everyone.filter(unmet(s));
 export function connectionActions(s: Life) {
   const options: Record<string, string> = {};
   if (s.age < 19 || s.dating || s.age >= s.end || s.choice) return options;
@@ -236,7 +252,7 @@ export function introductions(s: Life, id: string) {
 }
 export function introductionStory(id: string) {
   return (
-    profiles.find((p) => p.id === id)?.reply ??
+    everyone.find((p) => p.id === id)?.reply ??
     "You met at a friend’s housewarming."
   );
 }

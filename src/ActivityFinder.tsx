@@ -7,7 +7,14 @@ import { footballStory } from "./football";
 import { activeAmbition } from "./ambitions";
 
 const groups = {
-  "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
+  "Time together": [
+    "heart",
+    "trip",
+    "holiday",
+    "interests",
+    "groupDinner",
+    "shelter",
+  ],
   Sports: ["fiveK", "run", "football", "basketball"],
   "Creative projects": ["game", "film", "books", "music", "social"],
   Community: [
@@ -45,6 +52,7 @@ function takenUp(s: Life) {
     football: s.football,
     basketball: s.basketball,
     habit: s.habits,
+    heart: s.loveLife?.way,
   };
   return Object.keys(mine).filter((id) => mine[id]);
 }
@@ -112,6 +120,8 @@ const keywords: Record<string, string> = {
   rebuild: "court mentor",
   crime:
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
+  heart:
+    "love dating date single marriage wedding propose romance divorce engaged partner honeymoon counsellor soulmate",
   night: "bar party cheat affair fling hookup open relationship dancing",
   substances: "drink drugs alcohol addiction help recovery",
   gamble: "casino bet poker cards races addiction",
@@ -152,6 +162,7 @@ const later: Record<string, [string, number]> = {
   late: ["Growing old", 60],
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
+  heart: ["Love life", 19],
   night: ["A night out", 19],
   substances: ["Drink and drugs", 18],
   service: ["Join a uniformed service", 18],
