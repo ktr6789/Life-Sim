@@ -65,6 +65,7 @@ async function restoreFinished(page: Page, track: "trade" | "food") {
     buffer: Buffer.from(await exportBackup(life)),
   });
   await page.getByRole("button", { name: "Replace and restore" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "New life" }).click();
 }
 
@@ -387,6 +388,7 @@ test("portable backup restores a pending choice offline only after confirmation"
   await button("Backups").click();
   await picker.setInputFiles(path);
   await button("Replace and restore").press("Enter");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button("Choose your path")).toBeVisible();
   await page.reload();
   await button("Choose your path").click();
@@ -432,6 +434,7 @@ test("a transferred backup cannot overwrite progress from another tab", async ({
   await expect(page.getByText("Choose your path")).toBeVisible();
   await preview();
   await page.getByText("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Decide", exact: true }).click();
   await expect(page.getByText("Draw a treasure map together")).toBeVisible();
 });

@@ -29,6 +29,7 @@ test("run before the hearing, live under another name and walk back in", async (
     buffer: Buffer.from(await exportBackup(accused)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 32 /)).toBeVisible();
   await page.setViewportSize({ width: 320, height: 640 });
   await button("Decide").click();

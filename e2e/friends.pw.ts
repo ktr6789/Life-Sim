@@ -29,6 +29,7 @@ test("make a friend by keyboard, spend an evening and take against somebody", as
     buffer: Buffer.from(await exportBackup(s)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(new RegExp(`Jo ${met} `))).toBeVisible();
 
   await button("Things to do").press("Enter");

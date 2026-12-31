@@ -21,6 +21,7 @@ test("sleep rough and arrange a postal address after reloading", async ({
     buffer: Buffer.from(await exportBackup(s)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 32 /)).toBeVisible();
   await button("Things to do").click();
   await button("Dropping out").press("Enter");

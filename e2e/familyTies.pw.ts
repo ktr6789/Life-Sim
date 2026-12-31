@@ -24,6 +24,7 @@ test("settle custody and get help on a narrow screen", async ({ page }) => {
     buffer: Buffer.from(await exportBackup(act(s, "peer:breakup"))),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 32 /)).toBeVisible();
   await button("Decide").press("Enter");
   await expect(dialog).toHaveAccessibleName("End the marriage?");

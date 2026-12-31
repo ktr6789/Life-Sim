@@ -39,6 +39,7 @@ test("choose how to work, hand in your notice and find a way back by keyboard", 
     buffer: Buffer.from(await exportBackup(s)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 36 /)).toBeVisible();
 
   await button("Things to do").press("Enter");

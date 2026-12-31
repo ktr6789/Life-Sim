@@ -21,6 +21,7 @@ test("buy a struggling chain and reopen its books at 320px", async ({
     buffer: Buffer.from(await exportBackup(s)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 32 /)).toBeVisible();
   const dialog = page.getByRole("dialog");
   await button("Work").click();

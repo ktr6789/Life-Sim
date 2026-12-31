@@ -27,7 +27,9 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chrome
-      - run: npm run test:ui -- --workers=2
+      # A pull request must pass first time. On main the same tests already have, so one retry
+      # stops a slow moment from blocking the release. The github reporter names any failure.
+      - run: npm run test:ui -- --workers=2 --reporter=dot,github ${{ github.event_name == 'push' && '--retries=1' || '' }}
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

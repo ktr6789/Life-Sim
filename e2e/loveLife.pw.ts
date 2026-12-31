@@ -43,6 +43,7 @@ test("find somebody by keyboard, get to know them and choose how to love", async
     buffer: Buffer.from(await exportBackup(s)),
   });
   await button("Replace and restore").click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(button(/Jo 25 /)).toBeVisible();
 
   await button("Things to do").press("Enter");
