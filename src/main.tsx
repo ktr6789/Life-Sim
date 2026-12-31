@@ -999,9 +999,10 @@ function App() {
                   type="checkbox"
                   checked={s.nsfw}
                   onChange={async () => {
-                    const on = !s.nsfw;
+                    // Counted first, because a press during a save is ignored.
+                    const found = fiveTaps();
                     await play("toggle");
-                    if (fiveTaps() && on) open("Detailed loving mode");
+                    if (found) open("Detailed loving mode");
                   }}
                 />{" "}
                 NSFW content
@@ -1029,7 +1030,8 @@ function App() {
                 className="row"
                 onClick={async () => {
                   findFrank();
-                  if (!s.frank) await play("frank");
+                  const on = s.nsfw ? s : act(s, "toggle");
+                  await play("frank", on.frank ? on : act(on, "frank"));
                   open("Settings");
                 }}
               >

@@ -88,15 +88,13 @@ test("find detailed loving mode, buy something and choose what happens", async (
   await button("Settings").click();
   const nsfw = page.getByLabel("NSFW content");
   const mode = page.getByRole("checkbox", { name: "Detailed loving mode" });
-  for (const on of [true, false, true, false, true]) {
-    await expect(mode).toBeHidden();
-    await nsfw.press("Space");
-    if (on) await expect(nsfw.or(button("No, go back"))).toBeVisible();
-    else await expect(nsfw).not.toBeChecked();
-  }
+  await expect(mode).toBeHidden();
+  // As fast as they’ll go, even while the game is saving.
+  for (let tap = 0; tap < 5; tap++) await nsfw.press("Space");
   await expect(dialog).toHaveAccessibleName("Detailed loving mode");
   await button(/^I’m 18 or over/).press("Enter");
   await expect(mode).toBeChecked();
+  await expect(nsfw).toBeChecked();
   await button("Close").click();
 
   await button("Things to do").click();
