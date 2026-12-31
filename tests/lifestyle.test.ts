@@ -236,7 +236,8 @@ describe("saves", () => {
       for (let i = 0; i < 250 && s.age < s.end; i++) {
         const keys = Object.keys(s.choice?.options ?? actions(s));
         const id =
-          !s.choice && roll(seed, "a" + i) < 0.4
+          // Seed 204 can use both prison activities before the year ends.
+          !s.choice && (!keys.length || roll(seed, "a" + i) < 0.4)
             ? "age"
             : keys[Math.floor(roll(seed, "p" + i) * keys.length)];
         const next = act(s, id);
