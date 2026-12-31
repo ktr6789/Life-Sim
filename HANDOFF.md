@@ -92,6 +92,9 @@ The first batch under D138 builds a whole path.
 - **Growing up.** Childhood has 55 scenes, five reputations and plans such as a tuckshop, a rivalry or a quiet room for school. They come back in adult life, the obituary and Life story. Saved in `s.youth`. [Youth](src/youth/index.ts) · [Tests](tests/youth.test.ts)
 - **Eight pastimes from the contributor (#15–#22).** Acting, boxing, a band, an animal rescue, an anonymous gossip account, the Long Edge walk, supporting Marrow Town and racing pigeons. Each is one file in `src/` with its own tests, and `src/luck.ts` gives them independent rolls. Seven share `src/ties.ts`, where whoever is closest reacts. When merging, the owner’s side moved them into existing Activities groups, capped the strain at home at one pastime a year, fixed band text for members who had left and added [obituary lines](src/lateLife/pastimes.ts). These remain the contributor’s area.
 - **A working life.** From 18, **Work → Your working life** gives every ordinary job a boss, rival, friend and sometimes a trainee, eight ways to work and seven things to go after. Being out of work or blacklisted has its own menu. Saved in `s.working`. Scenes sit in `src/working/trades/` by career, and `edge()` moves promotion odds. [Working](src/working/index.ts) · [Tests](tests/working.test.ts)
+- **Something to believe in.** From 18, join a bellhouse, live in the Quiet House, heal people on stage, follow the Bright Field, start a movement or argue against all of it. Living in replaces your job, home and savings until you leave. Saved in `s.belief`; `communal` means you live in and `vocation` means it is your work. [Belief](src/belief/index.ts) · [Tests](tests/belief.test.ts)
+- **Somewhere else.** From 18, move to one of several invented places for work, study, love, debts or retirement. Visas, language, local work and the people left behind carry on each year. Saved in `s.abroad`; `current` in `src/abroad/state.ts` means they live there now, and local systems must check it. You can’t emigrate while a movement needs you, or join one abroad. [Abroad](src/abroad/index.ts) · [Tests](tests/abroad.test.ts)
+- **Friends and enemies.** From 19, keep a circle of up to six friends who live their own lives, choose what kind of friend to be, and settle things with enemies. Friends fade slowly while you live abroad or in a movement. Saved in `s.friends`. [Friends](src/friends/index.ts) · [Tests](tests/friends.test.ts)
 - **Scripted browser tests** that start a new life call `pinSeed` from `e2e/pinSeed.ts`. Without it a random childhood scene can interrupt them.
 - **Version 0.2.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
 - **Settings.** The NSFW switch sits last, with no description, at the owner’s request.
@@ -102,7 +105,8 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Whatever is still missing from [the design](docs/design/play.md). Belief, friends and enemies, and living abroad are being built now.
+1. Whatever is still missing from [the design](docs/design/play.md).
+2. The new look: a title screen, colours that change with your age, clearer groups of activities and a wide layout for landscape. A mockup is waiting for the owner’s answer.
 
 ## Where to look
 

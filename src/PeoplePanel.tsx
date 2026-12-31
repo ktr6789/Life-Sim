@@ -30,6 +30,7 @@ import {
 } from "./relationships/shared";
 import type { Life } from "./life";
 import { contactUpdate, sharedMemories } from "./contactHistory";
+import { canMeet, circleView, matesLabel } from "./friends";
 
 type Props = {
   life: Life;
@@ -100,6 +101,7 @@ export function PeoplePanel({ life, buttons }: Props) {
   const project = classAction(life);
   const introductions = connectionActions(life);
   const animal = companion(life);
+  const circle = circleView(life);
   if (!selected)
     return (
       <>
@@ -133,6 +135,25 @@ export function PeoplePanel({ life, buttons }: Props) {
           ))}
         {Object.keys(introductions).length > 0 &&
           buttons(Object.keys(introductions), introductions)}
+        {circle && (
+          <section className="contact-update">
+            <strong>Your circle</strong>
+            {circle.friends.map((m) => (
+              <p key={m.name}>
+                {m.line}
+                {m.close ? " You’re close." : ""}
+              </p>
+            ))}
+            {circle.enemy && (
+              <p>
+                {circle.enemy.name} · Enemy. {circle.enemy.line}
+              </p>
+            )}
+            {canMeet(life) &&
+              !life.choice &&
+              buttons(["mates"], { mates: matesLabel(life) })}
+          </section>
+        )}
         {schoolmate && (
           <section className="contact-update">
             <strong>{schoolmate.title}</strong>

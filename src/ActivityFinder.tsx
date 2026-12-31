@@ -9,6 +9,7 @@ import { activeAmbition } from "./ambitions";
 const groups = {
   "Time together": [
     "heart",
+    "mates",
     "trip",
     "holiday",
     "interests",
@@ -84,6 +85,7 @@ function takenUp(s: Life) {
     heart: s.loveLife?.way,
     faith: s.belief?.road,
     abroad: s.abroad?.length,
+    mates: s.friends?.way || (s.friends?.mates.length ?? 0) > 1,
   };
   return Object.keys(mine).filter((id) => mine[id]);
 }
@@ -172,6 +174,8 @@ const keywords: Record<string, string> = {
     "love dating date single marriage wedding propose romance divorce engaged partner honeymoon counsellor soulmate",
   faith:
     "religion belief church cult sect minister monk nun prophet healer atheist faith spiritual prayer",
+  mates:
+    "friend friendship enemy enemies feud rival revenge lonely loneliness group pact road trip reunion gossip",
   loft: "pigeon bird race pet animal sport",
   night: "bar party cheat affair fling hookup open relationship dancing",
   substances: "drink drugs alcohol addiction help recovery",
@@ -220,6 +224,7 @@ const later: Record<string, [string, number]> = {
   crime: ["Street life", 14],
   heart: ["Love life", 19],
   faith: ["Something to believe in", 18],
+  mates: ["Friends and enemies", 19],
   band: ["Band", 16],
   night: ["A night out", 19],
   rescue: ["Animal rescue", 18],
