@@ -3,7 +3,7 @@ import { away } from "../crime/state";
 import { communal } from "../belief/state";
 import { clamp } from "../relationships/shared";
 import { roll } from "../storyMix";
-import {scenes} from "./scenes";
+import { scenes } from "./scenes";
 
 export const ways = [
   "desk",
@@ -74,14 +74,18 @@ export type Spy = {
   asked: string[];
   lies: number;
   sources: Source[];
-  partner?:{name:string;told:boolean};
-  childLie?:boolean;
-  friendLie?:boolean;
-  history?:{seen:Record<string,number>;due:{key:string;age:number}[]};
+  partner?: { name: string; told: boolean };
+  childLie?: boolean;
+  friendLie?: boolean;
+  history?: {
+    seen: Record<string, number>;
+    due: { key: string; age: number }[];
+  };
 };
-export function queue(p:Spy,key:string,age:number){
-const h=p.history??={seen:{},due:[]};
-if(!Object.hasOwn(h.seen,key)&&!h.due.some(d=>d.key===key))h.due.push({key,age});
+export function queue(p: Spy, key: string, age: number) {
+  const h = (p.history ??= { seen: {}, due: [] });
+  if (!Object.hasOwn(h.seen, key) && !h.due.some((d) => d.key === key))
+    h.due.push({ key, age });
 }
 export const canSpy = (s: Life) =>
   s.age >= 18 && s.age < s.end && !away(s) && !communal(s) && !s.dropout;
@@ -133,6 +137,7 @@ export const alive = (a: Source) =>
 export function validSpy(s: Life) {
   const p = s.spy;
   if (p === undefined) return true;
+  if (!p || typeof p !== "object") return false;
   const shape = (v: unknown, keys: string) =>
     !!v &&
     typeof v === "object" &&
@@ -143,14 +148,43 @@ export function validSpy(s: Life) {
   return (
     shape(
       p,
-      ["from way post end worked official briefs heat sales side hunt book pass photo crisis archive inquiry demand family asked lies sources",...["history","partner","childLie","friendLie"].filter(k=>Object.hasOwn(p,k))].join(" "),
+      [
+        "from way post end worked official briefs heat sales side hunt book pass photo crisis archive inquiry demand family asked lies sources",
+        ...["history", "partner", "childLie", "friendLie"].filter((k) =>
+          Object.hasOwn(p, k),
+        ),
+      ].join(" "),
     ) &&
-    (p.partner===undefined||(shape(p.partner,"name told")&&typeof p.partner.name==="string"&&!!p.partner.name.trim()&&typeof p.partner.told==="boolean"))&&
-    [p.childLie,p.friendLie].every(v=>v===undefined||typeof v==="boolean")&&
-    (p.history===undefined||(shape(p.history,"seen due")&&
-    !!p.history.seen&&typeof p.history.seen==="object"&&!Array.isArray(p.history.seen)&&
-    Object.entries(p.history.seen).every(([key,i])=>Object.hasOwn(scenes,key)&&count(i,scenes[key].answers.length-1))&&
-    Array.isArray(p.history.due)&&p.history.due.every(d=>shape(d,"key age")&&typeof d.key==="string"&&Object.hasOwn(scenes,d.key)&&scenes[d.key].due&&count(d.age)&&!Object.hasOwn(p.history!.seen,d.key))&&new Set(p.history.due.map(d=>d.key)).size===p.history.due.length))&&
+    (p.partner === undefined ||
+      (shape(p.partner, "name told") &&
+        typeof p.partner.name === "string" &&
+        !!p.partner.name.trim() &&
+        typeof p.partner.told === "boolean")) &&
+    [p.childLie, p.friendLie].every(
+      (v) => v === undefined || typeof v === "boolean",
+    ) &&
+    (p.history === undefined ||
+      (shape(p.history, "seen due") &&
+        !!p.history.seen &&
+        typeof p.history.seen === "object" &&
+        !Array.isArray(p.history.seen) &&
+        Object.entries(p.history.seen).every(
+          ([key, i]) =>
+            Object.hasOwn(scenes, key) &&
+            count(i, scenes[key].answers.length - 1),
+        ) &&
+        Array.isArray(p.history.due) &&
+        p.history.due.every(
+          (d) =>
+            shape(d, "key age") &&
+            typeof d.key === "string" &&
+            Object.hasOwn(scenes, d.key) &&
+            scenes[d.key].due &&
+            count(d.age) &&
+            !Object.hasOwn(p.history!.seen, d.key),
+        ) &&
+        new Set(p.history.due.map((d) => d.key)).size ===
+          p.history.due.length)) &&
     Array.isArray(p.asked) &&
     p.asked.every((id) => ["friend", "partner", "child"].includes(id)) &&
     new Set(p.asked).size === p.asked.length &&

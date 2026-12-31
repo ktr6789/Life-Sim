@@ -2,6 +2,7 @@ import type { Life } from "../life";
 import { inOffice } from "../publicLife";
 import { seated } from "../parliament";
 import { atSea } from "../sea/state";
+import { vary } from "../wording";
 import { clamp, money } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
 import { Desk, hunt, source } from "./desk";
@@ -58,11 +59,16 @@ function official(s: Life, d: Desk, p: Spy) {
     p.heat = Math.max(0, p.heat - 1);
     note(
       s,
-      [
+      vary(s, [
         "You got the tax taken off children’s shoes. Both ministers claimed it had been their idea.",
         "The first boatload of pears went through without a search. The growers sent you a box of the small ones.",
         "You spent February arguing over the word ‘fresh’. The fish merchants sent flowers.",
-      ][p.official % 3] +
+        "You got a cold store opened at the border. The first consignment through was ice cream.",
+        "You stayed late to settle the price of wool. Someone had knitted a scarf by the time you signed.",
+        "You negotiated a common size for a sack of flour. The bakers still wanted to know whose scales you’d used.",
+        "The port dropped the charge for empty crates. A grocer sent you a drawing of an empty crate.",
+        "You got books through customs without a fee. Two publishers asked you to lunch.",
+      ]) +
         " You earned " +
         money(pay) +
         ".",
@@ -81,8 +87,20 @@ function official(s: Life, d: Desk, p: Spy) {
     note(
       s,
       a >= 0
-        ? `You invited half the port. ${names[a]} could talk to you in full view for once.`
-        : "The two delegations refused to share a table. By ten they were singing the same song in different keys.",
+        ? vary(s, [
+            `You invited half the port. ${names[a]} could talk to you in full view for once.`,
+            `${names[a]} won the raffle. You had a quiet word on the way up to the stage.`,
+            `You introduced ${names[a]} to the guests as an expert on shipping. Nobody disagreed.`,
+          ])
+        : vary(s, [
+            "The two delegations refused to share a table. By ten they were singing the same song in different keys.",
+            "The interpreters went home first. Everyone managed very well with the pudding trolley.",
+            "You borrowed a piano for the evening. It took until Tuesday to get it out again.",
+            "Someone had put the flags out backwards. The minister turned the table round.",
+            "The speeches ran so long that the kitchen sent out breakfast.",
+            "A junior clerk brought a pack of cards. By midnight the ambassadors owed each other money.",
+            "You spent the reception finding a coat. You were thanked for your discretion.",
+          ]),
       2,
     );
   });
@@ -133,7 +151,14 @@ function official(s: Life, d: Desk, p: Spy) {
       p.post = "station chief";
       note(
         s,
-        "You got the station diary. Three names in it were people you’d been told were dead.",
+        vary(
+          s,
+          [
+            "You got the station diary. Three names in it were people you’d been told were dead.",
+            "You were put in charge of the station. This time you knew where the spare keys were.",
+          ],
+          0,
+        ),
         4,
       );
     });
@@ -333,7 +358,7 @@ export const spyPlan = (s: Life) =>
   menu(s, !s.spy ? "join" : s.spy.end ? "exit" : "home");
 export function spyAction(s: Life, id: string) {
   if (!canSpy(s)) return false;
-  if(id.startsWith("spy:scene:"))return answer(s,id);
+  if (id.startsWith("spy:scene:")) return answer(s, id);
   if (id === "spy:close") return true;
   if (id === "spy:home") {
     s.choice = spyPlan(s);

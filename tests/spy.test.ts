@@ -135,12 +135,28 @@ it("keeps unsolicited visits out of old, fixed and quiet lives", () => {
   }
 });
 it("resumes every birthday and counts interruptions in mixed lives", async () => {
-  const count = { joined: 0, events: 0, others: 0, unsolicited: 0 };
+  const count = {
+    joined: 0,
+    events: 0,
+    left: 0,
+    later: 0,
+    others: 0,
+    unsolicited: 0,
+  };
+  const seen = new Set<string>();
   for (let seed = 1; seed <= 18; seed++) {
     const active = seed % 3 !== 0;
     let s = active ? pick(opened(seed), "close") : life(seed);
     while (s.age < s.end) {
       const age = s.age;
+      if (
+        active &&
+        seed % 2 === 0 &&
+        age >= 46 &&
+        !s.spy?.end &&
+        actions(s)["spy:home"]
+      )
+        s = pick(s, "home", "home:exit", "exit:quit", "close");
       if (active && !s.choice && actions(s)["spy:home"] && !s.spy?.end) {
         s = act(s, "spy:home");
         for (let n = 0; n < 4 && s.choice; n++) {
@@ -163,19 +179,32 @@ it("resumes every birthday and counts interruptions in mixed lives", async () =>
       const saved = await resume(s);
       expect(saved.spy).toEqual(s.spy);
       s = saved;
-      if (active) count.joined++;
+      if (s.spy?.end) count.left++;
+      else if (active) count.joined++;
       else count.others++;
       for (let n = 0; n < 30 && s.choice && s.age < s.end; n++) {
         const ids = Object.keys(s.choice.options);
-        if (ids[0].startsWith("spy:event:")) {
-          if (active) count.events++;
+        if (ids[0].startsWith("spy:")) {
+          seen.add(s.choice.title);
+          if (s.spy?.end) count.later++;
+          else if (active) count.events++;
           else count.unsolicited++;
         }
-        s = act(s, ids[0]);
+        const next = act(s, ids[0]);
+        if (ids[0].startsWith("spy:")) expect(next, ids[0]).not.toBe(s);
+        s = next;
       }
     }
   }
-  console.log(count);
+  console.log(
+    count,
+    seen.size,
+    "distinct scenes",
+    count.events / count.joined,
+    "serving",
+    count.later / count.left,
+    "afterwards",
+  );
   expect(count.unsolicited).toBe(0);
   expect(count.events).toBeGreaterThan(0);
 });

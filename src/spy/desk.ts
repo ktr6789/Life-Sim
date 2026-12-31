@@ -1,6 +1,7 @@
 import type { Choice, Life } from "../life";
 import { roll, yearRoll } from "../storyMix";
 import { spendEnergy } from "../relationships/shared";
+import { vary } from "../wording";
 import { atSea } from "../sea/state";
 import { alive, mole, names, note, queue, suspects, type Spy } from "./state";
 
@@ -151,7 +152,7 @@ export function source(d: Desk, p: Spy, i: number) {
             return;
           }
           s.cash -= fee;
-          queue(p,["ledger","fees","press"][i],s.age+1);
+          queue(p, ["ledger", "fees", "press"][i], s.age + [2, 4, 1][i]);
           a.state = "working";
           a.trust++;
           note(
@@ -201,7 +202,11 @@ export function source(d: Desk, p: Spy, i: number) {
       p.heat = Math.max(0, p.heat - 1);
       note(
         s,
-        `${name} wrote in September. A page and a half about a tomato plant. You wrote back.`,
+        vary(s, [
+          `${name} wrote in September. A page and a half about a tomato plant. You wrote back.`,
+          `${name} went fishing. The photographs were mainly of the boat.`,
+          `For once ${name} didn’t have to ask permission to go away.`,
+        ]),
         3,
       );
     },
@@ -211,7 +216,11 @@ export function source(d: Desk, p: Spy, i: number) {
     p.heat = Math.max(0, p.heat - 1);
     note(
       s,
-      `${name} took the night crossing. A year’s worth of your reports went into the bin.`,
+      [
+        "Brinna took the night crossing. The last thing she packed was her brother’s cap.",
+        "Vasko left on the early train. He sent you the ticket to put through expenses.",
+        "Elset left the keys with the printer. The next edition came out without a byline.",
+      ][i],
       4,
     );
   });
@@ -228,7 +237,15 @@ export function source(d: Desk, p: Spy, i: number) {
     if (!lie) {
       a.trust--;
       if (!a.trust) return gone();
-      note(s, `You were wrong. ${name} took back the spare key.`, -2);
+      note(
+        s,
+        vary(s, [
+          `You were wrong. ${name} asked for an apology in writing.`,
+          `${name} waited while you read the evidence a second time. You paid for lunch.`,
+          `The account checked out. ${name} stopped answering the phone for a month.`,
+        ]),
+        -2,
+      );
     } else {
       a.state = "working";
       a.trust = 3;
@@ -255,7 +272,11 @@ export function source(d: Desk, p: Spy, i: number) {
         p.briefs++;
         note(
           s,
-          `${name} was right. ${detail} They saved you a seat at the next briefing.`,
+          vary(s, [
+            `${name} was right. ${detail}`,
+            `You quoted ${name} without giving a name. The minister took notes. ${detail}`,
+            `The morning papers confirmed what ${name} had told you. ${detail}`,
+          ]),
           2,
         );
       }
@@ -275,24 +296,32 @@ export function source(d: Desk, p: Spy, i: number) {
         a.risk = 2;
         note(
           s,
-          `${name} rang you in a panic. “They’ve been asking about me. Don’t use my name again.”`,
+          vary(s, [
+            `${name} rang you in a panic. “They’ve been asking about me. Don’t use my name again.”`,
+            `“Stop. Please.” You could hear ${name} struggling for breath on the line.`,
+            `${name} asked you to bury the next report. Someone had been to the house.`,
+          ]),
         );
       } else if (
         a.trust >= 3 &&
         !s.dating &&
-        a.reports <= 2 &&
+        a.reports === 1 &&
         roll(s.seed, "spy:love:" + i) < 0.45
       ) {
         a.state = "in love";
         note(
           s,
-          `“I’m in love with you,” said ${name}. “It’s beginning to affect what I tell you.”`,
+          [
+            "“I’m in love with you,” said Brinna. “It’s beginning to affect what I tell you.”",
+            "Vasko wrote ‘I love you’ on the back of a receipt. He watched while you turned it over.",
+            "Elset put down her pencil. “I think about you when I’m meant to be thinking about the paper.”",
+          ][i],
         );
       } else if (a.trust <= 1) gone();
     },
   );
   return d.choice(
     name,
-    `${people[i]} ${name} says, “${claim}” ${detail} ${danger ? "They’ve begged you to stop." : a.state === "in love" ? "They’ve told you how they feel." : "They wait for your answer."}`,
+    `${name} says, “${claim}” ${detail} ${danger ? "They’ve begged you to stop." : a.state === "in love" ? "They’ve told you how they feel." : "They wait for your answer."}`,
   );
 }
