@@ -47,6 +47,7 @@ const byId: Record<string, string> = {
   drift: "path",
   "eye:home": "detective",
   "market:home": "chart-line-up",
+  "spy:home": "envelope-simple",
   "good:home": "hand-heart",
   "rich:home": "crown",
   "sea:home": "sailboat",

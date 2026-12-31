@@ -2,6 +2,8 @@
 
 **Finding your way about.** Work, People, Money and Things to do each open on their own screen. Tap a person to see their face, who they are to you and how things stand. Tap Energy, Mood, Skills or Fitness for what moves it and what helps. On a phone held upright those four are in your profile, behind your name. A price in red costs you, green pays you, amber takes energy and violet is a chance.
 
+From 18, find **Spies and diplomats** in **Things to do**. Keep your day job and spend 15 energy on one assignment a year. Negotiate for Orvela, look after sources or investigate the missing minutes. Read both records before accusing anyone. Leaving the service won’t stop an inquiry.
+
 From 18, **Things to do → Somewhere else** compares fares, visas, rent and local wages. Moving ends your job and lease. Decide who comes, then plan one thing each year abroad. Check your papers before skipping years. Your ticket back includes a temporary room. You’ll need to find work again. If you run out of money abroad, you wash up for a bed instead of paying rent, so the debt stops growing with it. A partner you met there won’t simply come home with you. Ask them to come, stay together from a distance or end it. While they’re away, **Somewhere else** lets you visit or send for them.
 
 **Growing up.** From 5, open **School → Growing up** to work towards a quiet room for the school. At 10 you can trade sweets or take on a rival. At 13 you can ask Darcy out for chips or run a disco without permission. One plan costs 20 energy each year. The Life story remembers what you were known for.

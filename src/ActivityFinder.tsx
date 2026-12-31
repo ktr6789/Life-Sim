@@ -45,6 +45,7 @@ const groups: Record<string, string[]> = {
   "Out in the world": [
     "eye:home",
     "market:home",
+    "spy:home",
     "good:home",
     "rich:home",
     "sea:home",
@@ -97,6 +98,7 @@ const paths: Record<string, string> = {
   "eye:home": "Clients, clues and three suspects",
   "rich:home": "A house, an island and an enemy",
   "market:home": "Bets on prices, clients and a rival",
+  "spy:home": "An embassy posting, sources and a mole hunt",
   "nights:home": "Your own rules, and who gets to know",
   "land:home": "Fields, animals and a feud next door",
   student: "Lectures, housemates and a degree",
@@ -112,6 +114,8 @@ const allPaths = "Whole paths";
 // What a path is, or how far you’ve got with it.
 export function pathNote(s: Life, id: string) {
   const { sea, good } = s;
+  if (id === "spy:home" && s.spy)
+    return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   const on = s.quest?.on;
   if (id === "sea:home" && sea)
@@ -168,6 +172,7 @@ function takenUp(s: Life) {
     "sea:home": s.sea && !s.sea.end,
     "eye:home": s.eye && !s.eye.end,
     "market:home": s.market && !s.market.end,
+    "spy:home": s.spy && !s.spy.end,
     "quest:home": s.quest?.on,
     "good:home": s.good && !s.good.end,
     "rich:home": s.rich && !s.rich.end,
@@ -303,6 +308,8 @@ const keywords: Record<string, string> = {
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
   "eye:home":
     "private detective investigator agency mystery clues cases murder gnome suspects cold case",
+  "spy:home":
+    "spy espionage intelligence embassy diplomat ambassador secrets agent mole source defection trade",
   "market:home":
     "trading trader stocks shares bet speculate gamble hedge fund clients broker currency crop bubble crash short insider pyramid",
   "quest:home":
@@ -359,6 +366,7 @@ const later: Record<string, [string, number]> = {
   "sea:home": ["At sea", 16],
   "eye:home": ["Private eye", 18],
   "market:home": ["Playing the markets", 18],
+  "spy:home": ["Spies and diplomats", 18],
   "quest:home": ["A life’s work", 16],
   "good:home": ["Doing good", 16],
   heart: ["Love life", 19],
