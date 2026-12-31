@@ -37,6 +37,7 @@ const groups: Record<string, string[]> = {
   ],
   "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
+    "land:home",
     "student",
     "faith",
     "news",
@@ -113,6 +114,7 @@ function takenUp(s: Life) {
     crime: s.crime?.jobs && s.crime.left === undefined,
     "crime:office": s.crime?.scheme,
     "mask:home": s.con?.on,
+    "land:home": s.land?.on,
     ambition: activeAmbition(s),
     film: s.studio,
     books: s.books,
@@ -233,6 +235,8 @@ const keywords: Record<string, string> = {
   habit: "sex addiction support recovery",
   "mask:home":
     "con artist swindle fraud impostor fake doctor pilot heir forger forgery art psychic medium guru wellness spy informer double life second family marriage lie identity alias undercover",
+  "land:home":
+    "farm farmer farming land field cow cattle bull bees honey beekeeper truffle pig ostrich vineyard wine organic commune cooperative smallholding goat poacher pheasant fox drought harvest tractor country countryside mine squat",
   "crime:office": "work fraud skim invoices insider secrets whistleblow boss",
   "crime:run": "fugitive hide escape false name surrender",
   prison: "jail custody sentence visit parole",
@@ -279,6 +283,7 @@ const later: Record<string, [string, number]> = {
   acting: ["Acting", 18],
   crime: ["Street life", 14],
   "mask:home": ["The con", 18],
+  "land:home": ["On the land", 18],
   heart: ["Love life", 19],
   faith: ["Something to believe in", 18],
   mates: ["Friends and enemies", 19],

@@ -304,7 +304,7 @@ describe("saving", () => {
       (w) => (w.years.saint = -1),
       (w) => (w.standing = 101),
       (w) => (w.spark = 1.5),
-      (w) => (w.track = "police"),
+      (w) => (w.track = "wizardry"),
       (w) => (w.people[0].now = "asleep"),
       (w) => (w.people[1].role = w.people[0].role),
       (w) => (w.people[0].bond = 140),
@@ -369,4 +369,36 @@ describe("random play", () => {
 it("names a goal, its steps and its price for every aim", () => {
   for (const kind of aims) expect(goals[kind].help).toBeDefined();
   expect(fits(life(), stories().party)).toBeTypeOf("boolean");
+});
+
+it("starts a working life after a uniform, and loads one saved the old way", async () => {
+  const s = act(start(5, "Jo", 18), "food");
+  Object.assign(s, {
+    age: 54,
+    end: 80,
+    job: "Unemployed",
+    pay: 0,
+    rank: 0,
+    track: "ambulance",
+    used: [],
+  });
+  const w = begin(s);
+  expect(w.track).toBe("food");
+  const load = async () =>
+    readBackup(new File([await exportBackup(s)], "life.json"));
+  expect((await load()).working!.track).toBe("food");
+  w.track = "ambulance";
+  expect((await load()).working!.track).toBe("ambulance");
+  w.track = "nonsense";
+  await expect(load()).rejects.toThrow();
+});
+
+it("keeps a speciality, and the save, after starting again at the bottom", async () => {
+  const s = life(7, 45, "tech");
+  Object.assign(s, { rank: 2, job: "Unemployed", pay: 0 });
+  s.specialities = [{ job: 0, id: "access", done: false }];
+  const low = pick(s, "working", "work:bottom");
+  expect(low.rank).toBe(1);
+  expect(low.specialities).toHaveLength(1);
+  expect(await restore(low)).toEqual(low);
 });

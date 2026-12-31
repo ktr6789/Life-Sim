@@ -35,6 +35,7 @@ import { repayment } from "./university";
 import { campus } from "./secondary";
 import { away, inside, onRun } from "./crime";
 import { home as homeLabel } from "./dropout/state";
+import { landTitle } from "./land";
 import { lawIncome, officeTitle, serving } from "./politics";
 import { atHome, homeIncome, homeSummary } from "./homeLife";
 import { beliefIncome, beliefSummary, vocation } from "./belief";
@@ -473,6 +474,7 @@ function App() {
             id === "working" ||
             id.startsWith("roof:") ||
             id.startsWith("mask:") ||
+            id.startsWith("land:") ||
             id === "afterdark" ||
             id === "sex" ||
             id.startsWith("bed:") ||
@@ -710,7 +712,7 @@ function App() {
                   ? "In prison"
                   : onRun(s)
                     ? "On the run"
-                    : (officeTitle(s) ?? s.job)}
+                    : (officeTitle(s) ?? landTitle(s) ?? s.job)}
             </small>
           </span>
         </button>
@@ -1486,7 +1488,7 @@ function App() {
             ))}
           {panel === "Work" && (
             <>
-              <strong>{officeTitle(s) ?? s.job}</strong>
+              <strong>{officeTitle(s) ?? landTitle(s) ?? s.job}</strong>
               <p>
                 {money(monthlyIncome)} per month · Skills {s.skill}/100
               </p>
