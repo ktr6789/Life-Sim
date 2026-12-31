@@ -55,6 +55,23 @@ export function commitmentChoice(s: Life, id: string): Choice {
   };
 }
 
+// Someone has said yes. The wedding can still be planned in People.
+export function engage(s: Life) {
+  if (!married(s) && !s.memories.includes("vows:engaged"))
+    s.memories.push("vows:engaged");
+}
+export function callOff(s: Life) {
+  s.memories = s.memories.filter((k) => k !== "vows:engaged");
+}
+export const canBookHall = (s: Life) => s.cash >= hallCost;
+export function marry(s: Life, id: "vows:quiet" | "vows:hall" = "vows:quiet") {
+  if (married(s)) return;
+  engage(s);
+  s.memories.push(id);
+  s.people.peer.trust = clamp(s.people.peer.trust + 10);
+  if (id === "vows:hall") s.cash -= hallCost;
+}
+
 export function finishCommitment(s: Life, id: string) {
   if (id === "vows:later") return true;
   const action = id === "vows:ask" ? "propose" : "wedding";
@@ -80,10 +97,8 @@ export function finishCommitment(s: Life, id: string) {
     );
     return true;
   }
-  s.memories.push(id);
-  peer.trust = clamp(peer.trust + 10);
+  marry(s, id === "vows:hall" ? id : "vows:quiet");
   if (id === "vows:hall") {
-    s.cash -= hallCost;
     note(
       `You married ${peer.name} in the community hall. A neighbour wandered into the wrong party and stayed to teach everyone a dance.`,
     );

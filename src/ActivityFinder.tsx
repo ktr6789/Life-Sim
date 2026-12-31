@@ -7,7 +7,14 @@ import { footballStory } from "./football";
 import { activeAmbition } from "./ambitions";
 
 const groups = {
-  "Time together": ["trip", "holiday", "interests", "groupDinner", "shelter"],
+  "Time together": [
+    "heart",
+    "trip",
+    "holiday",
+    "interests",
+    "groupDinner",
+    "shelter",
+  ],
   Sports: ["fiveK", "run", "football", "basketball"],
   "Creative projects": ["game", "film", "books", "music", "social"],
   Community: [
@@ -22,7 +29,7 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
-  Home: ["athome", "birth:family"],
+  Home: ["kids", "athome", "birth:family"],
   "Later years": ["late"],
   "After dark": ["night", "substances", "gamble", "habit"],
   Crime: ["crime", "crime:office", "crime:run", "prison"],
@@ -33,6 +40,7 @@ function takenUp(s: Life) {
   const mine: Record<string, unknown> = {
     politics: party !== "none" || s.politics?.role,
     publicLife: s.civic || s.parliament,
+    kids: Object.keys(s.raising?.kids ?? {}).length,
     crime: s.crime?.jobs && s.crime.left === undefined,
     "crime:office": s.crime?.scheme,
     ambition: activeAmbition(s),
@@ -44,6 +52,7 @@ function takenUp(s: Life) {
     football: s.football,
     basketball: s.basketball,
     habit: s.habits,
+    heart: s.loveLife?.way,
   };
   return Object.keys(mine).filter((id) => mine[id]);
 }
@@ -80,6 +89,7 @@ const shortcuts = {
 };
 const keywords: Record<string, string> = {
   "birth:family": "family trust inheritance royal debt famous parent crown",
+  kids: "children child parent parenting raise bring up foster stepchild family estranged school teenager strict spoil",
   late: "old age elderly care home carer will inheritance funeral obituary letters heist runaway confession last words dementia",
   drift:
     "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
@@ -111,6 +121,8 @@ const keywords: Record<string, string> = {
   rebuild: "court mentor",
   crime:
     "steal theft burglary fraud drugs gang crew police illegal money laundering boss",
+  heart:
+    "love dating date single marriage wedding propose romance divorce engaged partner honeymoon counsellor soulmate",
   night: "bar party cheat affair fling hookup open relationship dancing",
   substances: "drink drugs alcohol addiction help recovery",
   gamble: "casino bet poker cards races addiction",
@@ -153,6 +165,7 @@ const later: Record<string, [string, number]> = {
   late: ["Growing old", 60],
   interests: ["Interests and values", 5],
   crime: ["Street life", 14],
+  heart: ["Love life", 19],
   night: ["A night out", 19],
   substances: ["Drink and drugs", 18],
   working: ["Your working life", 18],

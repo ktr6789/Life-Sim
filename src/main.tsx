@@ -425,12 +425,16 @@ function App() {
             id === "prison" ||
             id.startsWith("crime:") ||
             id === "late" ||
+            id === "kids" ||
+            id.startsWith("kid:") ||
             id.startsWith("late:") ||
             id === "working" ||
             id.startsWith("work:") ||
             id === "service" ||
             id.startsWith("svc:") ||
             id === "night" ||
+            id === "heart" ||
+            id.startsWith("heart:") ||
             id === "substances" ||
             id === "gamble" ||
             id === "habit" ||

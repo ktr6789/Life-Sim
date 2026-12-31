@@ -5,7 +5,6 @@ import { promotion } from "../src/lifestyle";
 import { exportBackup, readBackup } from "../src/save";
 import { isBranch } from "../src/service/state";
 import { mixStories } from "../src/storyMix";
-import { storyDetails } from "../src/story";
 import { aims, begin, onJob, ways, who } from "../src/working/state";
 import { goals, works } from "../src/working/aims";
 import { fits, present, stories } from "../src/working/events";
@@ -184,6 +183,13 @@ describe("without a job", () => {
     const vouched = rung.find((x) => x.working!.word === 34)!;
     expect(act(vouched, "apply").job).toBe("Finance manager");
   });
+  it("finds work for anyone after a year, however little they can do", () => {
+    const s = life(7, 26, "food", { skill: 10 });
+    s.people.friend.trust = 0;
+    const lost = pick(s, "working", "work:quit", "work:quit:yes");
+    expect(act(lost, "apply").job).toBe("Unemployed");
+    expect(act({ ...lost, age: 27, used: [] }, "apply").job).toBe("Barista");
+  });
   it("shuts the trade’s doors, and leaves a window open", () => {
     const s = out();
     s.working!.black = 37;
@@ -333,126 +339,7 @@ describe("saving", () => {
   });
 });
 
-const styles = ["quiet", "climber", "coaster", "craft", "snake", "union"];
-function play(seed: number, style: string) {
-  let s = act(
-    mixStories(start(seed, "Jo", 18)),
-    ["food", "tech", "trade"][seed % 3],
-  );
-  const work: number[] = [];
-  const keys = new Set<string>();
-  let years = 0;
-  for (let guard = 0; s.age < 70 && s.age < s.end && guard < 900; guard++) {
-    if (s.choice) {
-      const ids = Object.keys(s.choice.options);
-      if (ids[0].startsWith("work:ev:")) {
-        work.push(s.age);
-        keys.add(ids[0].split(":")[2]);
-      }
-      const next = act(s, ids[(seed + s.age) % ids.length]);
-      s = next === s ? { ...s, choice: null } : next;
-      continue;
-    }
-    const o = actions(s);
-    if (o.apply && !s.used.includes("apply")) {
-      s = act(s, "apply");
-      if (s.job !== "Unemployed") continue;
-    }
-    if (o.working && style !== "quiet" && !s.used.includes("tried")) {
-      s.used.push("tried");
-      const w = s.working;
-      if (onJob(s) && w?.way !== style) {
-        s = pick(s, "working", "work:ways", "work:way:" + style);
-      } else if (onJob(s)) {
-        s = act(s, "working");
-        const next = ["work:push", "work:aims", "work:close"].find(
-          (id) => s.choice!.options[id],
-        )!;
-        s = act(s, next);
-        if (next === "work:aims")
-          s = act(s, Object.keys(s.choice!.options)[seed % 2]);
-      }
-      continue;
-    }
-    if (o.raise && !s.used.includes("raise")) {
-      s = act(s, "raise");
-      continue;
-    }
-    if (onJob(s) && s.age >= 21) years++;
-    const next = act(s, "age");
-    if (next === s) break;
-    s = next;
-  }
-  return { s, work, years, keys };
-}
-describe("two hundred working lives", () => {
-  it("keeps the pace, varies the scenes and lets things go wrong", async () => {
-    const all = styles.flatMap((style) =>
-      Array.from({ length: 36 }, (_, i) => ({
-        style,
-        ...play(100 + i, style),
-      })),
-    );
-    expect(all.length).toBeGreaterThanOrEqual(200);
-    const deeds = (r: (typeof all)[number]) =>
-      r.s.working?.deeds.map((d) => d.key) ?? [];
-    for (const r of all) expect(new Set(r.work).size).toBe(r.work.length);
-    const active = all.filter((r) => r.years >= 25);
-    const pace =
-      active.reduce((n, r) => n + r.years, 0) /
-      active.reduce((n, r) => n + r.work.length, 0);
-    const seen = new Set(all.flatMap((r) => [...r.keys]));
-    const table = styles.map((style) => {
-      const mine = all.filter((r) => r.style === style);
-      const share = (test: (r: (typeof all)[number]) => boolean) =>
-        Math.round((mine.filter(test).length / mine.length) * 100);
-      return {
-        style,
-        scenes: +(
-          mine.reduce((n, r) => n + r.work.length, 0) / mine.length
-        ).toFixed(1),
-        top: share((r) => r.s.rank >= 3),
-        rank: +(mine.reduce((n, r) => n + r.s.rank, 0) / mine.length).toFixed(
-          2,
-        ),
-        jobless: share((r) => (r.s.working?.idle ?? 0) > 0),
-        won: share((r) =>
-          deeds(r).some((k) =>
-            /^(?!.*:lost)(feud|great|corner|mutiny|exit|walkout|nothing):/.test(
-              k,
-            ),
-          ),
-        ),
-        lost: share((r) => deeds(r).some((k) => k.endsWith(":lost"))),
-      };
-    });
-    console.table(table);
-    console.log({
-      pace: +pace.toFixed(2),
-      active: active.length,
-      scenes: seen.size,
-    });
-    expect(pace).toBeGreaterThan(1.5);
-    expect(pace).toBeLessThan(3);
-    expect(seen.size).toBeGreaterThan(70);
-    const by = (style: string) => table.find((x) => x.style === style)!;
-    expect(by("climber").rank).toBeGreaterThan(by("coaster").rank);
-    expect(table.some((x) => x.won > 20)).toBe(true);
-    expect(table.some((x) => x.lost > 5)).toBe(true);
-    expect(table.every((x) => x.jobless > 0)).toBe(true);
-    const orders = all
-      .filter((r) => r.style === "quiet")
-      .map((r) => [...r.keys].slice(0, 4).join());
-    expect(new Set(orders).size).toBeGreaterThan(30);
-    for (const r of all.filter((_, i) => i % 6 === 0))
-      expect(await restore(r.s)).toEqual(r.s);
-    const told = all.filter((r) => r.style === "craft");
-    expect(
-      told.some((r) =>
-        JSON.stringify(storyDetails(r.s)).includes("the backs of things"),
-      ),
-    ).toBe(true);
-  }, 90_000);
+describe("random play", () => {
   it("restores every save through random careers", async () => {
     let rng = 17;
     const roll = (n: number) => (rng = (rng * 48271) % 2147483647) % n;

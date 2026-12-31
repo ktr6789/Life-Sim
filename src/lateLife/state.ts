@@ -5,6 +5,7 @@ import { loseJob } from "../justice";
 import { changeHome } from "../neighbours";
 import { serving } from "../politics/state";
 import { children, type ChildId } from "../relationships/parenting";
+import { upbringing } from "../raising/state";
 import { clamp } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
 import { cast as serviceCast } from "../service/state";
@@ -198,25 +199,8 @@ export const tire = (s: Life, by: number) => {
 export const grown = (s: Life) => children(s).filter((c) => c.age >= 18);
 
 // What a grown child thinks of you begins with the childhood they had.
-function upbringing(s: Life, id: ChildId) {
-  const c = children(s).find((x) => x.id === id)!;
-  const home = (age: number) => age >= c.born && age < c.born + 18;
-  const jail = (s.crime?.record ?? []).filter(
-    (r) => r.years && home(r.age),
-  ).length;
-  return clamp(
-    48 +
-      5 * Math.min(6, c.stories + c.projects) -
-      (s.memories.includes(id + ":missed") ? 18 : 0) -
-      (c.maintenance || s.memories.includes(id + ":maintenance") ? 8 : 0) -
-      12 * jail -
-      (s.dropout ? 8 : 0) +
-      (s.memories.includes("grand:" + id + ":fridays") ? 12 : 0) +
-      (s.memories.includes("grand:" + id + ":tin") ? 4 : 0),
-  );
-}
 export const warmth = (s: Life, id: ChildId) =>
-  s.late?.warm[id] ?? upbringing(s, id);
+  s.late?.warm[id] ?? s.raising?.kids[id]?.warm ?? upbringing(s, id);
 export function warm(s: Life, by: number, id?: ChildId) {
   for (const c of grown(s))
     if (!id || c.id === id)
@@ -289,7 +273,10 @@ export const cast = (s: Life) => ({
 
 // The person who most wants to discuss your future.
 export function kin(s: Life) {
-  const [c] = grown(s).sort((a, b) => warmth(s, a.id) - warmth(s, b.id));
+  const [c] = grown(s)
+    // Somebody who doesn’t speak to you won’t be round to measure the dresser.
+    .filter((x) => s.raising?.kids[x.id]?.gone === undefined)
+    .sort((a, b) => warmth(s, a.id) - warmth(s, b.id));
   return c
     ? { id: c.id as ChildId | undefined, name: c.name, who: c.name }
     : {

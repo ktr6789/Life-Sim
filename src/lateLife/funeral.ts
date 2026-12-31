@@ -3,9 +3,11 @@ import { careerPath } from "../careers";
 import { away, cast as crimeCast, offences, onRun } from "../crime/state";
 import { beneficiaryId } from "../laterLife";
 import { homeYears } from "../homeLife/state";
+import { heartFacts, heartMourners } from "../loveLife/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
+import { raisingFacts, rites } from "../raising/story";
 import { married } from "../relationships/romance";
 import { city } from "../relationships/shared";
 import { asRole, branches, isBranch, rankName } from "../service/state";
@@ -161,12 +163,16 @@ export function funeral(s: Life) {
         ? `${s.people.peer.name} sat at the front. ${s.lovers.affair.name} sat at the back, crying too much for a friend. ${s.people.peer.name} turned round once.`
         : `${s.people.peer.name} wore your coat.`,
     );
+  const rows = heartMourners(s);
+  if (rows && send !== "secret" && n >= 6) lines.push(rows);
   if (best && warmth(s, best.id) >= 30 && send !== "secret")
     lines.push(
       warmth(s, best.id) >= 65
         ? `${best.name} got through the first page and handed the second to the person next to them.`
         : `${best.name} said you were “a character”, and let that do a lot of work.`,
     );
+  if (send !== "secret")
+    for (const k of kids) lines.push(...[rites(s, k.id) ?? []].flat());
   if (cold.length)
     lines.push(
       `${and(cold.map((k) => k.name))} didn’t come. ${cold.length > 1 ? "Each of them" : cold[0].name} drove past, twice.`,
@@ -336,6 +342,8 @@ function facts(s: Life) {
         famous: "Sneezed on the evening news at an early age.",
       }[b.kind],
     );
+  lines.push(...raisingFacts(s));
+  lines.push(...heartFacts(s));
   const l = s.late!;
   const late: [string, string][] = [
     ["job:caught", "Was arrested in old age beside a pork pie."],

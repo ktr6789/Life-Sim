@@ -271,10 +271,11 @@ export function answer(s: Life, key: string, id: string, appoint: Appoint) {
 }
 
 // At most one a year. Things you set in motion come first, and otherwise most years are quiet.
-const busy = 0.72;
+const busy = 0.95;
 export function workBirthday(s: Life): Choice | null {
   if (!s.working && !(mixed(s) && onJob(s) && s.age >= firstYear)) return null;
-  if (s.age >= s.end || away(s)) return null;
+  // Growing old has things that can’t wait.
+  if (s.age >= s.end || away(s) || s.late?.due.length) return null;
   const w = begin(s);
   if (w.last === s.age) return null;
   for (const d of w.due) {
@@ -288,7 +289,7 @@ export function workBirthday(s: Life): Choice | null {
   }
   if (!mixed(s) || s.age < firstYear) return null;
   const gap = w.last === undefined ? 9 : s.age - w.last;
-  if (chance(s, "pace") > (gap < 2 ? 0.3 : busy)) return null;
+  if (chance(s, "pace") > (gap < 2 ? 0.4 : busy)) return null;
   const open = Object.entries(stories()).filter(
     ([key, story]) =>
       !story.forced &&

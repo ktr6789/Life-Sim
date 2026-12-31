@@ -56,6 +56,8 @@ import { homeStories } from "./homeLife";
 import { serviceStories } from "./service";
 import { lateStories } from "./lateLife";
 import { workingStories } from "./working";
+import { raisedGuests, raisedMemories, raisingStories } from "./raising";
+import { heartStories } from "./loveLife";
 import { loveStories } from "./relationships/affair";
 import { caseStory, recoveryStory } from "./justice";
 
@@ -119,6 +121,7 @@ export function storyDetails(life: Life) {
   if (record) work.push(record);
   work.push(...serviceStories(life));
   work.push(...crimeStories(life), ...loveStories(life), ...habitStories(life));
+  work.push(...heartStories(life));
   work.push(...dropoutStories(life), ...birthStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
@@ -223,7 +226,7 @@ export function storyDetails(life: Life) {
   if (letter) work.push(letter);
   const estate = estateStory(life);
   if (estate) work.push(estate);
-  work.push(...lateStories(life));
+  work.push(...raisingStories(life), ...lateStories(life));
 
   const people: {
     id: string;
@@ -277,6 +280,7 @@ export function storyDetails(life: Life) {
     if (child.stories) memories.push("You shared stories as they grew up.");
     if (child.projects) memories.push("You built things together.");
     memories.push(...teenMemories(life, child));
+    memories.push(...raisedMemories(life, child.id));
     if (child.age >= 18) memories.push("At 18 they chose " + child.path + ".");
     if (child.id === "child" && life.memories.includes("promise:kit:kept"))
       memories.push("You helped pay for their first equipment.");
@@ -296,7 +300,7 @@ export function storyDetails(life: Life) {
       memories,
     });
   }
-  people.push(...grandchildStories(life));
+  people.push(...raisedGuests(life), ...grandchildStories(life));
   return {
     name: life.name,
     lifespan:

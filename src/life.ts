@@ -294,6 +294,23 @@ import {
   type Late,
 } from "./lateLife";
 import {
+  raisingAction,
+  raisingBirthday,
+  raisingLabel,
+  raisingPlan,
+  raisingYear,
+  type Raising,
+} from "./raising";
+import {
+  canLove,
+  heartAction,
+  heartBirthday,
+  heartLabel,
+  heartPlan,
+  heartYear,
+  type LoveLife,
+} from "./loveLife";
+import {
   loveAction,
   loveBirthday,
   loveYear,
@@ -521,6 +538,7 @@ export type Life = {
   working?: Working;
   dropout?: Dropout;
   late?: Late;
+  raising?: Raising;
   sandbox?: Sandbox;
   pets?: Pet[];
   business?: Business;
@@ -564,6 +582,7 @@ export type Life = {
   crime?: Crime;
   shadow?: Shadow;
   lovers?: Lovers;
+  loveLife?: LoveLife;
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -715,6 +734,8 @@ export function jobSearch(s: Life) {
   const ready =
     !barred &&
     (s.age > (s.crime?.out ?? lostAt) ||
+      // A year out of work is enough, whatever age it happens at.
+      s.age > (s.working?.out?.since ?? s.age) ||
       s.skill >= 40 ||
       referral ||
       vouched(s));
@@ -1109,6 +1130,7 @@ function advance(s: Life, housingConfirmed = false) {
   const invested = investYear(s, afterBank);
   s.people.friend.trust = clamp(s.people.friend.trust - 1);
   partnerYear(s);
+  heartYear(s);
   moneyYear(s);
   s.fitness = clamp(s.fitness - 1);
   councilYear(s);
@@ -1119,6 +1141,7 @@ function advance(s: Life, housingConfirmed = false) {
   dropoutYear(s);
   serviceYear(s);
   birthYear(s);
+  raisingYear(s);
   lateYear(s);
   lifestyleYear(s, style);
   workingYear(s);
@@ -1331,6 +1354,10 @@ function advance(s: Life, housingConfirmed = false) {
       serviceBirthday(s) ??
       loveBirthday(s) ??
       exBirthday(s) ??
+      // Love and children take turns at going first.
+      (yearRoll(s, "home:first") < 0.5
+        ? (raisingBirthday(s) ?? heartBirthday(s, wait))
+        : (heartBirthday(s, wait) ?? raisingBirthday(s))) ??
       habitBirthday(s) ??
       homeBirthday(s) ??
       lateBirthday(s) ??
@@ -1348,6 +1375,8 @@ function advance(s: Life, housingConfirmed = false) {
       workBirthday(s) ??
       lifestyleBirthday(s) ??
       (wait ? null : (wrongedBirthday(s) ?? notice(s)));
+  // Letters still get through.
+  if (!s.choice && inside(s)) s.choice = heartBirthday(s);
 }
 // A seat, a uniform, a crew or a company fills the year. Invitations that keep wait for a gap about half the time.
 const packed = (s: Life) =>
@@ -1492,6 +1521,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("baby:"))
       return babyAction(s, id, prev.choice) ? s : prev;
     if (id.startsWith("ex:")) return exAction(s, id) ? s : prev;
+    if (id.startsWith("heart:")) return heartAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
     if (id.startsWith("hearth:"))
@@ -1499,6 +1529,7 @@ function applyAction(prev: Life, id: string): Life {
         ? s
         : prev;
     if (id.startsWith("late:")) return lateAction(s, id) ? s : prev;
+    if (id.startsWith("kid:")) return raisingAction(s, id) ? s : prev;
     if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("work:")) return workAction(s, id, appoint) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
@@ -1888,6 +1919,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = latePlan(s);
       return s;
     }
+    if (id === "kids") {
+      s.choice = raisingPlan(s);
+      return s;
+    }
     if (id.startsWith("play:")) {
       playTogether(s, id);
       return s;
@@ -1968,6 +2003,10 @@ function applyAction(prev: Life, id: string): Life {
           : id === "gamble"
             ? gamblingPlan(s)
             : habitPlan(s);
+      return s;
+    }
+    if (id === "heart") {
+      s.choice = heartPlan(s);
       return s;
     }
     if (id === "athome") {
@@ -2362,10 +2401,13 @@ function available(s: Life) {
   if (living) options["life:style"] = living;
   Object.assign(options, crimeActions(s));
   if (s.age >= 19) options.night = "A night out";
+  if (canLove(s)) options.heart = heartLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));
   for (const id of contacts) Object.assign(options, socialOptions(s, id));
   Object.assign(options, playOptions(s));
   Object.assign(options, childActions(s), childActions(s, "second"));
+  const brood = raisingLabel(s);
+  if (brood) options.kids = brood;
   for (const child of children(s))
     Object.assign(options, teenActions(s, child));
   Object.assign(

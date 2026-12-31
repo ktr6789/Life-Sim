@@ -184,7 +184,12 @@ export function workingYear(s: Life) {
       );
   }
   // Nobody leaves while something’s about to happen to them.
-  if (!old && !w.aim && !w.due.some((d) => d.key.startsWith("aim-")))
+  if (
+    mixed(s) &&
+    !old &&
+    !w.aim &&
+    !w.due.some((d) => d.key.startsWith("aim-"))
+  )
     comings(s);
 }
 function follow(s: Life, way: Way) {

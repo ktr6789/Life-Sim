@@ -566,37 +566,41 @@ export const peopleStories: Record<string, Story> = {
   },
   "third-floor": {
     forced: true,
-    scene: ({ s, whom, partner, boss, mate }) => {
+    scene: ({ s, whom, boss, mate }) => {
       const name = whom("crush:affair", whom("crush:yes", "Robin"));
       const together =
-        s.lovers?.affair?.name === name || s.people.peer.name === name;
+        s.lovers?.affair?.name === name ||
+        (!!s.dating && s.people.peer.name === name);
       return {
-        title: "The lift",
-        text:
-          together && (partner || s.lovers?.affair)
-            ? `The lift doors opened on you and ${name} at a bad moment. It was ${boss}, two clients and a cake. There’s a policy. It’s being written now, and it’s got your floor number on it.`
-            : `You and ${name} don’t speak now, but there’s only one lift. It’s nine floors. ${name} got in at the third. ${mate} was already in it, and has started reading the safety notice out loud.`,
+        title: together ? "This is not a drill" : "One kettle",
+        text: together
+          ? `The fire alarm went off, and the whole building went out on to the grass. You and ${name} came out last, from the stationery cupboard, buttoned to each other’s coats. ${boss} was holding the register. There’s a policy. It’s being written now, on ${boss}’s knee.`
+          : `You and ${name} don’t speak now, but there’s only one kettle. It takes four minutes. ${name} has just put it on, and you’ve just walked in with a cup. ${mate} was already there, and has started reading the first aid poster out loud.`,
         answers: {
           smile: [
             together
-              ? "Hold the doors for the cake"
+              ? "Answer to both names on the register"
               : "Say something about the weather",
             {
               say: together
-                ? `You held the doors. One of the clients took a photo. The policy says that nobody may use the lift in twos. People call it by your name.`
+                ? `You said “here” twice. There was some applause. The policy says that nobody may fetch envelopes in twos, and people call it by your name.`
                 : `You said it looked like rain. ${name} said it did, didn’t it. ${mate} says it was the bravest thing they’ve ever stood next to.`,
               mood: 6,
               standing: together ? -5 : 0,
-              did: "lift",
+              did: "kettle",
             },
           ],
           stairs: [
-            "Take the stairs for the rest of your career",
+            together
+              ? "Walk round the block until everyone’s gone in"
+              : "Give up tea",
             {
-              say: "You take the stairs. Your legs are extraordinary.",
-              body: 6,
-              mood: 2,
-              did: "stairs",
+              say: together
+                ? "It’s a long block. You did it nine times, in the wrong coat."
+                : "You gave up tea. You sleep wonderfully. You miss it every single day.",
+              body: 4,
+              mood: together ? 2 : -3,
+              did: "gave up tea",
             },
           ],
         },
