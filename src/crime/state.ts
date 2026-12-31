@@ -7,6 +7,7 @@ import type { Kin } from "./family";
 
 // Years are the usual sentence after a trial. Records add to them and guilty pleas shorten them.
 export const offences = {
+  contempt: { charge: "contempt of court", years: 1 },
   theft: { charge: "theft", years: 1 },
   escape: { charge: "escaping from prison", years: 2 },
   assault: { charge: "assault", years: 2 },

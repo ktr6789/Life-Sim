@@ -1,6 +1,41 @@
 // Decisions that are really menus: a list of jobs, animals or places to pick from.
 // Decisions in a story get no pictures, because a picture would hint at what to choose.
 export const menus: Record<string, Record<string, string>> = {
+  "newsroom:join:": {
+    local: "newspaper",
+    student: "student",
+    blog: "laptop",
+    tip: "phone",
+    police: "police-car",
+    spy: "detective",
+    prison: "lock-key",
+  },
+  "newsroom:move:": {
+    local: "newspaper",
+    tv: "camera",
+    war: "airplane-takeoff",
+    pr: "megaphone",
+    editor: "pen-nib",
+    independent: "storefront",
+  },
+  "newsroom:take:": {
+    0: "waves",
+    1: "anchor",
+    2: "buildings",
+    3: "church",
+    4: "key",
+    5: "hand-heart",
+    6: "mask-happy",
+    7: "fork-knife",
+    8: "student",
+    9: "car",
+    10: "drop",
+    11: "first-aid-kit",
+    12: "train",
+    13: "house-line",
+    14: "fish",
+    15: "clock",
+  },
   "sea:join:": {
     fish: "fish",
     liner: "champagne",
