@@ -43,7 +43,7 @@ const moves = {
   editor:
     "Dot Fane gave you the blue pencil. “Never lend it. Especially to me.”",
   tv: "You practised looking into the lens. The trick was to imagine one person sitting just behind it.",
-  war: "You took the Orra desk. Seli Venn interprets for you. ?Tell me before you fly. My children need the days and my father needs the wages.?",
+  war: "You took the Orra desk. Seli Venn interprets for you. “Tell me before you fly. My children need the days and my father needs the wages.”",
   independent:
     "You started a weekly called The Loose Sheet. The first issue came out on two different days.",
   local:
@@ -196,7 +196,7 @@ export function pressPlan(s: Life): Choice {
       .map((_, i) => i)
       .filter((i) => !q.clips.some((r) => r.id === i));
     text+=shifts(s,add)
-    if(exposure(s))text+=" Next false story ? "+exposure(s)+"% dismissal risk. Old files can still be checked."
+    if(exposure(s))text+=" Next false story · "+exposure(s)+"% dismissal risk. Old files can still be checked."
     if (q.clips.at(-1)?.age === s.age) text += " New tips after your birthday.";
     else if (next.length)
       for (const i of next.slice(0, 4))
@@ -206,9 +206,9 @@ export function pressPlan(s: Life): Choice {
       if (!onPaper(q) && !q.seen.includes("stop"))
         add("move:local", "Join the Dispatch · take local shifts");
       if (count >= 2 && q.desk !== "tv" && !q.run?.answers.younger)
-        add("move:tv", "Go on television · $7,500 a year", 10);
+        add("move:tv", "Go on television · from $7,500 a year", 10);
       if (count >= 2 && q.desk !== "war")
-        add("move:war", "Cover the war in Orra · 20% yearly injury risk", 20);
+        add("move:war", "Join the Orra desk · choose trips separately", 20);
       if (
         count >= 4 &&
         q.readers >= 45 &&
