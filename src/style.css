@@ -311,9 +311,16 @@ article > h2 {
   padding: 0 12px 0 4px;
   overflow-wrap: normal;
 }
-article > h2:not(:has(span)) {
+article > h2.range {
   font-size: 0.92rem;
   padding-top: 4px;
+}
+article[data-moment] {
+  box-shadow: inset 3px 0 color-mix(in srgb, var(--moment) 55%, transparent);
+}
+article h2 .glyph {
+  color: var(--moment);
+  margin: 4px 0 0 auto;
 }
 article > p {
   margin: 0 0 7px;
@@ -875,6 +882,11 @@ legend {
   article > h2 {
     text-align: left;
     padding-left: 0;
+  }
+  article h2 .glyph {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 0 0 6px;
   }
   .decision button {
     width: 100%;
