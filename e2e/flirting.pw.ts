@@ -89,7 +89,21 @@ test("find detailed loving mode, buy something and choose what happens", async (
   const nsfw = page.getByLabel("NSFW content");
   const mode = page.getByRole("checkbox", { name: "Detailed loving mode" });
   await expect(mode).toBeHidden();
-  // As fast as they’ll go, even while the game is saving.
+  // Hold the save up for a second, like a slow phone, and tap as fast as they’ll go.
+  await page.evaluate(async () => {
+    const [{ name }] = await indexedDB.databases();
+    const db = await new Promise<IDBDatabase>((done) => {
+      const open = indexedDB.open(name!);
+      open.onsuccess = () => done(open.result);
+    });
+    const stores = [...db.objectStoreNames];
+    const store = db.transaction(stores, "readwrite").objectStore(stores[0]);
+    const until = Date.now() + 1000;
+    (function hold() {
+      store.count().onsuccess = () =>
+        Date.now() < until ? hold() : db.close();
+    })();
+  });
   for (let tap = 0; tap < 5; tap++) await nsfw.press("Space");
   await expect(dialog).toHaveAccessibleName("Detailed loving mode");
   await button(/^I’m 18 or over/).press("Enter");
