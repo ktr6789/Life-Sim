@@ -359,7 +359,8 @@ describe("random play", () => {
               : roll(3)
                 ? "age"
                 : ids[roll(ids.length)];
-        s = act(s, id);
+        // After both prison activities the only move left is to age up.
+        s = act(s, id ?? "age");
         expect(await restore(s)).toEqual(s);
       }
     }
