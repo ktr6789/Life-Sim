@@ -25,6 +25,8 @@ it("keeps a chosen look in a save and rejects a broken one", async () => {
   const s: Life = { ...start(9, "Wren"), look };
   const back = await readBackup(new File([await exportBackup(s)], "w.json"));
   expect(back.look).toEqual(look);
+  expect(act(s, "skipSchool").look).toEqual(look);
+  expect(act(s, "startSchool").look).toEqual(look);
   expect(validLook({ ...s, look: { ...look, hair: "hedge" as "afro" } })).toBe(
     false,
   );

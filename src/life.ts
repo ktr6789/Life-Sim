@@ -1601,6 +1601,7 @@ function applyAction(prev: Life, id: string): Life {
     );
     return {
       ...next,
+      ...(prev.look ? { look: prev.look } : {}),
       ...(prev.sandbox
         ? {
             sandbox: prev.sandbox,

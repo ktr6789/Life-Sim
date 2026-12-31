@@ -375,6 +375,16 @@ function App() {
       restoreFocus.current = false;
     }
   }, [slot, title]);
+  // Turning the phone changes the height, so stay with the latest year.
+  useEffect(() => {
+    const latest = () => {
+      const j = journal.current;
+      if (j) j.scrollTop = j.scrollHeight;
+    };
+    const sideways = matchMedia("(orientation: landscape)");
+    sideways.addEventListener("change", latest);
+    return () => sideways.removeEventListener("change", latest);
+  }, []);
   const fresh = slot?.revision === 1;
   if (title)
     return (
