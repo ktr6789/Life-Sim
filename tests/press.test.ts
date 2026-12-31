@@ -156,9 +156,8 @@ it("rejects malformed records and pauses every hook away", () => {
   expect(pressBirthday({ ...later(s), seed: 42 })).toBeNull();
   expect(pressBirthday({ ...later(s), missing: undefined })).toBeNull();
   expect(pressBirthday(later(s))?.title).toBe("The same size type");
-  const fired = pick(later(s), "home", "take:1", "heard", "no", "print:quote");
-  expect(fired.press!.end).toBe("fired");
-  expect(pressNotice(fired)).toContain("second false");
+  const second = pick(later(s), "home", "take:1", "heard", "no", "print:quote");
+  expect(second.press!.end).toBeNull();
 });
 it("plays both answers of every birthday, including a delayed court order, prize and archive", async () => {
   const seen = new Set<string>();
@@ -294,3 +293,16 @@ it("plays seeded whole lives through birthdays and resume", async () => {
   expect(calls[0] / years[0]).toBeLessThan(0.31);
   expect(calls[1] / years[1]).toBeLessThan(0.1);
 }, 60000);
+
+function published(seed=7) {
+ let s=join(seed)
+ for(const i of [0,1]) s=later(pick(s,"home","take:"+i,"heard",substantiated(s,i)?"yes":"no","print:plain"))
+ return s
+}
+it("lets a broadcaster choose one lead per year and keeps the ratings on reload",async()=>{
+ const tv=pick(published(),"home","move:tv","home","shift:hype","home")
+ expect(tv.choice?.text).toContain("ratings 58")
+ expect(tv.choice?.options["newsroom:shift:verify"]).toBeUndefined()
+ expect(await restore(tv)).toEqual(tv)
+ expect(pick(later(tv),"home","shift:verify").press!.run?.ratings).toBe(53)
+})
