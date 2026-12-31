@@ -31,3 +31,26 @@ export function vary(
 // Whether the journal has mentioned something in the last few years.
 export const lately = (s: Life, snippet: string, years: number) =>
   s.log.some((x) => x.age > s.age - years && x.text.includes(snippet));
+// Folds a routine line into the last one like it, so a habit reads as one entry with a running total.
+// `match` captures the total, as the first number in the line.
+export function tally(
+  s: Life,
+  match: RegExp,
+  amount: number,
+  years: number,
+  text: (total: number) => string,
+) {
+  let at = s.log.length - 1;
+  while (
+    at >= 0 &&
+    s.log[at].age > s.age - years &&
+    !match.test(s.log[at].text)
+  )
+    at--;
+  const last = at >= 0 && s.log[at].age > s.age - years ? s.log[at] : undefined;
+  const before = last
+    ? Number(match.exec(last.text)![1].replace(/\D/g, ""))
+    : 0;
+  if (last) s.log.splice(at, 1);
+  s.log.push({ age: s.age, text: text(before + amount) });
+}

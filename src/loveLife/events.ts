@@ -7,6 +7,7 @@ import { singleStories } from "./single";
 import { styleStories } from "./styles";
 import { troubleStories } from "./trouble";
 import type { Way } from "./people";
+import { faraway } from "../relationships/shared";
 import { activeId, arises, begin, chance, loveAge, mixed, sync } from "./state";
 
 // A null label hides an answer that isn’t possible in this life.
@@ -22,7 +23,7 @@ export type Story = {
   // Can happen once with each partner instead of once in a life.
   each?: boolean;
   // Most scenes need an ordinary home life.
-  place?: "inside" | "adrift";
+  place?: "inside" | "adrift" | "far";
   // The ways of loving that make it likelier.
   style?: Way[];
   // The share of lives that include it, then the chance each eligible year.
@@ -76,7 +77,7 @@ export const active = (s: Life) =>
     (s.loveLife.tried !== undefined && s.age - s.loveLife.tried <= 1));
 
 const placed = (s: Life) =>
-  inside(s) ? "inside" : s.dropout ? "adrift" : undefined;
+  inside(s) ? "inside" : s.dropout ? "adrift" : faraway(s) ? "far" : undefined;
 // Called on a birthday with nothing else waiting. A full year holds back the quieter lives.
 export function heartBirthday(s: Life, full = false): Choice | null {
   if (s.age < loveAge || s.age >= s.end || (away(s) && !inside(s))) return null;

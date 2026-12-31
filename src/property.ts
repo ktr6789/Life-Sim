@@ -1,6 +1,7 @@
 import type { Choice, Life } from "./life";
 import { monthlyPayment } from "./loans";
 import { changeHome } from "./neighbours";
+import { fieldsOf, moveIn } from "./land/state";
 import { income } from "./workload";
 import { rentalIncome } from "./rentals";
 import { homeIncome } from "./homeLife";
@@ -232,14 +233,18 @@ export function changeProperty(
     const proceeds = saleProceeds(s);
     s.cash += equity(s) - fees;
     settleRepair(s);
+    // Somebody with a farm has another house to go to.
+    const farm = fieldsOf(s);
+    if (farm && !farm.town) moveIn(s);
+    else s.home = "Studio";
     delete s.mortgage;
-    s.home = "Studio";
     if (!s.used.includes("move")) s.used.push("move");
     if (!s.memories.includes("unit:sold")) s.memories.push("unit:sold");
     text =
       "You sold your flat, banked " +
       money(proceeds) +
-      " after settlement and rented a studio.";
+      " after settlement and " +
+      (farm && !farm.town ? "handed over the keys." : "rented a studio.");
   } else {
     const payment = id === "unit:extra" ? annualPrincipal : s.mortgage!;
     s.cash -= payment;

@@ -2,6 +2,7 @@ import { away } from "../crime/state";
 import type { Choice, Life } from "../life";
 import { inCare } from "../lateLife/state";
 import { clamp, money } from "../relationships/shared";
+import { retirementAge } from "../retirementWork";
 import { vary, lately } from "../wording";
 import { trackRole } from "./career";
 import { answerScene, dueYear, nextScene } from "./scenes";
@@ -101,7 +102,7 @@ export function debtPlan(s: Life): Choice {
       `You owe ${money(owed)}. ` +
       (inPlan(s)
         ? `It’s frozen until you’re ${l.plan}. Anything left over each month brings it down.`
-        : `It grows by 12% a year${owed > interestLimit ? `, counted on ${money(interestLimit)} at most` : ""}. Anything left over each month brings it down.`) +
+        : `It grows by 12% a year${owed > interestLimit ? `, counted on ${money(interestLimit)} at most${written(s) ? ", and on nothing while you’ve got no wages" : ""}` : ""}. Anything left over each month brings it down.`) +
       (assets ? " Selling property or a company is another way out." : "") +
       (owed < hopeless
         ? ` Bankruptcy only makes sense above ${money(hopeless)}.`
@@ -186,6 +187,11 @@ export function lifestyleAction(s: Life, id: string, left: Left): boolean {
 
 // Past this, nobody expects to be paid, so a debt can’t outgrow a whole life.
 const interestLimit = 60000;
+// Nor can it grow for ever on somebody with no wages and nothing to take.
+const written = (s: Life) =>
+  -s.cash >= interestLimit &&
+  (!s.pay || s.age >= retirementAge) &&
+  s.mortgage === undefined;
 // Runs once each birthday, after the year’s money has been settled.
 export function lifestyleYear(s: Life, style: Style | null) {
   const l = s.living;
@@ -202,15 +208,28 @@ export function lifestyleYear(s: Life, style: Style | null) {
     );
   }
   if (s.cash < 0 && !inPlan(s) && !away(s)) {
-    const interest = Math.round(Math.min(-s.cash, interestLimit) * 0.12);
+    const interest = written(s)
+      ? 0
+      : Math.round(Math.min(-s.cash, interestLimit) * 0.12);
     s.cash -= interest;
     if (-s.cash > interestLimit && !lately(s, "counted on what they think", 99))
       note(
         s,
         "The bank has sold what you owe to a man called Lester. The interest is only counted on what they think they’ll ever see again. Lester rings on Sundays. He mostly asks how you are.",
       );
-    if (interest >= 50 && !lately(s, "interest on what you owe", 4))
-      note(s, `You were charged ${money(interest)} interest on what you owe.`);
+    if (interest >= 50 && !lately(s, "interest", 7))
+      note(
+        s,
+        vary(
+          s,
+          [
+            `You were charged ${money(interest)} interest on what you owe.`,
+            `The interest came to ${money(interest)} this year. It’s the only thing you own that grows.`,
+            `You paid ${money(interest)} in interest, for having had no money in the first place.`,
+          ],
+          0,
+        ),
+      );
   }
   burn(s);
   dueYear(s);

@@ -60,7 +60,15 @@ import {
   interests,
 } from "./personality";
 import { leftOut, yearRoll, paces } from "./storyMix";
-import { vary } from "./wording";
+import { lately, vary } from "./wording";
+import {
+  bigWorth,
+  reconcileRooms,
+  roomsAction,
+  roomsBirthday,
+  upkeep,
+  type Rooms,
+} from "./rooms";
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
@@ -422,7 +430,14 @@ import {
 } from "./basketball";
 import { canSign, footballPlan, playFootball, type Football } from "./football";
 import { relocation, changeCity, localPay } from "./relocation";
-import { abroadPlan, abroadAction, abroadBirthday, abroadYear } from "./abroad";
+import {
+  abroadPlan,
+  abroadAction,
+  abroadBirthday,
+  abroadYear,
+  atDistance,
+  farBirthday,
+} from "./abroad";
 import { rent as abroadRent, food as abroadFood } from "./abroad/local";
 import { statePension as abroadPension } from "./lifestyle/wages";
 import {
@@ -491,6 +506,11 @@ import {
   landLabel,
   landPlan,
   landYear,
+  farmCost,
+  farmDrive,
+  fieldsOf,
+  joinFarm,
+  moveIn,
   reconcileLand,
   type Land,
 } from "./land";
@@ -613,6 +633,7 @@ import { socialOptions, interact } from "./people";
 import {
   contacts,
   currentHousing,
+  sharesHome,
   city,
   rentIn,
   livingCosts,
@@ -737,6 +758,7 @@ export type Life = {
   student?: Student;
   con?: Con;
   land?: Land;
+  rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -936,7 +958,7 @@ export function nextRole(s: Life) {
   };
 }
 
-type Housing = keyof typeof livingCosts | "owned";
+type Housing = keyof typeof livingCosts | "owned" | "farm" | "big";
 
 export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
   overseasStay(s)
@@ -946,12 +968,17 @@ export const cost = (s: Life, housing: Housing = currentHousing(s)) =>
       : housing === "owned"
         ? ownershipCost(s, s.mortgage ?? 0) +
           placeCost(s) +
-          roofCost(s, housing)
+          roofCost(s, housing) +
+          farmDrive(s)
         : s.late?.place
           ? placeCost(s)
           : away(s) || s.dropout
             ? 0
-            : rentIn(s, housing) + roofCost(s, housing);
+            : housing === "farm"
+              ? farmCost(s)
+              : housing === "big"
+                ? upkeep(s)
+                : rentIn(s, housing) + roofCost(s, housing) + farmDrive(s);
 
 const otherExpenses = (s: Life) =>
   repayment(s) +
@@ -979,7 +1006,7 @@ const left = (s: Life, housing?: Housing) => (spent: number) => {
 };
 export const spendingNow = (s: Life, housing?: Housing) =>
   overseasStay(s)
-    ? abroadFood(overseasStay(s)!)
+    ? abroadFood(s, overseasStay(s)!)
     : lifestyleCost(s, left(s, housing));
 // A lender assumes you’d cut back if you haven’t picked a level.
 const leanSpending = (s: Life) =>
@@ -999,9 +1026,12 @@ export function housingPreview(s: Life, action: string) {
     action !== "studio" &&
     action !== "together" &&
     action !== "share" &&
-    action !== "temporary"
+    action !== "temporary" &&
+    action !== "farm"
   )
     return null;
+  // Asking somebody to move in doesn’t move you out.
+  if (action === "together" && currentHousing(s) === "farm") return null;
   return monthlyBalance(s, action);
 }
 
@@ -1014,7 +1044,13 @@ function housingOptions(s: Life) {
   const options: Partial<Record<Housing, string>> = {};
   const current = currentHousing(s);
   if (current === "owned") return options;
-  if (
+  const land = fieldsOf(s);
+  if (land && current !== "farm" && !overseasStay(s))
+    options.farm = `Move out to the farmhouse at ${land.name} · ${money(cost(s, "farm"))}/mo`;
+  if (current === "farm") {
+    if (!sharesHome(s) && establishedCouple(s) && closeToPeer(s))
+      options.together = `Ask ${s.people.peer.name} to move in to the farmhouse · free`;
+  } else if (
     current !== "together" &&
     establishedCouple(s) &&
     closeToPeer(s) &&
@@ -1029,7 +1065,7 @@ function housingOptions(s: Life) {
   )
     options.share = `Move in with ${s.people.friend.name} · ${money(cost(s, "share"))}/mo`;
   if (current !== "studio")
-    options.studio = `Rent a studio · ${money(cost(s, "studio"))}/mo`;
+    options.studio = `Rent a studio${current === "farm" ? " in town, and drive out" : ""} · ${money(cost(s, "studio"))}/mo`;
   const familyAvailable = familyParents(s).some(
     (id) => s.age < s.people[id].lostAt,
   );
@@ -1085,10 +1121,17 @@ export function housingReview(s: Life): Choice | null {
       (help ? " · " + money(help) + " in emergency support" : "");
   }
   if (!renewing) options.arrears = "Stay and owe " + money(gap) + " more";
-  if (s.age >= 24) options["drift:budget"] = "Consider living without a lease";
+  const farm = ["farm", "big"].includes(currentHousing(s));
+  if (farm) delete options.together;
+  if (s.age >= 24 && !farm)
+    options["drift:budget"] = "Consider living without a lease";
   options.reviewBudget = "Go back and review my budget";
   return {
-    title: renewing ? "A room for another year?" : "Before the rent is due",
+    title: renewing
+      ? "A room for another year?"
+      : farm
+        ? "Before the bills are due"
+        : "Before the rent is due",
     text:
       (renewing ? "Your temporary stay is ending. " : "") +
       (gap ? `You’re ${money(gap)} short for the coming year. ` : "") +
@@ -1115,6 +1158,7 @@ export function netWorth(s: Life) {
     (s.business ? businessEquity(s.business) : 0) +
     empireWorth(s) +
     landEquity(s) +
+    bigWorth(s) +
     (s.homeLife?.tin ?? 0) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
@@ -1133,7 +1177,8 @@ export function housingOutlook(s: Life) {
   if (s.dropout) return null;
   if (city(s) !== "Sydney") return null;
   if (s.mortgage !== undefined) return null;
-  if (s.age >= s.end || currentHousing(s) === "share") return null;
+  if (s.age >= s.end || ["share", "farm"].includes(currentHousing(s)))
+    return null;
   const { name, trust } = s.people.friend;
   if (rentOutstanding(s))
     return `${name} owes you ${money(rentLoan)} for rent, due at 23.`;
@@ -1187,10 +1232,23 @@ function recordSavings(s: Life, amount: number) {
     age: s.age,
     fromAge: previous?.fromAge ?? s.age,
     saved,
-    text:
+    text: vary(
+      s,
       saved < 0
-        ? `Living costs exceeded your income by ${money(-saved)}.`
-        : "You saved " + money(saved) + " after living costs.",
+        ? [
+            `Living costs exceeded your income by ${money(-saved)}.`,
+            `You spent ${money(-saved)} more than came in.`,
+            `The bills beat you by ${money(-saved)}.`,
+            `You went backwards by ${money(-saved)}, one direct debit at a time.`,
+          ]
+        : [
+            "You saved " + money(saved) + " after living costs.",
+            `You put away ${money(saved)} once everything was paid.`,
+            `There was ${money(saved)} left over, after the bills.`,
+            `You came out ${money(saved)} ahead.`,
+          ],
+      0,
+    ),
   });
 }
 export const projectSteps = 3;
@@ -1407,7 +1465,8 @@ function advance(s: Life, housingConfirmed = false) {
     );
   } else if (s.age > 28) {
     recordSavings(s, afterBank - invested);
-  } else if (!away(s) && !s.dropout && !overseasStay(s)) {
+  } else if (!away(s) && !s.dropout && !overseasStay(s) && !communal(s)) {
+    const farm = currentHousing(s) === "farm";
     const lines = [
       "You and " +
         s.people.friend.name +
@@ -1421,8 +1480,12 @@ function advance(s: Life, housingConfirmed = false) {
       s.memories.includes("fairGame")
         ? "You found your old school game on a hard drive. It still runs."
         : "You found your old school shirt. You can still read every signature.",
-      "Your neighbours started a Sunday lunch tradition. You brought dessert.",
-      "You took the long way home along the harbour.",
+      farm
+        ? "You had people up for Sunday lunch. They kept saying how quiet it was, loudly."
+        : "Your neighbours started a Sunday lunch tradition. You brought dessert.",
+      farm
+        ? "You took the long way home from town, and had the sky to yourself for all of it."
+        : "You took the long way home along the harbour.",
       "Your family spent a rainy weekend sorting through old photos.",
       "You got a handwritten birthday card from " + s.people.friend.name + ".",
       "You finally beat " + s.people.friend.name + " at chess.",
@@ -1431,7 +1494,9 @@ function advance(s: Life, housingConfirmed = false) {
         : city(s) === "Wellington"
           ? "You spent your birthday flying a kite above the harbour."
           : "You spent your birthday swimming at Newcastle Ocean Baths.",
-      "You helped a neighbour move into the flat next door.",
+      farm
+        ? "You helped somebody down the lane move in. They’d brought a coffee machine, and no boots."
+        : "You helped a neighbour move into the flat next door.",
       "You caught up with an old schoolmate on the ferry.",
     ];
     note(s, vary(s, lines));
@@ -1462,6 +1527,7 @@ function advance(s: Life, housingConfirmed = false) {
     if (!s.choice && !away(s) && overseasStay(s)) {
       s.choice =
         lateBirthday(s) ??
+        (wait ? null : roomsBirthday(s)) ??
         abroadBirthday(s, wait) ??
         (abroad.family === "apart"
           ? null
@@ -1472,7 +1538,10 @@ function advance(s: Life, housingConfirmed = false) {
   }
   if (s.age === 19)
     note(s, "You met " + s.people.peer.name + " at a friend's housewarming.");
-  if (s.age === 20 && !s.lineage && !overseasStay(s)) {
+  // Whoever lives in can’t come out for the evening. People write instead.
+  const enclosed = communal(s);
+  if (enclosed) postbag(s);
+  if (s.age === 20 && !s.lineage && !enclosed) {
     const canLend = s.cash >= rentLoan;
     s.choice = {
       title: "A spare key",
@@ -1492,15 +1561,17 @@ function advance(s: Life, housingConfirmed = false) {
     s.choice = rentOutstanding(s)
       ? {
           title: "The rent money",
-          text: `${s.people.friend.name} calls just as you start packing. “Remember the room you paid for? I’ve saved enough to pay you back.”`,
+          text: `${s.people.friend.name} ${enclosed ? "writes, and the letter’s been opened, and closed again" : currentHousing(s) === "farm" ? "calls while you’re out in the yard" : "calls just as you start packing"}. “Remember the room you paid for? I’ve saved enough to pay you back.”`,
           options: {
             takeRepayment: `Accept ${money(rentLoan)} back`,
             giftRent: "Make it a gift",
           },
         }
-      : movingOut(s);
+      : enclosed || currentHousing(s) === "farm"
+        ? null
+        : movingOut(s);
   }
-  if (s.age === 25 && !leftOut(s, "schoolFair")) {
+  if (s.age === 25 && !enclosed && !leftOut(s, "schoolFair")) {
     const event = s.memories.includes("fairRun")
       ? "relay"
       : s.memories.includes("fairFood")
@@ -1515,7 +1586,7 @@ function advance(s: Life, housingConfirmed = false) {
       },
     };
   }
-  if (s.age === 30 && !leftOut(s, "gamesNight"))
+  if (s.age === 30 && !enclosed && !leftOut(s, "gamesNight"))
     s.choice = {
       title: "One more play",
       text: s.memories.includes("fairGame")
@@ -1523,7 +1594,7 @@ function advance(s: Life, housingConfirmed = false) {
         : `${s.people.friend.name} found a local games night. Want to enter something together?`,
       options: { build: "Work on the game", rest: "Just go along for fun" },
     };
-  if (s.age === 48 && s.memories.includes("returnFair"))
+  if (s.age === 48 && !enclosed && s.memories.includes("returnFair"))
     s.choice = {
       title: "A familiar name",
       text: "A teacher remembers you running the fair when she was a pupil. Her class wants to take it over. Can you teach them how?",
@@ -1532,7 +1603,7 @@ function advance(s: Life, housingConfirmed = false) {
         advise: "Send them your old plans",
       },
     };
-  if (s.age === 70 && !leftOut(s, "timeCapsule"))
+  if (s.age === 70 && !enclosed && !leftOut(s, "timeCapsule"))
     s.choice = {
       title: "The time capsule",
       text: s.memories.includes("mentor")
@@ -1573,6 +1644,7 @@ function advance(s: Life, housingConfirmed = false) {
     s.choice ??=
       investigation(s) ??
       (s.age >= s.end - 2 || s.late?.due.length ? lateBirthday(s) : null) ??
+      roomsBirthday(s) ??
       beliefBirthday(s);
     return;
   }
@@ -1592,6 +1664,7 @@ function advance(s: Life, housingConfirmed = false) {
       studentBirthday(s, wait) ??
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
+      (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
@@ -1626,8 +1699,39 @@ function advance(s: Life, housingConfirmed = false) {
   // Letters still get through.
   if (!s.choice && inside(s)) s.choice = heartBirthday(s) ?? mateBirthday(s);
 }
+// What reaches you in a house with a gate, for the years when somebody would have asked you out.
+function postbag(s: Life) {
+  const { name } = s.people.friend;
+  if (s.age === 20 && !s.lineage)
+    note(
+      s,
+      `${name} wrote to ask if your family’s spare room was free. The letter took five weeks to reach you. By then ${name} had found a sofa.`,
+    );
+  if (s.age === 25 && !leftOut(s, "schoolFair"))
+    note(
+      s,
+      "Your old school wrote to ask if you’d run the fair again. You weren’t let out that weekend, so you sent them your plans, and a jar of something.",
+    );
+  if (s.age === 30 && !leftOut(s, "gamesNight"))
+    note(
+      s,
+      `${name} wrote about a games night in town. They’d kept you a chair, and put in a photograph of it, with your name on, and nobody in it.`,
+    );
+  if (s.age === 48 && s.memories.includes("returnFair"))
+    note(
+      s,
+      "A teacher wrote to say that her class was taking over the fair, and what would you do about rain? You wrote back four pages about rain.",
+    );
+  if (s.age === 70 && !leftOut(s, "timeCapsule"))
+    note(
+      s,
+      `They’ve opened the time capsule at your old school. ${name} posted you the thing that you’d put in it. You keep it on the shelf, next to the regulation candle.`,
+    );
+}
 // Love, children and friends take turns at going first.
 function closeToHome(s: Life, wait: boolean) {
+  const far = s.missing && s.seed !== 42 ? farBirthday(s) : null;
+  if (far) return far;
   const turns = [() => heartBirthday(s, wait), () => raisingBirthday(s)];
   if (yearRoll(s, "home:first") < 0.5) turns.reverse();
   turns.splice(Math.floor(yearRoll(s, "home:friends") * 3), 0, () =>
@@ -1682,9 +1786,11 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.dropout) reconcile(next);
   if (next !== prev && next.late) reconcileLate(next);
   if (next !== prev && next.belief) reconcileBelief(next);
-  if (next !== prev && next.roof) reconcileRoof(next);
   if (next !== prev && next.con) reconcileCon(next);
   if (next !== prev && next.land) reconcileLand(next);
+  if (next !== prev) reconcileRooms(prev, next);
+  // After the land, because a farm changes where you live.
+  if (next !== prev && next.roof) reconcileRoof(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
 }
@@ -1827,6 +1933,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("mate:")) return mateAction(s, id) ? s : prev;
     if (id.startsWith("quad:")) return studentAction(s, id, appoint) ? s : prev;
     if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("rooms:")) return roomsAction(s, id) ? s : prev;
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
@@ -1886,26 +1993,51 @@ function applyAction(prev: Life, id: string): Life {
       if (!Object.hasOwn(housingReview(s)?.options ?? {}, id)) return prev;
       if (id === "temporary") {
         const help = shortfall(s, "temporary");
+        if (fieldsOf(s)) s.land!.on!.town = true;
+        const renewing = s.home === "Temporary room";
         s.home = "Temporary room";
         if (!s.memories.includes("housing:temporary"))
           s.memories.push("housing:temporary");
         s.cash += help;
-        note(
-          s,
-          `You secured a temporary room for a year.` +
-            (help
-              ? ` Emergency support covered ${money(help)} of your living expenses.`
-              : ""),
-        );
+        // Another year in the same room is only news now and then.
+        if (!renewing || !lately(s, "temporary room", 4))
+          note(
+            s,
+            vary(
+              s,
+              [
+                "You secured a temporary room for a year.",
+                "You’ve got a temporary room. The last person left a coat, and it fits.",
+                "It’s another year in a temporary room. You’ve bought a plant, which is a sort of bet.",
+                "You signed for a temporary room. The form asks how long for, and there’s only space for a number.",
+                "You’ve kept the temporary room on. You know which stair to miss.",
+                "They found you a temporary room, with a window that somebody’s painted shut and signed.",
+              ],
+              0,
+            ) +
+              (help
+                ? ` Emergency support covered ${money(help)} of your living expenses.`
+                : ""),
+          );
         changeHome(s);
         advance(s, true);
         return s;
       }
       if (id === "arrears") {
-        note(
-          s,
-          `You arranged to pay ${money(shortfall(s))} later. Your balance includes the arrears.`,
-        );
+        if (!lately(s, "arrears", 3))
+          note(
+            s,
+            vary(
+              s,
+              [
+                `You arranged to pay ${money(shortfall(s))} later. Your balance includes the arrears.`,
+                `You’re ${money(shortfall(s))} short, and in arrears. You’ve been given a payment book, with a picture of a sunrise on it.`,
+                `The arrears went up by ${money(shortfall(s))}. You’ve got to know the person who rings, and their cat.`,
+                `You asked for more time, and were given it, at ${money(shortfall(s))} in arrears.`,
+              ],
+              0,
+            ),
+          );
         advance(s, true);
         return s;
       }
@@ -2086,7 +2218,8 @@ function applyAction(prev: Life, id: string): Life {
             `You told ${s.people.friend.name} to keep the money for a deposit. “You know I still have that kettle?”`,
           );
         }
-        if (!overseasStay(s)) s.choice = movingOut(s);
+        if (!overseasStay(s) && !communal(s) && currentHousing(s) !== "farm")
+          s.choice = movingOut(s);
         break;
       case "decline":
         s.memories.push("friend:rentalSearch");
@@ -2097,6 +2230,7 @@ function applyAction(prev: Life, id: string): Life {
         break;
       case "cancelMove":
         return s;
+      case "farm":
       case "share":
       case "together":
       case "stay":
@@ -2105,6 +2239,21 @@ function applyAction(prev: Life, id: string): Life {
           s.used.push("move");
           s.energy -= 20;
         }
+        if (id === "farm") {
+          delete s.land!.on!.town;
+          moveIn(s);
+          note(
+            s,
+            "You unlocked the farmhouse. It had kept the cold in for you.",
+          );
+          if (prev.choice.options.reviewBudget) advance(s, true);
+          break;
+        }
+        if (id === "together" && currentHousing(s) === "farm") {
+          joinFarm(s);
+          break;
+        }
+        if (fieldsOf(s)) s.land!.on!.town = true;
         if (id === "together" && !s.memories.includes("peer:home"))
           s.memories.push("peer:home");
         s.home =
@@ -2117,7 +2266,34 @@ function applyAction(prev: Life, id: string): Life {
                 : "Studio";
         note(
           s,
-          "You settled into your new place. Monthly living costs are " +
+          vary(
+            s,
+            {
+              studio: [
+                "You settled into your new place.",
+                "You’ve got a studio. If you stretch you can turn the oven off from bed.",
+                "You unpacked in the studio in one evening, and then sat and looked at the one box marked “misc”.",
+                "You’ve rented a studio. Everything’s in it, including the noise from the one above.",
+              ],
+              share: [
+                `You settled into your new place.`,
+                `You moved in with ${s.people.friend.name}. There are now two of every pan, and no corkscrew.`,
+                `You and ${s.people.friend.name} are sharing a flat. You’ve agreed about the heating, out loud.`,
+              ],
+              stay: [
+                "You settled into your new place.",
+                "You’ve moved back in with your family. Your room’s still yours. There’s an exercise bike in it.",
+                "You’re living at the family home. You’ve been asked, twice, what time you’ll be in.",
+              ],
+              together: [
+                "You settled into your new place.",
+                `You and ${s.people.peer.name} have got a studio. You’ve found out how the other one loads a drawer.`,
+                `You’ve moved in with ${s.people.peer.name}. One of you has thrown away the other one’s lamp, and it’s being discussed.`,
+              ],
+            }[id],
+            0,
+          ) +
+            " Monthly living costs are " +
             money(livingExpenses(s)) +
             ".",
         );
@@ -2610,7 +2786,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id === "move") {
       s.choice = {
         title: "Compare homes",
-        text: `Your current home costs ${money(cost(s))} a month. Moving takes 20 energy. You can move once a year.`,
+        text: `Your current home costs ${money(cost(s))} a month. Moving takes 20 energy. You can move once a year.${currentHousing(s) === "big" ? " Leaving the big house means selling it, for less than you gave." : ""}`,
         options: { ...housingOptions(s), cancelMove: "Keep my current home" },
       };
       return s;
@@ -2777,7 +2953,7 @@ const dayJob = [
 export function actions(s: Life) {
   const options = available(s);
   if (serving(s)) for (const id of dayJob) delete options[id];
-  return beliefOptions(s, options);
+  return beliefOptions(s, atDistance(s, options));
 }
 function available(s: Life) {
   const options: Record<string, string> = {};

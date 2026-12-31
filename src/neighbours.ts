@@ -125,7 +125,7 @@ export function neighbourOffer(s: Life): Choice | null {
     s.neighbour ||
     s.movedIn === undefined ||
     s.age < s.movedIn + settled ||
-    currentHousing(s) === "temporary"
+    ["temporary", "farm", "big"].includes(currentHousing(s))
   )
     return null;
   let choice: Choice = {

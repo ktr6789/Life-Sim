@@ -2,7 +2,12 @@ import type { Life } from "../life";
 import { current } from "../abroad/state";
 import { communal } from "../belief/state";
 import { away } from "../crime/state";
-import { city, currentHousing, clamp } from "../relationships/shared";
+import {
+  city,
+  currentHousing,
+  clamp,
+  farmhouse,
+} from "../relationships/shared";
 import { roll } from "../storyMix";
 import { vary } from "../wording";
 import { scenes } from "./scenes";
@@ -89,6 +94,8 @@ export type Roof = {
 export const available = (s: Life) =>
   s.age >= 18 &&
   s.age < s.end &&
+  // A farm has nobody upstairs, no agent and no residents’ meeting.
+  s.home !== farmhouse &&
   !s.dropout &&
   !s.late?.place &&
   !current(s) &&

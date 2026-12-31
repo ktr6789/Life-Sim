@@ -1,5 +1,5 @@
 import type { Life } from "../life";
-import { clamp, money, spendEnergy } from "../relationships/shared";
+import { clamp, farmhouse, money, spendEnergy } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
 import { atHome } from "../homeLife/state";
 import { vary } from "../wording";
@@ -97,7 +97,8 @@ export function outlook(s: Life, plan: Plan = s.land!.on!.plan) {
         (fields ? (o.soil - 50) * 0.25 - o.dry * 8 : 0) +
         (helped(s) ? 8 : 0) -
         (working(s) && !helped(s) && s.workload?.hours !== 30 ? 8 : 0) +
-        (s.used.includes("land:do:graft") ? 8 : 0),
+        (s.used.includes("land:do:graft") ? 8 : 0) -
+        (fields && drivesOut(s) ? 6 : 0),
     ),
     win: round((k.good * table[o.step] * size * o.price) / 100),
     lose: round(
@@ -108,19 +109,22 @@ export function outlook(s: Life, plan: Plan = s.land!.on!.plan) {
     ),
   };
 }
+// Things go wrong on a farm at night, and you’re in town.
+export const drivesOut = (s: Life) => s.home !== farmhouse && !helped(s);
 export const interest = (debt: number) => Math.round(debt * 0.06);
 export const principal = (debt: number) =>
   Math.min(debt, Math.max(1000, Math.round(debt * 0.04)));
-// Somebody who does nothing else sleeps there and eats what’s lying about.
+// Somebody who does nothing else eats what’s lying about. The house has its own costs now.
 export const livingOff = (s: Life) => {
   const o = s.land?.on;
   return o &&
     !landless(o) &&
+    s.home === farmhouse &&
     s.pay === 0 &&
     s.age < retirementAge &&
     !atHome(s) &&
     o.plan !== "rest"
-    ? Math.round((12000 * (0.4 + 0.15 * o.step)) / 100) * 100
+    ? Math.round((5000 * (0.4 + 0.15 * o.step)) / 100) * 100
     : 0;
 };
 const cheer = {
@@ -233,7 +237,7 @@ export function landYear(s: Life) {
         (short
           ? ` ${money(short)} of it went on ${["squat", "married"].includes(o.way) ? "the slate next door" : "the loan"}.`
           : "") +
-        (keep ? " You’d lived on what there was." : ""),
+        (keep ? " You’d eaten what there was." : ""),
     );
   }
   if (o.kind === "poach" && !rest)

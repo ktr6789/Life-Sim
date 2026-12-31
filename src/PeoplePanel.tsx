@@ -27,6 +27,8 @@ import {
   contacts,
   parentLabel,
   currentHousing,
+  faraway,
+  sharesHome,
   known,
   type Contact,
 } from "./relationships/shared";
@@ -81,8 +83,8 @@ export function PeoplePanel({ life, buttons }: Props) {
         : "Acquaintance";
   };
   const details = (id: Contact) => {
-    if (id === "peer" && currentHousing(life) === "together")
-      return "Living together";
+    if (id === "peer" && faraway(life)) return "Living abroad";
+    if (id === "peer" && sharesHome(life)) return "Living together";
     if (id === "mum" || id === "dad") {
       const parent = life.people[id];
       if (life.age >= parent.lostAt) return "In memory";

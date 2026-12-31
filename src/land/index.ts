@@ -6,8 +6,13 @@ export { landBirthday, landBrush } from "./events";
 export { canFarm, landLabel, landPlan } from "./plan";
 export {
   equity as landEquity,
+  farmCost,
+  farmDrive,
+  fieldsOf,
   inheritLand,
+  joinFarm,
   landEstate,
+  moveIn,
   reconcileLand,
   validLand,
   type Land,

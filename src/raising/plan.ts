@@ -34,12 +34,17 @@ import {
 import { chances, turns, type Turn } from "./turns";
 import { schoolFee } from "./year";
 import { children } from "../relationships/parenting";
+import { current as overseas } from "../abroad/state";
+import { communal } from "../belief/state";
 
 const canFoster = (s: Life) =>
   s.age >= 25 &&
   s.age < 62 &&
   s.age + 2 < s.end &&
   !s.dropout &&
+  // The agency places a child in this city, in a home that’s yours to share.
+  !overseas(s) &&
+  !communal(s) &&
   !s.late?.place &&
   !s.raising?.kids.foster;
 // The agency checks, and it reads the papers.

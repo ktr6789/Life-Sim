@@ -1,7 +1,7 @@
 import { leftOut } from "../storyMix";
 import type { Life, Choice } from "../life";
 import { establishedCouple, partnerRole } from "./commitment";
-import { clamp, currentHousing, money } from "./shared";
+import { clamp, money, sharesHome } from "./shared";
 
 // Only the player's half leaves cash. A pending jar is worth exactly one share.
 const share = 120;
@@ -54,7 +54,7 @@ export function moneyActions(s: Life): Record<string, string> {
   if (
     s.memories.some(isMoney) ||
     !establishedCouple(s) ||
-    (!partnerRole(s) && currentHousing(s) !== "together")
+    (!partnerRole(s) && !sharesHome(s))
   )
     return {};
   return { moneyTalk: "Talk about money" };

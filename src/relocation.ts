@@ -8,6 +8,7 @@ import {
   rentIn,
 } from "./relationships/shared";
 import { changeHome } from "./neighbours";
+import { fieldsOf } from "./land/state";
 import { retirementAge } from "./retirementWork";
 import { children } from "./relationships/parenting";
 import { seated } from "./parliament";
@@ -60,8 +61,9 @@ export function relocation(
   overseas = false,
 ): Choice {
   const { place, home, pay, rent, movingCost } = offer(s, overseas);
-  const reason =
-    s.mortgage !== undefined
+  const reason = fieldsOf(s)
+    ? "You’ve got a farm two hours from here. Sell it or leave it before you move city."
+    : s.mortgage !== undefined
       ? "Sell your flat before relocating."
       : s.used.includes("move")
         ? "You already moved this year."

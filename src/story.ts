@@ -77,6 +77,7 @@ import { mateStories } from "./friends";
 import { studentStories } from "./student";
 import { conStories } from "./mask";
 import { landStories } from "./land";
+import { roomsStories } from "./rooms";
 import { loveStories } from "./relationships/affair";
 import { toyStories } from "./relationships/afterDark";
 import { flirtStories } from "./relationships/flirting";
@@ -164,7 +165,7 @@ export function storyDetails(life: Life) {
   work.push(...mateStories(life));
   work.push(...studentStories(life));
   work.push(...conStories(life));
-  work.push(...landStories(life));
+  work.push(...landStories(life), ...roomsStories(life));
   work.push(...roofStories(life));
   work.push(...dropoutStories(life), ...birthStories(life));
   work.push(...youthStories(life));

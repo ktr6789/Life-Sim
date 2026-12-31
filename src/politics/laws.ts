@@ -1,7 +1,7 @@
 import type { Choice, Life } from "../life";
 import { nation } from "../parliament";
 import { children } from "../relationships/parenting";
-import { city, clamp } from "../relationships/shared";
+import { bigHouse, city, clamp, farmhouse } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
 import { yearRoll } from "../storyMix";
 import {
@@ -180,7 +180,7 @@ export function lawIncome(s: Life, pay: number) {
   if (
     underLaw(s, "homes") &&
     s.mortgage === undefined &&
-    s.home !== "Family home"
+    !["Family home", farmhouse, bigHouse].includes(s.home)
   )
     sum += 150;
   if (underLaw(s, "taxcut")) sum += Math.round(pay * 0.05);
