@@ -32,6 +32,15 @@ import {
   type Reason,
   type Stay,
 } from "./state";
+import {
+  farAnswer,
+  farStay,
+  farYear,
+  fromHome,
+  goodbye,
+  metThere,
+  parted,
+} from "./partner";
 import { event, sceneFor } from "./scenes";
 
 // Anywhere with people who’d notice you’d gone. A private faith travels.
@@ -44,9 +53,11 @@ function move(s: Life) {
   s.used.push("move");
 }
 function home(s: Life, a: Stay, ending: NonNullable<Stay["ending"]>) {
+  const left = metThere(s, a);
   a.to = s.age;
   a.ending = ending;
   if (ending === "flight") {
+    if (left) parted(s, a);
     note(
       s,
       "You left your luggage in the hall. Somebody else will have to settle the rent.",
@@ -86,8 +97,10 @@ function home(s: Life, a: Stay, ending: NonNullable<Stay["ending"]>) {
         : ""),
     forced ? -18 : a.roots > 55 ? -5 : 4,
   );
+  if (left && ending !== "returned") parted(s, a);
 }
 export function abroadYear(s: Life) {
+  farYear(s);
   const a = current(s);
   if (!a) return;
   if (away(s)) {
@@ -151,7 +164,7 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
                   ? "Rest until you have 20 energy."
                   : "";
     if (block) {
-      text = block;
+      text = block + fromHome(s, add);
       return menu();
     }
     if (!destination) {
@@ -170,6 +183,7 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
           },
         );
       }
+      text += fromHome(s, add);
       return menu();
     }
     const p = places[destination];
@@ -298,6 +312,14 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
           friend: s.abroad?.at(-1)?.friend ?? "stranger",
           seen: [],
         };
+        // Whoever stayed behind there is where you left them.
+        const waiting = farStay(s)?.place === destination;
+        if (waiting) {
+          stay.love = { name: s.people.peer.name, how: "there", age: s.age };
+          stay.roots = clamp(stay.roots + 15);
+          s.people.peer.closeness = clamp(s.people.peer.closeness + 15);
+          s.people.peer.trust = clamp(s.people.peer.trust + 6);
+        }
         (s.abroad ??= []).push(stay);
         settle(s, stay);
         if (why === "study") s.skill = clamp(s.skill + 6);
@@ -322,9 +344,11 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
                 "Your first essay comes back covered in tiny, courteous corrections.",
               love:
                 s.people.peer.name +
-                (together
-                  ? " has already picked a side of the bed."
-                  : " waved until the glass doors shut."),
+                (waiting
+                  ? " had kept your side of the bed for your coat."
+                  : together
+                    ? " has already picked a side of the bed."
+                    : " waved until the glass doors shut."),
               debts:
                 "The bank found your new number before your family did. You still owe every dollar.",
               retire: "You spend Monday watching other people go to work.",
@@ -581,11 +605,16 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
     s.age < retirementAge
       ? " Moving back ends your job. You’ll need work and a new lease."
       : " Moving back means finding a new lease.";
-  add("return", "Move back to " + city(s) + " · fare paid", () =>
-    home(s, a, "returned"),
-  );
+  const there = metThere(s, a);
+  add("return", "Move back to " + city(s) + " · fare paid", () => {
+    if (there) s.choice = bye!.choice;
+    else home(s, a, "returned");
+  });
+  const bye = there ? goodbye(s, a, () => home(s, a, "returned")) : undefined;
+  if (bye) Object.assign(run, bye.run);
   return menu();
 }
+export { atDistance, farBirthday } from "./partner";
 export function abroadPlan(s: Life) {
   return plan(s).choice;
 }
@@ -598,6 +627,7 @@ export function abroadAction(s: Life, id: string) {
     return true;
   }
   const route = id.slice(prefix.length);
+  if (key === "love") return farAnswer(s, arg);
   const menu = plan(
     s,
     arg && Object.hasOwn(places, key) ? (key as Place) : undefined,

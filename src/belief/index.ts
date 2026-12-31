@@ -41,12 +41,12 @@ const jobs =
   );
 // Things you can’t do from a shared house with no money and a locked gate.
 const outside =
-  "move property relocate neighbour business empire rentals athome politics publicLife service drift transport invest adopt introductions night heart terrace trail boxing acting band gossip rescue loft life:style".split(
+  "move property relocate neighbour business empire rentals athome politics publicLife service drift transport invest adopt introductions night heart terrace trail boxing acting band gossip rescue loft life:style football basketball".split(
     " ",
   );
 // Nor can you drop in on people, or be asked out by them. They write.
 const dropIns =
-  /^(flirt:|friend:|visit$|date$|ask$|groupDinner$|holiday$|trip$|practice$|afterdark$|(mum|dad):(time|advice)$|peer:(?!breakup$))/;
+  /^(flirt:|friend:|visit$|date$|ask$|groupDinner$|holiday$|trip$|practice$|game$|fiveK$|weekend$|deliver$|sibling$|mail:(wedding|godparent|oldclass)$|afterdark$|(mum|dad):(time|advice)$|peer:(?!breakup$))/;
 export function beliefOptions(s: Life, options: Record<string, string>) {
   if (vocation(s)) for (const id of jobs) delete options[id];
   if (communal(s)) {

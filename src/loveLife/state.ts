@@ -13,7 +13,12 @@ import {
 } from "../relationships/romance";
 import { engage, marry } from "../relationships/commitment";
 import { children } from "../relationships/parenting";
-import { clamp, currentHousing, familyParents } from "../relationships/shared";
+import {
+  clamp,
+  familyParents,
+  faraway,
+  sharesHome,
+} from "../relationships/shared";
 import { roll, yearRoll } from "../storyMix";
 import {
   given,
@@ -315,7 +320,7 @@ export const lost = (s: Life) =>
     .at(-1);
 export const together = (s: Life) => s.age - them(s).since;
 export const living = (s: Life) =>
-  currentHousing(s) === "together" || (s.dating && married(s));
+  sharesHome(s) || (s.dating && married(s) && !faraway(s));
 export const engaged = (s: Life) =>
   s.dating && !married(s) && s.memories.includes("vows:engaged");
 

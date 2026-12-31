@@ -470,7 +470,20 @@ function work(s: Life, id: string): boolean {
       gain(p, "standing", 8);
       note(
         s,
-        `You gave the party ${money(donation)}. The chair said your name twice in one meeting.`,
+        `You gave the party ${money(donation)}. ` +
+          vary(
+            s,
+            [
+              "The chair said your name twice in one meeting.",
+              "You’ve been moved up a table at the supper.",
+              "There’s a plaque on the photocopier. It’s got your name on it, and a paper jam.",
+              "Somebody you’d never met thanked you for all that you’d done, and you both waited to hear what.",
+              "The treasurer held on to your hand for slightly too long.",
+              "They named a biscuit break after you.",
+              "The chair remembered your birthday, five months out.",
+            ],
+            0,
+          ),
       );
       return true;
     case "leak":

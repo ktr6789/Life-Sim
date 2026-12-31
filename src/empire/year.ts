@@ -100,15 +100,17 @@ export function empireYear(s: Life) {
   const dividend = f.heir ? 0 : share(f, payout);
   s.cash += dividend;
   if (!delegated && !f.staffed) s.energy = clamp(s.energy - 15);
-  s.log.push({
-    age: s.age,
-    text:
-      `${t.name} · ${vary(s, bad ? t.loss : t.win)} ` +
-      `${f.profit < 0 ? "Lost" : "Profit"} ${money(Math.abs(f.profit))}. ` +
-      `${f.cash < 0 ? "Short by" : "Cash"} ${money(Math.abs(f.cash))}.` +
-      (dividend ? " You received " + money(dividend) + "." : "") +
-      (away(s) ? " The duty manager ran things while you were away." : ""),
-  });
+  // Ordinary years are in the accounts. The journal keeps the bad ones, and looks in on the rest.
+  if (bad || f.cash < 0 || f.years < 2 || !lately(s, t.name + " · ", 4))
+    s.log.push({
+      age: s.age,
+      text:
+        `${t.name} · ${vary(s, bad ? t.loss : t.win)} ` +
+        `${f.profit < 0 ? "Lost" : "Profit"} ${money(Math.abs(f.profit))}. ` +
+        `${f.cash < 0 ? "Short by" : "Cash"} ${money(Math.abs(f.cash))}.` +
+        (dividend ? " You received " + money(dividend) + "." : "") +
+        (away(s) ? " The duty manager ran things while you were away." : ""),
+    });
   if (f.cash < 0) {
     if (delegated || s.age >= s.end) {
       closeFirm(s, "The wages bounced.");
@@ -116,7 +118,8 @@ export function empireYear(s: Life) {
     }
     f.issue = "broke";
   } else if (!delegated && s.age < s.end) f.issue = trouble(s, f);
-  if (f.issue)
+  // It’s asked about before the next birthday, so it doesn’t need announcing every time.
+  if (f.issue && !lately(s, "needs an answer", 6))
     s.log.push({
       age: s.age,
       text: t.name + " needs an answer. Open Work → Business empire.",

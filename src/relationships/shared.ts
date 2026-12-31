@@ -48,14 +48,46 @@ export function rentIn(
   }
   return livingCosts[home];
 }
+// Where anybody with fields of their own lives, unless they’ve kept a place in town.
+export const farmhouse = "Farmhouse";
+// Fourteen rooms, bought with money nobody asked about.
+export const bigHouse = "Big house";
 export function currentHousing(s: Life) {
   if (s.mortgage !== undefined) return "owned";
+  if (s.home === bigHouse) return "big";
+  if (s.home === farmhouse) return "farm";
   if (s.home === "Studio with " + s.people.peer.name) return "together";
   if (s.home === "Temporary room" || s.home === "Printworks squat")
     return "temporary";
   if (s.home === "Family home") return "stay";
   if (s.home === "Studio") return "studio";
   return "share";
+}
+// A partner you met abroad may have stayed there. The last thing the two of you decided is what counts.
+export function faraway(s: Life) {
+  if (!s.dating) return false;
+  const last = s.abroad
+    ?.filter((a) => a.love?.name === s.people.peer.name)
+    .at(-1);
+  return last?.love?.how === "far";
+}
+// Whether your partner lives where you do. A farmhouse has room for them once they’ve been asked.
+export function sharesHome(s: Life) {
+  if (faraway(s)) return false;
+  if (currentHousing(s) !== "farm") return currentHousing(s) === "together";
+  const l = s.land;
+  return (
+    s.dating &&
+    !!l?.on &&
+    (l.on.way === "married" ||
+      s.memories.some((k) => k === "vows:quiet" || k === "vows:hall") ||
+      l.deeds.some(
+        (d) =>
+          d.key === "both in" &&
+          d.name === s.people.peer.name &&
+          d.age >= l.on!.from,
+      ))
+  );
 }
 type Person = { name: string; closeness: number; trust: number };
 type Parent = Person & { strict: boolean; lostAt: number };

@@ -3,7 +3,7 @@ import type { Choice, Life } from "../life";
 import { loseJob } from "../justice";
 import { canSwap, employed } from "../mask/state";
 import { children, type ChildId } from "../relationships/parenting";
-import { clamp, money } from "../relationships/shared";
+import { clamp, farmhouse, money } from "../relationships/shared";
 import { roll } from "../storyMix";
 import { vary } from "../wording";
 import { lookFor, so, around, years } from "./events";
@@ -27,6 +27,7 @@ import {
   deed,
   did,
   equity,
+  farmCost,
   finish,
   first,
   handOver,
@@ -49,7 +50,14 @@ import {
   type Plan,
   type Way,
 } from "./state";
-import { interest, livingOff, manners, outlook, principal } from "./year";
+import {
+  drivesOut,
+  interest,
+  livingOff,
+  manners,
+  outlook,
+  principal,
+} from "./year";
 
 export type Appoint = (s: Life) => void;
 const go = (page: string) => "land:go:" + page;
@@ -173,6 +181,7 @@ export function landPlan(s: Life): Choice {
       l.past.length
         ? "You haven’t any land at the moment. You still look at the sky before you put a coat on."
         : "There’s a valley, two hours out, where the buses turn round. People go there to grow things, or to be left alone, or because somebody died and it was theirs now.",
+      "Most places come with a house, and you’d stop paying rent. Poaching and shooting don’t.",
       "It goes year by year. You choose how hard to push, and the odds and the money are always shown. The weather isn’t up to you.",
     );
     options[go("find")] = "Find some land, or do without";
@@ -281,7 +290,10 @@ function yearPage(s: Life): Choice {
       l.hand.as === "in" ? `${l.hand.name}’s wages are ${money(wage)}.` : "",
       due ? `The bank takes ${money(due)}.` : "",
       livingOff(s)
-        ? `Living there saves you about ${money(livingOff(s))} a year.`
+        ? `You eat what there is, which saves about ${money(livingOff(s))} a year.`
+        : "",
+      fields(s) && drivesOut(s)
+        ? "You sleep in town, and a farm notices. It makes a good year a bit less likely."
         : "",
       next && !options[act("build")]
         ? s.used.includes(act("build"))
@@ -336,6 +348,11 @@ function moneyPage(s: Life): Choice {
         : o.way === "squat"
           ? `It isn’t yours. If nobody turns up for twelve years, it will be. That’s ${years(12 - (s.age - o.from))} to go.`
           : `It belongs to ${s.people.peer.name}’s family, and so does two-fifths of whatever you make.`,
+      s.home === farmhouse
+        ? `You live in the house, so there’s no rent. It takes about ${money(farmCost(s))} a month to run${o.way === "married" ? ", which goes in the jar" : ""}. “Compare homes” has places in town.`
+        : s.mortgage !== undefined
+          ? "You live in your own flat, and drive out."
+          : "You live in town, and drive out. “Compare homes” has the way back to the farmhouse.",
       o.blocks > 1 ? `You’ve joined ${o.blocks} farms together.` : "",
       `${l.bank.name}, at the bank, ${bankWays[l.bank.way]}, and ${mood(l.bank.faith, ["thinks that you’re the only sound one up there", "still picks up the telephone", "has started to use your full name", "has got your file open"])}.`,
     ]

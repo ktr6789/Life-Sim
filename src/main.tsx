@@ -337,7 +337,8 @@ function App() {
     ageButton = useRef<HTMLButtonElement>(null),
     nextDecision = useRef<HTMLButtonElement>(null),
     restoreFocus = useRef(false),
-    busy = useRef(false);
+    busy = useRef(false),
+    saving = useRef<Promise<void>>(undefined);
   useEffect(() => {
     resume()
       .then((r) => {
@@ -416,7 +417,12 @@ function App() {
     c = s.choice?.options["weekend:teach"]
       ? (weekendOffer(s) ?? s.choice)
       : s.choice;
-  async function play(id: string, next: Life = act(s, id), keepStory = false) {
+  // A press during a save is ignored, but whoever pressed can still wait for that save.
+  function play(id: string, next: Life = act(s, id), keepStory = false) {
+    if (busy.current) return saving.current;
+    return (saving.current = record(id, next, keepStory));
+  }
+  async function record(id: string, next: Life, keepStory: boolean) {
     if (!slot || busy.current || next === s) return;
     busy.current = true;
     try {
@@ -478,6 +484,7 @@ function App() {
             id.startsWith("sea:") ||
             id.startsWith("quest:") ||
             id.startsWith("good:") ||
+            id.startsWith("rooms:") ||
             id === "afterdark" ||
             id === "sex" ||
             id.startsWith("bed:") ||
@@ -1021,7 +1028,7 @@ function App() {
                   type="checkbox"
                   checked={s.nsfw}
                   onChange={async () => {
-                    // Counted first, because a press during a save is ignored.
+                    // Counted even if it’s ignored. The question waits for the save.
                     const found = fiveTaps();
                     await play("toggle");
                     if (found) open("Detailed loving mode");
