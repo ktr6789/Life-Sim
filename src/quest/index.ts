@@ -93,14 +93,14 @@ export function questPlan(s: Life): Choice {
   let text = "";
   if (!o) {
     text =
-      "Pick one thing to chase. Each takes at least five years. A rival will keep working even if you stop. You can always try with scraps.";
+      "Chase one goal for at least five years. Scraps will do. Your rival never stops.";
     if (q?.past.length) {
       text +=
         " " +
         q.past
           .map(
             (h) =>
-              projects[h.kind].title +
+              projects[h.kind].subject +
               " · " +
               endings[h.end] +
               " at " +
@@ -154,9 +154,8 @@ export function questPlan(s: Life): Choice {
           : "");
       options["quest:hide"] = "Tell nobody";
     } else {
-      text +=
-        "One try a year. Costs can put you in debt. At −$10,000 the project folds.";
-      if (atSea(s)) text += " You’ve been at sea for most of this year.";
+      text += "One try yearly. Debt allowed. At −$10,000 the project folds.";
+      if (atSea(s)) text += " Most of this year went to sea.";
       else if (offWorld(s))
         text += ` You’ve been ${whereabouts(s)} for most of this year.`;
       else if (o.last !== s.age) {

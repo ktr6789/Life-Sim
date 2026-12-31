@@ -637,4 +637,4 @@ else if (mode === "tally")
     ),
   );
 else if (mode === "money") money(Number(arg ?? 20));
-else console.log(Object.keys(lives).join(" "));
+else if (!mode) console.log(Object.keys(lives).join(" "));

@@ -148,7 +148,7 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
     text =
       "You give up your room and job in " +
       city(s) +
-      ". Only a work visa starts with a job. Pensions continue. You come back to a temporary room and must reapply for work. Fares include the journey back. Moving takes 20 energy, ends public office and costs local clients. A refusal costs $100 and this year’s attempt.";
+      ". Only work visas include jobs. Pensions continue. Return fare included. Back home, reapply for work from a temporary room. Moving costs 20 energy, public office and local clients. Refused? Lose $100 and this year’s attempt.";
     const block =
       s.late?.place || s.dropout
         ? "Leave your current living arrangement first."
@@ -193,11 +193,11 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
       money(p.rent) +
       ", basic costs " +
       money(p.food) +
-      ". Work starts as " +
+      ". First job · " +
       p.jobs[0] +
       " at " +
       money(p.pay) +
-      " gross per month.";
+      " gross/mo.";
     const past = s.abroad
       ?.slice()
       .reverse()
@@ -266,7 +266,7 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
         text +=
           " " +
           offer +
-          ". Taking your household costs $800 each and $200 each in extra monthly rent. Staying apart costs trust and closeness. You can send for them later.";
+          ". Family costs $800 each plus $200 rent each per month. You can send for them later. Time apart costs trust and closeness.";
       const depart = (together: boolean) => {
         s.used.push("abroad:plan");
         if (!wins(s, "entry:" + destination + why, odds)) {
@@ -369,8 +369,7 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
       }
     }
     if (debt)
-      text +=
-        " You can put a debt escape fare on your account, even below zero. Debts follow you.";
+      text += " Borrow the escape fare even below zero. Debts follow you.";
     add("back", "Compare places", () => {
       s.choice = abroadPlan(s);
     });
