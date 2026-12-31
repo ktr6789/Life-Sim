@@ -145,7 +145,9 @@ export function validWorking(s: Life) {
     ) &&
     whole(w.served, s.age) &&
     whole(w.idle, s.age) &&
-    track(w.track) &&
+    // Lives saved after leaving a uniform could keep its name here. They still load.
+    typeof w.track === "string" &&
+    Object.hasOwn(careers, w.track) &&
     age(w.joined) &&
     whole(w.standing, 100) &&
     whole(w.spark, 100) &&
@@ -369,13 +371,16 @@ export function promoteOver(s: Life, role: Role) {
   p.role = "boss";
   if (role !== "kid") hire(s, role);
 }
+const ordinary = (track: string) =>
+  Object.hasOwn(careers, track) && !isBranch(track);
 export function begin(s: Life): Working {
   if (!s.working)
     s.working = {
       years: {},
       served: 0,
       idle: 0,
-      track: s.track,
+      // A uniform is a life of its own, not an ordinary trade.
+      track: ordinary(s.track) ? s.track : "food",
       joined: s.age,
       standing: 50,
       spark: 70,
@@ -410,7 +415,7 @@ export function startAfresh(s: Life) {
   for (const p of w.people) if (p.now === "here") p.now = "behind";
   if (w.track !== s.track) w.spark = Math.max(w.spark, 60);
   // A uniform is a life of its own, so the last ordinary trade stays.
-  if (Object.hasOwn(careers, s.track) && !isBranch(s.track)) w.track = s.track;
+  if (ordinary(s.track)) w.track = s.track;
   w.joined = s.age;
   w.standing = Math.round((w.standing + 50) / 2);
   delete w.aim;

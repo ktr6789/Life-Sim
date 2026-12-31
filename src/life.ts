@@ -480,6 +480,20 @@ import {
   reconcileCon,
   type Con,
 } from "./mask";
+import {
+  canFarm,
+  inheritLand,
+  landAction,
+  landBirthday,
+  landBrush,
+  landEquity,
+  landEstate,
+  landLabel,
+  landPlan,
+  landYear,
+  reconcileLand,
+  type Land,
+} from "./land";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
@@ -722,6 +736,7 @@ export type Life = {
   friends?: Friends;
   student?: Student;
   con?: Con;
+  land?: Land;
   habits?: Habits;
   exes?: Ex[];
   homeLife?: HomeLife;
@@ -1099,6 +1114,7 @@ export function netWorth(s: Life) {
     (s.studio?.due ?? 0) +
     (s.business ? businessEquity(s.business) : 0) +
     empireWorth(s) +
+    landEquity(s) +
     (s.homeLife?.tin ?? 0) +
     (rentOutstanding(s) ? rentLoan : 0)
   );
@@ -1325,10 +1341,16 @@ function advance(s: Life, housingConfirmed = false) {
   lifestyleYear(s, style);
   if (!abroad) studentYear(s);
   conYear(s);
+  landYear(s);
   if (!abroad) workingYear(s);
   s.used = [];
-  if (fallen(s)) return;
+  if (fallen(s)) {
+    // Killed on duty. The farm still has to go to somebody.
+    landEstate(s);
+    return;
+  }
   if (s.age === s.end) {
+    landEstate(s);
     settleEstate(s);
     note(
       s,
@@ -1569,6 +1591,7 @@ function advance(s: Life, housingConfirmed = false) {
         : null) ??
       studentBirthday(s, wait) ??
       conBirthday(s, wait) ??
+      landBirthday(s, wait) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
@@ -1595,7 +1618,11 @@ function advance(s: Life, housingConfirmed = false) {
       lifestyleBirthday(s) ??
       (wait
         ? null
-        : (calling(s) ?? wrongedBirthday(s) ?? notice(s) ?? conBrush(s)));
+        : (calling(s) ??
+          wrongedBirthday(s) ??
+          notice(s) ??
+          conBrush(s) ??
+          landBrush(s)));
   // Letters still get through.
   if (!s.choice && inside(s)) s.choice = heartBirthday(s) ?? mateBirthday(s);
 }
@@ -1657,12 +1684,17 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.belief) reconcileBelief(next);
   if (next !== prev && next.roof) reconcileRoof(next);
   if (next !== prev && next.con) reconcileCon(next);
+  if (next !== prev && next.land) reconcileLand(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
   return next;
 }
 function applyAction(prev: Life, id: string): Life {
   if (id === "continueChild")
-    return familyFirm(prev, continueChild(prev, start), successor(prev)?.id);
+    return inheritLand(
+      prev,
+      familyFirm(prev, continueChild(prev, start), successor(prev)?.id),
+      successor(prev)?.id,
+    );
   if (id === "skipSchool" && prev.age === 0) {
     const next = start(
       prev.seed,
@@ -1795,6 +1827,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("mate:")) return mateAction(s, id) ? s : prev;
     if (id.startsWith("quad:")) return studentAction(s, id, appoint) ? s : prev;
     if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
     if (id === "quadCourse") {
       s.choice = degreePlan(s);
       return s;
@@ -2506,6 +2539,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teamPlan(s);
       return s;
     }
+    if (id === "land:home") {
+      s.choice = landPlan(s);
+      return s;
+    }
     if (id === "mask:home") {
       s.choice = conPlan(s);
       return s;
@@ -2773,6 +2810,7 @@ function available(s: Life) {
   if (faith) options.faith = faith;
   if (canRoof(s)) options["roof:home"] = "Under one roof";
   if (canCon(s)) options["mask:home"] = conLabel(s);
+  if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canMeet(s)) options.mates = matesLabel(s);
   if (canStudy(s)) options.student = studentLabel(s);
   Object.assign(options, habitActions(s), homeActions(s));
