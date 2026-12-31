@@ -34,6 +34,7 @@ const groups = {
     "ambition",
   ],
   Health: ["health", "mind"],
+  Online: ["gossip"],
   Home: ["kids", "athome", "birth:family"],
   "Later years": ["late"],
   "After dark": ["night", "substances", "gamble", "habit"],
@@ -131,6 +132,7 @@ const keywords: Record<string, string> = {
   rescue: "pet dog cat goat shelter charity volunteer",
   politics:
     "election party minister prime minister parliament leader government law march protest vote scandal",
+  gossip: "social media rumour secret post followers news",
   incident: "volunteer justice",
   athome:
     "homemaker housewife househusband stay parent quit resign house garden cooking committee sideline allowance benefits",
@@ -186,6 +188,7 @@ const later: Record<string, [string, number]> = {
   night: ["A night out", 19],
   rescue: ["Animal rescue", 18],
   substances: ["Drink and drugs", 18],
+  gossip: ["Anonymous account", 18],
   service: ["Join a uniformed service", 18],
   gamble: ["Gambling", 18],
   extras: ["Family extras", 6],

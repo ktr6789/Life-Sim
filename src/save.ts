@@ -23,6 +23,7 @@ import { validBand } from "./band";
 import { validBank } from "./bank";
 import { validRescue } from "./rescue";
 import { validPersonality } from "./personality";
+import { validGossip } from "./gossip";
 import { validChannel } from "./social";
 import { validMusic } from "./music";
 import { validIncident } from "./justice";
@@ -160,6 +161,7 @@ function valid(s: Life | null): s is Life {
     validMind(s) &&
     validRescue(s) &&
     validBank(s) &&
+    validGossip(s) &&
     validPersonality(s) &&
     validChannel(s) &&
     validMusic(s) &&
