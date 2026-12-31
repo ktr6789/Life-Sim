@@ -512,6 +512,7 @@ export function reconcileBelief(s: Life) {
     serving(s) ||
     !!s.late?.place ||
     s.job === homeJob ||
+    (b.road === "cloister" && s.dating) ||
     (s.age < retirementAge && s.pay > 0);
   const moved =
     b.live && (s.mortgage !== undefined || s.home !== "Temporary room");

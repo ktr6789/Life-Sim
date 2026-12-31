@@ -537,7 +537,14 @@ describe("something to believe in", () => {
     expect(cost(inside)).toBe(0);
     expect(monthlyBalance(inside)).toBe(0);
     expect(homeLabel(inside)).toBe("A room in the Quiet House");
-    for (const id of ["jobs", "apply", "property", "relocate", "night"])
+    for (const id of [
+      "jobs",
+      "apply",
+      "property",
+      "relocate",
+      "night",
+      "heart",
+    ])
       expect(actions(inside)).not.toHaveProperty(id);
     const later = { ...year(inside), choice: null };
     expect(later.cash).toBe(0);

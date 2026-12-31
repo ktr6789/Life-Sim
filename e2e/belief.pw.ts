@@ -72,6 +72,8 @@ test("join a bellhouse, start a movement and move into the Quiet House by keyboa
   await page.reload();
   await button("Assets").press("Enter");
   await expect(page.getByText(/A room in the Quiet House/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
   await button("Work").press("Enter");
   await expect(page.getByText(/nobody here is paid/)).toBeVisible();
 });
