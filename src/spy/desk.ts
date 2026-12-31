@@ -19,7 +19,12 @@ export class Desk {
     this.runs.set(id, run);
   }
   choice(title: string, text: string): Choice {
-    return { title, text, options: this.options };
+    // Some sentences only turn up now and then, and leave their spaces behind.
+    return {
+      title,
+      text: text.replace(/ {2,}/g, " ").trim(),
+      options: this.options,
+    };
   }
   work(key: string, label: string, run: () => void) {
     const s = this.s,
