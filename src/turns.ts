@@ -19,7 +19,7 @@ const memory = 4;
 // The share of birthdays each setting steers towards, and how long a silence it puts up with.
 // Something every year never rests.
 const aims = { quiet: 0.35, normal: 0.75 };
-const patience = { quiet: 48, normal: 24 };
+const patience = { quiet: 72, normal: 24 };
 const mixed = (s: Life) => s.missing !== undefined && s.seed !== 42;
 
 // How full life has been lately: 0 when nobody’s asked for anything, 1 when every birthday did.
@@ -41,7 +41,7 @@ export function owed(turns: Turn[]) {
 }
 export function takeTurns(s: Life, turns: Turn[]) {
   if (!mixed(s)) return null;
-  const waited = (t: Turn) => s.age - (t.last ?? 0);
+  const waited = (t: Turn) => s.age - (t.last ?? 18);
   const rest = restYear(s);
   const limit = patience[s.pace === "quiet" ? "quiet" : "normal"];
   const list = turns
