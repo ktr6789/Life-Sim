@@ -391,6 +391,13 @@ import {
   wanted,
   type Sparks,
 } from "./relationships/flirting";
+import { bedAction, startBed, type Bed } from "./relationships/bedroom";
+import {
+  canShop,
+  shopAction,
+  shopPlan,
+  type Toy,
+} from "./relationships/afterDark";
 import {
   filmPlan,
   filmAction,
@@ -691,6 +698,10 @@ export type Life = {
   shadow?: Shadow;
   lovers?: Lovers;
   sparks?: Sparks;
+  // Detailed loving mode, on top of the NSFW switch.
+  frank?: true;
+  toys?: Toy[];
+  bed?: Bed;
   loveLife?: LoveLife;
   look?: Look;
   belief?: Belief;
@@ -1661,6 +1672,7 @@ function applyAction(prev: Life, id: string): Life {
       mood: prev.mood,
       log: [...prev.log, ...next.log.filter((entry) => entry.age > 0)],
       nsfw: prev.nsfw,
+      ...(prev.frank ? { frank: true as const } : {}),
     };
   }
   if (id === "toggle")
@@ -1669,6 +1681,13 @@ function applyAction(prev: Life, id: string): Life {
       nsfw: !prev.nsfw,
       choice: intimateChoice(prev.choice) ? null : prev.choice,
     };
+  if (id === "frank") {
+    if (!prev.nsfw) return prev;
+    const next = { ...prev };
+    if (prev.frank) delete next.frank;
+    else next.frank = true;
+    return next;
+  }
   if (
     prev.age >= prev.end ||
     (prev.choice && !Object.hasOwn(prev.choice.options, id))
@@ -1751,6 +1770,8 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = degreePlan(s);
       return s;
     }
+    if (id.startsWith("bed:")) return bedAction(s, id) ? s : prev;
+    if (id.startsWith("dark:")) return shopAction(s, id) ? s : prev;
     if (id.startsWith("love:")) return loveAction(s, id) ? s : prev;
     if (id.startsWith("habit:")) return habitAction(s, id) ? s : prev;
     if (id.startsWith("hearth:"))
@@ -2106,6 +2127,10 @@ function applyAction(prev: Life, id: string): Life {
         break;
 
       case "sex":
+        if (s.frank) {
+          startBed(s, "peer");
+          return s;
+        }
         s.log.push({
           age: s.age,
           text:
@@ -2284,6 +2309,10 @@ function applyAction(prev: Life, id: string): Life {
     }
     if (id === "student") {
       s.choice = studentPlan(s);
+      return s;
+    }
+    if (id === "afterdark") {
+      s.choice = shopPlan(s);
       return s;
     }
     if (id === "heart") {
@@ -2705,6 +2734,7 @@ function available(s: Life) {
   Object.assign(options, crimeActions(s));
   if (canGossip(s)) options.gossip = "Anonymous account";
   if (s.age >= 19) options.night = "A night out";
+  if (canShop(s)) options.afterdark = "After Dark, the adult shop";
   if (canLove(s)) options.heart = heartLabel(s);
   const faith = beliefLabel(s);
   if (faith) options.faith = faith;

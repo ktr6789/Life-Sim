@@ -51,6 +51,8 @@ import { validAbroad } from "./abroad/state";
 import { validFriends } from "./friends";
 import { validStudent } from "./student";
 import { validLovers } from "./relationships/affair";
+import { validToys } from "./relationships/afterDark";
+import { validBed } from "./relationships/bedroom";
 import { intimateChoice, validSparks } from "./relationships/flirting";
 import { validWellness } from "./health";
 import { validReport } from "./schoolResults";
@@ -183,6 +185,8 @@ function valid(s: Life | null): s is Life {
     validCrime(s) &&
     validLovers(s) &&
     validSparks(s) &&
+    validToys(s) &&
+    validBed(s) &&
     validLoveLife(s) &&
     validLook(s) &&
     validBelief(s) &&

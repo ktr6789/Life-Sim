@@ -4,10 +4,11 @@ import { fedByFling } from "../habits";
 import { roll, yearRoll } from "../storyMix";
 import { vary } from "../wording";
 import { surprise, warning } from "./pregnancy";
+import { isMove, startBed } from "./bedroom";
 import { clamp, known, type Contact } from "./shared";
 
 // Only these two can ever be flirted with. Relatives are never on the list.
-type Crush = "friend" | "peer";
+export type Crush = "friend" | "peer";
 type Spark = {
   // The friend, or whoever the peer was at the time.
   id: string;
@@ -18,25 +19,27 @@ type Spark = {
   no?: boolean;
   // How you both left it after a night together.
   deal?: "casual" | "over";
+  // What you’ve learnt they enjoy.
+  likes?: string[];
 };
 export type Sparks = Spark[];
 
 const adult = 19;
 const crush = (id: Contact): id is Crush => id === "friend" || id === "peer";
-const keyOf = (s: Life, id: Crush) =>
+export const crushKey = (s: Life, id: Crush) =>
   id === "friend" ? "friend" : (s.connections?.active ?? "original");
-const sparkOf = (s: Life, id: Crush) =>
-  s.sparks?.find((x) => x.id === keyOf(s, id));
+export const bondWith = (s: Life, id: Crush) =>
+  s.sparks?.find((x) => x.id === crushKey(s, id));
 // Couples from before love was counted start from how close they already are.
 const startingLove = (s: Life, id: Crush) =>
   id === "peer" && s.dating
     ? Math.round((s.people.peer.closeness + s.people.peer.trust) / 2)
     : 0;
-function begin(s: Life, id: Crush) {
-  let spark = sparkOf(s, id);
+export function begin(s: Life, id: Crush) {
+  let spark = bondWith(s, id);
   if (!spark) {
     spark = {
-      id: keyOf(s, id),
+      id: crushKey(s, id),
       love: startingLove(s, id),
       lust: 0,
       nights: 0,
@@ -64,6 +67,8 @@ export function validSparks(s: Life) {
         count(x.lust, 100) &&
         count(x.nights, 1000) &&
         (x.no === undefined || x.no === true) &&
+        (x.likes === undefined ||
+          (Array.isArray(x.likes) && x.likes.every(isMove))) &&
         (x.deal === undefined || x.deal === "casual" || x.deal === "over"),
     )
   );
@@ -80,7 +85,7 @@ export function bars(s: Life, id: Contact): Bar[] {
     { label: "Trust", value: person.trust },
   ];
   if (!crush(id)) return list;
-  const spark = sparkOf(s, id);
+  const spark = bondWith(s, id);
   if (spark || (id === "peer" && s.dating))
     list.push({ label: "Love", value: spark?.love ?? startingLove(s, id) });
   if (spark && s.nsfw) list.push({ label: "Lust", value: spark.lust });
@@ -88,7 +93,7 @@ export function bars(s: Life, id: Contact): Bar[] {
 }
 
 function closed(s: Life, id: Crush) {
-  if (sparkOf(s, id)?.no || sparkOf(s, id)?.deal === "over") return true;
+  if (bondWith(s, id)?.no || bondWith(s, id)?.deal === "over") return true;
   return id === "friend"
     ? !!s.lineage || s.memories.some((k) => k.startsWith("friend:wedding:"))
     : !s.dating &&
@@ -98,12 +103,12 @@ function closed(s: Life, id: Crush) {
 const interested = (s: Life, id: Crush) =>
   id === "friend"
     ? roll(s.seed, "flirt:friend") < 0.5
-    : s.dating || keyOf(s, id) !== "original" || s.seed % 7 !== 1;
+    : s.dating || crushKey(s, id) !== "original" || s.seed % 7 !== 1;
 const cheating = (s: Life, id: Crush) =>
   id === "friend" && s.dating && !s.lovers?.open;
 
 function flirtOdds(s: Life, id: Crush) {
-  const love = sparkOf(s, id)?.love ?? startingLove(s, id);
+  const love = bondWith(s, id)?.love ?? startingLove(s, id);
   return Math.round(
     Math.min(
       90,
@@ -115,7 +120,7 @@ function flirtOdds(s: Life, id: Crush) {
   );
 }
 function seduceOdds(s: Life, id: Crush) {
-  const spark = sparkOf(s, id);
+  const spark = bondWith(s, id);
   if (!spark) return 0;
   return Math.round(
     Math.min(
@@ -140,7 +145,7 @@ export function flirtOptions(s: Life, id: Contact) {
   if (
     s.nsfw &&
     s.energy >= 20 &&
-    sparkOf(s, id)?.lust &&
+    bondWith(s, id)?.lust &&
     !(id === "peer" && s.dating)
   )
     options["flirt:seduce:" + id] =
@@ -233,7 +238,7 @@ export function flirtAction(s: Life, command: string): boolean {
     return true;
   }
 
-  const spark = sparkOf(s, id);
+  const spark = bondWith(s, id);
   if (!spark) return false;
   if (verb === "bye") {
     spark.love = clamp(spark.love + 4);
@@ -244,26 +249,8 @@ export function flirtAction(s: Life, command: string): boolean {
   }
   if (verb === "night") {
     if (!s.nsfw) return false;
-    spark.nights++;
-    spark.love = clamp(spark.love + 5);
-    spark.lust = clamp(spark.lust - 20);
-    person.closeness = clamp(person.closeness + 5);
-    s.mood = clamp(s.mood + 8);
-    fedByFling(s);
-    if (cheating(s, id)) {
-      s.lovers ??= { risk: 0, flings: 0, seen: [] };
-      s.lovers.risk = clamp(s.lovers.risk + 22);
-    }
-    note(
-      vary(s, [
-        `You and ${name} left the lights on. Much later you ate toast in bed and got crumbs on everything.`,
-        `You and ${name} had sex, laughed about the noise the bed made, and did it again more carefully.`,
-        `You and ${name} took your time. In the morning neither of you could find the other sock.`,
-        `${name} asked what you liked, and listened. You slept through two alarms.`,
-      ]),
-      true,
-    );
-    surprise(s, "fling", name);
+    if (s.frank) startBed(s, id);
+    else afterNight(s, id);
     return true;
   }
   if (verb === "talk") {
@@ -295,17 +282,55 @@ export function flirtAction(s: Life, command: string): boolean {
   return false;
 }
 
+// What a night together leaves behind. A partner isn’t a risk or a question.
+export function afterNight(s: Life, id: Crush, told?: string) {
+  const person = s.people[id];
+  const { name } = person;
+  const spark = begin(s, id);
+  const couple = id === "peer" && s.dating;
+  const note = (text: string) =>
+    s.log.push({ age: s.age, text, private: couple ? true : "solo" });
+  spark.nights++;
+  spark.love = clamp(spark.love + 5);
+  spark.lust = clamp(spark.lust - 20);
+  person.closeness = clamp(person.closeness + 5);
+  s.mood = clamp(s.mood + 8);
+  if (couple) {
+    note(told ?? `You and ${name} spent the night together.`);
+    return;
+  }
+  fedByFling(s);
+  if (cheating(s, id)) {
+    s.lovers ??= { risk: 0, flings: 0, seen: [] };
+    s.lovers.risk = clamp(s.lovers.risk + 22);
+  }
+  note(
+    told ??
+      vary(s, [
+        `You and ${name} left the lights on. Much later you ate toast in bed and got crumbs on everything.`,
+        `You and ${name} had sex, laughed about the noise the bed made, and did it again more carefully.`,
+        `You and ${name} took your time. In the morning neither of you could find the other sock.`,
+        `${name} asked what you liked, and listened. You slept through two alarms.`,
+      ]),
+  );
+  surprise(s, "fling", name);
+}
+
 // A night together that hangs over a journal with private content off.
 export const intimateChoice = (choice: Choice | null | undefined) =>
   !!choice &&
   Object.keys(choice.options).some(
-    (k) => k === "sex" || k.startsWith("flirt:night:"),
+    (k) =>
+      k === "sex" ||
+      k.startsWith("flirt:night:") ||
+      k.startsWith("bed:") ||
+      k.startsWith("dark:"),
   );
 
 export function flirtYear(s: Life) {
   for (const spark of s.sparks ?? []) {
     spark.lust = clamp(spark.lust - 8);
-    if (s.dating && spark.id === keyOf(s, "peer")) {
+    if (s.dating && spark.id === crushKey(s, "peer")) {
       const { closeness, trust } = s.people.peer;
       spark.love = clamp(
         spark.love +
@@ -322,7 +347,7 @@ export function flirtYear(s: Life) {
 export function flirtBirthday(s: Life): Choice | null {
   if (!s.nsfw) return null;
   for (const id of ["peer", "friend"] as const) {
-    const spark = sparkOf(s, id);
+    const spark = bondWith(s, id);
     if (
       !spark?.nights ||
       spark.deal ||
@@ -348,8 +373,8 @@ export function flirtBirthday(s: Life): Choice | null {
   return null;
 }
 // Someone who is loved this much isn’t looking at flats by the sea.
-export const deeplyLoved = (s: Life) => (sparkOf(s, "peer")?.love ?? 0) >= 70;
-export const wanted = (s: Life) => (sparkOf(s, "peer")?.lust ?? 0) >= 60;
+export const deeplyLoved = (s: Life) => (bondWith(s, "peer")?.love ?? 0) >= 70;
+export const wanted = (s: Life) => (bondWith(s, "peer")?.lust ?? 0) >= 60;
 
 export function flirtStories(s: Life) {
   return (s.sparks ?? []).some((x) => x.id === "friend" && x.nights) && s.nsfw
