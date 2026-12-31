@@ -1,4 +1,5 @@
 import type { Choice, Life } from "../life";
+import type { Pass } from "../turns";
 import { away } from "../crime/state";
 import { familyStories } from "./family";
 import { declineStories } from "./decline";
@@ -17,6 +18,8 @@ export type Scene = {
 export type Story = {
   // Forced scenes only appear when something puts them in the due list.
   forced?: boolean;
+  // A pleasant idea, so it can wait for a turn. Illness, wills and family can’t.
+  idle?: true;
   // The share of lives that include it, then the chance each eligible year.
   odds?: number;
   yearly?: number;
@@ -55,7 +58,7 @@ export function answer(s: Life, key: string, id: string) {
 }
 
 // Called on a birthday with nothing else waiting. Uninvited scenes leave gaps between them.
-export function lateBirthday(s: Life): Choice | null {
+export function lateBirthday(s: Life, pass?: Pass): Choice | null {
   if (s.age < lateAge || s.age >= s.end || away(s) || s.dropout) return null;
   const l = s.late;
   if (!l && !mixed(s)) return null;
@@ -81,6 +84,7 @@ export function lateBirthday(s: Life): Choice | null {
   const open = Object.entries(all).filter(
     ([key, story]) =>
       !story.forced &&
+      (!pass || !!story.idle === (pass === "fresh")) &&
       (!closing || key === "doctor" || key === "last") &&
       (!story.when || story.when(s)) &&
       arises(s, key, story.odds ?? 1, story.yearly ?? 0.2),

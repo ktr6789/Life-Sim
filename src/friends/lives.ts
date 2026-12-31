@@ -309,6 +309,7 @@ export const lifeStories: Record<string, Story> = {
     }),
   },
   badwed: {
+    soon: true,
     ages: [23, 76],
     odds: 0.95,
     yearly: 0.7,
@@ -446,6 +447,7 @@ export const lifeStories: Record<string, Story> = {
     }),
   },
   jail: {
+    soon: true,
     ages: [22, 84],
     odds: 0.95,
     yearly: 0.7,
@@ -541,6 +543,7 @@ export const lifeStories: Record<string, Story> = {
     },
   },
   wake2: {
+    soon: true,
     ages: [40, 95],
     places: ["home", "care"],
     odds: 0.9,

@@ -639,6 +639,7 @@ export const singleStories: Record<string, Story> = {
     },
   },
   widowed: {
+    soon: true,
     odds: 0.9,
     yearly: 0.4,
     when: (s) =>

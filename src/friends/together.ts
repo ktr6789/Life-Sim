@@ -77,6 +77,7 @@ export const togetherStories: Record<string, Story> = {
     }),
   },
   loanback: {
+    soon: true,
     ages: [21, 78],
     odds: 1,
     yearly: 0.4,
@@ -524,6 +525,7 @@ export const togetherStories: Record<string, Story> = {
     },
   },
   tontine2: {
+    soon: true,
     ages: [66, 95],
     places: ["home", "care"],
     odds: 1,
@@ -655,6 +657,7 @@ export const togetherStories: Record<string, Story> = {
     },
   },
   ward2: {
+    soon: true,
     odds: 1,
     yearly: 0.4,
     when: (s) =>
@@ -688,6 +691,7 @@ export const togetherStories: Record<string, Story> = {
     },
   },
   ward3: {
+    soon: true,
     places: ["home", "care", "adrift"],
     odds: 1,
     yearly: 0.4,
@@ -714,6 +718,7 @@ export const togetherStories: Record<string, Story> = {
     },
   },
   final: {
+    soon: true,
     ages: [48, 90],
     odds: 0.9,
     yearly: 0.5,

@@ -897,6 +897,7 @@ export const troubleStories: Record<string, Story> = {
   },
   // Control and fear. These scenes are never a joke, and there’s always a way out.
   grip1: {
+    soon: true,
     each: true,
     odds: 1,
     yearly: 0.6,

@@ -1,4 +1,5 @@
 import { quietYear } from "../storyMix";
+import type { Pass } from "../turns";
 import type { Choice, Life } from "../life";
 import { away, inside } from "../crime/state";
 import { inCare } from "../lateLife/state";
@@ -78,6 +79,8 @@ export type Place = "home" | "inside" | "adrift" | "care";
 export type Story = {
   // Forced scenes only appear when something puts them in the due list.
   forced?: boolean;
+  // Follows from something already under way, so it never waits for a turn.
+  soon?: boolean;
   places?: Place[];
   // Your age when it can happen.
   ages?: [number, number];
@@ -199,7 +202,12 @@ export const active = (s: Life) =>
     (s.friends.tried !== undefined && s.age - s.friends.tried <= 1));
 
 // Called on a birthday with nothing else waiting. A full year holds back the quieter lives.
-export function mateBirthday(s: Life, full = false): Choice | null {
+// Without a pass, it decides for itself whether the year is quiet.
+export function mateBirthday(
+  s: Life,
+  full = false,
+  pass?: Pass,
+): Choice | null {
   if (s.age < mateAge || s.age >= s.end || (away(s) && !inside(s))) return null;
   if (!s.friends && !mixed(s)) return null;
   // Something later life has already promised comes first.
@@ -223,12 +231,14 @@ export function mateBirthday(s: Life, full = false): Choice | null {
     return show(key, id ?? (x.who ? subject(s, key, x) : undefined));
   }
   const busy = active(s);
-  if (!mixed(s) || quietYear(s, busy)) return null;
+  const now = pass === "owed";
+  if (!mixed(s) || (!pass && quietYear(s, busy))) return null;
   const gap = s.friends?.last === undefined ? 9 : s.age - s.friends.last;
   if (
-    busy
+    !now &&
+    (busy
       ? chance(s, "pace") > (gap < 2 ? 0.4 : 0.9)
-      : full || gap < 5 || chance(s, "pace") > 0.5
+      : full || gap < 5 || chance(s, "pace") > 0.5)
   )
     return null;
   const way = s.friends?.way;
@@ -239,6 +249,7 @@ export function mateBirthday(s: Life, full = false): Choice | null {
   const ready = Object.entries(stories()).filter(
     ([key, x]) =>
       !x.forced &&
+      (!now || x.soon) &&
       // Scenes about one kind of friend wait for somebody who has been one.
       (!x.style || suits(x)) &&
       fits(s, x) &&

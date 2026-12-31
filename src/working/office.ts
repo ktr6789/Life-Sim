@@ -1067,6 +1067,7 @@ export const officeStories: Record<string, Story> = {
     }),
   },
   carpet: {
+    soon: true,
     odds: 0.95,
     yearly: 0.5,
     when: ({ s, w }) =>

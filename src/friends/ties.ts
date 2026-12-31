@@ -305,6 +305,7 @@ export const tieStories: Record<string, Story> = {
     }),
   },
   yourturn: {
+    soon: true,
     odds: 1,
     yearly: 0.5,
     when: (s) => !!hooked(s) && circle(s).length >= 2,
@@ -375,6 +376,7 @@ export const tieStories: Record<string, Story> = {
     }),
   },
   visit: {
+    soon: true,
     places: ["inside"],
     odds: 1,
     yearly: 0.5,

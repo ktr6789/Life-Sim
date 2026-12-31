@@ -1,5 +1,6 @@
 import { quietYear } from "../storyMix";
 import type { Choice, Life } from "../life";
+import type { Pass } from "../turns";
 import { away, inside } from "../crime/state";
 import { coupleStories } from "./couple";
 import { marriageStories } from "./marriage";
@@ -20,6 +21,8 @@ export type Scene = {
 export type Story = {
   // Forced scenes only appear when something puts them in the due list.
   forced?: boolean;
+  // Follows from something already under way, so it never waits for a turn.
+  soon?: boolean;
   // Can happen once with each partner instead of once in a life.
   each?: boolean;
   // Most scenes need an ordinary home life.
@@ -79,7 +82,12 @@ export const active = (s: Life) =>
 const placed = (s: Life) =>
   inside(s) ? "inside" : s.dropout ? "adrift" : faraway(s) ? "far" : undefined;
 // Called on a birthday with nothing else waiting. A full year holds back the quieter lives.
-export function heartBirthday(s: Life, full = false): Choice | null {
+// Without a pass, it decides for itself whether the year is quiet.
+export function heartBirthday(
+  s: Life,
+  full = false,
+  pass?: Pass,
+): Choice | null {
   if (s.age < loveAge || s.age >= s.end || (away(s) && !inside(s))) return null;
   if (!s.loveLife && !mixed(s)) return null;
   sync(s);
@@ -105,10 +113,12 @@ export function heartBirthday(s: Life, full = false): Choice | null {
   // Something later life has already promised comes first.
   if (s.late?.due.length) return null;
   const busy = active(s);
-  if (quietYear(s, busy)) return null;
+  const now = pass === "owed";
+  if (!pass && quietYear(s, busy)) return null;
   const last = s.loveLife?.last;
   if (
     !busy &&
+    !now &&
     (full ||
       (last !== undefined && s.age - last < 4) ||
       chance(s, "pace") > 0.4)
@@ -118,7 +128,7 @@ export function heartBirthday(s: Life, full = false): Choice | null {
   const named = (key: string, story: Story) =>
     story.each ? key + "@" + activeId(s) : key;
   const ready = Object.entries(all).filter(([key, story]) => {
-    if (story.forced || !fits(story)) return false;
+    if (story.forced || (now && !story.soon) || !fits(story)) return false;
     // By the third partner, even the scenes you repeat with each of them wear thin.
     if (
       story.each &&

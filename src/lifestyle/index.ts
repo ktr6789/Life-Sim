@@ -1,6 +1,7 @@
 import { away } from "../crime/state";
 import { richWorth } from "../rich/state";
 import type { Choice, Life } from "../life";
+import type { Pass } from "../turns";
 import { inCare } from "../lateLife/state";
 import { wipeMarket } from "../market/state";
 import { clamp, money } from "../relationships/shared";
@@ -287,7 +288,7 @@ function burn(s: Life) {
     ]),
   );
 }
-export function lifestyleBirthday(s: Life): Choice | null {
+export function lifestyleBirthday(s: Life, pass?: Pass): Choice | null {
   if (!uninvited(s) || away(s) || s.dropout || s.belief?.live) return null;
   if (
     s.cash <= -serious &&
@@ -295,7 +296,7 @@ export function lifestyleBirthday(s: Life): Choice | null {
     !lately(s, "the letters in the drawer", 4)
   )
     return debtPlan(s);
-  return nextScene(s);
+  return nextScene(s, pass);
 }
 export function lifestyleStories(s: Life) {
   const l = s.living;

@@ -1,4 +1,5 @@
 import { quietYear } from "../storyMix";
+import type { Pass } from "../turns";
 import { careers } from "../careers";
 import type { Choice, Life } from "../life";
 import { clamp, money } from "../relationships/shared";
@@ -114,6 +115,8 @@ export type Context = ReturnType<typeof context>;
 export type Story = {
   // Forced scenes only come from something the player did.
   forced?: boolean;
+  // Follows from something already under way, so it never waits for a turn.
+  soon?: boolean;
   // Where it can happen. An ordinary job unless it says otherwise.
   at?: "job" | "idle" | "after" | "uniform" | "seat" | "house" | "firm";
   track?: string;
@@ -275,7 +278,8 @@ export function answer(s: Life, key: string, id: string, appoint: Appoint) {
 
 // At most one a year. Things you set in motion come first, and otherwise most years are quiet.
 const busy = 0.95;
-export function workBirthday(s: Life): Choice | null {
+// Without a pass, it decides for itself whether the year is quiet.
+export function workBirthday(s: Life, pass?: Pass): Choice | null {
   if (!s.working && !(mixed(s) && onJob(s) && s.age >= firstYear)) return null;
   // Growing old has things that can’t wait.
   if (s.age >= s.end || away(s) || s.late?.due.length) return null;
@@ -292,12 +296,16 @@ export function workBirthday(s: Life): Choice | null {
     w.last = s.age;
     return present(s, d.key);
   }
-  if (!mixed(s) || s.age < firstYear || quietYear(s, !!w.way)) return null;
+  if (!mixed(s) || s.age < firstYear) return null;
+  const now = pass === "owed";
+  if (!pass && quietYear(s, !!w.way)) return null;
   const gap = w.last === undefined ? 9 : s.age - w.last;
   if (chance(s, "pace") > (gap < 2 ? 0.4 : busy)) return null;
   const open = Object.entries(stories()).filter(
     ([key, story]) =>
       !story.forced &&
+      // Being out of work can’t wait for a better year.
+      (!now || story.soon || story.at === "idle") &&
       arises(s, key, story.odds ?? 0.5, story.yearly ?? 0.12) &&
       fits(s, story),
   );
