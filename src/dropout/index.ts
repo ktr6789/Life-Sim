@@ -7,6 +7,7 @@ import { seated } from "../parliament";
 import { serving } from "../politics";
 import { careCost, children } from "../relationships/parenting";
 import { clamp, currentHousing, money } from "../relationships/shared";
+import { vary } from "../wording";
 import { retirementAge } from "../retirementWork";
 import { leftOut, yearRoll } from "../storyMix";
 import { street, road, hill, land, type Offer } from "./paths";
@@ -28,8 +29,7 @@ import {
 export { reconcile, landValue, type Dropout } from "./state";
 
 function obstacle(s: Life) {
-  if (s.mortgage !== undefined)
-    return "Sell your flat in Money before you go.";
+  if (s.mortgage !== undefined) return "Sell your flat in Money before you go.";
   if (s.business || s.empire?.firm)
     return "Sell or close your business first. Staff still need paying.";
   if (inOffice(s) || seated(s) || serving(s))
@@ -114,7 +114,6 @@ export function dropoutOptions(s: Life, options: Record<string, string>) {
       "jobs",
       "retrain",
       "university",
-      "assignment",
       "team",
       "weekend",
       "returnWork",
@@ -141,6 +140,12 @@ export function dropoutOptions(s: Life, options: Record<string, string>) {
       "houseboat",
       "oldProgram",
       "patient",
+      // There’s no desk out here, no course and no cinema that would have you.
+      "game",
+      "practice",
+      "deliver",
+      "groupDinner",
+      "assignment",
     ])
       delete options[id];
     if (s.rentals?.units.length) options.rentals = "Rental properties";
@@ -280,7 +285,17 @@ function choices(s: Life, appoint?: (life: Life) => void) {
         s,
         s.age - d.since >= 10
           ? "You came back to town. Your old bus stop was inside a supermarket."
-          : "You picked up the key to a temporary room. You can compare homes in Money.",
+          : vary(
+              s,
+              [
+                "You picked up the key to a temporary room. You can compare homes in Money.",
+                "You’ve got a temporary room, with a door that locks from the inside. You checked four times.",
+                "You came in. The temporary room has a kettle on a chain, and a view of where you’d been.",
+                "They gave you a temporary room, a towel and a form. You slept on the floor for the first week, out of habit.",
+                "You’re back under a roof. It’s a temporary room, and it hums.",
+              ],
+              0,
+            ),
         4,
       );
     });

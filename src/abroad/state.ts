@@ -110,6 +110,7 @@ export const scenes = [
   "neighbour",
 ] as const;
 export type Scene = (typeof scenes)[number];
+export const bonds = ["there", "far", "came", "ended"] as const;
 export type Stay = {
   place: Place;
   reason: Reason;
@@ -142,6 +143,8 @@ export type Stay = {
   last: number;
   hall?: number;
   ending?: "returned" | "removed" | "flight" | "funeral";
+  // Somebody you were with there, and what happened when you left.
+  love?: { name: string; how: (typeof bonds)[number]; age: number };
   to?: number;
 };
 export function validAbroad(s: Life) {
@@ -195,6 +198,7 @@ export function validAbroad(s: Life) {
             "hall",
             "ending",
             "to",
+            "love",
           ].includes(k),
       )
     )
@@ -252,6 +256,17 @@ export function validAbroad(s: Life) {
       Array.isArray(a.seen) &&
       new Set(a.seen).size === a.seen.length &&
       a.seen.every((k) => scenes.includes(k)) &&
+      (a.love === undefined ||
+        (!!a.love &&
+          typeof a.love === "object" &&
+          Object.keys(a.love).length === 3 &&
+          typeof a.love.name === "string" &&
+          a.love.name.length > 0 &&
+          a.love.name.length <= 80 &&
+          bonds.includes(a.love.how) &&
+          // Only somebody you live near is “there”, and only while you are.
+          (a.love.how === "there" || a.to !== undefined) &&
+          count(a.love.age, s.age, a.from))) &&
       (a.hall === undefined ||
         (count(a.hall, a.last, a.from) && a.seen.includes("festival")))
     );

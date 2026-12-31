@@ -53,3 +53,5 @@
 - `src/childhood.ts` records age-specific home games and playgroup visits in memories. At five, visits affect closeness and familiar games can earn trust. It supplies milestones and choices through 17, sets the school stage and credits bakery wages on birthdays 16 and 17. `act` applies decisions and records selected IDs in `memories`. Later offers check those IDs, never the wording in the journal. Both ways of progressing an adult game project use `workOnGame`. Its first recorded release adds `friend:release`. The last birthday check, `playerFeedback`, waits until no earlier decision is pending and stops once any reply has been recorded.
 
 - Quiet savings entries carry `fromAge`, ending `age` and cumulative `saved`. Only adjacent summaries merge. An intervening story or action starts a new range. Cash changes in the yearly settlement, never when rendering the range.
+
+- `src/wording.ts` keeps routine lines from repeating. `vary` picks the wording used longest ago, `lately` skips news the journal had recently, and `tally` folds a habit into one line with a running total.

@@ -1,4 +1,4 @@
-import { lately } from "./wording";
+import { lately, tally } from "./wording";
 import type { Life, Choice } from "./life";
 import { money } from "./relationships/shared";
 
@@ -155,17 +155,20 @@ export function trade(s: Life, id: string) {
     if (amount > 0) p.paid += amount;
     else p.received -= amount;
     s.cash -= amount;
-    s.log.push({
-      age: s.age,
-      text:
-        (amount > 0 ? "You bought " : "You sold ") +
-        Math.abs(count) +
-        " units of " +
-        (key === "fund" ? "Harbour Fund" : employers[p.issuer ?? s.track]) +
-        " for " +
-        money(Math.abs(amount)) +
-        ".",
-    });
+    // Regular buying and selling is one habit, so it’s one line with a running total.
+    const name =
+      key === "fund" ? "Harbour Fund" : employers[p.issuer ?? s.track];
+    const [start, end] =
+      amount > 0
+        ? ["You put ", ` into ${name}.`]
+        : ["You took ", ` out of ${name}.`];
+    tally(
+      s,
+      new RegExp(`^${start}\\$([\\d,]+)${end.replace(/[.]/g, "\\.")}$`),
+      Math.abs(amount),
+      3,
+      (total) => start + money(total) + end,
+    );
   }
   if (!p.firm) delete p.issuer;
   s.choice = exchange(s);

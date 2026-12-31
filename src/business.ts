@@ -1,5 +1,6 @@
 import type { Life, Choice } from "./life";
 import { money } from "./relationships/shared";
+import { lately, tally, vary } from "./wording";
 import { leftOut } from "./storyMix";
 import {
   canPartner,
@@ -393,7 +394,16 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
       price: 1200,
       lost: false,
     };
-    text = "You opened Tideway Cleaning with a second-hand floor polisher.";
+    text = vary(
+      s,
+      [
+        "You opened Tideway Cleaning with a second-hand floor polisher.",
+        "You opened Tideway again. The floor polisher had been waiting under a sheet.",
+        "Tideway’s back. You’ve painted over the old telephone number on the van, and then painted it on again.",
+        "You started Tideway once more. The arcade manager said, “Oh, it’s you,” and gave you the keys.",
+      ],
+      0,
+    );
   } else if (id === "firm:service" || id === "firm:hold") {
     b.rival = id === "firm:service" ? "service" : "hold";
     text =
@@ -459,15 +469,34 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
     const amount = id === "firm:draw" ? -1000 : -forecast(b).closing;
     s.cash += amount < 0 ? share(b, -amount) : -amount;
     b.cash += amount;
-    text =
-      amount > 0
-        ? "You put " + money(amount) + " into Tideway."
-        : "You took " + money(share(b, 1000)) + " home from Tideway.";
+    if (amount > 0) text = "You put " + money(amount) + " into Tideway.";
+    else
+      tally(
+        s,
+        /^You took \$([\d,]+) home from Tideway\.$/,
+        share(b, 1000),
+        3,
+        (total) => "You took " + money(total) + " home from Tideway.",
+      );
   } else if (id === "firm:solo" || id === "firm:hire") {
     b.staffed = id === "firm:hire";
-    text = b.staffed
-      ? "Mina joined Tideway for weekend shifts."
-      : "You took Mina off the roster and went solo.";
+    text = vary(
+      s,
+      b.staffed
+        ? [
+            "Mina joined Tideway for weekend shifts.",
+            "Mina’s back on the roster. She’d kept the tabard.",
+            "You rang Mina again. She named her Saturdays, and hung up before you could.",
+            "Mina came back to Tideway, and moved all the mops to where they’d been.",
+          ]
+        : [
+            "You took Mina off the roster and went solo.",
+            "You’re doing Tideway’s rounds by yourself again. Mina left a list of which taps lie.",
+            "You let Mina go for now. She said, “For now,” in your voice.",
+            "It’s only you on the roster. You’ve got both ends of every table.",
+          ],
+      0,
+    );
   } else if (
     id === "firm:close" ||
     id === "firm:sell" ||
@@ -500,26 +529,36 @@ export function tradeYear(s: Life) {
   if (!b) return;
   const { jobs, wages, profit, late, closing, payout } = forecast(b);
   s.cash += share(b, payout);
-  s.log.push({
-    age: s.age,
-    text:
-      "Tideway cleaned " +
-      jobs +
-      " sites. " +
-      (wages ? "Mina earned " + money(wages) + ". " : "") +
-      (b.due
-        ? "Harbour Flats paid " + money(b.due) + " in overdue bills. "
-        : "") +
-      "Profit " +
-      money(profit) +
-      " · Cash " +
-      money(closing) +
-      "." +
-      (payout ? " Your dividend was " + money(share(b, payout)) + "." : "") +
-      (late
-        ? " Harbour Flats switched cleaners and still owes " + money(late) + "."
-        : ""),
-  });
+  // An ordinary year is in the books. The journal keeps the first, the bad and the unusual ones.
+  if (
+    profit < 0 ||
+    b.due ||
+    late ||
+    b.rival ||
+    !lately(s, "Tideway cleaned", 5)
+  )
+    s.log.push({
+      age: s.age,
+      text:
+        "Tideway cleaned " +
+        jobs +
+        " sites. " +
+        (wages ? "Mina earned " + money(wages) + ". " : "") +
+        (b.due
+          ? "Harbour Flats paid " + money(b.due) + " in overdue bills. "
+          : "") +
+        "Profit " +
+        money(profit) +
+        " · Cash " +
+        money(closing) +
+        "." +
+        (payout ? " Your dividend was " + money(share(b, payout)) + "." : "") +
+        (late
+          ? " Harbour Flats switched cleaners and still owes " +
+            money(late) +
+            "."
+          : ""),
+    });
   if (!wages && jobs) s.energy = Math.max(0, s.energy - 20);
   b.cash = closing;
   b.due = late;

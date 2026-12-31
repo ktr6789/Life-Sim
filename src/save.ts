@@ -55,6 +55,7 @@ import { validLand } from "./land";
 import { validSea } from "./sea/validate";
 import { validQuest } from "./quest/state";
 import { validGood } from "./good/validate";
+import { validRooms } from "./rooms";
 import { validLovers } from "./relationships/affair";
 import { validToys } from "./relationships/afterDark";
 import { validBed } from "./relationships/bedroom";
@@ -204,6 +205,7 @@ function valid(s: Life | null): s is Life {
     validSea(s) &&
     validQuest(s) &&
     validGood(s) &&
+    validRooms(s) &&
     validHabits(s) &&
     validBirthright(s) &&
     validYouth(s) &&

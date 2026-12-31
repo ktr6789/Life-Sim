@@ -3,27 +3,38 @@ import { loseJob } from "../justice";
 import { leaveHome } from "../homeLife/state";
 import { leave as resign } from "../service/state";
 import { startAfresh } from "../working/state";
-import { clamp, familyParents, money } from "../relationships/shared";
+import { clamp, familyParents, faraway, money } from "../relationships/shared";
 import { children } from "../relationships/parenting";
 import { brood, present, shift } from "../raising/state";
 import { retirementAge } from "../retirementWork";
 import { income } from "../workload";
+import { lately } from "../wording";
 import { current, note, places, wins, type Stay } from "./state";
 
 export const dependants = (s: Life) =>
-  Number(s.dating) +
+  Number(s.dating && !faraway(s)) +
   Math.max(
     children(s).filter((c) => c.age >= 0 && c.age < 18).length,
     brood(s).filter((c) => present(s, c)).length,
   );
-export function rent(s: Life, a: Stay) {
+const fullRent = (s: Life, a: Stay) =>
+  places[a.place].rent +
+  (a.family === "together" ? 200 * dependants(s) : 0) +
+  (a.reunion === 3 && s.age < s.people[a.elder!].lostAt ? 250 : 0);
+// Nobody abroad gives a stranger a year’s credit. With nothing in the bank and too little coming in,
+// you wash up for a bed and your meals, and they take what you’ve got.
+export const onFloor = (s: Life) => {
+  const a = current(s);
   return (
-    places[a.place].rent +
-    (a.family === "together" ? 200 * dependants(s) : 0) +
-    (a.reunion === 3 && s.age < s.people[a.elder!].lostAt ? 250 : 0)
+    !!a &&
+    s.cash + (s.bank?.balance ?? 0) < 0 &&
+    income(s) < fullRent(s, a) + places[a.place].food
   );
-}
-export const food = (a: Stay) => places[a.place].food;
+};
+export const rent = (s: Life, a: Stay) =>
+  onFloor(s) ? Math.round(income(s) / 2) : fullRent(s, a);
+export const food = (s: Life, a: Stay) =>
+  onFloor(s) ? income(s) - Math.round(income(s) / 2) : places[a.place].food;
 export const wage = (a: Stay, rank: number) =>
   Math.round(places[a.place].pay * [0, 1, 1.45, 2.2][rank]);
 export function setJob(s: Life, a: Stay, rank: number) {
@@ -79,6 +90,15 @@ export function risk(a: Stay) {
   );
 }
 export function localYear(s: Life, a: Stay) {
+  if (onFloor(s)) {
+    s.mood = clamp(s.mood - 3);
+    if (!lately(s, "behind the " + places[a.place].shop, 5))
+      note(
+        s,
+        `The money ran out, and so did the landlord’s patience. You’ve got a bed behind the ${places[a.place].shop}, and you wash up for it. Nobody’s lending you anything, which is a sort of kindness.`,
+        -4,
+      );
+  }
   if (a.status === "overstayed" && !a.hidden) {
     setJob(s, a, 0);
     a.hidden = s.age;
@@ -292,11 +312,11 @@ export function projects(s: Life, a: Stay, plan: Plan, home: () => void) {
       s.people.friend.trust = clamp(s.people.friend.trust - 10);
     },
   );
+  const floor = onFloor(s);
+  const earns = floor ? 4200 : 12 * (p.rent + p.food) + 900;
   plan(
     "casual",
-    "Take day work · " +
-      money(12 * (p.rent + p.food) + 900) +
-      " · risk unpaid wages",
+    "Take day work · " + money(earns) + " · risk unpaid wages",
     () => {
       if (wins(s, "underpaid", Math.max(8, 35 - Math.floor(a.contact / 4)))) {
         note(
@@ -306,11 +326,13 @@ export function projects(s: Life, a: Stay, plan: Plan, home: () => void) {
         );
         return;
       }
-      s.cash += 12 * (p.rent + p.food) + 900;
+      s.cash += earns;
       s.energy = clamp(s.energy - 25);
       note(
         s,
-        "You worked wherever a hand went up. You made the rent with $900 left.",
+        floor
+          ? "You worked wherever a hand went up. All of it went on what you owe."
+          : "You worked wherever a hand went up. You made the rent with $900 left.",
         -3,
       );
     },
@@ -347,9 +369,13 @@ export function localBudget(s: Life) {
     " · " +
     money(income(s)) +
     " after tax, " +
-    money(rent(s, a)) +
-    " rent and " +
-    money(food(a)) +
-    " basic living costs per month."
+    (onFloor(s)
+      ? "and a bed behind the " +
+        places[a.place].shop +
+        " in return for washing up. You won’t run up any more debt, and nobody will rent you a room until you’re out of it or in work."
+      : money(rent(s, a)) +
+        " rent and " +
+        money(food(s, a)) +
+        " basic living costs per month.")
   );
 }

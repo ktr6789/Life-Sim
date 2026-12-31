@@ -87,7 +87,7 @@ export const scenes: Record<string, Scene> = {
   fridge: {
     odds: 0.6,
     yearly: 0.1,
-    when: (s) => s.age >= 24 && s.home !== "Family home",
+    when: (s) => s.age >= 24 && !["stay", "farm"].includes(currentHousing(s)),
     title: "A warm fridge",
     text: () =>
       "The fridge died in the night, two days before Christmas, with a ham in it. The puddle got as far as the hall.",

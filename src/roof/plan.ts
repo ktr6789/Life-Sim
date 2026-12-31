@@ -194,7 +194,22 @@ export function menuAction(s: Life, id: string, links: Record<string, string>) {
       note(s, "You took the roster off the fridge.");
     } else {
       r.way = key as Way;
-      note(s, "You chose new house rules. " + ways[r.way][0] + ".");
+      note(
+        s,
+        vary(
+          s,
+          [
+            "You chose new house rules. ",
+            "There’s a fresh list on the fridge. ",
+            "You tore up the old roster and wrote another. ",
+            "New rules, in felt tip. ",
+            "The house is being run differently. ",
+          ],
+          0,
+        ) +
+          ways[r.way][0] +
+          ".",
+      );
     }
   } else if (
     cmd === "repair" &&
@@ -216,7 +231,17 @@ export function menuAction(s: Life, id: string, links: Record<string, string>) {
     r.step = 0;
     note(
       s,
-      "You stopped going to meetings and dropped your plans and house rules. Existing arrangements carry on.",
+      vary(
+        s,
+        [
+          "You stopped going to meetings and dropped your plans and house rules. Existing arrangements carry on.",
+          "You’ve let the building get on with it. What’s been arranged stays arranged.",
+          "The minutes come under the door, and you put them straight in the recycling. Nothing you’d settled has changed.",
+          "You took your name off the residents’ list. Whatever you’d agreed still stands.",
+          "You’ve stopped caring who leaves the hall light on. It’s been like putting down shopping.",
+        ],
+        0,
+      ),
     );
   } else if (cmd === "quit" && r.aim) {
     note(s, "You gave up on the project. " + projects[r.aim].title + ".");

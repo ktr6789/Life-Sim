@@ -1,6 +1,7 @@
 import type { Life, Choice } from "./life";
 import { refused } from "./lifestyle/state";
 import { money } from "./relationships/shared";
+import { lately, tally } from "./wording";
 
 const offers = {
   quay: { name: "Quay Mutual", rate: 2, fee: 100 },
@@ -161,7 +162,14 @@ export function bankYear(s: Life, net: number) {
   if (draw) {
     b.balance -= draw;
     s.cash += draw;
-    note("Your bank covered " + money(draw) + " in living costs from savings.");
+    tally(
+      s,
+      /^Your bank covered \$([\d,]+) in living costs from savings\.$/,
+      draw,
+      4,
+      (total) =>
+        "Your bank covered " + money(total) + " in living costs from savings.",
+    );
   }
   const interest = Math.floor((b.balance * offers[b.provider].rate) / 100);
   b.balance += interest;
@@ -184,22 +192,30 @@ export function bankYear(s: Life, net: number) {
     b.debt -= paid;
     s.cash -= paid;
     surplus -= paid;
-    note(
-      paid
-        ? "You repaid " +
+    // The bank does the same thing every year. The journal says so when it starts, stops or ends.
+    if (paid && !b.debt) note("You made the last repayment on your bank loan.");
+    else if (paid) {
+      if (!lately(s, "on your bank loan", 5))
+        note(
+          "You repaid " +
             money(paid) +
             " on your bank loan. " +
             money(b.debt) +
-            " left."
-        : "Your bank paused repayments for a year without a fee.",
-    );
+            " left.",
+        );
+    } else if (!lately(s, "paused repayments", 8))
+      note("Your bank paused repayments for a year without a fee.");
   }
   const saved = b.auto
     ? Math.min(annual, surplus, Math.max(0, b.target - b.balance))
     : 0;
   s.cash -= saved;
   b.balance += saved;
-  if (interest || saved)
+  const reached = before < b.target && b.balance >= b.target;
+  if (
+    (interest || saved) &&
+    (reached || !lately(s, offers[b.provider].name + " · ", 10))
+  )
     note(
       offers[b.provider].name +
         " · " +
@@ -207,9 +223,7 @@ export function bankYear(s: Life, net: number) {
         " interest and " +
         money(saved) +
         " automatic savings." +
-        (before < b.target && b.balance >= b.target
-          ? " You reached your savings goal."
-          : ""),
+        (reached ? " You reached your savings goal." : ""),
     );
   return net - paid - saved;
 }

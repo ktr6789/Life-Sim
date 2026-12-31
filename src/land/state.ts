@@ -11,9 +11,17 @@ import {
 import type { Life } from "../life";
 import { atHome } from "../homeLife/state";
 import { children, type ChildId } from "../relationships/parenting";
-import { clamp, money } from "../relationships/shared";
+import {
+  clamp,
+  currentHousing,
+  farmhouse,
+  money,
+  sharesHome,
+} from "../relationships/shared";
+import { changeHome } from "../neighbours";
 import { retirementAge } from "../retirementWork";
 import { roll, yearRoll } from "../storyMix";
+import { vary } from "../wording";
 import {
   bankers,
   bankWays,
@@ -90,6 +98,8 @@ export type Farm = {
   beast: Beast;
   // Who’s learning it from you.
   heir?: ChildId;
+  // You rent somewhere in town and drive out to it.
+  town?: true;
 };
 export type Past = {
   kind: Kind;
@@ -154,6 +164,13 @@ export const most = 20;
 const childIds = ["child", "second"];
 export function validLand(s: Life) {
   const l = s.land;
+  // The house comes with the land, and nobody has a farmhouse and a flat.
+  if (
+    s.home === farmhouse &&
+    s.age < s.end &&
+    (!fieldsOf(s) || !!l?.on?.town || s.mortgage !== undefined)
+  )
+    return false;
   if (l === undefined) return true;
   const age = (n: unknown) => whole(n, s.age, 18);
   const sum = (n: unknown) => Number.isSafeInteger(n);
@@ -190,8 +207,9 @@ export function validLand(s: Life) {
     (o === undefined ||
       (only(
         o,
-        "kind name way from step soil debt owed price dry blocks plan made empty beast heir",
+        "kind name way from step soil debt owed price dry blocks plan made empty beast heir town",
       ) &&
+        (o.town === undefined || (o.town === true && o.way !== "none")) &&
         from(kinds, o.kind) &&
         word(o.name) &&
         ways.includes(o.way) &&
@@ -318,6 +336,10 @@ export function begin(s: Life): Land {
 }
 export const first = (name: string) => name.split(" ")[0];
 export const landless = (o: Pick<Farm, "kind">) => !!farmer(o.kind).landless;
+export const fieldsOf = (s: Life) =>
+  s.land?.on && Object.hasOwn(kinds, s.land.on.kind) && !landless(s.land.on)
+    ? s.land.on
+    : undefined;
 export function newBeast(s: Life): Beast {
   const l = begin(s);
   const met = [
@@ -434,6 +456,24 @@ export const helped = (s: Life) =>
   ["in", "partner"].includes(s.land?.hand.as ?? "none");
 export const wage = 7500;
 
+// What a farmhouse costs a month to run: rates, wood, the generator and the roof. There’s no rent.
+export function farmCost(s: Life) {
+  const o = fieldsOf(s);
+  if (!o) return 0;
+  const house =
+    o.way === "squat"
+      ? 150
+      : o.way === "married"
+        ? 300
+        : 900 + 60 * (o.blocks - 1) - (sharesHome(s) ? 250 : 0);
+  // Lives from before the economy was rebalanced pay about half as much again for everything.
+  return Math.round((house * (s.living ? 1 : 1.5)) / 10) * 10 + driving(s);
+}
+// Somebody has to get to the job, or get out to the farm.
+export const drive = 150;
+const driving = (s: Life) => (working(s) ? drive : 0);
+export const farmDrive = (s: Life) => (fieldsOf(s) ? drive : 0);
+
 // How much a child wants it. Some are born looking at the road.
 export const keenness = (s: Life, id: ChildId) =>
   s.land?.keen[id] ?? 15 + some(s, "keen:" + id, 45);
@@ -493,11 +533,84 @@ export const lent = (s: Life) => {
   return o.debt + o.owed;
 };
 
+// The rent stops here. The first time, the journal says so.
+export function moveIn(s: Life) {
+  const o = fieldsOf(s)!;
+  const was = currentHousing(s);
+  const { name } = o;
+  if (was === "together" && s.dating) deed(s, "both in", s.people.peer.name);
+  s.home = farmhouse;
+  changeHome(s);
+  if (did(s, "moved in")?.name === name) return;
+  deed(s, "moved in", name);
+  const left = {
+    studio: `You gave up the studio and moved out to ${name}. The agent wanted a forwarding address, and you had to draw a map.`,
+    share: `You moved out of the flat with ${s.people.friend.name}, and up to ${name}. ${s.people.friend.name} gave you the kettle, on the grounds that you’d need it more.`,
+    stay: `You moved out of the family home, and up to ${name}. You were given a box of tins, as if it were the moon.`,
+    together: `You and ${s.people.peer.name} gave up the studio and moved out to ${name}. ${s.people.peer.name} chose the bedroom, and something in the wall objected.`,
+    temporary: `You moved your two bags out of the temporary room, and in to ${name}. There’s a stove, a table, and a room you haven’t been able to open.`,
+    owned: `You carried the last box out of the flat, and drove it up to ${name}.`,
+    farm: "",
+    big: `You left the big house to its echo, and moved out to ${name}, which has got four rooms, and you can account for all of them.`,
+  }[was];
+  note(
+    s,
+    left +
+      (o.way === "squat"
+        ? " There’s no rent, because there’s nobody to pay it to."
+        : o.way === "married"
+          ? " There’s no rent. There’s a jar on the dresser, and you’re expected to put something in it."
+          : " There’s no rent.") +
+      ` The house takes about ${money(farmCost(s))} a month to keep going.`,
+  );
+}
+export function joinFarm(s: Life) {
+  const { name } = s.people.peer;
+  deed(s, "both in", name);
+  if (!s.memories.includes("peer:home")) s.memories.push("peer:home");
+  note(
+    s,
+    `${name} moved in to ${s.land!.on!.name} with nine boxes, one of them marked “not for the farm”. By the weekend it was propping the door open.`,
+  );
+}
+// The land’s gone, and the house went with it.
+function moveOut(s: Life) {
+  const { name } = s.people.peer;
+  const both =
+    s.dating &&
+    (s.land!.past.at(-1)?.way === "married" ||
+      s.memories.some((k) => k === "vows:quiet" || k === "vows:hall") ||
+      did(s, "both in")?.name === name);
+  s.home = both ? "Studio with " + name : "Temporary room";
+  changeHome(s);
+  note(
+    s,
+    both
+      ? `You and ${name} have rented a studio in town. Neither of you can sleep for the street lights.`
+      : vary(s, [
+          "You’ve taken a temporary room in town. You woke at five, with nothing to feed.",
+          "You’ve got a temporary room over a shop. The boots are in the bath, because there isn’t a porch.",
+          "You’re in a temporary room. It’s warm, and the tap works, and you can’t get used to either.",
+        ]),
+  );
+}
 // Runs after every action, so whatever else happens to you happens to the farm as well.
 export function reconcileLand(s: Life) {
   const l = s.land;
-  const o = l?.on;
-  if (!l || !o || s.age >= s.end) return;
+  if (!l || s.age >= s.end) return;
+  closeUp(s);
+  if (elsewhere(s)) {
+    if (s.home === farmhouse && !fieldsOf(s)) s.home = "Temporary room";
+    return;
+  }
+  if (s.home === farmhouse) {
+    if (!fieldsOf(s)) moveOut(s);
+  } else if (fieldsOf(s) && !l.on!.town && s.mortgage === undefined) moveIn(s);
+}
+function closeUp(s: Life) {
+  const l = s.land!;
+  const o = l.on;
+  if (!o) return;
   if (o.heir && !children(s).some((c) => c.id === o.heir)) delete o.heir;
   if (o.way === "married" && !s.dating) {
     const { beast, name } = o;
@@ -580,6 +693,11 @@ export function inheritLand(parent: Life, next: Life, id?: ChildId) {
   start(next, p.kind, "left", { soil: 50, debt: 20000 });
   Object.assign(l.on!, { name: p.name, step: 2, blocks: p.blocks });
   deed(next, "born to it", parent.name);
+  deed(next, "moved in", p.name);
+  if (next.mortgage === undefined) {
+    next.home = farmhouse;
+    next.movedIn = next.age;
+  }
   note(
     next,
     `${p.name} is yours now. ${parent.name}’s boots are still by the door. They’re your size, and you’d rather they weren’t.`,

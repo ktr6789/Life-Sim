@@ -10,6 +10,8 @@ import {
   clamp,
   city,
   currentHousing,
+  faraway,
+  sharesHome,
   familyParents,
 } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
@@ -188,7 +190,8 @@ export function earner(s: Life) {
   const home = currentHousing(s);
   return (
     establishedCouple(s) &&
-    (home === "together" || home === "owned" || married(s))
+    !faraway(s) &&
+    (sharesHome(s) || home === "owned" || married(s))
   );
 }
 export const partnerId = (s: Life) => s.connections?.active ?? "original";
