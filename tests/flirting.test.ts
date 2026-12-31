@@ -57,6 +57,7 @@ describe("flirting", () => {
     const all = tried("flirt:say:peer").map((x) => x.after);
     expect(all.some((s) => s.sparks![0].lust > 0)).toBe(true);
     expect(all.some((s) => !s.sparks![0].lust && !s.sparks![0].no)).toBe(true);
+    expect(all.every((s) => s.energy === 90)).toBe(true);
     const no = all.find((s) => s.sparks![0].no)!;
     const later = { ...no, used: [], energy: 100 };
     const left = Object.keys(socialOptions(later, "peer")).join();

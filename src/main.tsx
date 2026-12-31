@@ -464,6 +464,7 @@ function App() {
             id.startsWith("kid:") ||
             id.startsWith("late:") ||
             id === "working" ||
+            id.startsWith("roof:") ||
             id.startsWith("work:") ||
             id === "service" ||
             id.startsWith("svc:") ||
