@@ -11,7 +11,9 @@ import { mateFacts, mateMourners, mateRites } from "../friends/story";
 import { studentFacts } from "../student/story";
 import { conFacts } from "../mask/story";
 import { landFacts } from "../land/story";
+import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
+import { eyeNotice } from "../eye/story";
 import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { coParent } from "../relationships/connections";
@@ -327,10 +329,14 @@ function facts(s: Life) {
   if (roof) lines.push(roof);
   const sea = seaNotice(s);
   if (sea) lines.push(sea);
+  const eye = eyeNotice(s);
+  if (eye) lines.push(eye);
   const quest = questNotice(s);
   if (quest) lines.push(quest);
   const good = goodNotice(s);
   if (good) lines.push(good);
+  const crossed = crossNotice(s);
+  if (crossed) lines.push(crossed);
   if (p?.best && p.best < 4)
     lines.push(
       p.best === 3

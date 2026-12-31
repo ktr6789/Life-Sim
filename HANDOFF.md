@@ -1,6 +1,6 @@
 # Years Between handoff
 
-**31 December 2026 · M0 playable prototype**
+**1 January 2027 · M0 playable prototype**
 
 ## Resume
 
@@ -107,6 +107,9 @@ The first batch under D138 builds a whole path.
 - **At sea.** From 16, take one of seven berths, from a trawler to stowing away, and rise to captain, owner or a fleet, or refuse to rise. Long voyages cost jobs, leases and trust at home. Eight endings can come back 20 years later. Actions start `sea:` and it’s saved in `s.sea`. [Ships](src/sea/state.ts) · [Tests](tests/sea.test.ts)
 - **A life’s work.** From 16, chase one of eight obsessions, from a tide-powered fridge to a lake giant. Each needs five steps against a rival who may get there first. You can take a patron’s money, fake results, steal the rival’s, or keep the discovery secret, and each pursuit can come back 20 years later. Actions start `quest:` and it’s saved in `s.quest`. [Pursuits](src/quest/projects.ts) · [Tests](tests/quest.test.ts)
 - **Lives that hold together.** A pass over 30 played lives fixed contradictions between paths, added twelve scenes where paths meet (`cross.ts` in `src/mask/`, `src/land/` and `src/belief/`), and limits debt interest to the first $60,000. `vary` in [wording](src/wording.ts) now treats the same line about a different person as already seen. [Tests](tests/crossPaths.test.ts)
+- **Private eye.** From 18, run a detective agency with 15 cases to solve from their clues, over up to three years each. Name the wrong person twice and you lose the licence. Planting evidence, selling notes and covering for people come back later, and the tram case opens over 20 years. Each case always has the same culprit. Actions start `eye:` and it’s saved in `s.eye`. [Cases](src/eye/cases.ts) · [Tests](tests/eye.test.ts) · [Route](e2e/eye.pw.ts)
+- **New paths meet the old ones.** Sixteen scenes where the sea, a life’s work or a cause meets another path, saved in `s.crossed`. `pathBirthday` in [cross](src/cross/index.ts) gives those three one shared place in the year. A nine-month voyage takes the whole year, so check `atSea(s)` before offering work on land. Sea pay is lower for captains and owners. **Things to do → Whole paths** lists the long paths, and a new one needs a line in `paths` in [ActivityFinder](src/ActivityFinder.tsx). [Whole-life script](scripts/whole-lives.ts) · [Tests](tests/cross.test.ts)
+- **Dark mode is the default (D144).** A saved choice in Settings → Appearance still wins.
 - **Under one roof.** From 18, choose house rules, take in a housemate and run street campaigns from rent strikes to squats. Saved in `s.roof`. [Roof](src/roof/index.ts) · [Tests](tests/roof.test.ts) · [Route](e2e/roof.pw.ts)
 - **Scripted browser tests** that start a new life call `pinSeed` from `e2e/pinSeed.ts`. Without it a random childhood scene can interrupt them.
 - **Version 0.3.** Raise `version` in `package.json` for the next release. The last number then restarts and counts merges to `main`.
@@ -118,9 +121,10 @@ The first batch under D138 builds a whole path.
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
-1. Build on the first-life tips in [Tips](src/look/Tips.tsx).
-2. A life’s work (`quest:`), for inventors, treasure hunters and record breakers, is next.
-3. Whatever is still missing from [the design](docs/design/play.md).
+1. Being built now: Filthy rich (`rich:`, D84 and D88) and spies and diplomats (`spy:`, D71).
+2. Then playing the markets (D91 to D93) and adult work, which is about money, privacy and reputation (D57).
+3. In scripted family lives, 90% of birthdays on Normal ask for a decision, against 73% in D143. Most come from love, children and work.
+4. Build on the first-life tips in [Tips](src/look/Tips.tsx), then whatever is still missing from [the design](docs/design/play.md).
 
 ## Where to look
 

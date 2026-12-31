@@ -2,10 +2,17 @@ import {
   canSail,
   seaPlan,
   seaAction,
-  seaBirthday,
   reconcileSea,
+  seaYear,
+  atSea,
   type Sea,
 } from "./sea";
+import {
+  crossAction,
+  crossBirthday,
+  pathBirthday,
+  type Crossed,
+} from "./cross";
 import type { Look } from "./look/drawing";
 import {
   canGossip,
@@ -527,14 +534,21 @@ import {
   questAction,
   questPlan,
   questYear,
-  questBirthday,
   type Quest,
 } from "./quest";
+import {
+  canEye,
+  eyePlan,
+  eyeAction,
+  eyeYear,
+  eyeBirthday,
+  reconcileEye,
+  type Eye,
+} from "./eye";
 import {
   canGood,
   goodPlan,
   goodAction,
-  goodBirthday,
   goodYear,
   reconcileGood,
   type Good,
@@ -784,7 +798,9 @@ export type Life = {
   con?: Con;
   land?: Land;
   sea?: Sea;
+  crossed?: Crossed;
   quest?: Quest;
+  eye?: Eye;
   good?: Good;
   rooms?: Rooms;
   habits?: Habits;
@@ -938,8 +954,10 @@ export function jobSearch(s: Life) {
   const lostAt =
     release && !s.memories.includes("hall:rehired") ? release : closureAge;
   const barred = shunned(s);
+  const sailed = atSea(s);
   const ready =
     !barred &&
+    !sailed &&
     (s.age > (s.crime?.out ?? lostAt) ||
       // A year out of work is enough, whatever age it happens at.
       s.age > (s.working?.out?.since ?? s.age) ||
@@ -948,13 +966,15 @@ export function jobSearch(s: Life) {
       vouched(s));
   const guidance = barred
     ? `Nobody in the trade will hire you before you’re ${s.working!.black}. Try “Out of work” for ways round it.`
-    : s.used.includes("apply")
-      ? "Another opening is guaranteed next year."
-      : ready
-        ? referral
-          ? `${referrer} can recommend you for the opening.`
-          : "You meet the hiring requirements."
-        : "You need 40 skill or a friend with 45 trust this year. Next year the opening is guaranteed.";
+    : sailed
+      ? "You’ve been at sea for most of this year. You can apply after your next birthday."
+      : s.used.includes("apply")
+        ? "Another opening is guaranteed next year."
+        : ready
+          ? referral
+            ? `${referrer} can recommend you for the opening.`
+            : "You meet the hiring requirements."
+          : "You need 40 skill or a friend with 45 trust this year. Next year the opening is guaranteed.";
   return {
     ready,
     referral,
@@ -1373,8 +1393,7 @@ function advance(s: Life, housingConfirmed = false) {
       year.choice ??
       marketCheckIn(s) ??
       birthBirthday(s) ??
-      seaBirthday(s) ??
-      goodBirthday(s) ??
+      pathBirthday(s) ??
       youthBirthday(s);
     return;
   }
@@ -1435,7 +1454,9 @@ function advance(s: Life, housingConfirmed = false) {
   conYear(s);
   landYear(s);
   questYear(s);
+  eyeYear(s);
   goodYear(s);
+  seaYear(s);
   if (!abroad) workingYear(s);
   s.used = [];
   if (fallen(s)) {
@@ -1564,6 +1585,7 @@ function advance(s: Life, housingConfirmed = false) {
       s.choice =
         lateBirthday(s) ??
         (wait ? null : roomsBirthday(s)) ??
+        crossBirthday(s) ??
         abroadBirthday(s, wait) ??
         (abroad.family === "apart"
           ? null
@@ -1700,9 +1722,8 @@ function advance(s: Life, housingConfirmed = false) {
       studentBirthday(s, wait) ??
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
-      seaBirthday(s) ??
-      questBirthday(s) ??
-      goodBirthday(s) ??
+      eyeBirthday(s) ??
+      pathBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
@@ -1827,6 +1848,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.belief) reconcileBelief(next);
   if (next !== prev && next.con) reconcileCon(next);
   if (next !== prev && next.sea?.charged) reconcileSea(next);
+  if (next !== prev && next.eye?.charged) reconcileEye(next);
   if (next !== prev && next.good?.charged) reconcileGood(next);
   if (next !== prev && next.land) reconcileLand(next);
   if (next !== prev) reconcileRooms(prev, next);
@@ -1976,7 +1998,9 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
     if (id.startsWith("rooms:")) return roomsAction(s, id) ? s : prev;
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
+    if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
     if (id.startsWith("quest:")) return questAction(s, id, appoint) ? s : prev;
     if (id.startsWith("good:")) return goodAction(s, id) ? s : prev;
     if (id === "quadCourse") {
@@ -2767,6 +2791,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = goodPlan(s);
       return s;
     }
+    if (id === "eye:home" && canEye(s)) {
+      s.choice = eyePlan(s);
+      return s;
+    }
     if (id === "quest:home") {
       s.choice = questPlan(s);
       return s;
@@ -3008,7 +3036,10 @@ const dayJob = [
 ];
 export function actions(s: Life) {
   const options = available(s);
-  if (serving(s)) for (const id of dayJob) delete options[id];
+  if (serving(s) || atSea(s)) for (const id of dayJob) delete options[id];
+  if (atSea(s))
+    for (const id of ["apply", "assignment", "raise", "working", "service"])
+      delete options[id];
   return beliefOptions(s, atDistance(s, options));
 }
 function available(s: Life) {
@@ -3048,6 +3079,7 @@ function available(s: Life) {
   if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canSail(s)) options["sea:home"] = "At sea";
+  if (canEye(s)) options["eye:home"] = "Private eye";
   if (canQuest(s)) options["quest:home"] = "A life’s work";
   if (canGood(s)) options["good:home"] = "Doing good";
   if (canMeet(s)) options.mates = matesLabel(s);

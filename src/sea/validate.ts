@@ -12,7 +12,8 @@ export function validSea(s: Life) {
   const q = s.sea;
   if (q === undefined) return true;
   if (
-    !obj(q, 14) ||
+    !obj(q, q?.away === undefined ? 14 : 15) ||
+    !(q.away === undefined || (q.trips && int(q.away, q.sailed, q.from))) ||
     !kinds.includes(q.kind) ||
     !int(q.from, s.age, q.kind === "contraband" ? 18 : 16) ||
     !(q.end === null

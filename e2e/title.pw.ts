@@ -36,12 +36,15 @@ test("open the game, start a named life, change its look and come back to it", a
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
   await button("Settings").click();
-  await page.getByLabel("Appearance").selectOption("dark");
+  // Dark until you choose otherwise.
+  await expect(page.getByLabel("Appearance")).toHaveValue("dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByLabel("Appearance").selectOption("light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await button("Art credits").click();
   await expect(page.getByRole("dialog")).toContainText("Pablo Stanley");
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 test("turning the screen sideways shows your stats, activities and people", async ({
   page,

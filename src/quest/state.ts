@@ -45,6 +45,9 @@ export function cast(s: Life, kind: Kind) {
     p: pick("p", ["Durnell", "Fallowby", "Quillan"]),
   };
 }
+// What a patron has put in, and would like back if you give up.
+export const advance = (o: Attempt) =>
+  ({ 0: 0, 25: 2000, 50: 4000, 75: 5500 })[o.strings]!;
 export function note(s: Life, text: string, mood = 0) {
   s.log.push({ age: s.age, text });
   s.mood = clamp(s.mood + mood);

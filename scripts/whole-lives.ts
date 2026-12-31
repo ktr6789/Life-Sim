@@ -1,0 +1,517 @@
+// Plays whole lives that take up several paths at once, to read them or to count things.
+// npx esbuild scripts/whole-lives.ts --bundle --platform=node --outfile=.balance.cjs
+// node .balance.cjs read smuggler       one life’s journal, with every question it was asked
+// node .balance.cjs save everything 40 busy.json   a save to load in the game
+// node .balance.cjs pace                how many birthdays ask for a decision
+// node .balance.cjs money               what a year at sea, a pursuit and an ordinary job pay
+// Delete .balance.cjs afterwards.
+import { writeFileSync } from "node:fs";
+import { act, netWorth, start, type Life } from "../src/life";
+import { exportBackup, readBackup } from "../src/save";
+import { mixStories, roll } from "../src/storyMix";
+import { berths, type Berth } from "../src/sea/state";
+
+type Pace = "quiet" | "normal" | "busy";
+type Plan = {
+  begin?: string;
+  seed: number;
+  says?: RegExp[];
+  // Menus opened every year, best first: [action, answer, answer…].
+  year: (s: Life) => [string, ...RegExp[]][];
+};
+const quiet =
+  /(:back|:later|:keep|:no|:leave|:refuse|:pass|:defer|:decline|:wait|:quiet|:drop)$|^(rest|passFair|passLunch|advise|letter|keepPrivate|decline|transfer|wait|takeRepayment)$/;
+const never =
+  /^(drift|corp|svc:recruit|svc:leave|svc:quit|hearth:begin|city|unit:sell|reviewBudget|cancelMove|uni:withdraw|land:do:(walk|sell|burn|baron|mine)|(sea|quest|good):quit)/;
+
+export class Player {
+  asked: string[] = [];
+  years = 0;
+  reading = false;
+  story: string[] = [];
+  told = 0;
+  constructor(
+    public s: Life,
+    public plan: Plan,
+  ) {}
+  tell() {
+    if (!this.reading) return;
+    for (const line of this.s.log.slice(this.told))
+      this.story.push(`${line.age}  ${line.text}`);
+    this.told = this.s.log.length;
+  }
+  do(id: string) {
+    const c = this.s.choice;
+    const next = act(this.s, id);
+    if (next === this.s) return false;
+    if (this.reading && c)
+      this.story.push(
+        `${this.s.age}    ? ${c.title}: ${c.text}\n        > ${c.options[id]}`,
+      );
+    if (next.log.length < this.told) this.told = next.log.length;
+    this.s = next;
+    this.tell();
+    return true;
+  }
+  menu(id: string, ...picks: RegExp[]) {
+    if (this.s.choice || !this.do(id)) return;
+    for (const want of picks) {
+      const key = Object.keys(this.s.choice?.options ?? {}).find((k) =>
+        want.test(k),
+      );
+      if (!key) break;
+      this.do(key);
+    }
+    this.settle();
+  }
+  settle() {
+    for (let i = 0; this.s.choice && i < 40; i++) this.answer(i);
+    if (this.s.choice)
+      throw Error(`Stuck at ${this.s.age} on ${this.s.choice.title}`);
+  }
+  answer(turn: number) {
+    const { s } = this;
+    const all = Object.keys(s.choice!.options);
+    if (all.includes("reviewBudget")) {
+      const home = ["life:trim", "farm", "together", "share", "stay", "studio"];
+      this.do(home.find((k) => all.includes(k)) ?? all[0]);
+      return;
+    }
+    const keys = turn > 25 ? all : all.filter((k) => !never.test(k));
+    const open = keys.length ? keys : all;
+    for (const want of this.plan.says ?? []) {
+      const key = open.find((k) => want.test(k));
+      if (key && this.do(key)) return;
+    }
+    const back = open.find((k) => quiet.test(k) || k.endsWith(":close"));
+    const at = Math.floor(
+      roll(s.seed, `answer:${s.age}:${turn}`) * open.length,
+    );
+    if (!this.do(back && turn % 3 === 2 ? back : open[at]))
+      for (const k of all) if (this.do(k)) return;
+  }
+  live(to = 200, trim = true) {
+    this.settle();
+    while (this.s.age < Math.min(to, this.s.end)) {
+      for (const [id, ...picks] of this.plan.year(this.s))
+        this.menu(id, ...picks);
+      if (this.s.job === "Unemployed") this.menu("apply");
+      this.settle();
+      const was = this.s.age;
+      for (let i = 0; this.s.age === was; i++) {
+        if (i > 60) throw Error("Can’t get past " + was);
+        if (this.s.choice) this.answer(i);
+        else this.do("age");
+      }
+      this.years++;
+      if (this.s.choice) this.asked.push(this.s.choice.title);
+      if (trim && !this.reading && this.s.log.length > 90) {
+        this.s.log = this.s.log.slice(-60);
+        this.told = 0;
+      }
+      this.settle();
+    }
+    return this;
+  }
+}
+const love: [string, ...RegExp[]][] = [
+  ["date"],
+  ["heart", /heart:(ask|propose|wed|marry|out)/],
+];
+const family = (s: Life): [string, ...RegExp[]][] => [
+  ...(s.dating || s.age < 21 || s.age > 45 ? [] : love),
+  ...(s.dating && s.age > 27 && s.age < 42
+    ? ([["family", /^child:welcome$/]] as [string, ...RegExp[]][])
+    : []),
+];
+const sea = (kind: Berth, long = false): [string, ...RegExp[]][] => [
+  ["sea:home", new RegExp("^sea:(join:" + kind + "|up|buy|fleet)$")],
+  ["sea:home", long ? /^sea:long$/ : /^sea:(short|yard)$/],
+];
+const cause = (kind: string, why = "love"): [string, ...RegExp[]][] => [
+  ["good:home", new RegExp("^good:start:" + kind), new RegExp(why + "$")],
+  ["good:home", /^good:(work|rest)$/],
+];
+const chase = (kind: string, how = "work"): [string, ...RegExp[]][] => [
+  ["quest:home", new RegExp("^quest:(start:" + kind + "|publish)$")],
+  ["quest:home", new RegExp("^quest:(" + how + "|work|scrap)$")],
+];
+const from = (
+  s: Life,
+  age: number,
+  ...list: [string, ...RegExp[]][][]
+): [string, ...RegExp[]][] => (s.age >= age ? list.flat() : []);
+const farm = (kind: string): [string, ...RegExp[]][] => [
+  ["land:home", new RegExp("^land:(go:)?.*" + kind), /bought|buy/, /./],
+  ["land:home", /^land:go:year$/],
+];
+const politics: [string, ...RegExp[]][] = [
+  ["politics", /^pol:join:/],
+  ["politics", /^pol:do:doors$/],
+  ["politics", /^pol:stand/],
+];
+export const lives: Record<string, Plan> = {
+  // Two of these paths and a family.
+  trawlerman: {
+    seed: 101,
+    year: (s) => [...family(s), ...from(s, 20, sea("fish"), chase("beast"))],
+  },
+  smuggler: {
+    seed: 102,
+    year: (s) => [
+      ...family(s),
+      ...from(s, 20, sea("contraband")),
+      ...from(s, 26, cause("kitchen")),
+    ],
+  },
+  soup: {
+    seed: 103,
+    year: (s) => [...family(s), ...from(s, 22, cause("kitchen", "guilt"))],
+  },
+  captain: {
+    seed: 104,
+    year: (s) => [...family(s), ...from(s, 19, sea("freight", true))],
+  },
+  inventor: {
+    seed: 105,
+    begin: "tech",
+    year: (s) => [
+      ...family(s),
+      ...from(s, 24, chase("engine")),
+      ...from(s, 40, chase("sky")),
+    ],
+  },
+  faker: {
+    seed: 106,
+    year: (s) => [
+      ...from(s, 20, chase("lab", "fake"), chase("beast", "steal")),
+      ...from(s, 26, [["mask:home", /^mask:/, /^mask:/, /^mask:/]] as [
+        string,
+        ...RegExp[],
+      ][]),
+      ...family(s),
+    ],
+  },
+  farmer: {
+    seed: 107,
+    year: (s) => [
+      ...family(s),
+      ...from(s, 27, farm("cattle")),
+      ...from(s, 32, sea("fish"), cause("room")),
+    ],
+  },
+  beekeeper: {
+    seed: 108,
+    year: (s) => [
+      ...family(s),
+      ...from(s, 25, farm("bees"), chase("gold")),
+      ...from(s, 45, cause("secret", "guilt")),
+    ],
+  },
+  crook: {
+    seed: 109,
+    year: (s) => [
+      ["crime", /^crime:plan:/, /^crime:go/],
+      ...from(s, 24, cause("mask", "applause")),
+      ...from(s, 30, sea("contraband")),
+    ],
+  },
+  minister: {
+    seed: 110,
+    begin: "trade",
+    says: [/^pol:(name|join|do|speech|stand|law|run)/],
+    year: (s) => [
+      ...family(s),
+      ...from(s, 25, politics, cause("march")),
+      ...from(s, 30, chase("keys")),
+    ],
+  },
+  whistleblower: {
+    seed: 111,
+    begin: "tech",
+    year: (s) => [
+      ...family(s),
+      ...from(s, 25, cause("leak")),
+      ...from(s, 45, politics),
+    ],
+  },
+  impostor: {
+    seed: 112,
+    year: (s) => [
+      ...from(s, 21, [["mask:home", /^mask:/, /^mask:/, /^mask:/]]),
+      ...from(s, 24, sea("yacht"), cause("gift", "tax")),
+    ],
+  },
+  monk: {
+    seed: 113,
+    says: [/^faith:(do:join|live|move|ev)/],
+    year: (s) => [
+      ...from(s, 20, sea("liner")),
+      ...from(s, 30, [["faith", /^faith:do:join:flock/]], cause("kitchen")),
+    ],
+  },
+  prophet: {
+    seed: 114,
+    year: (s) => [
+      ...from(s, 22, [["faith", /^faith:.*stage/, /./]], chase("sky", "fake")),
+      ...from(s, 30, cause("gift", "applause")),
+    ],
+  },
+  emigrant: {
+    seed: 115,
+    year: (s) => [
+      ...from(s, 20, sea("freight")),
+      ...from(s, 33, [["abroad", /^abroad:/, /^abroad:/, /^abroad:/]]),
+      ...from(s, 24, chase("cave")),
+      ...family(s),
+    ],
+  },
+  returner: {
+    seed: 116,
+    year: (s) => [
+      ...from(s, 22, [["abroad", /^abroad:/, /^abroad:/, /^abroad:/]]),
+      ...from(s, 35, sea("dive"), cause("room")),
+    ],
+  },
+  constable: {
+    seed: 117,
+    year: (s) => [
+      ...family(s),
+      ...from(s, 21, [
+        ["service", /^svc:(train:drill|join|apply|civ)/],
+        ["service", /^svc:(exam|board)$/],
+      ]),
+      ...from(s, 24, cause("mask", "guilt"), chase("beast")),
+    ],
+  },
+  soldier: {
+    seed: 118,
+    year: (s) => [
+      ...from(s, 20, [
+        ["service", /^svc:(train:drill|join|apply|civ)/],
+        ["service", /^svc:posts$/, /^svc:post:/],
+      ]),
+      ...from(s, 22, sea("fish")),
+      ...family(s),
+    ],
+  },
+  student: {
+    seed: 119,
+    begin: "tech",
+    year: (s) => [
+      ["student", /^quad:/, /^quad:/],
+      ...cause("march", "guilt"),
+      ...from(s, 20, chase("lab")),
+    ],
+  },
+  stowaway: {
+    seed: 120,
+    year: (s) => [...sea("run", s.age > 22), ...from(s, 40, chase("gold"))],
+  },
+  pensioner: {
+    seed: 121,
+    year: (s) => [
+      ...family(s),
+      ...from(s, 62, sea("liner"), cause("kitchen"), chase("record")),
+    ],
+  },
+  tycoon: {
+    seed: 122,
+    begin: "tech",
+    year: (s) => [
+      ...from(s, 26, [["empire", /^corp:(hire|upgrade|cafe|build|code)$/]]),
+      ...from(s, 30, cause("gift", "tax"), sea("yacht")),
+    ],
+  },
+  homemaker: {
+    seed: 123,
+    begin: "hearth:stay",
+    year: (s) => [...family(s), ...from(s, 25, cause("room"), chase("record"))],
+  },
+  wanderer: {
+    seed: 124,
+    says: [/^drift:/],
+    year: (s) => [
+      ...from(s, 30, [["drift", /^drift:/, /^drift:/]]),
+      ...from(s, 20, chase("cave"), cause("secret")),
+    ],
+  },
+  everything: {
+    seed: 125,
+    says: [/^pol:(name|join|do|speech|stand|law|run)/],
+    year: (s) => [
+      ...family(s),
+      ...from(s, 20, sea("fish"), cause("kitchen"), chase("beast")),
+      ...from(s, 28, farm("small"), politics),
+      ...from(s, 35, [["mask:home", /^mask:/, /^mask:/, /^mask:/]]),
+    ],
+  },
+};
+function begin(name: string, seed = lives[name].seed, pace: Pace = "normal") {
+  const plan = lives[name];
+  const s = act(
+    mixStories(start(seed, "Jo", 18), undefined),
+    plan.begin ?? "food",
+  );
+  return new Player(act(s, "pace:" + pace), plan);
+}
+async function read(name: string, seed?: number) {
+  const p = begin(name, seed);
+  p.reading = true;
+  p.tell();
+  p.live();
+  await readBackup(new File([await exportBackup(p.s)], "life.json"));
+  console.log(p.story.join("\n"));
+  console.log(`-- ${name}: ${p.years} years, ${netWorth(p.s)} at the end`);
+}
+// A save you can load in the game, for looking at a busy screen.
+async function save(name: string, age: number, file: string) {
+  const p = begin(name).live(age);
+  writeFileSync(file, await exportBackup(p.s));
+}
+function pace(count: number) {
+  // Someone who takes up nothing, someone with one of these paths, and someone with all of them.
+  const kinds: Record<string, (s: Life) => [string, ...RegExp[]][]> = {
+    "Takes nothing up": () => [],
+    "A family": family,
+    "A family and one path": (s) => [
+      ...family(s),
+      ...from(
+        s,
+        22,
+        [sea("fish"), cause("kitchen"), chase("beast")][s.seed % 3],
+      ),
+    ],
+    "A family and all three": (s) => [
+      ...family(s),
+      ...from(s, 20, sea("fish"), cause("kitchen"), chase("beast")),
+    ],
+    "Everything at once": lives.everything.year,
+  };
+  console.log("| Life | Quiet | Normal | Busy |\n| --- | --- | --- | --- |");
+  for (const [name, year] of Object.entries(kinds)) {
+    const row = (["quiet", "normal", "busy"] as const).map((pace) => {
+      let asked = 0;
+      let years = 0;
+      for (let i = 0; i < count; i++) {
+        const s = act(mixStories(start(13 * (i + 1), "Jo", 18)), "food");
+        const p = new Player(act(s, "pace:" + pace), { seed: 0, year });
+        p.live(75);
+        asked += p.asked.length;
+        years += p.years;
+      }
+      return Math.round((100 * asked) / years) + "%";
+    });
+    console.log(`| ${name} | ${row.join(" | ")} |`);
+  }
+}
+const at = (list: number[], q: number) =>
+  Math.round(
+    [...list].sort((a, b) => a - b)[Math.floor((list.length - 1) * q)],
+  );
+function money(count: number) {
+  console.log(
+    "| Berth | " +
+      ["New hand", "Watch leader", "First officer", "Captain", "Owner"]
+        .flatMap((r) => [r + ", short", "long"])
+        .join(" | ") +
+      " |\n|" +
+      " --- |".repeat(11),
+  );
+  for (const kind of Object.keys(berths) as Berth[]) {
+    const cells = [0, 1, 2, 3, 4].flatMap((rank) =>
+      ["sea:short", "sea:long"].map((id) => {
+        // What the trip pays, less the share of a dry dock it wears out.
+        const pay = Array.from({ length: count }, (_, i) => {
+          let s: Life = {
+            ...act(mixStories(start(500 + i, "Jo", 18)), "food"),
+            age: 30,
+            cash: 50000,
+            choice: null,
+            end: 90,
+          };
+          s = act(act(s, "sea:home"), "sea:join:" + kind);
+          Object.assign(s.sea!, {
+            rank,
+            hull: 100,
+            crew: 70,
+            trips: 9,
+            from: 19,
+          });
+          Object.assign(s.sea!, { last: 29, sailed: 29 });
+          const next = act(act({ ...s, energy: 85 }, "sea:home"), id);
+          return next.cash - s.cash - (2000 * (100 - next.sea!.hull)) / 100;
+        });
+        return Math.round(pay.reduce((a, b) => a + b, 0) / count);
+      }),
+    );
+    console.log(`| ${kind} | ${cells.join(" | ")} |`);
+  }
+  console.log(
+    "\n| Living | Net worth at 40, 10 / 50 / 90% | At 60 |\n| --- | --- | --- |",
+  );
+  const plain = (s: Life): [string, ...RegExp[]][] => [
+    ...(s.skill < 70 ? ([["practice"]] as [string][]) : []),
+    ...(s.age % 2 ? ([["raise"]] as [string][]) : []),
+  ];
+  const ways: Record<string, [string, (s: Life) => [string, ...RegExp[]][]]> = {
+    "Café worker": ["food", () => []],
+    Electrician: ["trade", plain],
+    "Software engineer": ["tech", plain],
+    "Café worker, trawler on the side": ["food", () => sea("fish")],
+    "Café worker, smuggling on the side": ["food", () => sea("contraband")],
+    "Electrician, salvage on the side": [
+      "trade",
+      (s) => [...plain(s), ...from(s, 23, sea("dive"))],
+    ],
+    "Trawler all year": ["food", () => sea("fish", true)],
+    "Cargo all year": ["food", () => sea("freight", true)],
+    "Yacht all year": ["food", () => sea("yacht", true)],
+    "Smuggles all year": ["food", () => sea("contraband", true)],
+    "Pursuits one after another": [
+      "food",
+      (s) => {
+        const next = ["record", "beast", "keys", "sky", "engine", "lab"].find(
+          (k) => !s.quest?.past.some((q) => q.kind === k),
+        );
+        return next && !s.quest?.on ? chase(next) : chase("none");
+      },
+    ],
+    "Electrician with pursuits": [
+      "trade",
+      (s) => {
+        const next = ["record", "beast", "keys", "sky", "engine", "lab"].find(
+          (k) => !s.quest?.past.some((q) => q.kind === k),
+        );
+        return [
+          ...plain(s),
+          ...(next && !s.quest?.on ? chase(next) : chase("none")),
+        ];
+      },
+    ],
+  };
+  for (const [name, [track, year]] of Object.entries(ways)) {
+    const worth: Record<number, number[]> = { 40: [], 60: [] };
+    for (let i = 0; i < count; i++) {
+      const s = act(mixStories(start(900 + i, "Jo", 18)), track);
+      const p = new Player(s, {
+        seed: 0,
+        year,
+        says: [/^studio$/, /:refuse$/],
+      });
+      for (const age of [40, 60]) {
+        if (p.s.age < p.s.end) p.live(age);
+        worth[age].push(netWorth(p.s));
+      }
+    }
+    console.log(
+      `| ${name} | ${[40, 60].map((n) => [0.1, 0.5, 0.9].map((q) => at(worth[n], q)).join(" / ")).join(" | ")} |`,
+    );
+  }
+}
+const [mode, arg, more, file] = process.argv.slice(2);
+if (mode === "read") void read(arg, more ? Number(more) : undefined);
+else if (mode === "save") void save(arg, Number(more), file);
+else if (mode === "pace") pace(Number(arg ?? 8));
+else if (mode === "money") money(Number(arg ?? 20));
+else console.log(Object.keys(lives).join(" "));

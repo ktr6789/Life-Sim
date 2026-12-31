@@ -7,14 +7,14 @@ const read = (key: string) => {
   }
 };
 export const themes = {
-  light: "Light",
   dark: "Dark",
+  light: "Light",
   device: "Match this device",
 } as const;
 export type Theme = keyof typeof themes;
 export function theme(): Theme {
   const saved = read("years-theme");
-  return saved && Object.hasOwn(themes, saved) ? (saved as Theme) : "light";
+  return saved && Object.hasOwn(themes, saved) ? (saved as Theme) : "dark";
 }
 export function setTheme(next: Theme) {
   try {
