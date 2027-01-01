@@ -701,6 +701,7 @@ import {
   runRescue,
   type Rescue,
 } from "./rescue";
+import { canTeach, teachAction, teachBirthday, teachPlan, teachYear, type Teach } from "./teach";
 import { classroomAction, classroomOffer, type Classroom } from "./classroom";
 import { patientAction, patientOffer, type Patient } from "./patient";
 import {
@@ -912,6 +913,7 @@ export type Life = {
   crossed?: Crossed;
   quest?: Quest;
   eye?: Eye;
+  teach?: Teach;
   press?: Press;
   market?: Market;
   spy?: Spy;
@@ -1569,6 +1571,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   roofYear(s);
   if (trading) tradeYear(s);
   if (!abroad) empireYear(s);
+  teachYear(s);
   if (!reportingAway) pressYear(s);
   crimeYear(s);
   loveYear(s);
@@ -1908,6 +1911,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
       eyeBirthday(s) ??
+      teachBirthday(s) ??
       medicBirthday(s) ??
       pressBirthday(s) ??
       summerBirthday(s) ??
@@ -2245,6 +2249,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("same:")) return summerAction(s, id) ? s : prev;
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
+    if (id.startsWith("teach:")) return teachAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) {
       if (!pressAction(s, id)) return prev;
@@ -3073,6 +3078,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = goodPlan(s);
       return s;
     }
+    if (id === "teach:home" && canTeach(s)) {
+      s.choice = teachPlan(s);
+      return s;
+    }
     if (id === "medic:home" && canMedic(s)) {
       s.choice = medicPlan(s);
       return s;
@@ -3391,6 +3400,7 @@ function available(s: Life) {
   if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canSail(s)) options["sea:home"] = "At sea";
+  if (canTeach(s)) options["teach:home"] = "A teacher’s life";
   if (canMedic(s)) options["medic:home"] = "Medicine";
   if (canPress(s)) options["newsroom:home"] = "Reporter";
   if (canEye(s)) options["eye:home"] = "Private eye";

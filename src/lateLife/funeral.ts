@@ -14,6 +14,7 @@ import { landFacts } from "../land/story";
 import { summerObituary } from "../summers/story";
 import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
+import { teachNotice } from "../teach/story";
 import { pressNotice } from "../press/story";
 import { eyeNotice } from "../eye/story";
 import { marketNotice } from "../market/story";
@@ -338,6 +339,8 @@ function facts(s: Life) {
   if (roof) lines.push(roof);
   const sea = seaNotice(s);
   if (sea) lines.push(sea);
+  const teacher = teachNotice(s);
+  if (teacher) lines.push(teacher);
   const press = pressNotice(s);
   if (press) lines.push(press);
   const eye = eyeNotice(s);
