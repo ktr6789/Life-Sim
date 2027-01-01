@@ -6,6 +6,7 @@
 
 Use the topic for the rule you are changing. The simulation imports each module directly. Relationship modules use type-only imports of `Life` and never call the UI or storage.
 
+- [Medicine](src/medic/index.ts) owns the optional medical record, placements and case files. [Post changes](src/medic/state.ts) keep ordinary pay and job titles in sync. [Birthday calls](src/medic/events.ts) retain promised replies across retirement.
 - [Simulation, activities and birthdays](docs/architecture/simulation.md) @activities, @running
 - [Parents, friends and partners](docs/architecture/relationships.md) @relationship-modules, @parents, @friendship, @peer, @romance
 - [Work and housing](docs/architecture/work-housing.md) @housing, @careers

@@ -22,6 +22,7 @@ import { enrolled } from "./student";
 import { projects } from "./quest/projects";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
+import { medicNote } from "./medic/state";
 import { orbitNote } from "./orbit/story";
 import { post, ship } from "./sea/state";
 
@@ -44,6 +45,7 @@ const groups: Record<string, string[]> = {
   ],
   "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
+    "medic:home",
     "newsroom:home",
     "eye:home",
     "market:home",
@@ -99,6 +101,7 @@ const paths: Record<string, string> = {
   "orbit:home": "Astronauts, an Antarctic winter and long odds",
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
+  "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
   "eye:home": "Clients, clues and three suspects",
   "rich:home": "A house, an island and an enemy",
@@ -122,6 +125,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "spy:home" && s.spy)
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
+  if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   const on = s.quest?.on;
   if (id === "sea:home" && sea)
@@ -176,6 +180,7 @@ function takenUp(s: Life) {
     "mask:home": s.con?.on,
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
+    "medic:home": s.medic && !s.medic.end,
     "newsroom:home": s.press && !s.press.end,
     "eye:home": s.eye && !s.eye.end,
     "market:home": s.market && !s.market.end,
@@ -312,6 +317,8 @@ const keywords: Record<string, string> = {
   // Only searchable with NSFW content on.
   "nights:home":
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
+  "medic:home":
+    "doctor medicine medical school surgeon surgery specialist vet hospital gp nurse nursing psychiatry emergency coroner patient diagnosis clinic",
   "orbit:home":
     "astronaut space rocket station cosmonaut nasa mission control launch moon orbit antarctica antarctic winter ice polar south pole scientist penguin pilot",
   "good:home":
@@ -384,6 +391,7 @@ const later: Record<string, [string, number]> = {
   "good:home": ["Doing good", 16],
   heart: ["Love life", 19],
   "nights:home": ["Working nights", 21],
+  "medic:home": ["Medicine", 18],
   "orbit:home": ["The long way up", 18],
   faith: ["Something to believe in", 18],
   mates: ["Friends and enemies", 19],
