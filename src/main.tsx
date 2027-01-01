@@ -534,6 +534,7 @@ function App() {
             id.startsWith("roof:") ||
             id.startsWith("mask:") ||
             id.startsWith("land:") ||
+            id.startsWith("same:") ||
             id.startsWith("cross:") ||
             id.startsWith("sea:") ||
             id.startsWith("newsroom:") ||

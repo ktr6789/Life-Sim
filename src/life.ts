@@ -719,6 +719,13 @@ import { bulletin, respondToNews } from "./news";
 import { type Challenge, checkRun } from "./challenges";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
 import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
+import {
+  canSummer,
+  summerAction,
+  summerBirthday,
+  summerYear,
+  type Summers,
+} from "./summers";
 import { canTravel, planTrip, finishTrip } from "./travel";
 import {
   canReturnToWork,
@@ -795,6 +802,7 @@ export type Choice = {
 };
 export type Life = {
   trail?: Trail;
+  summers?: Summers;
   birthright?: Birthright;
   youth?: Youth;
   // Spending, tax and slower careers. Lives begun before those rules don’t have it.
@@ -1617,6 +1625,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     nightRites(s);
     return;
   }
+  summerYear(s);
   if (
     !abroad &&
     s.age === qualificationAge(s) &&
@@ -1868,6 +1877,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       richBirthday(s) ??
       nightBirthday(s) ??
       orbitBirthday(s) ??
+      summerBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
@@ -2187,6 +2197,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
     if (id.startsWith("rooms:")) return roomsAction(s, id) ? s : prev;
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("same:")) return summerAction(s, id) ? s : prev;
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) return pressAction(s, id) ? s : prev;
@@ -2959,6 +2970,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = interests(s);
       return s;
     }
+    if (id === "same:home") return summerAction(s, id) ? s : prev;
     if (id === "holiday") {
       s.choice = holidayPlan(s);
       return s;
@@ -3341,6 +3353,7 @@ function available(s: Life) {
     grandchildActions(s, "second"),
   );
   if (canTrail(s)) options.trail = "The Long Edge";
+  if (canSummer(s)) options["same:home"] = "The same two weeks";
   if (comparingSchools(s)) options.schools = "Compare high schools";
   if (canPlan(s)) options["youth:menu"] = "Growing up";
   const project = classAction(s);
