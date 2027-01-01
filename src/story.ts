@@ -21,6 +21,7 @@ import { nightShowStories } from "./nightShow";
 import { gossipStory } from "./gossip";
 import { classroomStories } from "./classroom";
 import { trailStory } from "./trail";
+import { summerStories } from "./summers/story";
 import { patientStories } from "./patient";
 import { loftStory } from "./loft";
 import { cornerStories } from "./planning";
@@ -132,6 +133,7 @@ export function storyDetails(life: Life) {
   const hearing = hearingStory(life);
   const trailed = trailStory(life);
   if (trailed) work.push(trailed);
+  work.push(...summerStories(life));
   if (hearing) work.push(hearing);
   if (life.wellness?.stage === "recovered")
     work.push(

@@ -46,6 +46,7 @@ const byId: Record<string, string> = {
   holiday: "airplane-takeoff",
   trip: "suitcase-rolling",
   trail: "mountains",
+  "same:home": "campfire",
   abroad: "globe-hemisphere-east",
   drift: "path",
   "newsroom:home": "newspaper",

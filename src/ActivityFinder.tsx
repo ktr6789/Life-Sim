@@ -25,6 +25,7 @@ import { projects } from "./quest/projects";
 import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
+import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
 import { post, ship } from "./sea/state";
 import { pitchNote } from "./pitch/story";
@@ -56,7 +57,7 @@ const groups: Record<string, string[]> = {
     "social",
     "gossip",
   ],
-  "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
+  "Get away": ["holiday", "same:home", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
     "newsroom:home",
     "eye:home",
@@ -126,6 +127,7 @@ const paths: Record<string, string> = {
   "pen:home": "Long books, and the people who find themselves in them",
   politics: "Join a party and stand for something",
   faith: "A church, a cult, a quiet house or your own",
+  "same:home": "One place, every summer, for as long as it lasts",
   abroad: "Pack up and live in another country",
   athome: "Run the house instead of going to work",
   drift: "No lease, no job and no fixed address",
@@ -148,6 +150,7 @@ export function pathNote(s: Life, id: string) {
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
   if (id === "quest:home" && on)
     return `Step ${Math.min(5, on.step + 1)} of 5 on ${projects[on.kind].subject}`;
+  if (id === "same:home" && summerNote(s)) return summerNote(s);
   if (id === "good:home" && good) return `You run ${causes[good.kind][1]}`;
   return takenUp(s).includes(id) ? null : (paths[id] ?? null);
 }
@@ -222,6 +225,7 @@ function takenUp(s: Life) {
     rescue: s.rescue && !s.rescue.ended,
     gossip: s.gossip && !s.gossip.ended,
     trail: s.trail && !s.trail.signed,
+    "same:home": s.summers && !s.summers.gone,
     terrace: s.terrace,
     loft: s.loft && s.loft.ended === undefined,
     habit: s.habits,
@@ -285,6 +289,8 @@ const keywords: Record<string, string> = {
   "play:ball": "sport",
   "play:group": "playgroup school",
   holiday: "travel trip holiday scout",
+  "same:home":
+    "travel trip holiday summer seaside beach chalet camping tent lake hotel tradition family",
   trip: "retirement travel postcard",
   interests: "values hobbies birdwatching sketching",
   groupDinner: "meal friend partner",
@@ -437,6 +443,7 @@ const later: Record<string, [string, number]> = {
   "pitch:home": ["Life in football", 18],
   game: ["Work on your game", 18],
   trail: ["The Long Edge", 18],
+  "same:home": ["The same two weeks", 18],
   music: ["Music career", 18],
   "muse:home": ["Life in music", 18],
   books: ["Book publishing", 18],
