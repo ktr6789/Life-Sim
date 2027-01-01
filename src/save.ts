@@ -55,6 +55,7 @@ import { validCon } from "./mask";
 import { validLand } from "./land";
 import { validCrossed } from "./cross/state";
 import { validSea } from "./sea/validate";
+import { validPitch } from "./pitch/state";
 import { validPress } from "./press/state";
 import { validEye } from "./eye/state";
 import { validMarket } from "./market/state";
@@ -216,6 +217,7 @@ function valid(s: Life | null): s is Life {
     validCrossed(s) &&
     validSea(s) &&
     validPress(s) &&
+    validPitch(s) &&
     validEye(s) &&
     validMarket(s) &&
     validSpy(s) &&

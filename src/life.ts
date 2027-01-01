@@ -547,6 +547,13 @@ import {
   type Press,
 } from "./press";
 import {
+  canPitch,
+  pitchAction,
+  pitchBirthday,
+  pitchYear,
+  type Pitch,
+} from "./pitch";
+import {
   canEye,
   eyePlan,
   eyeAction,
@@ -820,6 +827,7 @@ export type Life = {
   portfolio?: Portfolio;
   basketball?: Basketball;
   football?: Football;
+  pitch?: Pitch;
   parliament?: Parliament;
   civic?: Civic;
   politics?: Politics;
@@ -1541,6 +1549,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   siblingYear(s);
   bookYear(s);
   terraceYear(s);
+  pitchYear(s);
   filmYear(s);
   loftYear(s);
   musicYear(s);
@@ -1868,6 +1877,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       richBirthday(s) ??
       nightBirthday(s) ??
       orbitBirthday(s) ??
+      pitchBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
@@ -2190,6 +2200,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) return pressAction(s, id) ? s : prev;
+    if (id.startsWith("pitch:")) return pitchAction(s, id) ? s : prev;
     if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
     if (id.startsWith("market:")) return marketAction(s, id) ? s : prev;
     if (id.startsWith("spy:")) return spyAction(s, id) ? s : prev;
@@ -3003,6 +3014,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = goodPlan(s);
       return s;
     }
+    if (id === "pitch:home") return pitchAction(s, id) ? s : prev;
     if (id === "newsroom:home" && canPress(s)) {
       s.choice = pressPlan(s);
       return s;
@@ -3421,6 +3433,7 @@ function available(s: Life) {
   if (canEnter(s)) options.politics = politicsLabel(s);
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
+  if (canPitch(s)) options["pitch:home"] = "Life in football";
   if (s.age >= 24 && !overseasStay(s)) options.relocate = "Compare cities";
   if (s.age >= 24) options.rentals = "Rental properties";
   if (s.age >= 18) options.bank = "Banking";

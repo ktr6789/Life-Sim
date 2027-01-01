@@ -537,6 +537,7 @@ function App() {
             id.startsWith("cross:") ||
             id.startsWith("sea:") ||
             id.startsWith("newsroom:") ||
+            id.startsWith("pitch:") ||
             id.startsWith("eye:") ||
             id.startsWith("market:") ||
             id.startsWith("spy:") ||
