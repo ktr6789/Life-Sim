@@ -422,6 +422,7 @@ import {
   flirtBirthday,
   flirtYear,
   intimateChoice,
+  withoutNight,
   wanted,
   type Sparks,
 } from "./relationships/flirting";
@@ -701,7 +702,14 @@ import {
   runRescue,
   type Rescue,
 } from "./rescue";
-import { canTeach, teachAction, teachBirthday, teachPlan, teachYear, type Teach } from "./teach";
+import {
+  canTeach,
+  teachAction,
+  teachBirthday,
+  teachPlan,
+  teachYear,
+  type Teach,
+} from "./teach";
 import { classroomAction, classroomOffer, type Classroom } from "./classroom";
 import { patientAction, patientOffer, type Patient } from "./patient";
 import {
@@ -2147,7 +2155,7 @@ function applyAction(prev: Life, id: string): Life {
     return nightChoice({
       ...prev,
       nsfw: !prev.nsfw,
-      choice: intimateChoice(prev.choice) ? null : prev.choice,
+      choice: intimateChoice(prev.choice) ? null : withoutNight(prev.choice),
     });
   if (id.startsWith("pace:")) {
     const pace = id.slice(5);

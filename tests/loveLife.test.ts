@@ -519,3 +519,23 @@ describe("every scene and every save", () => {
     }
   });
 });
+
+it("takes the one-night answer away when adult content is switched off on a date", () => {
+  const s = mixed(7, 30, { nsfw: true });
+  s.choice = {
+    title: "An evening with Ren",
+    text: "Soup.",
+    options: {
+      "heart:do:date-yes:ren": "Ask to see them again",
+      "heart:do:date-night:ren": "One night, and you both know it",
+      "love:fling": "Go home with someone",
+      "heart:do:date-no:ren": "Say goodnight and mean goodbye",
+    },
+  };
+  const off = act(s, "toggle");
+  expect(off.nsfw).toBe(false);
+  expect(Object.keys(off.choice!.options)).toEqual([
+    "heart:do:date-yes:ren",
+    "heart:do:date-no:ren",
+  ]);
+});

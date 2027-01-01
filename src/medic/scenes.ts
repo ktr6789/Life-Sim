@@ -1,4 +1,5 @@
 import type { Life } from "../life";
+import { more } from "./more";
 import type { Medic, Post } from "./state";
 type Effect = {
   trust?: number;
@@ -16,7 +17,13 @@ type Effect = {
 type Reply = [label: string, line: string, effect: Effect];
 type When =
   Post | "work" | "school" | "due" | "old" | ((s: Life, m: Medic) => boolean);
-type Scene = [when: When, title: string, body: string, a: Reply, b: Reply];
+export type Scene = [
+  when: When,
+  title: string,
+  body: string,
+  a: Reply,
+  b: Reply,
+];
 export const scenes: Record<string, Scene> = {
   letter: [
     "due",
@@ -1264,4 +1271,5 @@ export const scenes: Record<string, Scene> = {
       { mood: 6 },
     ],
   ],
+  ...more,
 };
