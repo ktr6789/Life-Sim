@@ -123,7 +123,6 @@ export function pathNote(s: Life, id: string) {
   const { sea, good } = s;
   if (id === "spy:home" && s.spy)
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
-  if (id === "same:home" && summerNote(s)) return summerNote(s);
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   const on = s.quest?.on;
@@ -131,6 +130,7 @@ export function pathNote(s: Life, id: string) {
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
   if (id === "quest:home" && on)
     return `Step ${Math.min(5, on.step + 1)} of 5 on ${projects[on.kind].subject}`;
+  if (id === "same:home" && summerNote(s)) return summerNote(s);
   if (id === "good:home" && good) return `You run ${causes[good.kind][1]}`;
   return takenUp(s).includes(id) ? null : (paths[id] ?? null);
 }

@@ -11,6 +11,7 @@ import { mateFacts, mateMourners, mateRites } from "../friends/story";
 import { studentFacts } from "../student/story";
 import { conFacts } from "../mask/story";
 import { landFacts } from "../land/story";
+import { summerObituary } from "../summers/story";
 import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
 import { pressNotice } from "../press/story";
@@ -402,6 +403,8 @@ function facts(s: Life) {
   lines.push(...conFacts(s));
   lines.push(...landFacts(s));
   lines.push(...pastimeFacts(s));
+  const place = summerObituary(s);
+  if (place) lines.push(place);
   const l = s.late!;
   const late: [string, string][] = [
     ["job:caught", "Was arrested in old age beside a pork pie."],

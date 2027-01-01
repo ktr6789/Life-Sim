@@ -1,4 +1,3 @@
-import { summerObituary } from "../summers/story";
 import type { Life } from "../life";
 
 // What an obituary would pick out of a life’s pastimes. Three at most.
@@ -16,7 +15,6 @@ export function pastimeFacts(s: Life) {
       trail?.signed && !trail.missed,
       "Walked the whole of the Long Edge, in most kinds of rain.",
     ],
-    [s.summers, summerObituary(s) ?? ""],
     [gossip?.named, "Was, it turned out, the one on the 14 bus."],
     [
       (terrace?.seasons ?? 0) >= 20,

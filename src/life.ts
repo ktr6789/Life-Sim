@@ -1871,13 +1871,13 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       landBirthday(s, wait) ??
       eyeBirthday(s) ??
       pressBirthday(s) ??
+      summerBirthday(s) ??
       marketBirthday(s) ??
       spyBirthday(s) ??
       pathBirthday(s) ??
       richBirthday(s) ??
       nightBirthday(s) ??
       orbitBirthday(s) ??
-      summerBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       loveBirthday(s) ??
