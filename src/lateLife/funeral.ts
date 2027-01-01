@@ -1,3 +1,4 @@
+import { oddNotice } from "../odd/state";
 import type { Life } from "../life";
 import { reputation } from "../youth/state";
 import { pastimeFacts } from "./pastimes";
@@ -359,6 +360,8 @@ function facts(s: Life) {
   if (rich) lines.push(rich);
   const nights = nightNotice(s);
   if (nights) lines.push(nights);
+  const odd = oddNotice(s);
+  if (odd) lines.push(odd);
   const medic = medicNotice(s);
   if (medic) lines.push(medic);
   const orbit = orbitNotice(s);

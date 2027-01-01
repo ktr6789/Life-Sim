@@ -1,3 +1,4 @@
+import { oddNote } from "./odd/state";
 import { type CSSProperties, type ReactNode, useState, useRef } from "react";
 import {
   Heart,
@@ -61,6 +62,7 @@ const groups: Record<string, string[]> = {
   "Get away": ["holiday", "same:home", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
     "teach:home",
+    "odd:home",
     "medic:home",
     "newsroom:home",
     "eye:home",
@@ -117,6 +119,7 @@ const paths: Record<string, string> = {
   "orbit:home": "Astronauts, an Antarctic winter and long odds",
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
+  "odd:home": "Call bids, keep a light or read fortunes",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
   "pitch:home": "Goals, knees, a dugout and forty years of Saturdays",
@@ -147,6 +150,7 @@ export function pathNote(s: Life, id: string) {
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
   if (id === "muse:home" && museNote(s)) return museNote(s);
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
+  if (id === "odd:home" && s.odd) return oddNote(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
@@ -205,6 +209,7 @@ function takenUp(s: Life) {
     "mask:home": s.con?.on,
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
+    "odd:home": !!s.odd?.trade,
     "medic:home": s.medic && !s.medic.end,
     "newsroom:home": s.press && !s.press.end,
     "teach:home": s.teach && !s.teach.end,
@@ -355,6 +360,7 @@ const keywords: Record<string, string> = {
   // Only searchable with NSFW content on.
   "nights:home":
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
+  "odd:home": "auctioneer undertaker funeral lighthouse keeper fortune teller cards repossession agent bailiff",
   "medic:home":
     "doctor medicine medical school surgeon surgery specialist vet hospital gp nurse nursing psychiatry emergency coroner patient diagnosis clinic",
   "orbit:home":
@@ -431,6 +437,7 @@ const later: Record<string, [string, number]> = {
   "good:home": ["Doing good", 16],
   heart: ["Love life", 19],
   "nights:home": ["Working nights", 21],
+  "odd:home": ["Odd trades", 18],
   "medic:home": ["Medicine", 18],
   "orbit:home": ["The long way up", 18],
   faith: ["Something to believe in", 18],

@@ -3,6 +3,8 @@
 export const menus: Record<string, Record<string, string>> = {
   "teach:": { college: "student", permit: "buildings", fake: "scroll", past: "boat" },
   "teach:school:": { yard: "buildings", hall: "castle-turret", island: "boat" },
+  "odd:join:": {auction:"gavel",firm:"flower",light:"lightbulb",cards:"moon-stars",doors:"key"},
+  "odd:": {shift:"briefcase",leave:"person-simple-walk",sell:"coins"},
   "medic:join:": {
     exam: "student",
     nurse: "heartbeat",
