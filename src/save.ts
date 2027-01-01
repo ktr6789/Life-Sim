@@ -64,7 +64,7 @@ import { validGood } from "./good/validate";
 import { validRich } from "./rich/validate";
 import { nightChoice } from "./nights";
 import { validNights } from "./nights/validate";
-import { validMedic } from "./medic/validate"
+import { validMedic } from "./medic/validate";
 import { validOrbit } from "./orbit/validate";
 import { validRooms } from "./rooms";
 import { validLovers } from "./relationships/affair";

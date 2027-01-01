@@ -19,6 +19,7 @@ Use `--design`, `--architecture` or `--decisions` to narrow results and `--budge
 - [Childhood and parenthood](design/family.md) · @parents
 - [School](design/education.md) · @friendship
 - [Basketball and football](architecture/simulation.md) · @basketball and @football
+- [Medicine and the case files](../src/medic/index.ts) · [Playing guide](playing.md)
 - [Employment and promotion](design/careers.md) · @careers
 - [Rent and housemates](design/housing.md) · @housing
 - [Saving and recovery](design/replay.md) · @backups

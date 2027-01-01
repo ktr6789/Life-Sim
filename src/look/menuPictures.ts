@@ -1,11 +1,43 @@
 // Decisions that are really menus: a list of jobs, animals or places to pick from.
 // Decisions in a story get no pictures, because a picture would hint at what to choose.
 export const menus: Record<string, Record<string, string>> = {
-  "medic:join:":{exam:"student",nurse:"heartbeat",army:"shield-star",call:"phone",bond:"tractor",fake:"scroll"},
-"medic:post:":{gp:"house-line",surgery:"scissors",mind:"brain",emergency:"siren",court:"scales",vet:"cow",luxury:"pill",chief:"buildings",back:"lock-key"},
-"medic:take:":Object.fromEntries(Array.from({length:21},(_,i)=>[i,"first-aid-kit"])),
-"medic:":{study:"graduation-cap",cram:"moon-stars",pay:"coins",round:"phone",private:"pill",cover:"clock",teach:"chalkboard-teacher",rest:"bed",leave:"briefcase",retire:"hourglass-medium",teacher:"books",close:"hand-heart"},
-"newsroom:join:": {
+  "medic:join:": {
+    exam: "student",
+    nurse: "heartbeat",
+    army: "shield-star",
+    call: "phone",
+    bond: "tractor",
+    fake: "scroll",
+  },
+  "medic:post:": {
+    gp: "house-line",
+    surgery: "scissors",
+    mind: "brain",
+    emergency: "siren",
+    court: "scales",
+    vet: "cow",
+    luxury: "pill",
+    chief: "buildings",
+    back: "lock-key",
+  },
+  "medic:take:": Object.fromEntries(
+    Array.from({ length: 21 }, (_, i) => [i, "first-aid-kit"]),
+  ),
+  "medic:": {
+    study: "graduation-cap",
+    cram: "moon-stars",
+    pay: "coins",
+    round: "phone",
+    private: "pill",
+    cover: "clock",
+    teach: "chalkboard-teacher",
+    rest: "bed",
+    leave: "briefcase",
+    retire: "hourglass-medium",
+    teacher: "books",
+    close: "hand-heart",
+  },
+  "newsroom:join:": {
     local: "newspaper",
     student: "student",
     blog: "laptop",

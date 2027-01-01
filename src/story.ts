@@ -87,7 +87,7 @@ import { questStories } from "./quest/story";
 import { goodStories } from "./good/state";
 import { richStories } from "./rich/story";
 import { nightStories } from "./nights/story";
-import { medicStories } from "./medic/state"
+import { medicStories } from "./medic/state";
 import { orbitStories } from "./orbit/story";
 import { roomsStories } from "./rooms";
 import { loveStories } from "./relationships/affair";

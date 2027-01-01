@@ -21,7 +21,7 @@ import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { richNotice } from "../rich/story";
 import { nightNotice } from "../nights/story";
-import {medicNotice,medicTrade} from "../medic/state"
+import { medicNotice, medicTrade } from "../medic/state";
 import { orbitNotice, orbitTrade } from "../orbit/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
@@ -354,7 +354,8 @@ function facts(s: Life) {
   if (rich) lines.push(rich);
   const nights = nightNotice(s);
   if (nights) lines.push(nights);
-  const medic=medicNotice(s); if(medic) lines.push(medic);
+  const medic = medicNotice(s);
+  if (medic) lines.push(medic);
   const orbit = orbitNotice(s);
   if (orbit) lines.push(orbit);
   if (p?.best && p.best < 4)
