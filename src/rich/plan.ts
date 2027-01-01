@@ -131,7 +131,7 @@ export function deals(s: Life) {
       offer(
         "own",
         "buy:" + id,
-        `Buy ${t.name} · about ${money(Math.round(t.price * t.rate))} a year to run`,
+        `Buy ${t.name} · ${kinds[id]} · about ${money(Math.round(t.price * t.rate))} a year to run`,
         () => {
           if (id === "yacht") undo(r, "tax return");
           if (id === "house") undo(r, "ballrooms");
@@ -1217,6 +1217,14 @@ export function home(s: Life, worth: number): Choice {
     options,
   };
 }
+const kinds: Record<Thing, string> = {
+  house: "a country house",
+  island: "an island",
+  yacht: "a yacht",
+  plane: "a private plane",
+  art: "an art collection",
+  paper: "a newspaper",
+};
 export function section(s: Life, key: string): Choice | null {
   const r = s.rich!;
   if (!Object.hasOwn(sections, key)) return null;
@@ -1231,18 +1239,13 @@ export function section(s: Life, key: string): Choice | null {
     "Back";
   const thing = r.own[key as Thing];
   const id = key as Thing;
+  const dear = thingIds.filter((k) => !r.own[k] && s.cash < things[k].price);
   return {
     title: thing ? upper(thingName(s, id)) : sections[key as Section],
     text: thing
       ? `${id === "house" && did(r, "ballrooms") ? "Two ballrooms, and a lake somebody else dug." : things[id].text} Worth ${money(thing.value)}${id === "art" && !thing.known ? ", if they’re what he said they are" : ""}. Costs ${money(Math.round(thing.value * things[id].rate))} a year. ${thing.wear >= 60 ? "It’s falling apart." : thing.wear >= 30 ? "It needs work." : "It’s in good order."}`
       : {
-          own: `Things cost money to buy and more to keep. You’d get back less than you gave. You have ${money(Math.max(0, s.cash))} in cash. ${thingIds
-            .filter((k) => !r.own[k])
-            .map(
-              (k) =>
-                `${upper(things[k].name)} is ${money(things[k].price)}. ${things[k].text}`,
-            )
-            .join(" ")}`,
+          own: `Things cost money to buy and more to keep. You’d get back less than you gave. You have ${money(Math.max(0, s.cash))} in cash.${dear.length ? ` Out of reach for now: ${dear.map((k) => `${kinds[k]}, ${money(things[k].price)}`).join("; ")}.` : ""}`,
           staff:
             roles
               .filter((k) => r.posts[k])

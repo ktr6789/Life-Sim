@@ -138,13 +138,14 @@ function menu(s: Life, page: string): Choice {
   } else {
     title = "Plans for the place";
     text =
-      "Three successful steps, one attempt per year. A failed final step ends the project. Good standing and a close housemate help. Renovators get better odds on building work. Complaints help with eviction.";
+      "Every plan takes three steps, one a year. Fail the last one and it’s over. Good standing and a close housemate help.";
     if (r.aim === "slum" && !fits(s, "slum"))
       text += " Let a vacant studio yourself in Rental properties to carry on.";
     else if (r.aim) text += " You’ve finished " + r.step + " of 3 steps.";
     else
       text +=
-        " Rent for a strike, own for major works or a museum, let a studio yourself for the slum business. From 24 you can move into the printworks from family, a studio or a temporary room.";
+        " What you can try depends on where you live, and whether you rent, own or let.";
+    const later: string[] = [];
     for (const a of aims) {
       if (!fits(s, a)) continue;
       const p = projects[a],
@@ -161,10 +162,18 @@ function menu(s: Life, page: string): Choice {
         energy +
         " energy. " +
         p.benefit;
-      if (s.used.includes("roof:try") || s.energy < energy || s.cash < p.cost)
-        text += " " + line;
+      if (s.used.includes("roof:try")) later.push(p.title);
+      else if (s.energy < energy || s.cash < p.cost)
+        later.push(p.title + " (" + money(p.cost) + ", " + energy + " energy)");
       else options["roof:try:" + a] = line;
     }
+    if (later.length)
+      text +=
+        (s.used.includes("roof:try")
+          ? " You’ve had this year’s attempt. Next year: "
+          : " Out of reach for now: ") +
+        later.join(", ") +
+        ".";
     if (r.aim) options["roof:quit"] = "Abandon " + projects[r.aim].title;
     if (r.won.includes("slum"))
       options["roof:honest"] = "Restore the maintenance budget";

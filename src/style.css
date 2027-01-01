@@ -542,6 +542,9 @@ h4 {
   font-weight: 400;
   margin-top: 2px;
 }
+.prose > p + p {
+  margin-top: 0.75em;
+}
 .deciding > p {
   font-size: 1.14rem;
 }
