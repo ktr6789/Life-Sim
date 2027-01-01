@@ -79,6 +79,7 @@ import { conStories } from "./mask";
 import { landStories } from "./land";
 import { crossStories } from "./cross/state";
 import { seaStories } from "./sea/story";
+import { teachStories } from "./teach/story";
 import { pressStories } from "./press/story";
 import { eyeStories } from "./eye/story";
 import { marketStories } from "./market/story";
@@ -179,6 +180,7 @@ export function storyDetails(life: Life) {
   work.push(...landStories(life));
   work.push(...seaStories(life));
   work.push(...eyeStories(life));
+  work.push(...teachStories(life));
   work.push(...pressStories(life));
   work.push(...marketStories(life));
   work.push(...spyStories(life));

@@ -45,6 +45,7 @@ const byId: Record<string, string> = {
   trail: "mountains",
   abroad: "globe-hemisphere-east",
   drift: "path",
+  "teach:home": "chalkboard-teacher",
   "newsroom:home": "newspaper",
   "eye:home": "detective",
   "market:home": "chart-line-up",

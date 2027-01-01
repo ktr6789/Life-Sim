@@ -44,6 +44,7 @@ const groups: Record<string, string[]> = {
   ],
   "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
+    "teach:home",
     "newsroom:home",
     "eye:home",
     "market:home",
@@ -100,6 +101,7 @@ const paths: Record<string, string> = {
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
   "newsroom:home": "Chase a lead or run a paper",
+  "teach:home": "Choose a school and follow your pupils",
   "eye:home": "Clients, clues and three suspects",
   "rich:home": "A house, an island and an enemy",
   "market:home": "Bets on prices, clients and a rival",
@@ -177,6 +179,7 @@ function takenUp(s: Life) {
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
     "newsroom:home": s.press && !s.press.end,
+    "teach:home": s.teach && !s.teach.end,
     "eye:home": s.eye && !s.eye.end,
     "market:home": s.market && !s.market.end,
     "spy:home": s.spy && !s.spy.end,
@@ -318,6 +321,7 @@ const keywords: Record<string, string> = {
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
   "newsroom:home":
     "journalist journalism press newspaper media dispatch reporter television newsroom editor scoop source libel news",
+  "teach:home": "teacher teaching school education classroom pupil tutor headmaster",
   "eye:home":
     "private detective investigator agency mystery clues cases murder gnome suspects cold case",
   "spy:home":
@@ -377,6 +381,7 @@ const later: Record<string, [string, number]> = {
   "land:home": ["On the land", 18],
   "sea:home": ["At sea", 16],
   "newsroom:home": ["Reporter", 18],
+  "teach:home": ["A teacher’s life", 18],
   "eye:home": ["Private eye", 18],
   "market:home": ["Playing the markets", 18],
   "spy:home": ["Spies and diplomats", 18],
@@ -428,6 +433,8 @@ const later: Record<string, [string, number]> = {
 };
 function unavailable(s: Life) {
   const hints: Record<string, string> = {};
+  if (s.age >= 18 && s.age < 65 && !s.teach && (s.track !== "education" || s.rank < 1))
+    hints["teach:home"] = "A teacher’s life · Become a Programme teacher in Education";
   for (const [id, [label, age]] of Object.entries(later))
     if (s.age < age && (id !== "nights:home" || s.nsfw))
       hints[id] = label + " · From age " + age;
