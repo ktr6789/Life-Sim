@@ -56,6 +56,7 @@ export function pendingBudget(s: Life) {
 export function profile(s: Life) {
   const known =
     (s.books?.catalogue.length ?? 0) +
+    Math.floor((s.pen?.name ?? 0) / 20) +
     (s.studio
       ? Math.min(
           5,

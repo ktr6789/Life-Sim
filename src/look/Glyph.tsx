@@ -37,6 +37,7 @@ const byId: Record<string, string> = {
   film: "film-slate",
   acting: "mask-happy",
   books: "books",
+  "pen:home": "books",
   music: "music-notes",
   "muse:home": "music-notes",
   band: "guitar",

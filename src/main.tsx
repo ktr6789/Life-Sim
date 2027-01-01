@@ -512,6 +512,7 @@ function App() {
             id === "football" ||
             id === "publicLife" ||
             id === "books" ||
+            id.startsWith("pen:") ||
             id === "film" ||
             id === "extras" ||
             id === "social" ||

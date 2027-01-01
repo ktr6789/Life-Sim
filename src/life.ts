@@ -638,6 +638,7 @@ import {
   type Orbit,
 } from "./orbit";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
+import { canPen, penAction, penBirthday, penYear, type Pen } from "./pen";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
 import {
@@ -840,6 +841,7 @@ export type Life = {
   civic?: Civic;
   politics?: Politics;
   books?: Books;
+  pen?: Pen;
   studio?: Studio;
   challenge?: Challenge;
   gossip?: Gossip;
@@ -1557,6 +1559,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   vehicleYear(s);
   siblingYear(s);
   bookYear(s);
+  penYear(s);
   terraceYear(s);
   pitchYear(s);
   filmYear(s);
@@ -1884,6 +1887,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       marketBirthday(s) ??
       spyBirthday(s) ??
       pathBirthday(s) ??
+      penBirthday(s) ??
       richBirthday(s) ??
       nightBirthday(s) ??
       orbitBirthday(s) ??
@@ -2243,6 +2247,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("work:")) return workAction(s, id, appoint) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
+    if (id.startsWith("pen:")) return penAction(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
       return filmAction(s, id, prev.choice.subject) ? s : prev;
@@ -2885,6 +2890,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = bookPlan(s);
       return s;
     }
+    if (id === "pen:home") return penAction(s, id) ? s : prev;
     if (id === "film") {
       s.choice = filmPlan(s);
       return s;
@@ -3431,6 +3437,7 @@ function available(s: Life) {
       ? "The missing lift fund"
       : "Community fundraiser";
   if (s.age >= 18) options.books = "Book publishing";
+  if (canPen(s)) options["pen:home"] = "Life in writing";
   if (s.age >= 18)
     options.film = awaitingFestival(s)
       ? "Short films · Festival entry"

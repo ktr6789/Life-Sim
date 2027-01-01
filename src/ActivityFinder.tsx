@@ -15,6 +15,7 @@ import {
 import type { Life } from "./life";
 import { trainingYears, raceMemory } from "./running";
 import { parseCode } from "./challenges";
+import { penNote } from "./pen/story";
 import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
 import { awaitingFestival } from "./film";
@@ -48,6 +49,7 @@ const groups: Record<string, string[]> = {
     "film",
     "acting",
     "books",
+    "pen:home",
     "music",
     "muse:home",
     "band",
@@ -121,6 +123,7 @@ const paths: Record<string, string> = {
   "muse:home": "Fame, old songs, other people’s and your own two ears",
   "land:home": "Fields, animals and a feud next door",
   student: "Lectures, housemates and a degree",
+  "pen:home": "Long books, and the people who find themselves in them",
   politics: "Join a party and stand for something",
   faith: "A church, a cult, a quiet house or your own",
   abroad: "Pack up and live in another country",
@@ -140,6 +143,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
   const on = s.quest?.on;
+  if (id === "pen:home" && penNote(s)) return penNote(s);
   if (id === "sea:home" && sea)
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
   if (id === "quest:home" && on)
@@ -204,6 +208,7 @@ function takenUp(s: Life) {
     ambition: activeAmbition(s),
     film: s.studio,
     books: s.books,
+    "pen:home": s.pen && s.pen.left === undefined,
     music: s.music,
     "muse:home": s.muse && s.muse.left === undefined,
     social: s.channel,
@@ -274,6 +279,8 @@ const keywords: Record<string, string> = {
   late: "old age elderly care home carer will inheritance funeral obituary letters heist runaway confession last words dementia",
   drift:
     "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
+  "pen:home":
+    "write writer author novel book editor prize ghostwriter family truth fog",
   "play:book": "read story",
   "play:ball": "sport",
   "play:group": "playgroup school",
@@ -433,6 +440,7 @@ const later: Record<string, [string, number]> = {
   music: ["Music career", 18],
   "muse:home": ["Life in music", 18],
   books: ["Book publishing", 18],
+  "pen:home": ["Life in writing", 18],
   film: ["Short films", 18],
   publicLife: ["Public life", 18],
   politics: ["Politics", 18],

@@ -47,6 +47,7 @@ import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
 import { hearingStory } from "./hearing";
 import { bookStory } from "./books";
+import { penStories } from "./pen/story";
 import { filmStory } from "./film";
 import { personalitySummary, satisfaction } from "./personality";
 import { challengeSummary } from "./challenges";
@@ -195,6 +196,7 @@ export function storyDetails(life: Life) {
   work.push(...youthStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
+  work.push(...penStories(life));
   const films = filmStory(life);
   if (films) work.push(films);
   if (life.personality)
