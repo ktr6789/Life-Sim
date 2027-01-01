@@ -3,7 +3,7 @@ import { answer } from "./events";
 import { beliefDo, beliefOpen, beliefTake, enter, found } from "./plan";
 import { communal, vocation } from "./state";
 
-export { beliefBirthday, calling } from "./events";
+export { beliefBirthday, calling, dropStale } from "./events";
 export { beliefLabel, beliefPlan } from "./plan";
 export {
   beliefIncome,

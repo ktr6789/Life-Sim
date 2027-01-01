@@ -9,6 +9,7 @@ import { coParent } from "./relationships/connections";
 import { changeHome } from "./neighbours";
 import { inheritName } from "./politics";
 import { heirTrack, inheritUpbringing } from "./raising";
+import { genderOf } from "./persona/gender";
 import { mixStories } from "./storyMix";
 import { localPay } from "./relocation";
 import { retirementAge } from "./retirementWork";
@@ -116,6 +117,18 @@ export function continueChild(parent: Life, create: typeof start): Life {
       : child.projects
         ? "You kept the things you made with " + parent.name + "."
         : "You kept a favourite photo of " + parent.name + ".";
+  // Everybody stays who they were.
+  s.gender = genderOf(parent, child.name);
+  s.genders = Object.fromEntries(
+    [
+      parent.name,
+      child.solo ? undefined : coParent(parent).name,
+      other?.name,
+      own?.name,
+    ]
+      .filter((n): n is string => !!n && (n !== parent.name || !!parent.gender))
+      .map((n) => [n, genderOf(parent, n)]),
+  );
   s.lineage = {
     generation: (parent.lineage?.generation ?? 1) + 1,
     entry: s.age,

@@ -203,9 +203,9 @@ test("a single parent stays the only parent through an offline quick start", asy
   await button("New life").click();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await page.getByLabel("Your name").fill("Jo");
-  const home = page.getByLabel("Who raises you?");
-  await home.selectOption("dad");
-  await home.press("Tab");
+  await page.getByRole("radio", { name: "Just Dad", exact: true }).check();
+  await page.getByRole("radio", { name: "$100", exact: true }).focus();
+  await page.keyboard.press("Tab");
   await expect(button("Start this life")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toContainText("you and Dad");

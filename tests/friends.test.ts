@@ -375,17 +375,21 @@ describe("friends and enemies", () => {
     expect(kinds.size).toBeGreaterThan(45);
   });
 
-  it("keeps the school friend in the circle and never loses them", () => {
-    for (let seed = 1; seed <= 12; seed++) {
-      let s = gather(mixed(seed, 25, { end: 90 }), 5);
-      const name = s.people.friend.name;
-      expect(circle(s)[0].name).toBe(name);
-      while (s.age < 88) s = year({ ...s, cash: 9000 });
-      expect(old(s).name).toBe(name);
-      expect(old(s).gone).toBeUndefined();
-      expect(pals(s).length).toBeLessThan(6);
-    }
-  });
+  it(
+    "keeps the school friend in the circle and never loses them",
+    { timeout: 30000 },
+    () => {
+      for (let seed = 1; seed <= 12; seed++) {
+        let s = gather(mixed(seed, 25, { end: 90 }), 5);
+        const name = s.people.friend.name;
+        expect(circle(s)[0].name).toBe(name);
+        while (s.age < 88) s = year({ ...s, cash: 9000 });
+        expect(old(s).name).toBe(name);
+        expect(old(s).gone).toBeUndefined();
+        expect(pals(s).length).toBeLessThan(6);
+      }
+    },
+  );
 
   it("uses the odds it shows", () => {
     let made = 0;

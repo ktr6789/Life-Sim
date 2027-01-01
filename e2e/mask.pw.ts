@@ -71,7 +71,7 @@ test("become somebody else by keyboard, check the story and tell a friend", asyn
   await fit("The con");
   await button("What you’ve said, and to whom").press("Enter");
   await fit("What you’ve said, and to whom");
-  await button(/^Tell .* the truth · \d+% they’ll stand by you$/)
+  await button(/^Tell .* the truth · \d+% (she|he|they)’ll stand by you$/)
     .first()
     .press("Enter");
   await expect(dialog).toBeHidden();

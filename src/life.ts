@@ -1,6 +1,12 @@
 import { chefAction, chefPlan, chefBirthday } from "./chef";
 import { oddAction, oddPlan, oddBirthday } from "./odd";
-import { canChef, onChef, chefYear, reconcileChef, type Chef } from "./chef/state";
+import {
+  canChef,
+  onChef,
+  chefYear,
+  reconcileChef,
+  type Chef,
+} from "./chef/state";
 import { canOdd, onOdd, oddYear, reconcileOdd, type Odd } from "./odd/state";
 import {
   canSail,
@@ -18,6 +24,8 @@ import {
   type Crossed,
 } from "./cross";
 import type { Look } from "./look/drawing";
+import type { Gender } from "./persona/gender";
+import { giftAction, timeTogether, type Tastes } from "./persona/tastes";
 import {
   canGossip,
   gossipPlan,
@@ -384,6 +392,7 @@ import {
   beliefYear,
   calling,
   communal,
+  dropStale,
   reconcileBelief,
   vocation,
   type Belief,
@@ -553,7 +562,14 @@ import {
   questYear,
   type Quest,
 } from "./quest";
-import { canHaul, haulAction, haulBirthday, haulPlan, haulYear, type Haul } from "./haul";
+import {
+  canHaul,
+  haulAction,
+  haulBirthday,
+  haulPlan,
+  haulYear,
+  type Haul,
+} from "./haul";
 import {
   canPress,
   pressPlan,
@@ -919,6 +935,13 @@ export type Life = {
   bed?: Bed;
   loveLife?: LoveLife;
   look?: Look;
+  gender?: Gender;
+  // Who you fall for. Left out, it’s anyone.
+  into?: "f" | "m";
+  // Anybody whose gender was settled before this life began.
+  genders?: Record<string, Gender>;
+  // What you’ve found out that people like and can’t stand.
+  tastes?: Tastes;
   belief?: Belief;
   abroad?: Stay[];
   friends?: Friends;
@@ -1131,7 +1154,8 @@ export function nextRole(s: Life) {
   if (overseasStay(s)) return null;
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
-  if (vocation(s) || onStaff(s) || onChef(s) || onOdd(s) || onRounds(s)) return null;
+  if (vocation(s) || onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
+    return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
   const [title, pay] = next;
@@ -2116,7 +2140,10 @@ export function act(prev: Life, id: string): Life {
   const next = applyAction(prev, id);
   if (next !== prev && next.dropout) reconcile(next);
   if (next !== prev && next.late) reconcileLate(next);
-  if (next !== prev && next.belief) reconcileBelief(next);
+  if (next !== prev && next.belief) {
+    reconcileBelief(next);
+    dropStale(next);
+  }
   if (next !== prev && next.con) reconcileCon(next);
   if (next !== prev && next.sea?.charged) reconcileSea(next);
   if (next !== prev && next.eye?.charged) reconcileEye(next);
@@ -2157,6 +2184,8 @@ function applyAction(prev: Life, id: string): Life {
     return {
       ...next,
       ...(prev.look ? { look: prev.look } : {}),
+      ...(prev.gender ? { gender: prev.gender } : {}),
+      ...(prev.into ? { into: prev.into } : {}),
       ...(prev.sandbox
         ? {
             sandbox: prev.sandbox,
@@ -2243,6 +2272,7 @@ function applyAction(prev: Life, id: string): Life {
       return garageAction(s, id, affordable(s)) ? s : prev;
     if (id.startsWith("sib:")) return siblingTime(s, id) ? s : prev;
     if (id.startsWith("meet:")) return introductions(s, id) ? s : prev;
+    if (id.startsWith("gift:")) return giftAction(s, id) ? s : prev;
     if (id.startsWith("focus:")) return selectSubject(s, id) ? s : prev;
     if (id.startsWith("learn:")) return study(s, id, appoint) ? s : prev;
     if (id.startsWith("box:")) return doBoxing(s, id) ? s : prev;
@@ -3124,6 +3154,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teachPlan(s);
       return s;
     }
+    if (id.startsWith("gift:")) return giftAction(s, id) ? s : prev;
     if (id === "chef:home" && canChef(s)) {
       s.choice = chefPlan(s);
       return s;
@@ -3246,7 +3277,14 @@ function applyAction(prev: Life, id: string): Life {
       s.used.push(id);
       s.energy -= 20;
     }
-    if (interact(s, id)) return s;
+    if (interact(s, id)) {
+      const who = /^(visit$|friend:)/.test(id)
+        ? "friend"
+        : /^(peer|mum|dad):/.exec(id)?.[1];
+      if (who && id !== "peer:breakup" && !s.choice)
+        timeTogether(s, who as "friend");
+      return s;
+    }
     switch (id) {
       case "study":
         s.skill = trainedSkill(s.skill, id);
@@ -3398,12 +3436,27 @@ const dayJob = [
 ];
 export function actions(s: Life) {
   const options = available(s);
-  if (serving(s) || atSea(s) || offWorld(s) || onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
+  if (
+    serving(s) ||
+    atSea(s) ||
+    offWorld(s) ||
+    onStaff(s) ||
+    onChef(s) ||
+    onOdd(s) ||
+    onRounds(s)
+  )
     for (const id of dayJob) delete options[id];
   // The Office has your weekdays, and it isn’t the job in your career record.
   if (onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
     for (const id of ["hours", "relocate", "empire"]) delete options[id];
-  if (atSea(s) || offWorld(s) || onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
+  if (
+    atSea(s) ||
+    offWorld(s) ||
+    onStaff(s) ||
+    onChef(s) ||
+    onOdd(s) ||
+    onRounds(s)
+  )
     for (const id of ["apply", "assignment", "raise", "working", "service"])
       delete options[id];
   return beliefOptions(s, atDistance(s, options));
@@ -3411,7 +3464,10 @@ export function actions(s: Life) {
 function available(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
-  if (inside(s)) return canChef(s) ? { ...prisonActions(s), "chef:home": "Kitchens" } : prisonActions(s);
+  if (inside(s))
+    return canChef(s)
+      ? { ...prisonActions(s), "chef:home": "Kitchens" }
+      : prisonActions(s);
   if (canRescue(s)) options.rescue = "Animal rescue";
   if (onRun(s)) return runActions(s);
   // There’s a telephone up there, and nothing else.

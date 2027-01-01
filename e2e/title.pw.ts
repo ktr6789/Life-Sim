@@ -18,9 +18,10 @@ test("open the game, start a named life, change its look and come back to it", a
   await button("Start this life").click();
   await button(/^Wren 0 /).click();
   await button("Change your look").click();
-  const face = page.getByRole("dialog").locator("img");
+  const face = page.getByRole("dialog").locator("img.person");
   const before = await face.getAttribute("src");
-  await page.getByLabel("Hair or headwear").selectOption("turban");
+  await page.getByRole("radio", { name: "Male", exact: true }).check();
+  await page.getByRole("radio", { name: "Turban" }).check();
   await expect(face).not.toHaveAttribute("src", before!);
   await button("Use this look").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -37,9 +38,9 @@ test("open the game, start a named life, change its look and come back to it", a
   ).toBeLessThanOrEqual(320);
   await button("Settings").click();
   // Dark until you choose otherwise.
-  await expect(page.getByLabel("Appearance")).toHaveValue("dark");
+  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByLabel("Appearance").selectOption("light");
+  await page.getByRole("radio", { name: "Light" }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await button("Art credits").click();
   await expect(page.getByRole("dialog")).toContainText("Pablo Stanley");

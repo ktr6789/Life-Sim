@@ -12,6 +12,7 @@ import {
   answer,
   beliefBirthday,
   calling,
+  dropStale,
   show,
   story,
   storyKeys,
@@ -594,6 +595,16 @@ describe("something to believe in", () => {
     expect(vocation(next)).toBe(false);
     expect(next.belief!.rank).toBe(1);
     expect(await save(next)).toEqual(next);
+  });
+
+  it("closes a scene if you’ve left the place it happens in", () => {
+    const novice = place(life(), "cloister", 0, 2);
+    novice.choice = show(novice, "vows");
+    dropStale(novice);
+    expect(novice.choice?.title).toBe("Two years, and then the scissors");
+    depart(novice, "called");
+    dropStale(novice);
+    expect(novice.choice).toBeNull();
   });
 
   it("asks for patience, not a perfect record", () => {

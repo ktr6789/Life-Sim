@@ -1,15 +1,16 @@
 import { useMemo } from "react";
 import type { Life } from "../life";
-import { drawPerson, lookOf, type Look } from "./drawing";
+import { drawPerson } from "./drawing";
+import { ownLook, type Look } from "./styles";
 import { stageOf } from "./stage";
 
 export function Person({
   life,
   age = life.age,
   mood = life.mood,
-  look = lookOf(life),
+  look = ownLook(life),
 }: {
-  life: Pick<Life, "seed" | "look" | "age" | "mood">;
+  life: Pick<Life, "seed" | "look" | "gender" | "age" | "mood">;
   age?: number;
   mood?: number;
   look?: Look;

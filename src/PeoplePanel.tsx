@@ -34,6 +34,10 @@ import {
 } from "./relationships/shared";
 import { about } from "./look/about";
 import { Face, looks } from "./look/Face";
+import { Facts, Sketch } from "./persona/Facts";
+import { family } from "./persona/tastes";
+import { genderOf, kinWord } from "./persona/gender";
+import { spoken } from "./persona/pronouns";
 import { Glyph } from "./look/Glyph";
 import { Label } from "./look/Label";
 import type { Life } from "./life";
@@ -74,7 +78,11 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
     else if (previous.current) rows.current[previous.current]?.focus();
     previous.current = selected;
   }, [selected]);
-  const role = (id: Contact) => {
+  const { say } = spoken(life);
+  const kin = (word: string, name: string) =>
+    kinWord(word, genderOf(life, name));
+  const role = (id: Contact) => kin(plainRole(id), life.people[id].name);
+  const plainRole = (id: Contact) => {
     if (id === "mum" || id === "dad") return parentLabel(life, id);
     if (id === "friend")
       return currentHousing(life) === "share"
@@ -172,7 +180,7 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
                   warmth={m.close ? 70 : 50}
                 />
                 <p>
-                  {m.line}
+                  {say(m.line)}
                   {m.close ? " You’re close." : ""}
                 </p>
               </div>
@@ -186,7 +194,7 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
                   warmth={10}
                 />
                 <p>
-                  {circle.enemy.name} · Enemy. {circle.enemy.line}
+                  {circle.enemy.name} · Enemy. {say(circle.enemy.line)}
                 </p>
               </div>
             )}
@@ -198,9 +206,9 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
         {schoolmate && (
           <section className="contact-update">
             <strong>{schoolmate.title}</strong>
-            <p>{schoolmate.detail}</p>
+            <p>{say(schoolmate.detail)}</p>
             {schoolmate.memories.map((line) => (
-              <p key={line}>{line}</p>
+              <p key={line}>{say(line)}</p>
             ))}
             {project && buttons(["classmates"], { classmates: project })}
           </section>
@@ -216,11 +224,13 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
                 kin="family"
               />
               <strong>
-                {sibling.name} · {sibling.role} · Age {sibling.age}
+                {sibling.name} · {kin(sibling.role, sibling.name)} · Age{" "}
+                {sibling.age}
               </strong>
             </div>
+            <Sketch life={life} name={sibling.name} age={sibling.age} />
             <p>
-              {sibling.detail} Bond {sibling.bond}/100
+              {say(sibling.detail)} Bond {sibling.bond}/100
               {life.sibling?.rift ? " · Fallen out" : ""}
             </p>
             {buttons(["sibling"], siblingActions(life))}
@@ -263,9 +273,12 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
                   {child.name} ·{" "}
                   {child.age < 0
                     ? "Arriving next year"
-                    : "Child · Age " + child.age}
+                    : kin("Child", child.name) + " · Age " + child.age}
                 </strong>
               </div>
+              {child.age >= 0 && (
+                <Sketch life={life} name={child.name} age={child.age} />
+              )}
               {child.monthly > 0 && (
                 <p>
                   {child.solo
@@ -282,7 +295,12 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
               )}
               {child.age >= 18 && <p>Chose {child.path} at 18.</p>}
               {raised(life, child.id) && (
-                <p>{portrait(life, raised(life, child.id)!)}</p>
+                <p>
+                  {say(
+                    portrait(life, raised(life, child.id)!),
+                    child.name?.split(" ")[0],
+                  )}
+                </p>
               )}
               {buttons(Object.keys(family), family)}
             </section>
@@ -295,9 +313,10 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
               <div className="with-face">
                 <Face life={life} name={g.name} age={g.age} kin="family" />
                 <strong>
-                  {g.name} · Grandchild · Age {g.age}
+                  {g.name} · {kin("Grandchild", g.name)} · Age {g.age}
                 </strong>
               </div>
+              <Sketch life={life} name={g.name} age={g.age} />
               <p>{g.parent}’s child</p>
               {buttons(Object.keys(visits), visits)}
             </section>
@@ -328,7 +347,7 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
           {person.name} · {role(selected)}
         </strong>
       </div>
-      <p>{about(life, selected)}</p>
+      <p>{say(about(life, selected), person.name.split(" ")[0])}</p>
       <div className="bonds">
         {bars(life, selected).map(({ label, value }) => (
           <div className={"meter " + label.toLowerCase()} key={label}>
@@ -337,15 +356,25 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
           </div>
         ))}
       </div>
+      <Facts
+        life={life}
+        id={selected}
+        age={
+          life.lineage && family(selected)
+            ? undefined
+            : looks(life, selected).age
+        }
+        gone={"gone" in looks(life, selected) && !!looks(life, selected).gone}
+      />
       {loving && <p>Enjoys: {loving}.</p>}
-      {plan && <p className="contact-update">{moneyMemory(plan)}</p>}
-      {update && <p className="contact-update">{update}</p>}
+      {plan && <p className="contact-update">{say(moneyMemory(plan) ?? "")}</p>}
+      {update && <p className="contact-update">{say(update)}</p>}
       {memories.length > 0 && (
         <details className="memories" key={selected}>
           <summary>Shared memories</summary>
           <ul>
             {memories.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>{say(line)}</li>
             ))}
           </ul>
         </details>

@@ -4,6 +4,7 @@ import { roll, yearRoll } from "../storyMix";
 import { childInfo, nameChild } from "./parenting";
 import { coParent } from "./connections";
 import { endRelationship } from "./romance";
+import { carries, genderOf } from "../persona/gender";
 import { clamp } from "./shared";
 
 type Source = "fling" | "affair" | "partner" | "wronged";
@@ -18,8 +19,30 @@ function room(s: Life) {
     (!first || (first.age >= 2 && !childInfo(s, "second")))
   );
 }
+// Whose body it would be. “Either” when this life hasn’t said.
+function bearer(s: Life, source: Source) {
+  const peer = s.people.peer.name;
+  if (source === "wronged")
+    return s.gender && genderOf(s, peer) === "m" ? "nobody" : "them";
+  if (source === "fling" && s.into && s.into === s.gender) return "nobody";
+  return (
+    carries(
+      s,
+      source === "partner"
+        ? peer
+        : source === "affair"
+          ? s.lovers?.affair?.name
+          : undefined,
+    ) ?? "either"
+  );
+}
 function chance(s: Life, source: Source) {
-  if (!room(s) || s.used.includes("baby:check")) return 0;
+  if (
+    !room(s) ||
+    s.used.includes("baby:check") ||
+    bearer(s, source) === "nobody"
+  )
+    return 0;
   return roll(s.seed, "family:surprise:" + source) < 0.65
     ? source === "partner"
       ? 10
@@ -43,8 +66,10 @@ export function surprise(s: Life, source: Source, who?: string) {
       : source === "affair"
         ? s.lovers!.affair!.name
         : peer.name;
+  const whose = bearer(s, source);
   const carrying =
-    source !== "wronged" && roll(s.seed, "carrying:" + source) < 0.5;
+    whose === "you" ||
+    (whose === "either" && roll(s.seed, "carrying:" + source) < 0.5);
   const doubt =
     source === "wronged" ||
     (s.dating && outside && carrying) ||

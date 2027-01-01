@@ -47,6 +47,7 @@ test("choose a research question by keyboard at 320px with double text", async (
     .press("Enter");
   await expect(dialog).toHaveAccessibleName("Science");
   await press(/^Old bones/);
+  await expect(dialog).toHaveAccessibleName("Old bones");
   await page.reload();
   await press("Decide");
   await page.addStyleTag({ content: "html{font-size:200%}" });

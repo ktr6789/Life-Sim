@@ -1,6 +1,8 @@
 # Playing Years Between
 
-**Finding your way about.** Work, People, Money and Things to do each open on their own screen. Tap a person to see their face, who they are to you and how things stand. Tap Energy, Mood, Skills or Fitness for what moves it and what helps. On a phone held upright those four are in your profile, behind your name. A price in red costs you, green pays you, amber takes energy and violet is a chance.
+**Finding your way about.** Work, People, Money and Things to do each open on their own screen. Tap a person to see their face, who they are to you and how things stand. Tap Energy, Mood, Skills or Fitness for what moves it and what helps. On a phone held upright those four are in your profile, behind your name. A price in red costs you, green pays you, yellow takes energy and violet is a chance.
+
+**Who you are, and who they are.** In **New life**, choose female, male or non-binary and who you’ll fall for. Hair and beards follow your choice, and **Show every style** opens the rest. **New face** draws another one, and you can see yourself as a child or old before you start. Everyone you meet has a gender, a birthday, a habit, three likes and two dislikes. You learn these by spending time together. From 12, open a person and **Give a present** once a year for $30 and 10 energy. The right one brings you closer. Pregnancy follows the couple: either of you might carry, or you can adopt.
 
 From 18 to 58, open **Things to do → A teacher’s life**. Study at night for two years, take an emergency permit at Foundry or risk a forged reference. Some past jobs get you a classroom on Gull Island. Programme teachers and senior Education staff can choose a school directly. Stay after class to meet pupils. Some turn up twice more over the next 35 years. As head, take the closure vote to the board. After leaving, check your register for a reunion.
 
@@ -10,7 +12,7 @@ From 18, **Things to do → Somewhere else** compares fares, visas, rent and loc
 
 **Growing up.** From 5, open **School → Growing up** to work towards a quiet room for the school. At 10 you can trade sweets or take on a rival. At 13 you can ask Darcy out for chips or run a disco without permission. One plan costs 20 energy each year. The Life story remembers what you were known for.
 
-**Born into it.** In **New life**, leave **Family background** on Random for a mostly ordinary start, or choose Ordinary, Old money, Royalty, Hard up or A famous parent. Play school for the early decisions. From 18, look in **Things to do → Born into it** for work, family money and ways out. Personal savings still pass through **People** when a parent dies.
+**Born into it.** In **New life**, leave **Family background** on Surprise me for a mostly ordinary start, or choose Ordinary, Old money, Royalty, Hard up or A famous parent. Play school for the early decisions. From 18, look in **Things to do → Born into it** for work, family money and ways out. Personal savings still pass through **People** when a parent dies.
 
 You can answer one family scene or take one family action a year. Check Things to do after a busy birthday. Different lives get different scenes, and walking away can still leave you with people who remember you.
 
