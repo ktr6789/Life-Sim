@@ -383,7 +383,7 @@ export const dogs: Record<string, Scene> = {
       const asked = !!did(c.q, "park", 0);
       return {
         title: "Nobody at seven",
-        text: `${truffle(c)} hasn’t been in the park for nine days. ${asked ? "There’s only one Ruddle in the book, on Cooper Street." : "You’ve seen him most mornings for five years. All you know about him is the dog."}`,
+        text: `${truffle(c)} hasn’t been in the park since Sunday. It’s Wednesday. ${asked ? "There’s only one Ruddle in the book, on Cooper Street." : "You’ve seen him most mornings for five years. All you know about him is the dog."}`,
         answers: [
           {
             label: asked ? "Go round" : "Knock on doors, and ask for Truffle",
@@ -393,11 +393,11 @@ export const dogs: Record<string, Scene> = {
               : {
                   odds: 55,
                   lose: {
-                    line: "On the eleventh day you found the right house. A woman was emptying it. “He kept asking for somebody,” she said, “at the end. But he only knew the name of the dog.” She told you which dog.",
+                    line: "It took you eleven days to find the right house. A woman was emptying it. “He kept asking for somebody,” she said, “at the end. But he only knew the name of the dog.” She told you which dog.",
                     mood: -18,
                   },
                 }),
-            line: "He was on the kitchen floor. He’d been there since the night before last. Truffle was lying along the length of him, to keep him warm, and wouldn’t get up until the ambulance men had said please.",
+            line: "He was on the kitchen floor. He’d been there since the Sunday night. Truffle was lying along the length of him, to keep him warm, and wouldn’t get up until the ambulance men had said please.",
             mood: 8,
           },
           {
@@ -441,7 +441,7 @@ export const dogs: Record<string, Scene> = {
       const d = was(c, "park");
       return {
         title: "Nineteen dogs",
-        text: `Ruddle’s died. There are twenty-three people at the funeral, and nineteen dogs. None of you knows anybody’s name. You go along the row. Hector’s mum. Olive’s boys. Big Steve, who’s a spaniel. “And you’re ${d.name}’s lot,” they say. Somebody ought to say something.`,
+        text: `Ruddle’s died. There are twenty-three people at the funeral, and nineteen dogs. None of you knows anybody’s name. You go along the row. Hector’s mum. Toffee’s boys. Big Steve, who’s a spaniel. “And you’re ${d.name}’s lot,” they say. Somebody ought to say something.`,
         answers: [
           {
             label: "Stand up and say something",

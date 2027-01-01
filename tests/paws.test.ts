@@ -187,6 +187,7 @@ function reach(key: string, seed: number): Life | null {
       if (key === "jumper") {
         pet.rehomed = ages[0];
         pet.left = "ex";
+        pet.lastYear = now + 1;
       }
       if (q.deeds.length) s.paws = q;
       if (ready(s, key)) return s;

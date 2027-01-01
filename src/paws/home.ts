@@ -169,7 +169,7 @@ export const home: Record<string, Scene> = {
     after: { key: "split", years: 4, answers: [1] },
     when: (c) =>
       !!exName(c.s, did(c.q, "split")!.age) &&
-      was(c, "split").pet.lastYear >= c.s.age,
+      [0, 1, 2].includes(was(c, "split").pet.lastYear - c.s.age),
     scene: (c) => {
       const d = was(c, "split");
       const ex = exName(c.s, did(c.q, "split")!.age)!;
@@ -678,10 +678,9 @@ export const home: Record<string, Scene> = {
           mood: 2,
           bond: 15,
           lose: {
-            line: `You woke up to the alarm. Everybody got out. ${c.name} went back in to check, and then came out again, last, like a captain. The kitchen cost $4,000.`,
+            line: `You woke up to the alarm. Everybody got out. ${c.name} went back in to check, and then came out again, last, like a captain. The kitchen was insured. It was three months before anybody slept.`,
             mood: -12,
             bond: 20,
-            do: () => (c.s.cash -= 4000),
           },
         },
       ],
