@@ -19,6 +19,12 @@ const human = [
     link: "https://phosphoricons.com/",
   },
   {
+    what: "Sounds",
+    who: "Made by Kenney, from Interface Sounds and RPG Audio",
+    terms: "Public domain (CC0). Trimmed and made smaller.",
+    link: "https://kenney.nl/assets/category:Audio",
+  },
+  {
     what: "Headings",
     who: "Bricolage Grotesque, a typeface by Mathieu Triay",
     terms: "SIL Open Font Licence",
