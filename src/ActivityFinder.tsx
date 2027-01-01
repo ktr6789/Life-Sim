@@ -1,3 +1,4 @@
+import { chefNote } from "./chef/state";
 import { oddNote } from "./odd/state";
 import { type CSSProperties, type ReactNode, useState, useRef } from "react";
 import {
@@ -62,6 +63,7 @@ const groups: Record<string, string[]> = {
   "Get away": ["holiday", "same:home", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
     "teach:home",
+    "chef:home",
     "odd:home",
     "medic:home",
     "newsroom:home",
@@ -121,6 +123,7 @@ const paths: Record<string, string> = {
   "orbit:home": "Astronauts, an Antarctic winter and long odds",
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
+  "chef:home": "Work the line or open a restaurant",
   "odd:home": "Call bids, keep a light or read fortunes",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
@@ -152,6 +155,7 @@ export function pathNote(s: Life, id: string) {
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
   if (id === "muse:home" && museNote(s)) return museNote(s);
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
+  if (id === "chef:home" && s.chef) return chefNote(s);
   if (id === "odd:home" && s.odd) return oddNote(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
@@ -211,6 +215,7 @@ function takenUp(s: Life) {
     "mask:home": s.con?.on,
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
+    "chef:home": !!s.chef?.active,
     "odd:home": !!s.odd?.trade,
     "medic:home": s.medic && !s.medic.end,
     "newsroom:home": s.press && !s.press.end,
@@ -365,6 +370,7 @@ const keywords: Record<string, string> = {
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
   "haul:home":
     "lorry haulage truck trucker van rig fleet ice road flight flying airline captain pilot cargo jet smuggling",
+  "chef:home": "chef cook restaurant food kitchen dish star sous pastry pots supper club",
   "odd:home":
     "auctioneer undertaker funeral lighthouse keeper fortune teller cards repossession agent bailiff",
   "medic:home":
@@ -445,6 +451,7 @@ const later: Record<string, [string, number]> = {
   heart: ["Love life", 19],
   "nights:home": ["Working nights", 21],
   "haul:home": ["Lorries and planes", 18],
+  "chef:home": ["Kitchens", 18],
   "odd:home": ["Odd trades", 18],
   "medic:home": ["Medicine", 18],
   "orbit:home": ["The long way up", 18],

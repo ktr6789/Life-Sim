@@ -1,3 +1,4 @@
+import { validChef } from "./chef/state";
 import { validOdd } from "./odd/state";
 import { validChallenge, createRun } from "./challenges";
 import { collect, type Unlock } from "./achievements";
@@ -238,6 +239,7 @@ function valid(s: Life | null): s is Life {
     validNights(s) &&
     validHaul(s) &&
     validOrbit(s) &&
+    validChef(s) &&
     validOdd(s) &&
     validMedic(s) &&
     validRooms(s) &&

@@ -1,4 +1,6 @@
+import { chefAction, chefPlan, chefBirthday } from "./chef";
 import { oddAction, oddPlan, oddBirthday } from "./odd";
+import { canChef, onChef, chefYear, reconcileChef, type Chef } from "./chef/state";
 import { canOdd, onOdd, oddYear, reconcileOdd, type Odd } from "./odd/state";
 import {
   canSail,
@@ -935,6 +937,7 @@ export type Life = {
   nights?: Nights;
   // An astronaut’s life, and the ice.
   orbit?: Orbit;
+  chef?: Chef;
   odd?: Odd;
   medic?: Medic;
   rooms?: Rooms;
@@ -1124,7 +1127,7 @@ export function nextRole(s: Life) {
   if (overseasStay(s)) return null;
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
-  if (vocation(s) || onStaff(s) || onOdd(s) || onRounds(s)) return null;
+  if (vocation(s) || onStaff(s) || onChef(s) || onOdd(s) || onRounds(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
   const [title, pay] = next;
@@ -1645,6 +1648,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   if (!abroad) workingYear(s);
   nightYear(s);
   orbitYear(s);
+  chefYear(s);
   oddYear(s);
   medicYear(s);
   richYear(s, netWorth(s));
@@ -1683,6 +1687,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   if (
     !abroad &&
     s.age === qualificationAge(s) &&
+    !onChef(s) &&
     !onOdd(s) &&
     !onRounds(s) &&
     (s.track === "tech" || s.track === "trade") &&
@@ -1886,6 +1891,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     !s.dropout &&
     !isBranch(s.track) &&
     !onStaff(s) &&
+    !onChef(s) &&
     !onOdd(s) &&
     !onRounds(s) &&
     !serving(s)
@@ -1930,6 +1936,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       eyeBirthday(s) ??
       haulBirthday(s) ??
       teachBirthday(s) ??
+      chefBirthday(s) ??
       oddBirthday(s) ??
       medicBirthday(s) ??
       pressBirthday(s) ??
@@ -2113,6 +2120,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.rich) reconcileRich(prev, next, id);
   if (next !== prev && next.nights && id !== "toggle") reconcileNights(next);
   if (next !== prev && next.orbit) reconcileOrbit(next);
+  if (next !== prev && next.chef) reconcileChef(next);
   if (next !== prev && next.odd) reconcileOdd(next);
   if (next !== prev && next.medic) reconcileMedic(next);
   if (next !== prev) reconcileRooms(prev, next);
@@ -2271,6 +2279,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
     if (id.startsWith("haul:")) return haulAction(s, id) ? s : prev;
     if (id.startsWith("teach:")) return teachAction(s, id) ? s : prev;
+    if (id.startsWith("chef:")) return chefAction(s, id) ? s : prev;
     if (id.startsWith("odd:")) return oddAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) {
@@ -3108,6 +3117,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = teachPlan(s);
       return s;
     }
+    if (id === "chef:home" && canChef(s)) {
+      s.choice = chefPlan(s);
+      return s;
+    }
     if (id === "odd:home" && canOdd(s)) {
       s.choice = oddPlan(s);
       return s;
@@ -3374,12 +3387,12 @@ const dayJob = [
 ];
 export function actions(s: Life) {
   const options = available(s);
-  if (serving(s) || atSea(s) || offWorld(s) || onStaff(s) || onOdd(s) || onRounds(s))
+  if (serving(s) || atSea(s) || offWorld(s) || onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
     for (const id of dayJob) delete options[id];
   // The Office has your weekdays, and it isn’t the job in your career record.
-  if (onStaff(s) || onOdd(s) || onRounds(s))
+  if (onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
     for (const id of ["hours", "relocate", "empire"]) delete options[id];
-  if (atSea(s) || offWorld(s) || onStaff(s) || onOdd(s) || onRounds(s))
+  if (atSea(s) || offWorld(s) || onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
     for (const id of ["apply", "assignment", "raise", "working", "service"])
       delete options[id];
   return beliefOptions(s, atDistance(s, options));
@@ -3387,7 +3400,7 @@ export function actions(s: Life) {
 function available(s: Life) {
   const options: Record<string, string> = {};
   if (s.choice || s.age >= s.end) return options;
-  if (inside(s)) return prisonActions(s);
+  if (inside(s)) return canChef(s) ? { ...prisonActions(s), "chef:home": "Kitchens" } : prisonActions(s);
   if (canRescue(s)) options.rescue = "Animal rescue";
   if (onRun(s)) return runActions(s);
   // There’s a telephone up there, and nothing else.
@@ -3432,6 +3445,7 @@ function available(s: Life) {
   if (canSail(s)) options["sea:home"] = "At sea";
   if (canHaul(s)) options["haul:home"] = "Lorries and planes";
   if (canTeach(s)) options["teach:home"] = "A teacher’s life";
+  if (canChef(s)) options["chef:home"] = "Kitchens";
   if (canOdd(s)) options["odd:home"] = "Odd trades";
   if (canMedic(s)) options["medic:home"] = "Medicine";
   if (canPress(s)) options["newsroom:home"] = "Reporter";

@@ -1,3 +1,4 @@
+import { chefNotice } from "../chef/state";
 import { oddNotice } from "../odd/state";
 import type { Life } from "../life";
 import { reputation } from "../youth/state";
@@ -363,7 +364,9 @@ function facts(s: Life) {
   if (rich) lines.push(rich);
   const nights = nightNotice(s);
   if (nights) lines.push(nights);
+  const chef = chefNotice(s);
   const odd = oddNotice(s);
+  if (chef) lines.push(chef);
   if (odd) lines.push(odd);
   const medic = medicNotice(s);
   if (medic) lines.push(medic);
