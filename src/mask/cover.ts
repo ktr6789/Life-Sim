@@ -322,7 +322,7 @@ export const exposed: Story = {
               c.c.chum.bond = 0;
             },
           },
-          `You gave them ${k}’s real name, which you’d been told once, at four in the morning, as a present. ${k} got five years, and didn’t say a word about you. That was the worst bit. They read out how little ${k} had said.`,
+          `You gave them ${k}’s real name, which you’d been told once, at four in the morning, as a present. ${k} got five years, and didn’t say a word about you. That was the worst bit. The court heard how little ${k} had said.`,
         ),
         wait: a(
           c.c.warm >= 65 ? `Get into ${h}’s car` : null,

@@ -151,7 +151,7 @@ export const afterStories: Record<string, Story> = {
       const { owed } = cast(s);
       return {
         title: "You’ve got followers",
-        text: `${owed} read your column, left a perfectly happy bellhouse and has come to thank you. There are thirty of them. They meet on Sundays. They’ve got badges with your face on. They read bits of you aloud and then sit quietly for a minute. “It’s not a silence,” says ${first(owed)}. “It’s a gap.”`,
+        text: `${owed} read your column, left a perfectly happy bellhouse and has come to thank you. A group of thirty meets on Sundays. They’ve all got badges with your face on. They read bits of you aloud and then sit quietly for a minute. “It’s not a silence,” says ${first(owed)}. “It’s a gap.”`,
         answers: {
           tell: [
             "Tell them what it looks like",
@@ -300,7 +300,7 @@ export const afterStories: Record<string, Story> = {
       const { press } = cast(s);
       return {
         title: `${press} would like to buy you lunch`,
-        text: `${press} is making a programme about people who used to believe things. They’ll pay $14,000 for four hours in a chair with a glass of water. “We’d want you to cry,” says ${first(press)}, “but only if you were going to.” They’ve already got the music.`,
+        text: `${press} is making a programme about people who used to believe things. The channel will pay $14,000 for four hours in a chair with a glass of water. “We’d want you to cry,” says ${first(press)}, “but only if you were going to.” They’ve already got the music.`,
         answers: {
           sell: [
             "Sit in the chair",

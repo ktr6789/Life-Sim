@@ -46,10 +46,11 @@ async function live(seed: number, kind: Kind | null): Promise<Outcome> {
     s.choice = null;
     return seen;
   };
+  const people = ["foe", "hand", "beast", "bank", "kids"];
   // Opens a page and does one thing on it, if it’s there.
   const go = (page: string, pick: (id: string) => boolean) => {
     s = act({ ...s, choice: null }, "land:home");
-    s = act(s, "land:go:" + page);
+    for (const p of page.split(" ")) s = act(s, "land:go:" + p);
     out.texts.push(...Object.values(s.choice?.options ?? {}));
     if (s.choice) out.texts.push(s.choice.text);
     const ids = Object.keys(s.choice?.options ?? {}).filter(pick);
@@ -77,11 +78,19 @@ async function live(seed: number, kind: Kind | null): Promise<Outcome> {
         const way = roll();
         go(
           "year",
-          (id) => id === "land:do:build" || (way < 0.4 && id.includes("plan-")),
+          (id) =>
+            id === "land:do:build" || (way < 0.4 && id === "land:go:plan"),
         );
+        if (way < 0.4) go("year plan", (id) => id.includes("plan-"));
         if (way < 0.3)
-          go("people", (id) => id.startsWith("land:do:") && !/sack/.test(id));
-        if (way > 0.8) go("money", (id) => id.startsWith("land:do:"));
+          go(
+            "people " + people[Math.floor(roll() * people.length)],
+            (id) => id.startsWith("land:do:") && !/sack/.test(id),
+          );
+        if (way > 0.8)
+          go(way > 0.9 ? "money debts" : "money", (id) =>
+            id.startsWith("land:do:"),
+          );
         if (s.age - l.on.from >= 12 && way > 0.9)
           go("out", (id) => id.startsWith("land:do:"));
         reply();

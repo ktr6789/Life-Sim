@@ -3,6 +3,7 @@ import { siblingInfo } from "../relationships/siblings";
 import { children } from "../relationships/parenting";
 import { datable } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
+import { characters } from "./characters";
 import { genderOf, type Gender } from "./gender";
 
 // The stories were written with “they” for everybody, because anybody could be anyone.
@@ -27,11 +28,13 @@ export function cast(s: Life): Map<string, Gender> {
     ...(s.friends?.mates ?? []).map((m) => m.name),
     ...(s.friends?.foes ?? []).map((e) => e.name),
   ].filter((n): n is string => !!n && /^\p{Lu}/u.test(n));
-  return new Map(
-    [...new Set(names)]
-      .filter((n) => n !== s.name)
-      .map((n) => [n, genderOf(s, n)]),
-  );
+  const near = new Set(names.filter((n) => n !== s.name));
+  // Somebody in your life comes before a stranger with the same first name.
+  const taken = new Set([s.name, ...near].map((n) => n.split(" ")[0]));
+  return new Map([
+    ...[...near].map((n) => [n, genderOf(s, n)] as const),
+    ...[...characters].filter(([n]) => !taken.has(n.split(" ")[0])),
+  ]);
 }
 
 const set = (text: string) => new Set(text.split(/\s+/));
@@ -387,12 +390,15 @@ export function voice(people: Map<string, Gender>) {
 }
 // The one person a piece of text is about, so that the buttons under it agree with it.
 export function subject(text: string, people: Map<string, Gender>) {
-  const found = [...people.keys()].filter((n) =>
-    new RegExp(`(?<!\\p{L})${n.split(" ")[0]}(?!\\p{L})`, "u").test(text),
+  const firsts = new Set([...people.keys()].map((n) => n.split(" ")[0]));
+  const found = [...firsts].filter(
+    (n) =>
+      text.includes(n) &&
+      new RegExp(`(?<!\\p{L})${n}(?!\\p{L})`, "u").test(text),
   );
-  return found.length === 1 && people.get(found[0]) !== "x"
-    ? found[0].split(" ")[0]
-    : null;
+  if (found.length !== 1) return null;
+  const all = [...people].filter(([n]) => n.split(" ")[0] === found[0]);
+  return all.every(([, g]) => g !== "x" && g === all[0][1]) ? found[0] : null;
 }
 
 type Spoken = {

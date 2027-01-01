@@ -147,7 +147,12 @@ describe("on the land", () => {
       return s;
     };
     const menu = (page: string, id: string) => (seed: number) => {
-      const s = act(act(at(seed), "land:home"), "land:go:" + page);
+      const s = page
+        .split(" ")
+        .reduce(
+          (now, p) => act(now, "land:go:" + p),
+          act(at(seed), "land:home"),
+        );
       const odds = Number(s.choice!.options[id].match(/(\d+)%/)![1]);
       return [s, odds] as [Life, number];
     };
@@ -159,7 +164,7 @@ describe("on the land", () => {
       menu("out", "land:do:burn"),
       (s) => act(s, "land:do:burn").land!.past.at(-1)!.how === "burned",
     );
-    measure(menu("people", "land:do:see-mend"), (s) => {
+    measure(menu("people foe", "land:do:see-mend"), (s) => {
       const was = s.land!.foe.feud;
       return act(s, "land:do:see-mend").land!.foe.feud < was;
     });
@@ -566,4 +571,32 @@ it("names you by the farm when it’s all you do", () => {
   expect(landTitle({ ...s, job: "Barista" })).toBeUndefined();
   finish(s, "walked");
   expect(landTitle(s)).toBeUndefined();
+});
+
+it("keeps every page of the farm short", () => {
+  let s = act(
+    Object.assign(act(born(42, "Jo", 18), "food"), {
+      age: 30,
+      cash: 90000,
+      energy: 85,
+      used: [],
+    }),
+    "land:home",
+  );
+  for (const id of ["go:find", "go:new-bought", "do:new-bought-bees"])
+    s = act(s, "land:" + id);
+  const seen = new Set<string>();
+  const visit = (from: Life, id: string) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const { choice } = act(from, id);
+    expect(choice, id).toBeTruthy();
+    expect(Object.keys(choice!.options).length, id).toBeLessThanOrEqual(7);
+    expect(choice!.text.length, id).toBeLessThan(560);
+    for (const next of Object.keys(choice!.options))
+      if (next.startsWith("land:go:")) visit(act(from, id), next);
+  };
+  visit(s, "land:go:home");
+  for (const page of ["plan", "debts", "foe", "hand", "beast", "bank"])
+    expect(seen).toContain("land:go:" + page);
 });

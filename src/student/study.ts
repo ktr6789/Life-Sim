@@ -313,7 +313,7 @@ export const studyStories: Record<string, Story> = {
     when: (c) => c.st.mark >= 52,
     scene: ({ r, rival, clever, ways }) => ({
       title: "The Pargeter Prize",
-      text: `There’s a prize. It’s $1,000 and your name in gold on a board by the toilets. It’s down to you and ${rival}, who ${ways.r}. There’s an interview tomorrow. ${r} has just asked you, very sweetly, what time it is, because ${r}’s heard that they’ve moved it.`,
+      text: `There’s a prize. It’s $1,000 and your name in gold on a board by the toilets. It’s down to you and ${rival}, who ${ways.r}. There’s an interview tomorrow. ${r} has just asked you, very sweetly, what time it is, because ${r}’s heard that the time’s been changed.`,
       answers: {
         straight: bet(
           "Tell the truth, and beat them fairly",

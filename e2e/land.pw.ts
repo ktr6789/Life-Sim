@@ -74,6 +74,12 @@ test("buy a farm by keyboard, build on it and take somebody on", async ({
   await fit("On the land");
   await button("Who’s up here").press("Enter");
   await fit("Who’s up here");
+  await button(farm.beast.name + " · pig").press("Enter");
+  await fit(farm.beast.name);
+  await button("Back").press("Enter");
+  await fit("Who’s up here");
+  await button(built.land!.hand.name + " · looking for work").press("Enter");
+  await fit(built.land!.hand.name);
   await button(/^Take on .* a year · 8% better odds$/).press("Enter");
   await expect(dialog).toBeHidden();
   await expect(main).toContainText("You’ve taken on " + built.land!.hand.name);

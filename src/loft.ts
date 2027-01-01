@@ -202,7 +202,7 @@ export function runLoft(s: Life, id: string) {
     mood(key === "asked" ? 3 : 0);
     note(
       {
-        told: "You told the pigeon club about Dot. They took back nineteen cups. She left the motorbike outside your house, facing it.",
+        told: "You told the pigeon club about Dot. The club took back nineteen cups. She left the motorbike outside your house, facing it.",
         joined:
           "Dot moved the basket over to make room for yours. She drives with her eyes shut on the bends, for luck.",
         asked:

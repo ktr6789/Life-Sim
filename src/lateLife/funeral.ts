@@ -293,7 +293,7 @@ export function obituary(s: Life) {
   if (l.wishes.notice === "lies") lines.push(...tallTales(s));
   else {
     const all = facts(s);
-    if (s.youth?.length) all.push("At school they were " + reputation(s) + ".");
+    if (s.youth?.length) all.push("At school, " + reputation(s) + ".");
     lines.push(...(l.wishes.notice === "short" ? all.slice(0, 1) : all));
   }
   const intro =
