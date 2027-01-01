@@ -85,6 +85,11 @@ function offers(s: Life, q: Haul, r: Route): Load[] {
       (l === "payroll" && (!s.empire?.firm || s.empire.firm.heir))
     )
       return false;
+    if (
+      (l === "locust" && q.answers.drift?.yes === false) ||
+      (l === "jets" && q.answers.list?.yes)
+    )
+      return false;
     if (l === "convoy" && q.answers.vic && !q.answers.vic.yes) return false;
     return !q.runs.some(
       (t) =>
@@ -110,35 +115,37 @@ function terms(
     loads[load][2] +
     rig * 2600 +
     (hours === "rest" ? 0 : hours === "late" ? 1600 : 3600);
-  const crash =
+  const crash = Math.max(
+    0,
     risk +
-    (hours === "rest" ? 0 : hours === "late" ? 5 : 13) +
-    q.tired * 3 +
-    (falsePapers ? 5 : 0);
+      (hours === "rest" ? 0 : hours === "late" ? 5 : 13) +
+      q.tired * 3 +
+      (falsePapers ? 5 : 0) -
+      (q.answers.pair?.yes ? 2 : 0) -
+      (route === "ice" && q.answers.buoy?.yes ? 3 : 0),
+  );
   const caught =
     (illicit.includes(load) ? (q.answers.bell?.yes ? 35 : 20) : 0) +
     (falsePapers ? 20 : 0) +
     (hours === "fake" ? 10 : 0);
-  const cost = hours === "rest" ? 20 : hours === "late" ? 30 : 35;
+  const cost =
+    (hours === "rest" ? 20 : hours === "late" ? 30 : 35) + (q.injured ? 5 : 0);
   const tired =
     hours === "rest" ? 0 : Math.min(4, q.tired + (hours === "late" ? 2 : 4));
   const home = hours === "rest" ? 2 : hours === "late" ? -4 : -8;
   const label =
     {
       rest: "Sleep between shifts",
-      late: "Take the extra shift",
-      fake: "Falsify the logbook",
+      late: "Extra shift",
+      fake: "Fake hours",
     }[hours] +
-    " · earn " +
+    " · +" +
     money(pay) +
-    (hours === "rest"
-      ? " · clear fatigue"
-      : " · fatigue +" + (tired - q.tired)) +
-    (crash ? " · " + crash + "% crash (20% fatal)" : "") +
-    (caught ? " · " + caught + "% caught" : "") +
-    (s.dating
-      ? " · " + s.people.peer.name + " " + (home > 0 ? "+" : "") + home
+    (crash
+      ? " · " + crash + "% crash" + (q.injured ? "" : " (8% injury)")
       : "") +
+    (caught ? " · " + caught + "% caught" : "") +
+    (s.dating ? " · home" + (home > 0 ? "+" : "") + home : "") +
     " · " +
     cost +
     " energy";
@@ -183,6 +190,11 @@ function terms(
         c.heat = clamp(c.heat + 15);
       }
     } else {
+      if (!q.injured && yearRoll(s, "haul:injury") < 0.08) {
+        q.injured = s.age;
+        s.fitness = clamp(s.fitness - 25);
+        note(s, "Your knee never fully healed. Every run takes 5 more energy.");
+      }
       s.mood = clamp(s.mood - (result === "death" ? 30 : 12));
       note(
         s,
@@ -228,7 +240,7 @@ function menu(s: Life, route?: Route, load?: Load) {
   const free = q.ban <= s.age && q.runs.at(-1)?.age !== s.age;
   const ready =
     (free || (q.licence === "fake" && q.runs.at(-1)?.age !== s.age)) &&
-    s.energy >= 20;
+    s.energy >= (q.injured ? 25 : 20);
   if (route) {
     if (
       !ready ||
@@ -247,7 +259,7 @@ function menu(s: Life, route?: Route, load?: Load) {
       title = loads[load][0];
       text =
         dispatch(q, route, load) +
-        " A crash means a hearing. If caught, you lose the pay and get a two-year ban. False papers or hours bring a fraud charge.";
+        " A crash brings a hearing. 20% kill someone. Injury costs 25 fitness and 5 extra energy per run. Getting caught costs two years and the pay. False records mean court.";
       for (const h of schedules) {
         const t = terms(s, q, route, load, h);
         if (s.energy >= t.cost)
@@ -277,25 +289,35 @@ function menu(s: Life, route?: Route, load?: Load) {
     const lesson =
       s.service?.unit === "air" || (s.orbit && flown(s.orbit)) ? 6000 : 18000;
     text =
-      (q.ban > s.age
-        ? "Banned until " + q.ban + ". "
-        : free
-          ? "One contract a year. Keep 20 energy for the run. "
-          : "You’ve done this year’s run. ") +
-      (q.lorry
-        ? "The ice road opens after a cross-country run. "
-        : "Lorry licence $1,200. ") +
-      (q.licence === "none"
-        ? "Flying lessons " + money(lesson) + ". "
-        : "Paid flights " +
-          air +
-          ". Freight needs one, jets three and captain four. ") +
-      (q.fleet ? "Lorries " + q.fleet + ". Debt " + money(q.debt) + ". " : "") +
-      (q.tired ? "Lost sleep adds " + q.tired * 3 + "% crash risk. " : "") +
-      (s.dating ? s.people.peer.name + " is waiting at home." : "");
+      "One contract a year. Keep 20 energy for the run. Lorry licence $1,200. Flying lessons " +
+      money(lesson) +
+      ". Lost sleep raises crash risk. Extra shifts cost time at home.";
+    if (s.haul)
+      text =
+        q.ban > s.age
+          ? "Banned until " + q.ban + "."
+          : !free
+            ? "You’ve done this year’s run."
+            : q.tired
+              ? "Lost sleep adds " + q.tired * 3 + "% crash risk."
+              : q.debt
+                ? money(q.debt) + " left on the rig."
+                : q.licence !== "none" && air < 4
+                  ? "Paid flights " +
+                    air +
+                    ". Freight needs one, jets three and captain four."
+                  : q.lorry && !qualify(q, "ice")
+                    ? "Finish a cross-country run to unlock ice roads."
+                    : "One contract this year.";
+    text = text.trim();
+    if (q.injured) text += " Your knee adds 5 energy per run.";
     if (ready)
       for (const r of Object.keys(routes) as Route[])
-        if (qualify(q, r) && (q.ban <= s.age || flying(r))) {
+        if (
+          qualify(q, r) &&
+          offers(s, q, r).length &&
+          (q.ban <= s.age || flying(r))
+        ) {
           const [name, miles, rate] = routes[r];
           add(
             "route:" + r,
@@ -344,7 +366,7 @@ function menu(s: Life, route?: Route, load?: Load) {
     if (q.licence === "none" || (q.ban > s.age && q.licence === "real"))
       add(
         "forge",
-        "Buy a forged pilot licence · adds 20% risk of being caught and 5% crash risk",
+        "Forged licence · +20% caught, +5% crash",
         () => {
           q.licence = "fake";
           again(
@@ -361,7 +383,7 @@ function menu(s: Life, route?: Route, load?: Load) {
     )
       add(
         "rig",
-        "Buy your rig · $4,000 each birthday for six years or lose it · earn $2,600 extra per long or ice run",
+        "Rig · six $4,000 payments · +$2,600 long/ice",
         () => {
           q.fleet = 1;
           q.debt = 24000;
@@ -375,7 +397,7 @@ function menu(s: Life, route?: Route, load?: Load) {
     if (q.fleet === 1 && !q.debt)
       add(
         "fleet",
-        "Hire two drivers · earn $5,200 more per long or ice run",
+        "Hire drivers · +$5,200 long/ice",
         () => {
           q.fleet = 3;
           again(
@@ -386,6 +408,23 @@ function menu(s: Life, route?: Route, load?: Load) {
         26000,
       );
     if (s.haul) {
+      const a = q.answers;
+      if (a.key?.yes)
+        add("tutor", "Open Kit’s driving school", () => finish(s, "tutor"));
+      if (a.dial?.yes)
+        add("hotline", "Run the night line with Dot", () =>
+          finish(s, "hotline"),
+        );
+      if (a.carry?.yes)
+        add("access", "Start an accessible van service with Vic", () =>
+          finish(s, "access"),
+        );
+      if (a.tour?.yes)
+        add("circuit", "Tour full time with Nell", () => finish(s, "circuit"));
+      if (a.vote?.yes)
+        add("union", "Represent cabin crews full time", () =>
+          finish(s, "union"),
+        );
       if (q.fleet === 3)
         add("sold", "Sell to the drivers · earn $30,000", () => {
           s.cash += 30000;

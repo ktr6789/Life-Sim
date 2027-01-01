@@ -20,15 +20,20 @@ function pick(s: Life, ...keys: string[]) {
 }
 const restore = async (s: Life) =>
   readBackup(new File([await exportBackup(s)], "life.json"));
-it("keeps a lasting injury after a rare crash and a reload",async()=>{
- const s=life()
- while(yearRoll(s,"haul:run")>=0.13||yearRoll(s,"haul:injury")>=0.08)s.seed++
- const crash=run(s,"van","cakes","fake")
- expect(crash.fitness).toBe(Math.max(0,s.fitness-25))
- expect(crash.haul?.injured).toBe(18)
- const back=later(later(later(pick(await restore(crash),"evidence"))))
- expect(pick(back,"home","route:van","load:van:cakes").choice?.options["haul:run:van:cakes:rest"]).toContain("25 energy")
-})
+it("keeps a lasting injury after a rare crash and a reload", async () => {
+  const s = life();
+  while (yearRoll(s, "haul:run") >= 0.13 || yearRoll(s, "haul:injury") >= 0.08)
+    s.seed++;
+  const crash = run(s, "van", "cakes", "fake");
+  expect(crash.fitness).toBe(Math.max(0, s.fitness - 25));
+  expect(crash.haul?.injured).toBe(18);
+  const back = later(later(later(pick(await restore(crash), "evidence"))));
+  expect(
+    pick(back, "home", "route:van", "load:van:cakes").choice?.options[
+      "haul:run:van:cakes:rest"
+    ],
+  ).toContain("25 energy");
+});
 it("restores a load and pays for one run a year", async () => {
   const s = pick(life(), "home", "route:van", "load:van:lift");
   expect(await restore(s)).toEqual(s);
@@ -197,26 +202,67 @@ function veteran() {
   return s;
 }
 it("offers and restores every call and accepts either answer", async () => {
-  const s = veteran();
   const seen = new Set<string>();
-  for (let seed = 1; seed <= 5000 && seen.size < calls.length; seed++) {
-    s.seed = seed;
-    const choice = haulBirthday(s);
-    if (!choice) continue;
-    const key = Object.keys(choice.options)[0].split(":")[2];
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const pending = await restore({ ...s, choice });
-    expect(pending.choice).toEqual(choice);
-    expect(Object.keys(choice.options)).toHaveLength(2);
-    for (const id of Object.keys(choice.options)) {
-      const next = act(pending, id);
-      expect(next).not.toBe(pending);
-      expect(validHaul(next)).toBe(true);
-      expect(haulBirthday(next)).toBeNull();
+  for (let trial = 0; trial < 30 && seen.size < calls.length; trial++) {
+    const s = veteran();
+    s.age = 32;
+    s.dating = true;
+
+    s.haul!.fleet = 3;
+    for (const route of ["crop", "captain", "jet", "ice"] as const)
+      s.haul!.runs.push({
+        age: 25 + s.haul!.runs.length - 7,
+        route,
+        load: routes[route][4][0],
+        hours: "rest",
+        result: "paid",
+      });
+    for (; s.age < 98; s.age++) {
+      if (s.age === 48) s.memories.push("child:arrival:48");
+      if (s.age === 88) {
+        s.haul!.end = "retired";
+        s.haul!.to = s.age;
+      }
+      s.seed = trial * 10000 + s.age * 100;
+      while (yearRoll(s, "haul:call") >= 0.05) s.seed++;
+      const choice = haulBirthday(s);
+      if (!choice) continue;
+      const key = Object.keys(choice.options)[0].split(":")[2];
+      const pending = { ...s, choice };
+      if (!seen.has(key)) {
+        seen.add(key);
+        const saved = await restore(pending);
+        expect(saved.choice).toEqual(choice);
+        expect(Object.keys(choice.options)).toHaveLength(2);
+        for (const id of Object.keys(choice.options)) {
+          const next = act(saved, id);
+          expect(next, id).not.toBe(saved);
+          const ending = {
+            key: "tutor",
+            dial: "hotline",
+            carry: "access",
+            tour: "circuit",
+            vote: "union",
+          }[key];
+          if (ending && id.endsWith(":a") && !next.haul?.end) {
+            const done = pick(next, "home", ending);
+            expect((await restore(done)).haul?.end).toBe(ending);
+          }
+          expect(validHaul(next), id).toBe(true);
+          expect(haulBirthday(next)).toBeNull();
+        }
+      }
+      s.haul = act(
+        pending,
+        Object.keys(choice.options)[
+          key === "front" || key === "tin"
+            ? 0
+            : trial % 3 === 2
+              ? s.age % 2
+              : trial % 3
+        ],
+      ).haul;
     }
-    s.haul = act(pending, Object.keys(choice.options)[0]).haul;
-    s.age++;
   }
   expect([...seen].sort()).toEqual([...calls].sort());
 });
@@ -284,7 +330,7 @@ it("measures birthday decisions across 300 lives, including quiet years and reti
   const active = work / 12300,
     retired = after / 7800;
   console.log({ active, retired, quiet: quiet / 12300 });
-  expect(active).toBeGreaterThan(0.2);
+  expect(active).toBeGreaterThan(0.25);
   expect(active).toBeLessThan(0.27);
   expect(retired).toBeLessThan(0.08);
   expect(quiet).toBeLessThan(work / 2);

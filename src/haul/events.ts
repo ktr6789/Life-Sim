@@ -1,12 +1,68 @@
+import { threads, nextThreads, type Scene } from "./threads";
 import type { Life, Choice } from "../life";
 import { quietYear, yearRoll } from "../storyMix";
 import { clamp, money } from "../relationships/shared";
 import { available, note, type Call, type Haul } from "./state";
 import { flying, illicit, type Load } from "./routes";
 
-type Reply = [string, string, number?];
-type Scene = [string, string, Reply, Reply];
-const scenes: Record<Call, Scene> = {
+const scenes: Record<Exclude<Call, keyof typeof threads>, Scene> = {
+  auction: [
+    "Lot nineteen",
+    "Your old seat is being sold at auction. The split in the vinyl still has your bus ticket in it.",
+    [
+      "Bid for it",
+      "You found enough loose change underneath for a bus home.",
+      -65,
+    ],
+    [
+      "Let it go",
+      "A young driver tried it for size. The springs held.",
+      0,
+      "3",
+    ],
+  ],
+  locker: [
+    "The spare locker",
+    "Dot has a parcel of things nobody claimed after your last shift. A wedding ring is taped to the lid.",
+    [
+      "Trace the owner",
+      "Vic recognised the inscription. He had paid for it twice.",
+      0,
+      "4",
+    ],
+    ["Post it back", "Dot added it to a string of keys above the desk.", -15],
+  ],
+  fare: [
+    "A lift east",
+    "A van stops beside you in the rain. The driver knows you from an old depot photograph.",
+    [
+      "Take the lift",
+      "You could still tell the next bend by the sound of the tyres.",
+      0,
+      "3",
+    ],
+    [
+      "Pay for the fuel",
+      "The driver kept the receipt inside the sun visor.",
+      -60,
+    ],
+  ],
+  turning: [
+    "One last turn",
+    "They want you to open the new turning circle. Somebody has painted your name on the kerb.",
+    [
+      "Cut the ribbon",
+      "A bus took the corner wide and missed your name by inches.",
+      0,
+      "3",
+    ],
+    [
+      "Send Dot a speech",
+      "You heard her read it over the radio. She did all the voices.",
+      0,
+      "2",
+    ],
+  ],
   nell: [
     "Seat number one",
     "Nell finds you after twenty years. She runs the town orchestra now. There’s a seat for you in the cello section. She remembers what you said about never getting lessons.",
@@ -287,7 +343,16 @@ function pool(s: Life, q: Haul) {
     );
   }
   const unseen = (k: Call) => !q.answers[k];
-  return late.some(unseen) ? late.filter(unseen) : work.filter(unseen);
+  if (q.end) work.push("auction", "locker", "fare", "turning");
+  const extra = nextThreads(s, q);
+  const waiting = [...late.filter(unseen), ...extra.follow];
+  if (
+    waiting.length &&
+    (q.end || !extra.work.length || yearRoll(s, "haul:priority") < 0.72)
+  )
+    return waiting;
+  if (extra.work.length && yearRoll(s, "haul:route") < 0.68) return extra.work;
+  return [...work.filter(unseen), ...extra.work, ...waiting];
 }
 export function haulBirthday(s: Life, answer?: string): Choice | null {
   const q = s.haul;
@@ -302,22 +367,52 @@ export function haulBirthday(s: Life, answer?: string): Choice | null {
     return null;
   if (
     !answer &&
-    (quietYear(s, true) || yearRoll(s, "haul:call") >= (q.end ? 0.06 : 0.24))
+    (quietYear(s, true) || yearRoll(s, "haul:call") >= (q.end ? 0.055 : 0.265))
   )
     return null;
   const list = pool(s, q);
   if (!list.length) return null;
-  const key = list[Math.floor(yearRoll(s, "haul:who") * list.length)];
-  const [title, text, a, b] = scenes[key];
+  const key = answer
+    ? (answer.split(":")[2] as Call)
+    : list[Math.floor(yearRoll(s, "haul:who") * list.length)];
+  if (!Object.hasOwn(scenes, key) && !Object.hasOwn(threads, key)) return null;
+  const [title, text, a, b] = Object.hasOwn(threads, key)
+    ? threads[key as keyof typeof threads][1]
+    : scenes[key as keyof typeof scenes];
   const options: Record<string, string> = {};
-  for (const [yes, [name, line, pay = 0]] of [
+  for (const [yes, [name, line, pay = 0, effect]] of [
     [true, a],
     [false, b],
   ] as const) {
+    const mood =
+      effect && !isNaN(Number(effect))
+        ? Number(effect)
+        : !effect && !pay
+          ? yes
+            ? 2
+            : 1
+          : 0;
+    const tag =
+      effect === "safe"
+        ? "crash risk -2%"
+        : effect === "ice"
+          ? "ice risk -3%"
+          : effect === "block"
+            ? "lose spraying"
+            : effect === "jets"
+              ? "lose lunch flights"
+              : effect === "rest"
+                ? "clear fatigue"
+                : effect === "bond" && s.dating
+                  ? s.people.peer.name + " +6"
+                  : mood
+                    ? "mood " + (mood > 0 ? "+" : "") + mood
+                    : "";
     if (pay < 0 && s.cash < -pay) continue;
     const id = "haul:event:" + key + ":" + (yes ? "a" : "b");
     options[id] =
       name +
+      (tag ? " · " + tag : "") +
       (key === "home" && s.dating
         ? " · " + s.people.peer.name + (yes ? " +4" : " -4")
         : "") +
@@ -325,12 +420,25 @@ export function haulBirthday(s: Life, answer?: string): Choice | null {
     if (id === answer) {
       q.answers[key] = { age: s.age, yes };
       s.cash += pay;
+      s.mood = clamp(s.mood + mood);
+      if (effect === "rest") q.tired = 0;
+      if (effect === "bond" && s.dating)
+        s.people.peer.closeness = clamp(s.people.peer.closeness + 6);
       note(s, line);
       if (key === "home" && yes) q.tired = 0;
       if (key === "home" && s.dating)
         s.people.peer.closeness = clamp(
           s.people.peer.closeness + (yes ? 4 : -4),
         );
+    }
+  }
+  if (Object.keys(options).length < 2) {
+    const id = "haul:event:" + key + ":pass";
+    options[id] = "Turn it down · mood -1";
+    if (answer === id) {
+      q.answers[key] = { age: s.age, yes: false };
+      s.mood = clamp(s.mood - 1);
+      note(s, "You had to turn it down.");
     }
   }
   return answer && !options[answer] ? null : { title, text, options };

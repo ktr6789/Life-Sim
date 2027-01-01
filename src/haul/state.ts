@@ -1,3 +1,4 @@
+import { threadKeys } from "./threads";
 import type { Life } from "../life";
 import { away } from "../crime/state";
 import { current } from "../abroad/state";
@@ -13,6 +14,11 @@ import {
 } from "./routes";
 
 export const endings = {
+  tutor: "taught drivers how to turn down a dangerous job",
+  hotline: "ran the night line with Dot for drivers who needed company",
+  access: "started a door to door service for passengers like Vic",
+  circuit: "took Nell’s orchestra round the county in a converted bus",
+  union: "left the flight deck to represent cabin crews",
   sold: "sold the fleet to the drivers for the price of the trucks",
   grounded: "gave up driving and flying for hire at a public hearing",
   broke: "watched the bank tow the last lorry out of the yard",
@@ -21,6 +27,11 @@ export const endings = {
   retired: "handed in the keys and slept through the morning rush",
 };
 export const calls = [
+  ...threadKeys,
+  "auction",
+  "locker",
+  "fare",
+  "turning",
   "nell",
   "vic",
   "bell",
@@ -52,6 +63,7 @@ export const calls = [
 ] as const;
 export type Call = (typeof calls)[number];
 export type Haul = {
+  injured?: number;
   from: number;
   lorry: boolean;
   licence: "none" | "real" | "fake";
@@ -109,7 +121,8 @@ export function validHaul(s: Life) {
   const int = (n: number, a: number, b: number) =>
     Number.isInteger(n) && n >= a && n <= b;
   if (
-    !obj(q, 11) ||
+    (!obj(q, 11) && !obj(q, 12)) ||
+    Object.keys(q).length !== (Object.hasOwn(q, "injured") ? 12 : 11) ||
     !int(q.from, 18, s.age) ||
     typeof q.lorry !== "boolean" ||
     !["none", "real", "fake"].includes(q.licence) ||
@@ -147,6 +160,14 @@ export function validHaul(s: Life) {
       return false;
     age = r.age;
   }
+  if (
+    Object.hasOwn(q, "injured") &&
+    !q.runs.some(
+      (r) =>
+        r.age === q.injured && (r.result === "death" || r.result === "crash"),
+    )
+  )
+    return false;
   const dates = new Set<number>();
   for (const [key, a] of Object.entries(q.answers)) {
     if (
