@@ -643,6 +643,9 @@ import {
   reconcileOrbit,
   type Orbit,
 } from "./orbit";
+import { labAction, labPlan } from "./lab";
+import { canLab, labYear, type Lab } from "./lab/state";
+import { labBirthday } from "./lab/events";
 import { medicAction, medicPlan } from "./medic";
 import {
   canMedic,
@@ -936,6 +939,7 @@ export type Life = {
   // An astronaut’s life, and the ice.
   orbit?: Orbit;
   odd?: Odd;
+  lab?: Lab;
   medic?: Medic;
   rooms?: Rooms;
   habits?: Habits;
@@ -1646,6 +1650,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   nightYear(s);
   orbitYear(s);
   oddYear(s);
+  labYear(s);
   medicYear(s);
   richYear(s, netWorth(s));
   s.used = [];
@@ -1931,6 +1936,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       haulBirthday(s) ??
       teachBirthday(s) ??
       oddBirthday(s) ??
+      labBirthday(s) ??
       medicBirthday(s) ??
       pressBirthday(s) ??
       summerBirthday(s) ??
@@ -2272,6 +2278,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("haul:")) return haulAction(s, id) ? s : prev;
     if (id.startsWith("teach:")) return teachAction(s, id) ? s : prev;
     if (id.startsWith("odd:")) return oddAction(s, id) ? s : prev;
+    if (id.startsWith("lab:")) return labAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) {
       if (!pressAction(s, id)) return prev;
@@ -3112,6 +3119,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = oddPlan(s);
       return s;
     }
+    if (id === "lab:home" && canLab(s)) {
+      s.choice = labPlan(s);
+      return s;
+    }
     if (id === "medic:home" && canMedic(s)) {
       s.choice = medicPlan(s);
       return s;
@@ -3433,6 +3444,7 @@ function available(s: Life) {
   if (canHaul(s)) options["haul:home"] = "Lorries and planes";
   if (canTeach(s)) options["teach:home"] = "A teacher’s life";
   if (canOdd(s)) options["odd:home"] = "Odd trades";
+  if (canLab(s)) options["lab:home"] = "Science";
   if (canMedic(s)) options["medic:home"] = "Medicine";
   if (canPress(s)) options["newsroom:home"] = "Reporter";
   if (canEye(s)) options["eye:home"] = "Private eye";

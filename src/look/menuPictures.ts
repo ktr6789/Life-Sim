@@ -21,6 +21,8 @@ export const menus: Record<string, Record<string, string>> = {
     doors: "key",
   },
   "odd:": { shift: "briefcase", leave: "person-simple-walk", sell: "coins" },
+  "lab:field:": { sea: "waves", bones: "shovel", sleep: "moon-stars", seeds: "plant", weather: "wind" },
+  "lab:": { care: "microscope", wild: "lightbulb", grant: "scroll", teach: "student", tidy: "chart-line-up" },
   "medic:join:": {
     exam: "student",
     nurse: "heartbeat",

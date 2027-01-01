@@ -25,6 +25,7 @@ import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { richNotice } from "../rich/story";
 import { nightNotice } from "../nights/story";
+import { labNotice } from "../lab/state";
 import { medicNotice, medicTrade } from "../medic/state";
 import { orbitNotice, orbitTrade } from "../orbit/story";
 import { coParent } from "../relationships/connections";
@@ -365,6 +366,8 @@ function facts(s: Life) {
   if (nights) lines.push(nights);
   const odd = oddNotice(s);
   if (odd) lines.push(odd);
+  const lab = labNotice(s);
+  if (lab) lines.push(lab);
   const medic = medicNotice(s);
   if (medic) lines.push(medic);
   const orbit = orbitNotice(s);
