@@ -24,6 +24,7 @@ import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
 import { orbitNote } from "./orbit/story";
 import { post, ship } from "./sea/state";
+import { museNote } from "./songs/story";
 
 // Which part of life each activity belongs to, with its colour and icon.
 const groups: Record<string, string[]> = {
@@ -38,6 +39,7 @@ const groups: Record<string, string[]> = {
     "acting",
     "books",
     "music",
+    "muse:home",
     "band",
     "social",
     "gossip",
@@ -100,6 +102,7 @@ const paths: Record<string, string> = {
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
   "newsroom:home": "Chase a lead or run a paper",
+  "muse:home": "Fame, old songs, other people’s and your own two ears",
   "eye:home": "Clients, clues and three suspects",
   "rich:home": "A house, an island and an enemy",
   "market:home": "Bets on prices, clients and a rival",
@@ -123,6 +126,7 @@ export function pathNote(s: Life, id: string) {
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
+  if (id === "muse:home" && museNote(s)) return museNote(s);
   const on = s.quest?.on;
   if (id === "sea:home" && sea)
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
@@ -189,6 +193,7 @@ function takenUp(s: Life) {
     film: s.studio,
     books: s.books,
     music: s.music,
+    "muse:home": s.muse && s.muse.left === undefined,
     social: s.channel,
     game: s.project,
     football: s.football,
@@ -275,6 +280,8 @@ const keywords: Record<string, string> = {
   books: "write author novel story memoir royalties publishing fantasy mystery",
   film: "movie cinema director video",
   social: "Dayline followers livestream post creator photo",
+  "muse:home":
+    "music song producer label teacher hearing fame farewell tour retire",
   music: "tour band song live royalties recording duo",
   news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife:
@@ -408,6 +415,7 @@ const later: Record<string, [string, number]> = {
   game: ["Work on your game", 18],
   trail: ["The Long Edge", 18],
   music: ["Music career", 18],
+  "muse:home": ["Life in music", 18],
   books: ["Book publishing", 18],
   film: ["Short films", 18],
   publicLife: ["Public life", 18],
@@ -431,6 +439,8 @@ function unavailable(s: Life) {
   for (const [id, [label, age]] of Object.entries(later))
     if (s.age < age && (id !== "nights:home" || s.nsfw))
       hints[id] = label + " · From age " + age;
+  if (s.age >= 18 && !s.muse && !s.music?.catalogue.length)
+    hints["muse:home"] = "Life in music · Release a single first";
   if (s.age >= 5) {
     if (!raceMemory(s))
       hints.fiveK =

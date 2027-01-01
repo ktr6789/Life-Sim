@@ -54,6 +54,7 @@ import { travelStory } from "./holidays";
 import { channelStory } from "./social";
 import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
+import { museStories } from "./songs/story";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
 import { birthStories } from "./birthright/state";
@@ -206,7 +207,7 @@ export function storyDetails(life: Life) {
   if (trips) work.push(trips);
   const channel = channelStory(life);
   if (channel) work.push(channel);
-  work.push(...musicStory(life));
+  work.push(...musicStory(life), ...museStories(life));
   work.push(...civicStories(life), ...politicsStories(life));
   if (sport) work.push(sport);
   const boxed = boxingStory(life);

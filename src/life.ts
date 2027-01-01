@@ -89,6 +89,13 @@ import {
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
+  canMuse,
+  museAction,
+  museBirthday,
+  museYear,
+  type Muse,
+} from "./songs";
+import {
   changeHome,
   neighbourAction,
   neighbourOffer,
@@ -832,6 +839,7 @@ export type Life = {
   personality?: Personality;
   channel?: Channel;
   music?: Music;
+  muse?: Muse;
   incident?: Incident;
   rescue?: Rescue;
   degree?: Degree;
@@ -1544,6 +1552,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   filmYear(s);
   loftYear(s);
   musicYear(s);
+  museYear(s);
   socialYear(s);
   advanceLoan(s);
   boxingYear(s);
@@ -1870,6 +1879,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       orbitBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
+      museBirthday(s) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
       exBirthday(s) ??
@@ -2159,6 +2169,7 @@ function applyAction(prev: Life, id: string): Life {
       return manageRental(s, id, prev.choice) ? s : prev;
     if (id.startsWith("role:")) return playPart(s, id) ? s : prev;
     if (id.startsWith("campus:")) return enrolSchool(s, id) ? s : prev;
+    if (id.startsWith("muse:")) return museAction(s, id) ? s : prev;
     if (id.startsWith("band:")) return playBand(s, id) ? s : prev;
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
@@ -2853,6 +2864,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = socialPlan(s);
       return s;
     }
+    if (id === "muse:home") return museAction(s, id) ? s : prev;
     if (id === "music") {
       s.choice = musicPlan(s);
       return s;
@@ -3412,6 +3424,7 @@ function available(s: Life) {
   if (s.age >= 5) options.interests = "Interests and values";
   if (s.age >= 13) options.social = "Social media";
   if (s.age >= 18) options.music = "Music career";
+  if (canMuse(s)) options["muse:home"] = "Life in music";
   if (s.age >= 18)
     options.publicLife = pendingVote(s)
       ? "Public life · Parliament vote"

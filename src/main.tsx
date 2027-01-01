@@ -593,6 +593,7 @@ function App() {
             id === "subjects" ||
             id === "band" ||
             id.startsWith("band:") ||
+            id.startsWith("muse:") ||
             id === "schools" ||
             id === "rescue" ||
             id.startsWith("den:") ||
