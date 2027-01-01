@@ -356,7 +356,7 @@ export const valleyStories: Record<string, Story> = {
         borrow: a(
           "Borrow forty sheep from the next farm for the afternoon, and look prosperous",
           { faith: 10, cheer: 8, craft: 2, deed: "borrowed sheep" },
-          `“What splendid sheep,” said ${c.b}. You said that you’d had them for years. They all left at five, in a line, over the hill, on their own. “They like a walk,” you said.`,
+          `“What splendid sheep,” said ${c.b}. You said that you’d had the flock for years. They all left at five, in a line, over the hill, on their own. “They like a walk,” you said.`,
         ),
       },
     }),

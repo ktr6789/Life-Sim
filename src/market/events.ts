@@ -255,7 +255,7 @@ const scenes: Record<string, Scene> = {
       return {
         title: "Two people from the Market Office",
         text: inside
-          ? `They’d like to ask about a Tuesday. You bought on the Tuesday. It was announced on the Thursday. ${mate} rang you on the Monday, for four minutes. They’ve brought their own biscuits.`
+          ? `They’d like to ask about a Tuesday. You bought on the Tuesday. It was announced on the Thursday. ${mate} rang you on the Monday, for four minutes. The regulators have brought their own biscuits.`
           : "They’ve got a video of you on the breakfast show, and a list of what you sold that afternoon. They’ve lined the two up very neatly.",
         answers,
       };

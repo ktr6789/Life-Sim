@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { act, actions, start, type Life } from "../src/life";
 import { carries, genderOf } from "../src/persona/gender";
-import { subject, voice } from "../src/persona/pronouns";
+import { cast, subject, voice } from "../src/persona/pronouns";
 import { found, giftPlan, tastesOf } from "../src/persona/tastes";
 import { connectionActions, available } from "../src/relationships/connections";
 import { warning } from "../src/relationships/pregnancy";
@@ -62,6 +62,16 @@ it("makes the buttons agree with the person the choice is about", () => {
   expect(say("Ask them in", who)).toBe("Ask her in");
   expect(subject("Maya and Leo are at the door.", people)).toBe(null);
   expect(subject("Robin is at the door.", people)).toBe(null);
+});
+it("knows the people the stories bring, and puts your own first", () => {
+  const s = start(9, "Wren", 18);
+  const line = "Silas Grenfell buys what’s next to what they’ve got.";
+  expect(voice(cast(s))(line)).toBe(line.replace("they’ve", "he’s"));
+  s.people.friend.name = "Silas";
+  s.genders = { Silas: "f" };
+  expect(voice(cast(s))("Silas waved. They were late.")).toBe(
+    "Silas waved. She was late.",
+  );
 });
 it("keeps gender through school, a save and the next generation", async () => {
   const s: Life = { ...start(9, "Wren"), gender: "f", into: "m" };

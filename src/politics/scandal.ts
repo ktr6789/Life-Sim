@@ -53,7 +53,7 @@ const files: Record<
   smear: {
     weight: 2,
     headline: "The story you planted",
-    text: "can prove your campaign invented the story about your opponent. Their daughter was moved to another school because of it",
+    text: "can prove your campaign invented the story about your opponent, whose daughter was moved to another school because of it",
   },
   expenses: {
     weight: 1,

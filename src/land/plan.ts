@@ -252,20 +252,38 @@ const kindsPage = (way: Way) => (s: Life) =>
         },
       }
     : null;
+function forecast(s: Life, p: Plan) {
+  const x = outlook(s, p);
+  return p === "rest"
+    ? "nothing in, nothing out" +
+        (landless(s.land!.on!) ? "" : ", and the soil mends")
+    : `${x.odds}% of a good year · ${money(x.win)}, or lose ${money(x.lose)}`;
+}
+function planPage(s: Life): Choice {
+  const { plan } = s.land!.on!;
+  return {
+    title: "How hard to push it",
+    text: `At the moment: ${low(manners[plan].label)}. ${forecast(s, plan)[0].toUpperCase() + forecast(s, plan).slice(1)}.`,
+    options: {
+      ...Object.fromEntries(
+        plans
+          .filter((p) => p !== plan)
+          .map((p) => [
+            act("plan-" + p),
+            `${manners[p].label} · ${forecast(s, p)}`,
+          ]),
+      ),
+      [go("year")]: "Back",
+    },
+  };
+}
+const low = (text: string) => text[0].toLowerCase() + text.slice(1);
 function yearPage(s: Life): Choice {
   const l = s.land!;
   const o = l.on!;
   const k = farmer(o.kind);
   const options: Record<string, string> = {};
-  const say = (p: Plan) => {
-    const x = outlook(s, p);
-    return p === "rest"
-      ? "nothing in, nothing out" + (landless(o) ? "" : ", and the soil mends")
-      : `${x.odds}% of a good year · ${money(x.win)}, or lose ${money(x.lose)}`;
-  };
-  for (const p of plans)
-    if (p !== o.plan)
-      options[act("plan-" + p)] = `${manners[p].label} · ${say(p)}`;
+  const now = forecast(s, o.plan);
   if (o.step < 4) {
     const [name, , cost] = k.steps[o.step];
     if (ready(s, "build", 20, cost))
@@ -281,12 +299,13 @@ function yearPage(s: Life): Choice {
   if (employed(s))
     options[act("quit")] =
       "Give up your job, and do nothing but this · better odds, and no wages";
+  options[go("plan")] = "Change how hard you push it";
   const due = interest(o.debt) + (o.debt ? principal(o.debt) : 0);
   const next = o.step < 4 ? k.steps[o.step] : null;
   return {
     title: "The year ahead",
     text: [
-      `At the moment: ${manners[o.plan].label[0].toLowerCase() + manners[o.plan].label.slice(1)}. ${say(o.plan)[0].toUpperCase() + say(o.plan).slice(1)}. It’s settled at your birthday, and carries on until you change it.`,
+      `At the moment: ${low(manners[o.plan].label)}. ${now[0].toUpperCase() + now.slice(1)}. It’s settled at your birthday, and carries on until you change it.`,
       l.hand.as === "in" ? `${l.hand.name}’s wages are ${money(wage)}.` : "",
       due ? `The bank takes ${money(due)}.` : "",
       livingOff(s)
@@ -298,7 +317,7 @@ function yearPage(s: Life): Choice {
       next && !options[act("build")]
         ? s.used.includes(act("build"))
           ? "You’ve built enough for this year."
-          : `Next would be to ${next[0][0].toLowerCase() + next[0].slice(1)}, for ${money(next[2])} and 20 energy.`
+          : `Next would be to ${low(next[0])}, for ${money(next[2])} and 20 energy.`
         : "",
       employed(s) && !helped(s) && s.workload?.hours !== 30
         ? "Your other job makes a good year less likely. Fewer hours, or a hired hand, would put that right."
@@ -309,7 +328,7 @@ function yearPage(s: Life): Choice {
     options: { ...options, ...back },
   };
 }
-function moneyPage(s: Life): Choice {
+function debtsPage(s: Life): Choice {
   const l = s.land!;
   const o = l.on!;
   const options: Record<string, string> = {};
@@ -330,6 +349,30 @@ function moneyPage(s: Life): Choice {
     options[act("clear")] = `Pay off all ${money(o.debt)}`;
   if (o.owed > 0 && s.cash >= o.owed)
     options[act("square")] = `Pay ${l.foe.name} back · ${money(o.owed)}`;
+  return {
+    title: "What you owe",
+    text: [
+      o.debt
+        ? `You owe the bank ${money(o.debt)}.`
+        : "You don’t owe the bank anything.",
+      o.owed ? `You owe ${l.foe.name} ${money(o.owed)}.` : "",
+      bankMood(s),
+    ]
+      .filter(Boolean)
+      .join(" "),
+    options: { ...options, [go("money")]: "Back" },
+  };
+}
+const bankMood = (s: Life) => {
+  const { bank } = s.land!;
+  return `${bank.name}, at the bank, ${bankWays[bank.way]}, and ${mood(bank.faith, ["thinks that you’re the only sound one up there", "still picks up the telephone", "has started to use your full name", "has got your file open"])}.`;
+};
+function moneyPage(s: Life): Choice {
+  const l = s.land!;
+  const o = l.on!;
+  const options: Record<string, string> = {};
+  if (Object.keys(debtsPage(s).options).length > 1)
+    options[go("debts")] = "Borrow, or pay some back";
   if (ready(s, "muck", 0, 1500) && o.soil < 95)
     options[act("muck")] = "Feed the ground · better soil · $1,500";
   if (owns(s) && o.blocks < 5 && ready(s, "block")) {
@@ -354,7 +397,6 @@ function moneyPage(s: Life): Choice {
           ? "You live in your own flat, and drive out."
           : "You live in town, and drive out. “Compare homes” has the way back to the farmhouse.",
       o.blocks > 1 ? `You’ve joined ${o.blocks} farms together.` : "",
-      `${l.bank.name}, at the bank, ${bankWays[l.bank.way]}, and ${mood(l.bank.faith, ["thinks that you’re the only sound one up there", "still picks up the telephone", "has started to use your full name", "has got your file open"])}.`,
     ]
       .filter(Boolean)
       .join(" "),
@@ -362,50 +404,73 @@ function moneyPage(s: Life): Choice {
   };
 }
 const pupils = (s: Life) => children(s).filter((c) => c.age >= 7);
+const visits = (s: Life) => ready(s, "see", 10);
+const tired = "You’ve had enough visitors this year, or too little energy.";
 function peoplePage(s: Life): Choice {
-  const l = s.land!;
-  const { foe, hand, baron, on } = l;
+  const { foe, hand, baron, bank, on } = s.land!;
   const o = on!;
-  const free = ready(s, "see", 10);
-  const options: Record<string, string> = {};
-  const f = first(foe.name);
-  const lines = [
+  const options: Record<string, string> = {
+    [go("foe")]:
+      foe.name +
+      (foe.as === "next"
+        ? " · next door"
+        : foe.as === "friend"
+          ? " · next door, and no gate"
+          : " · gone"),
+    [go("hand")]:
+      hand.as === "in"
+        ? `${hand.name} · works for you`
+        : hand.as === "partner"
+          ? `${hand.name} · half of it’s theirs`
+          : `${nextHand(s)} · looking for work`,
+  };
+  if (o.beast.gone === undefined)
+    options[go("beast")] = `${o.beast.name} · ${farmer(o.kind).beast}`;
+  if (owns(s)) options[go("bank")] = `${bank.name} · at the bank`;
+  const young = pupils(s);
+  if (young.length)
+    options[go("kids")] =
+      young.map((c) => c.name).join(", ") + " · might want it one day";
+  return {
+    title: "Who’s up here",
+    text: [
+      `${baron.name} ${baronWays[baron.way]}, and owns about ${baron.grip}% of the valley.`,
+      o.beast.gone === undefined
+        ? ""
+        : `${o.beast.name} is buried up by the gate, or thought of there.`,
+      visits(s) ? "" : tired,
+    ]
+      .filter(Boolean)
+      .join(" "),
+    options: { ...options, ...back },
+  };
+}
+const someone = (
+  title: string,
+  text: string,
+  options: Record<string, string>,
+): Choice => ({ title, text, options: { ...options, [go("people")]: "Back" } });
+function foePage(s: Life): Choice {
+  const { foe } = s.land!;
+  return someone(
+    foe.name,
     foe.as === "next"
-      ? `${foe.name} lives next door and ${grudges[foe.way]}. ${mood(foe.feud, ["It’s war.", "It’s not friendly.", "It’s been quiet.", "You’d be missed."])}`
+      ? `${foe.name} lives next door and ${grudges[foe.way]}. ${mood(foe.feud, ["It’s war.", "It’s not friendly.", "It’s been quiet.", "You’d be missed."])}${visits(s) ? "" : " " + tired}`
       : foe.as === "friend"
         ? `There’s no gate between you and ${foe.name} any more.`
         : `${foe.name}’s chimney is cold. You still look.`,
-    hand.as === "none"
-      ? `There’s somebody called ${hand.name} looking for work, who ${handWays[hand.way]}.`
-      : hand.as === "in"
-        ? `${hand.name} works for you, and ${handWays[hand.way]}. ${mood(hand.bond, ["They’d walk into the river if you asked.", "They like it here.", "They’ve been looking at the road.", "They’ve packed."])}`
-        : hand.as === "partner"
-          ? `Half of it’s ${hand.name}’s, and you’ve never been sorry.`
-          : `${hand.name} has gone.`,
-    `${baron.name} ${baronWays[baron.way]}, and owns about ${baron.grip}% of the valley.`,
-    o.beast.gone === undefined
-      ? `${o.beast.name}, ${/^[aeiou]/.test(farmer(o.kind).beast) ? "an" : "a"} ${farmer(o.kind).beast}, ${beastWays[o.beast.way]}.`
-      : `${o.beast.name} is buried up by the gate, or thought of there.`,
-    ...pupils(s).map(
-      (c) =>
-        `${c.name} ${keenness(s, c.id) >= willing ? "wants this" : keenness(s, c.id) >= 35 ? "hasn’t decided about this" : "would rather be anywhere else"}.`,
-    ),
-  ];
-  if (free && foe.as === "next") {
-    options[act("see-mend")] =
-      `Take ${f} a peace offering · ${mendOdds(s)}% · 10 energy`;
-    options[act("see-spite")] = `Get your own back on ${f} · 10 energy`;
-  }
-  if (free && o.beast.gone === undefined)
-    options[act("see-beast")] =
-      `Spend the evening with ${o.beast.name} · 10 energy`;
-  if (free && owns(s) && s.cash >= 60)
-    options[act("see-bank")] =
-      `Buy ${l.bank.name} a proper lunch · $60 · 10 energy`;
-  if (free)
-    for (const c of pupils(s))
-      options[act("teach-" + c.id)] =
-        `Take ${c.name} round with you for the day · 10 energy`;
+    visits(s) && foe.as === "next"
+      ? {
+          [act("see-mend")]:
+            `Take a peace offering · ${mendOdds(s)}% · 10 energy`,
+          [act("see-spite")]: "Get your own back · 10 energy",
+        }
+      : {},
+  );
+}
+function handPage(s: Life): Choice {
+  const { hand } = s.land!;
+  const options: Record<string, string> = {};
   if (hand.as === "in") {
     if (ready(s, "raise", 0, 1000))
       options[act("raise")] = `Give ${hand.name} a bonus · $1,000`;
@@ -413,12 +478,58 @@ function peoplePage(s: Life): Choice {
   } else if (hand.as !== "partner")
     options[act("hire")] =
       `Take on ${nextHand(s)} · ${money(wage)} a year · 8% better odds`;
-  return {
-    title: "Who’s up here",
-    text: lines.join(" ") + (free ? "" : " Enough visitors this year."),
-    options: { ...options, ...back },
-  };
+  return someone(
+    hand.as === "in" || hand.as === "partner" ? hand.name : nextHand(s),
+    hand.as === "none"
+      ? `There’s somebody called ${hand.name} looking for work, who ${handWays[hand.way]}.`
+      : hand.as === "in"
+        ? `${hand.name} works for you, and ${handWays[hand.way]}. ${mood(hand.bond, ["They’d walk into the river if you asked.", "They like it here.", "They’ve been looking at the road.", "They’ve packed."])}`
+        : hand.as === "partner"
+          ? `Half of it’s ${hand.name}’s, and you’ve never been sorry.`
+          : `${hand.name} has gone. ${nextHand(s)} has been asking in the feed store.`,
+    options,
+  );
 }
+function beastPage(s: Life): Choice {
+  const o = s.land!.on!;
+  const { beast } = farmer(o.kind);
+  return someone(
+    o.beast.name,
+    `${o.beast.name}, ${/^[aeiou]/.test(beast) ? "an" : "a"} ${beast}, ${beastWays[o.beast.way]}.${visits(s) ? "" : " " + tired}`,
+    visits(s)
+      ? {
+          [act("see-beast")]:
+            `Spend the evening with ${o.beast.name} · 10 energy`,
+        }
+      : {},
+  );
+}
+const bankPage = (s: Life) =>
+  someone(
+    s.land!.bank.name,
+    bankMood(s) + (visits(s) ? "" : " " + tired),
+    visits(s) && s.cash >= 60
+      ? { [act("see-bank")]: "Buy a proper lunch · $60 · 10 energy" }
+      : {},
+  );
+const kidsPage = (s: Life) =>
+  someone(
+    "Who comes after you",
+    pupils(s)
+      .map(
+        (c) =>
+          `${c.name} ${keenness(s, c.id) >= willing ? "wants this" : keenness(s, c.id) >= 35 ? "hasn’t decided about this" : "would rather be anywhere else"}.`,
+      )
+      .join(" ") + (visits(s) ? "" : " " + tired),
+    visits(s)
+      ? Object.fromEntries(
+          pupils(s).map((c) => [
+            act("teach-" + c.id),
+            `Take ${c.name} round with you for the day · 10 energy`,
+          ]),
+        )
+      : {},
+  );
 // Whoever’s looking for work now. Nobody comes back after that.
 function nextHand(s: Life) {
   const { hand } = s.land!;
@@ -483,7 +594,14 @@ const pages: Record<string, (s: Life) => Choice | null> = {
   ),
   year: having(yearPage),
   money: having(moneyPage, fields),
+  plan: having(planPage),
+  debts: having(debtsPage, fields),
   people: having(peoplePage),
+  foe: having(foePage),
+  hand: having(handPage),
+  beast: having(beastPage, (s) => s.land!.on!.beast.gone === undefined),
+  bank: having(bankPage, owns),
+  kids: having(kidsPage, (s) => !!pupils(s).length),
   out: having(outPage),
 };
 

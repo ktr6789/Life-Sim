@@ -116,7 +116,7 @@ test("every adult answer and the obituary remember school", () => {
     }
   }
   late(s);
-  expect(obituary(s)).toContain("At school they were");
+  expect(obituary(s)).toContain("At school, ");
 });
 test("only mixed lives outside the fixture get invitations", () => {
   for (const s of [start(1, "Jo"), mixStories(start(42, "Jo"))]) {
