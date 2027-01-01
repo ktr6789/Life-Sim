@@ -26,6 +26,7 @@ import { projects } from "./quest/projects";
 import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
+import { labNotice } from "./lab/state";
 import { medicNote } from "./medic/state";
 import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
@@ -155,6 +156,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "muse:home" && museNote(s)) return museNote(s);
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   if (id === "odd:home" && s.odd) return oddNote(s);
+  if (id === "lab:home" && s.lab) return labNotice(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
