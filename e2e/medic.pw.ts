@@ -48,6 +48,7 @@ test("investigate a medical case by keyboard at 320px with double text", async (
   await press(/^Ask in private/);
   await expect(dialog).toContainText("boiler room");
   await page.reload();
+  await press("Decide");
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await expect(dialog).toContainText("boiler room");
   await press(/^Order a lab/);
