@@ -314,7 +314,7 @@ function playerYear(s: Life, q: Pitch) {
     q.agent === "solly" ? Math.round((basic * 1.3 * 0.85) / 10) * 10 : basic;
   s.cash += pay;
   q.name = clamp(q.name + f.seasonGoals * 2 + (f.national ? 4 : 1));
-  q.knee = clamp(q.knee + (s.age > 30 ? 4 : 2) + (f.national ? 1 : 0));
+  q.knee = clamp(q.knee + (s.age > 30 ? 3 : 1) + (f.national ? 1 : 0));
   if (did(q, "call", 0) && s.age % 2 === 0 && f.national)
     q.caps = Math.min(100, q.caps + 5);
   note(
@@ -324,6 +324,10 @@ function playerYear(s: Life, q: Pitch) {
       `Your year with ${f.club} brought in another ${money(pay)}, and a pie allowance.`,
       `${f.club} paid you ${money(pay)} for the season, and took back $4 for a corner flag.`,
       `Another ${money(pay)} came in from ${f.club}. The payslip has a badger on it. Nobody knows why.`,
+      `${f.club} paid you ${money(pay)}. You were also voted third-best trainer, out of a pair.`,
+      `Your contract with ${f.club} came to ${money(pay)}. You bought a good coat and left it on a coach.`,
+      `${f.club} paid you ${money(pay)} for the year. Training moved to a car park in February, and so did some of your skin.`,
+      `That’s ${money(pay)} from ${f.club} this year. The groundsman says you run like someone looking for a bus.`,
     ]),
   );
 }
@@ -385,6 +389,7 @@ function bossYear(s: Life, q: Pitch) {
           `${club} finished bottom. A dog got on in the final match and was your best defender.`,
           `${club} finished bottom. The supporters sang all the way through it, mostly hymns.`,
           `${club} finished bottom. You watched it back once, through your fingers, on fast.`,
+          `${club} finished bottom. At the last match they held up a banner that said ‘Thank You Anyway’.`,
         ])
       : pick(s, "middle", [
           `${club} finished in the middle, where you can see both ways.`,
@@ -392,6 +397,9 @@ function bossYear(s: Life, q: Pitch) {
           `${club} had a season of draws. The league sent a letter asking if everything was all right.`,
           `${club} finished sixth. A boy from the under-eighteens scored on the last day and ran the wrong way to celebrate.`,
           `${club} finished in the middle. You wore the same coat for nine months and it can now stand up by itself.`,
+          `${club} finished fifth. A pigeon lived in the away goal from October and was never once troubled.`,
+          `${club} lost four in a row, won four in a row, and everybody had a lie down.`,
+          `${club} finished in the middle. You’ve started moving salt cellars around at dinner, and losing.`,
         ]),
     last ? -8 : 1,
   );

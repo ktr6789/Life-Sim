@@ -256,7 +256,7 @@ const player: Record<string, Scene> = {
     }),
   },
   bench: {
-    after: { key: "young", years: 12, answers: [0] },
+    after: { key: "young", years: 22, answers: [0] },
     when: (_, q) => q.role !== "player" && !q.left && !q.bannedTo,
     scene: () => ({
       title: "A chair beside hers",
@@ -443,7 +443,7 @@ const player: Record<string, Scene> = {
     }),
   },
   twice: {
-    after: { key: "armband", years: 11 },
+    after: { key: "armband", years: 16 },
     scene: () => ({
       title: "The one about the derby",
       text: "Orla Stokes has rung to tell you about the derby where the lights went out and she headed one in by ear. She tells it very well. She told it very well yesterday, at about the same time.",
@@ -464,7 +464,7 @@ const player: Record<string, Scene> = {
     }),
   },
   thursdays: {
-    after: { key: "twice", years: 4 },
+    after: { key: "twice", years: 5 },
     scene: () => ({
       title: "Thursdays",
       text: "Orla Stokes has dementia. The doctor thinks it was the heading, about forty thousand of them. She lives in a home with a garden. She doesn’t know her daughter on Mondays. She thinks you’re the physio.",
@@ -485,7 +485,7 @@ const player: Record<string, Scene> = {
     }),
   },
   eulogy: {
-    after: { key: "thursdays", years: 4 },
+    after: { key: "thursdays", years: 5 },
     scene: () => ({
       title: "A church full of centre-halves",
       text: "Orla Stokes has died. Her daughter Skye has asked you to speak. The league has sent a wreath in the shape of a ball, and a man to ask you, kindly, not to mention heading.",
@@ -587,7 +587,7 @@ const player: Record<string, Scene> = {
   },
   penalty: {
     after: { key: "call", years: 1, answers: [0] },
-    when: playing,
+    when: (s) => playing(s),
     scene: () => ({
       title: "The last penalty",
       text: "Semi-final. Shoot-out. It’s come down to one. Eleven million people have stopped cooking. The keeper has dived to her left for the last three. Somebody has to walk up there.",
@@ -1199,7 +1199,7 @@ const afterwards: Record<string, Scene> = {
     when: (_, q) => q.role === "boss" && q.club!.seasons >= 3,
     scene: () => ({
       title: "The man about the gas",
-      text: "The club can’t pay the wages. A man’s come to cut off the gas and has stayed for training because he supports you. Dutch’s boat is for sale. It’s been for sale since March.",
+      text: "The club can’t pay the wages. A man’s come to cut off the gas and has stayed for training because he supports you. The owner’s boat is for sale. It’s been for sale since March.",
       answers: [
         {
           label: "Pay the wages yourself",

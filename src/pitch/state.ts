@@ -3,7 +3,7 @@ import { elsewhere } from "../land/state";
 import { offWorld } from "../orbit/state";
 import { clamp, known } from "../relationships/shared";
 import { atSea } from "../sea/state";
-import { yearRoll } from "../storyMix";
+import { roll, yearRoll } from "../storyMix";
 import { validTie, type Tie } from "../ties";
 import { scenes } from "./scenes";
 
@@ -97,8 +97,9 @@ export const note = (s: Life, text: string, mood = 0) => {
   s.mood = clamp(s.mood + mood);
 };
 export const chance = (s: Life, tag: string) => yearRoll(s, "pitch:" + tag);
+// Works through the whole list before a line comes round again.
 export const pick = (s: Life, tag: string, lines: string[]) =>
-  lines[Math.floor(chance(s, tag) * lines.length)];
+  lines[(s.age + Math.floor(roll(s.seed, "pitch:" + tag) * 97)) % lines.length];
 export const did = (q: Pitch | undefined, key: string, answer?: number) =>
   q?.deeds.find(
     (d) => d.key === key && (answer === undefined || d.answer === answer),

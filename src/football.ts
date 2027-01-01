@@ -447,7 +447,7 @@ function fixture(s: Life, f: Football, id: string) {
         f.points +
         " points. You scored " +
         f.seasonGoals +
-        " goals in " +
+        (f.seasonGoals === 1 ? " goal in " : " goals in ") +
         f.played +
         " appearances.",
     });
