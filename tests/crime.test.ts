@@ -137,7 +137,8 @@ describe("the law", () => {
     });
     expect(next.crime!.stash).toBe(0);
     expect(monthlyBalance(next)).toBe(0);
-    expect(Object.keys(actions(next))).toEqual(["prison"]);
+    // The only other thing open inside is the prison kitchen.
+    expect(Object.keys(actions(next))).toEqual(["prison", "chef:home"]);
     expect(await save(next)).toEqual(next);
   });
   it("makes a better lawyer worth the money", () => {

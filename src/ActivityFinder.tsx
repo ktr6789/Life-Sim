@@ -1,3 +1,5 @@
+import { chefNote } from "./chef/state";
+import { oddNote } from "./odd/state";
 import { type CSSProperties, type ReactNode, useState, useRef } from "react";
 import {
   Heart,
@@ -25,6 +27,7 @@ import { projects } from "./quest/projects";
 import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
+import { labNotice } from "./lab/state";
 import { medicNote } from "./medic/state";
 import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
@@ -61,6 +64,9 @@ const groups: Record<string, string[]> = {
   "Get away": ["holiday", "same:home", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
     "teach:home",
+    "chef:home",
+    "odd:home",
+    "lab:home",
     "medic:home",
     "newsroom:home",
     "eye:home",
@@ -119,6 +125,9 @@ const paths: Record<string, string> = {
   "orbit:home": "Astronauts, an Antarctic winter and long odds",
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
+  "chef:home": "Work the line or open a restaurant",
+  "odd:home": "Call bids, keep a light or read fortunes",
+  "lab:home": "Follow one question from a shed or a research lab",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
   "pitch:home": "Goals, knees, a dugout and forty years of Saturdays",
@@ -149,6 +158,9 @@ export function pathNote(s: Life, id: string) {
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
   if (id === "muse:home" && museNote(s)) return museNote(s);
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
+  if (id === "chef:home" && s.chef) return chefNote(s);
+  if (id === "odd:home" && s.odd) return oddNote(s);
+  if (id === "lab:home" && s.lab) return labNotice(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
@@ -207,6 +219,9 @@ function takenUp(s: Life) {
     "mask:home": s.con?.on,
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
+    "chef:home": !!s.chef?.active,
+    "odd:home": !!s.odd?.trade,
+    "lab:home": s.lab && !s.lab.end,
     "medic:home": s.medic && !s.medic.end,
     "newsroom:home": s.press && !s.press.end,
     "teach:home": s.teach && !s.teach.end,
@@ -360,6 +375,11 @@ const keywords: Record<string, string> = {
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
   "haul:home":
     "lorry haulage truck trucker van rig fleet ice road flight flying airline captain pilot cargo jet smuggling",
+  "chef:home": "chef cook restaurant food kitchen dish star sous pastry pots supper club",
+  "odd:home":
+    "auctioneer undertaker funeral lighthouse keeper fortune teller cards repossession agent bailiff",
+  "lab:home":
+    "science scientist research laboratory doctorate experiment grant professor fossils seeds sleep weather deep sea",
   "medic:home":
     "doctor medicine medical school surgeon surgery specialist vet hospital gp nurse nursing psychiatry emergency coroner patient diagnosis clinic",
   "orbit:home":
@@ -368,7 +388,8 @@ const keywords: Record<string, string> = {
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
   "newsroom:home":
     "journalist journalism press newspaper media dispatch reporter television newsroom editor scoop source libel news",
-  "teach:home": "teacher teaching school education classroom pupil tutor headmaster",
+  "teach:home":
+    "teacher teaching school education classroom pupil tutor headmaster",
   "eye:home":
     "private detective investigator agency mystery clues cases murder gnome suspects cold case",
   "spy:home":
@@ -437,6 +458,9 @@ const later: Record<string, [string, number]> = {
   heart: ["Love life", 19],
   "nights:home": ["Working nights", 21],
   "haul:home": ["Lorries and planes", 18],
+  "chef:home": ["Kitchens", 18],
+  "odd:home": ["Odd trades", 18],
+  "lab:home": ["Science", 18],
   "medic:home": ["Medicine", 18],
   "orbit:home": ["The long way up", 18],
   faith: ["Something to believe in", 18],

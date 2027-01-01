@@ -1,3 +1,5 @@
+import { chefNotice } from "../chef/state";
+import { oddNotice } from "../odd/state";
 import type { Life } from "../life";
 import { reputation } from "../youth/state";
 import { pastimeFacts } from "./pastimes";
@@ -24,6 +26,7 @@ import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { richNotice } from "../rich/story";
 import { nightNotice } from "../nights/story";
+import { labNotice } from "../lab/state";
 import { medicNotice, medicTrade } from "../medic/state";
 import { orbitNotice, orbitTrade } from "../orbit/story";
 import { coParent } from "../relationships/connections";
@@ -362,6 +365,12 @@ function facts(s: Life) {
   if (rich) lines.push(rich);
   const nights = nightNotice(s);
   if (nights) lines.push(nights);
+  const chef = chefNotice(s);
+  const odd = oddNotice(s);
+  if (chef) lines.push(chef);
+  if (odd) lines.push(odd);
+  const lab = labNotice(s);
+  if (lab) lines.push(lab);
   const medic = medicNotice(s);
   if (medic) lines.push(medic);
   const orbit = orbitNotice(s);

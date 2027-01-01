@@ -1,3 +1,5 @@
+import { validChef } from "./chef/state";
+import { validOdd } from "./odd/state";
 import { validChallenge, createRun } from "./challenges";
 import { collect, type Unlock } from "./achievements";
 import Dexie from "dexie";
@@ -70,6 +72,7 @@ import { validRich } from "./rich/validate";
 import { nightChoice } from "./nights";
 import { validNights } from "./nights/validate";
 import { validHaul } from "./haul/state";
+import { validLab } from "./lab/validate";
 import { validMedic } from "./medic/validate";
 import { validOrbit } from "./orbit/validate";
 import { validRooms } from "./rooms";
@@ -237,6 +240,9 @@ function valid(s: Life | null): s is Life {
     validNights(s) &&
     validHaul(s) &&
     validOrbit(s) &&
+    validChef(s) &&
+    validOdd(s) &&
+    validLab(s) &&
     validMedic(s) &&
     validRooms(s) &&
     validHabits(s) &&

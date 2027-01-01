@@ -13,6 +13,18 @@ export const menus: Record<string, Record<string, string>> = {
   },
   "teach:": { college: "student", permit: "buildings", fake: "scroll", past: "boat" },
   "teach:school:": { yard: "buildings", hall: "castle-turret", island: "boat" },
+  "chef:join:": { pots: "cooking-pot", school: "student", stall: "storefront", army: "shield-star", prison: "lock-key", lie: "scroll" },
+  "chef:": { style: "chef-hat", dish: "fork-knife", shift: "clock", open: "storefront", leave: "person-simple-walk" },
+  "odd:join:": {
+    auction: "gavel",
+    firm: "flower",
+    light: "lightbulb",
+    cards: "moon-stars",
+    doors: "key",
+  },
+  "odd:": { shift: "briefcase", leave: "person-simple-walk", sell: "coins" },
+  "lab:field:": { sea: "waves", bones: "shovel", sleep: "moon-stars", seeds: "plant", weather: "wind" },
+  "lab:": { care: "microscope", wild: "lightbulb", grant: "scroll", teach: "student", tidy: "chart-line-up" },
   "medic:join:": {
     exam: "student",
     nurse: "heartbeat",
