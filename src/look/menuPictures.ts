@@ -1,6 +1,16 @@
 // Decisions that are really menus: a list of jobs, animals or places to pick from.
 // Decisions in a story get no pictures, because a picture would hint at what to choose.
 export const menus: Record<string, Record<string, string>> = {
+  "haul:route:": {
+    van: "van",
+    long: "truck",
+    ice: "snowflake",
+    bush: "airplane-takeoff",
+    crop: "farm",
+    night: "moon-stars",
+    captain: "airplane-takeoff",
+    jet: "briefcase",
+  },
   "teach:": { college: "student", permit: "buildings", fake: "scroll", past: "boat" },
   "teach:school:": { yard: "buildings", hall: "castle-turret", island: "boat" },
   "medic:join:": {
