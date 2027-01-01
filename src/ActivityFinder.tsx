@@ -26,6 +26,7 @@ import { projects } from "./quest/projects";
 import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
+import { labNotice } from "./lab/state";
 import { medicNote } from "./medic/state";
 import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
@@ -63,6 +64,7 @@ const groups: Record<string, string[]> = {
   "Out in the world": [
     "teach:home",
     "odd:home",
+    "lab:home",
     "medic:home",
     "newsroom:home",
     "eye:home",
@@ -122,6 +124,7 @@ const paths: Record<string, string> = {
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
   "odd:home": "Call bids, keep a light or read fortunes",
+  "lab:home": "Follow one question from a shed or a research lab",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
   "pitch:home": "Goals, knees, a dugout and forty years of Saturdays",
@@ -153,6 +156,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "muse:home" && museNote(s)) return museNote(s);
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   if (id === "odd:home" && s.odd) return oddNote(s);
+  if (id === "lab:home" && s.lab) return labNotice(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
@@ -212,6 +216,7 @@ function takenUp(s: Life) {
     "land:home": s.land?.on,
     "sea:home": s.sea && !s.sea.end,
     "odd:home": !!s.odd?.trade,
+    "lab:home": s.lab && !s.lab.end,
     "medic:home": s.medic && !s.medic.end,
     "newsroom:home": s.press && !s.press.end,
     "teach:home": s.teach && !s.teach.end,
@@ -367,6 +372,7 @@ const keywords: Record<string, string> = {
     "lorry haulage truck trucker van rig fleet ice road flight flying airline captain pilot cargo jet smuggling",
   "odd:home":
     "auctioneer undertaker funeral lighthouse keeper fortune teller cards repossession agent bailiff",
+  "lab:home": "science scientist research laboratory doctorate experiment grant professor fossils seeds sleep weather deep sea",
   "medic:home":
     "doctor medicine medical school surgeon surgery specialist vet hospital gp nurse nursing psychiatry emergency coroner patient diagnosis clinic",
   "orbit:home":
@@ -446,6 +452,7 @@ const later: Record<string, [string, number]> = {
   "nights:home": ["Working nights", 21],
   "haul:home": ["Lorries and planes", 18],
   "odd:home": ["Odd trades", 18],
+  "lab:home": ["Science", 18],
   "medic:home": ["Medicine", 18],
   "orbit:home": ["The long way up", 18],
   faith: ["Something to believe in", 18],

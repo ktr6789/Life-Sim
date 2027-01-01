@@ -103,6 +103,7 @@ export function momentAt(
       s.haul?.from,
       s.press?.from,
       s.odd?.from,
+      s.lab?.from,
       s.medic?.from,
       s.teach?.from,
       s.pitch?.from,
