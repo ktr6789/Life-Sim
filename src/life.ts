@@ -1434,7 +1434,7 @@ function appoint(s: Life) {
   );
 }
 // Somebody who didn’t come back still leaves a house, a farm or a flat with a plant in it.
-function buried(s: Life) {
+function buried(s: Life, line = orbitDeath(s)!) {
   s.choice = null;
   if (s.dating) closeMoney(s, "estate");
   if (s.bank) {
@@ -1451,7 +1451,7 @@ function buried(s: Life) {
   richEstate(s);
   settleEstate(s);
   marketEstate(s);
-  note(s, orbitDeath(s)!);
+  note(s, line);
 }
 function advance(s: Life, housingConfirmed = false) {
   const was = s.age;
@@ -2189,7 +2189,15 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
-    if (id.startsWith("newsroom:")) return pressAction(s, id) ? s : prev;
+    if (id.startsWith("newsroom:")) {
+      if (!pressAction(s, id)) return prev;
+      if (s.press?.end === "lost" && s.age === s.end)
+        buried(
+          s,
+          "At the Hotel Minnow in Orra they still take a message if somebody rings for you. The slips fill a drawer.",
+        );
+      return s;
+    }
     if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
     if (id.startsWith("market:")) return marketAction(s, id) ? s : prev;
     if (id.startsWith("spy:")) return spyAction(s, id) ? s : prev;

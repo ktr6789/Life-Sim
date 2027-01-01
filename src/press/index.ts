@@ -11,6 +11,8 @@ import {
   note,
   onPaper,
   printed,
+  ratings,
+  run,
   tidy,
   wrong,
   type Clip,
@@ -19,6 +21,7 @@ import {
   type Method,
   type Press,
 } from "./state";
+import { shifts, work } from "./shifts";
 import { pressBirthday } from "./events";
 export type { Press };
 export { pressBirthday };
@@ -41,7 +44,7 @@ const moves = {
   editor:
     "Dot Fane gave you the blue pencil. “Never lend it. Especially to me.”",
   tv: "You practised looking into the lens. The trick was to imagine one person sitting just behind it.",
-  war: "You flew into the war in Orra on a relief plane. At the hotel the desk clerk showed you which wall faced away from the guns.",
+  war: "You took the Orra desk. Seli Venn interprets for you. “Tell me before you fly. My children need the days and my father needs the wages.”",
   independent:
     "You started a weekly called The Loose Sheet. The first issue came out on two different days.",
   local:
@@ -54,9 +57,11 @@ const rate = (q: Press) =>
     : q.desk === "editor"
       ? 9000
       : q.desk === "tv"
-        ? 7500
-        : q.desk === "war"
+        ? ratings(q) >= 65
           ? 10500
+          : 7500
+        : q.desk === "war"
+          ? 0
           : onPaper(q)
             ? q.seen.includes("cuts")
               ? 1800
@@ -72,6 +77,10 @@ const checkCost = (s: Life, f: File) =>
       : 10;
 const scoop = (f: File) => (f.checked ? 35 : 80);
 const risk = (f: File) => (f.checked ? 25 : 60);
+const exposure = (s: Life) => {
+  const n = s.press!.clips.filter((r) => wrong(s, r)).length;
+  return Math.min(65, n * 4);
+};
 function evidence(s: Life, f: File) {
   const c = leads[f.id];
   return [
@@ -124,6 +133,7 @@ export function pressPlan(s: Life): Choice {
       (f.heard ? "" : "Allegation · " + c.claim.split(" “")[0] + " ") +
       evidence(s, f);
     if (!f.last) text += " One enquiry a year. " + connection(s, f.id);
+    text += shifts(s, add);
     if (f.pick) {
       text +=
         " You’ll " +
@@ -131,7 +141,12 @@ export function pressPlan(s: Life): Choice {
         c.subject +
         ". A false story risks $8,000 in damages (" +
         risk(f) +
-        "%). Two false stories end your run." +
+        "%). " +
+        (exposure(s)
+          ? "Another false report carries a " +
+            exposure(s) +
+            "% chance of immediate dismissal."
+          : "An invented quote counts as false.") +
         (q.source === "in" && f.pick === "yes"
           ? " A court could demand your source’s name."
           : "");
@@ -181,17 +196,19 @@ export function pressPlan(s: Life): Choice {
       " published · readership " +
       q.readers +
       "/100 · " +
-      money(rate(q)) +
-      " a year. " +
+      (q.desk === "war" ? "paid by the trip. " : money(rate(q)) + " a year. ") +
       (q.source === "out"
         ? "Merritt won’t take your calls."
         : "Your source Merritt Foy takes your calls.");
     const next = leads
       .map((_, i) => i)
       .filter((i) => !q.clips.some((r) => r.id === i));
-    if (q.desk === "war")
+    text += shifts(s, add);
+    if (exposure(s))
       text +=
-        " Each year in Orra carries a 20% risk of losing 15 fitness and returning to freelance work.";
+        " Next false story · " +
+        exposure(s) +
+        "% dismissal risk. Old files can still be checked.";
     if (q.clips.at(-1)?.age === s.age) text += " New tips after your birthday.";
     else if (next.length)
       for (const i of next.slice(0, 4))
@@ -200,10 +217,10 @@ export function pressPlan(s: Life): Choice {
     if (q.moved < s.age) {
       if (!onPaper(q) && !q.seen.includes("stop"))
         add("move:local", "Join the Dispatch · take local shifts");
-      if (count >= 2 && q.desk !== "tv")
-        add("move:tv", "Go on television · $7,500 a year", 10);
+      if (count >= 2 && q.desk !== "tv" && !q.run?.answers.younger)
+        add("move:tv", "Go on television · from $7,500 a year", 10);
       if (count >= 2 && q.desk !== "war")
-        add("move:war", "Cover the war in Orra · 20% yearly injury risk", 20);
+        add("move:war", "Join the Orra desk · choose trips separately", 20);
       if (
         count >= 4 &&
         q.readers >= 45 &&
@@ -249,6 +266,7 @@ function fileStory(s: Life, method: Method) {
     sued: false,
     prize: false,
   };
+  const odds = exposure(s);
   q.clips.push(r);
   q.file = null;
   if (buried(r)) {
@@ -259,7 +277,7 @@ function fileStory(s: Life, method: Method) {
       c.title +
         (ad
           ? " · You took $5,000 to lose the file. The next advert thanked you by name."
-          : " · You put the file through the shredder for a friend. Nix found another copy."),
+          : " · You put the file through the shredder for a friend. Another copy went into the files."),
       -2,
       -6,
     );
@@ -284,8 +302,11 @@ function fileStory(s: Life, method: Method) {
   if (method === "crusade") spendEnergy(s, 12);
   s.cash += fee - (r.sued ? 8000 : 0);
   const line = {
-    plain:
-      fee === 2000
+    plain: q.run?.answers.peace
+      ? fee === 2000
+        ? "You had the story to yourself."
+        : "The morning edition was already out."
+      : fee === 2000
         ? [
             "You beat Nix to it.",
             "Nix rang for a copy.",
@@ -318,12 +339,12 @@ function fileStory(s: Life, method: Method) {
       ". " +
       (r.accuse ? c.fallout : !falsehood ? c.no : "") +
       (falsehood
-        ? " The record showed " +
+        ? " " +
           (r.method === "quote"
-            ? "you invented a quote."
+            ? "The quote exists only in your copy."
             : r.accuse
-              ? "the accusation was false."
-              : "the witness was right.") +
+              ? "The accusation was false."
+              : "The witness was right.") +
           (r.sued ? " You lost $8,000 in a libel suit." : "")
         : "") +
       (!falsehood &&
@@ -331,10 +352,19 @@ function fileStory(s: Life, method: Method) {
       !q.clips.slice(0, -1).some((t) => t.accuse && !buried(t) && !wrong(s, t))
         ? " You were right. The hate mail came in a sack."
         : ""),
-    falsehood ? -6 : r.accuse ? -2 : 4,
-    falsehood ? -12 : method === "crusade" ? 15 : method === "sell" ? 1 : 8,
+    falsehood ? (r.sued ? -6 : 0) : r.accuse ? -2 : 4,
+    falsehood
+      ? r.sued
+        ? -12
+        : 3
+      : method === "crusade"
+        ? 15
+        : method === "sell"
+          ? 1
+          : 8,
   );
-  if (q.clips.filter((t) => wrong(s, t)).length === 2) finish(s, "fired");
+  if (falsehood && chance("dismiss") < odds)
+    finish(s, odds === 4 ? "fired" : "exposed");
 }
 export function pressAction(s: Life, id: string) {
   if (id.startsWith("newsroom:event:")) return !!pressBirthday(s, true, id);
@@ -368,6 +398,9 @@ export function pressAction(s: Life, id: string) {
   const q = s.press!,
     f = q.file!;
   switch (key) {
+    case "shift":
+      work(s, arg);
+      return true;
     case "drop":
       q.file = null;
       break;
@@ -393,7 +426,14 @@ export function pressAction(s: Life, id: string) {
       );
       if (desk === "independent") s.cash -= 3000;
       if (desk === "pr") s.cash += 18000;
-      note(s, moves[desk]);
+      note(
+        s,
+        q.run?.answers.pencil && desk === "editor"
+          ? "The board gave you the blue pencil and a set of keys."
+          : q.run?.answers.pencil && desk === "local"
+            ? "You signed on for local shifts at the Dispatch."
+            : moves[desk],
+      );
       if (desk === "pr") finish(s, "sold");
       return true;
     }
@@ -451,13 +491,5 @@ export function pressYear(s: Life) {
     );
   }
   s.cash += rate(q);
-  if (q.desk === "war" && roll(s.seed, "newsroom:war:" + s.age) < 0.2) {
-    s.fitness = clamp(s.fitness - 15);
-    q.desk = "tip";
-    note(
-      s,
-      "A blast in Orra left you with a ringing ear. You flew home and went freelance.",
-      -8,
-    );
-  }
+  if (q.desk === "tv" && ratings(q) > 0) run(q).ratings--;
 }
