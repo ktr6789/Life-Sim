@@ -1873,10 +1873,10 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       orbitBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
-      pawsBirthday(s) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
       exBirthday(s) ??
+      pawsBirthday(s) ??
       closeToHome(s, love, kids, mates) ??
       beliefBirthday(s) ??
       habitBirthday(s) ??
