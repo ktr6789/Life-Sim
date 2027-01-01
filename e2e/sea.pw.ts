@@ -48,7 +48,7 @@ test("sign on by keyboard, sail and reload with double text at 320px", async ({
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await open();
-  await expect(dialog).toContainText("Trips 1");
+  await expect(dialog).toContainText("after 1 trip");
   await expect(dialog).toContainText("You’ve had your turn this year");
   await dialog.getByText("Close", { exact: true }).press("Enter");
   await expect(dialog).toBeHidden();

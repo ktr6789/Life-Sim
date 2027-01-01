@@ -422,6 +422,7 @@ import {
   flirtBirthday,
   flirtYear,
   intimateChoice,
+  withoutNight,
   wanted,
   type Sparks,
 } from "./relationships/flirting";
@@ -548,6 +549,7 @@ import {
   questYear,
   type Quest,
 } from "./quest";
+import { canHaul, haulAction, haulBirthday, haulPlan, haulYear, type Haul } from "./haul";
 import {
   canPress,
   pressPlan,
@@ -701,7 +703,14 @@ import {
   runRescue,
   type Rescue,
 } from "./rescue";
-import { canTeach, teachAction, teachBirthday, teachPlan, teachYear, type Teach } from "./teach";
+import {
+  canTeach,
+  teachAction,
+  teachBirthday,
+  teachPlan,
+  teachYear,
+  type Teach,
+} from "./teach";
 import { classroomAction, classroomOffer, type Classroom } from "./classroom";
 import { patientAction, patientOffer, type Patient } from "./patient";
 import {
@@ -913,6 +922,7 @@ export type Life = {
   crossed?: Crossed;
   quest?: Quest;
   eye?: Eye;
+  haul?: Haul;
   teach?: Teach;
   press?: Press;
   market?: Market;
@@ -1571,6 +1581,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   roofYear(s);
   if (trading) tradeYear(s);
   if (!abroad) empireYear(s);
+  haulYear(s);
   teachYear(s);
   if (!reportingAway) pressYear(s);
   crimeYear(s);
@@ -1911,6 +1922,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
       eyeBirthday(s) ??
+      haulBirthday(s) ??
       teachBirthday(s) ??
       medicBirthday(s) ??
       pressBirthday(s) ??
@@ -2147,7 +2159,7 @@ function applyAction(prev: Life, id: string): Life {
     return nightChoice({
       ...prev,
       nsfw: !prev.nsfw,
-      choice: intimateChoice(prev.choice) ? null : prev.choice,
+      choice: intimateChoice(prev.choice) ? null : withoutNight(prev.choice),
     });
   if (id.startsWith("pace:")) {
     const pace = id.slice(5);
@@ -2249,6 +2261,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("same:")) return summerAction(s, id) ? s : prev;
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
+    if (id.startsWith("haul:")) return haulAction(s, id) ? s : prev;
     if (id.startsWith("teach:")) return teachAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) {
@@ -3078,6 +3091,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = goodPlan(s);
       return s;
     }
+    if (id === "haul:home" && canHaul(s)) {
+      s.choice = haulPlan(s);
+      return s;
+    }
     if (id === "teach:home" && canTeach(s)) {
       s.choice = teachPlan(s);
       return s;
@@ -3400,6 +3417,7 @@ function available(s: Life) {
   if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canSail(s)) options["sea:home"] = "At sea";
+  if (canHaul(s)) options["haul:home"] = "Lorries and planes";
   if (canTeach(s)) options["teach:home"] = "A teacher’s life";
   if (canMedic(s)) options["medic:home"] = "Medicine";
   if (canPress(s)) options["newsroom:home"] = "Reporter";

@@ -550,6 +550,7 @@ function App() {
             id.startsWith("good:") ||
             id.startsWith("rich:") ||
             id.startsWith("nights:") ||
+            id.startsWith("haul:") ||
             id.startsWith("orbit:") ||
             id.startsWith("rooms:") ||
             id === "afterdark" ||

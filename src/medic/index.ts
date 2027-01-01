@@ -19,6 +19,9 @@ import {
   note,
   posts,
   queue,
+  raidOdds,
+  restoreFrom,
+  restoreOdds,
   routes,
   setPost,
   type Medic,
@@ -49,6 +52,38 @@ function odds(s: Life, route: Route) {
           Math.floor(((m?.board ?? 45) - 45) / 2),
       );
 }
+const daily: Record<string, string[]> = {
+  beds: [
+    "You opened twenty beds. They were full before the paint was dry.",
+    "You opened twenty beds in what used to be the boardroom.",
+    "You opened twenty beds. Somebody had to find twenty pillows, and it was you.",
+  ],
+  weekend: [
+    "You ran clinics every weekend. The waiting list got shorter and so did everybody’s temper.",
+    "You ran weekend clinics. The café ran out of everything but soup.",
+    "You opened on Sundays. The chaplain asked if you’d mind starting at eleven.",
+  ],
+  contract: [
+    "You sold off the laundry. The sheets come back clean now, and belong to a hotel.",
+    "You sold the laundry to a man with one van. He waved.",
+    "You sold what was left of the laundry. The gowns come back with other people’s names in.",
+  ],
+  fiddle: [
+    "You moved the clock in the waiting room to after they’d been seen.",
+    "You had the corridor reclassified as a lounge. Nobody waits in a lounge.",
+    "You took the long waits off the list. They’re on another list.",
+  ],
+  free: [
+    "You saw people who couldn’t pay. By the end of the week you had nine jars of pickles.",
+    "You saw people who couldn’t pay. One of them mended your door.",
+    "You saw people who couldn’t pay. They’ve started keeping an eye out for strangers on the corner.",
+  ],
+  rooms: [
+    "You moved to a room over a piano shop. Nobody can hear anybody cough.",
+    "You moved to a room behind a fishmonger. It’s cold, which helps.",
+    "You moved again. The patients found you before the post did.",
+  ],
+};
 const fee = 4000;
 function vacancy(m: Medic, p: Post) {
   if (m.post === p) return false;
@@ -162,8 +197,34 @@ export function medicPlan(s: Life): Choice {
               "Sell signed prescriptions · earn $8,000 · complaints +30",
               8,
             );
-            add("cover", "Cover a night · earn $1,200 · exhaustion +18", 12);
-            if (m.post !== "back")
+            if (m.post === "chief") {
+              add("beds", "Open twenty beds · trust +12 · board −10", 12);
+              add(
+                "weekend",
+                "Run clinics at weekends · board +9 · trust +4 · exhaustion +14",
+                12,
+              );
+              add(
+                "contract",
+                "Sell off the laundry · earn $6,000 · board +10 · trust −14",
+                8,
+              );
+              add(
+                "fiddle",
+                "Improve the waiting times on paper · board +16 · complaints +12",
+                8,
+              );
+            } else
+              add("cover", "Cover a night · earn $1,200 · exhaustion +18", 12);
+            if (m.post === "back") {
+              add(
+                "free",
+                "See people who can’t pay · trust +10 · complaints +4",
+                12,
+              );
+              if (s.cash >= 2500)
+                add("rooms", "Move to new rooms · $2,500 · complaints −25", 12);
+            } else if (m.post !== "chief")
               add("teach", "Teach on the ward · trust +8 · exhaustion +4", 12);
           }
           if (m.rest !== s.age && s.cash >= 800)
@@ -202,6 +263,27 @@ export function medicPlan(s: Life): Choice {
             m.moved === s.age
               ? "New posts open next year."
               : "Leave full-time public or religious office to take a post.",
+          );
+      }
+      if (m.post === "chief")
+        lines.push(
+          "Both the board and the staff can get rid of you. It happens below 20.",
+        );
+      if (m.post === "back")
+        lines.push(
+          `Chance of a raid each year · ${raidOdds(m)}%. More complaints make it likelier. A raid costs $12,000 and ends your career.`,
+        );
+      if (m.barred && m.route !== "fake" && m.last !== s.age) {
+        if (s.age >= restoreFrom(m))
+          add(
+            "restore",
+            `Ask for your name back · ${restoreOdds(s)}%` +
+              (m.post ? " · closes the back room" : ""),
+            15,
+          );
+        else
+          lines.push(
+            `You can ask for your name back at ${restoreFrom(m)}. Trust helps, and a back room doesn’t.`,
           );
       }
       if (m.fatigue >= 70)
@@ -319,7 +401,7 @@ export function medicAction(s: Life, id: string) {
           luxury:
             "You were given a menu of vitamins and a list of people who prefer titles.",
           chief: "You took charge of the hospital. Quill kept the keys.",
-          back: "You rented a room behind a laundry. Every year brings a 25% chance of closure and a $12,000 fine.",
+          back: "You rented a room behind a laundry. The more people complain, the sooner somebody finds it.",
         }[post],
     );
   } else if (key === "take") {
@@ -327,6 +409,33 @@ export function medicAction(s: Life, id: string) {
     s.energy -= 10;
     m.file = { id: Number(arg), clues: [] };
     s.choice = chartPlan(s);
+  } else if (key === "restore") {
+    s.energy -= 15;
+    m.last = s.age;
+    const won = chance(s, "restore") < restoreOdds(s);
+    if (m.post) leave(s);
+    if (won) {
+      m.barred = false;
+      m.restored = s.age;
+      m.risk = 10;
+      m.board = Math.max(m.board, 45);
+      note(
+        s,
+        "The panel gave you your name back. It’s the same number as before, with a small letter after it. You can take a post again.",
+        14,
+      );
+    } else {
+      m.board = clamp(m.board + 5);
+      note(
+        s,
+        [
+          "The panel said no. One of them held the door for you.",
+          "The panel said no, and that they’d like to see you again. You couldn’t tell how they meant it.",
+          "The panel said no. They’d kept your old photograph on the file, and nobody recognised you from it.",
+        ][s.age % 3],
+        -6,
+      );
+    }
   } else if (key === "round") s.choice = scene(s, round(s)!);
   else if (key === "leave") {
     leave(s);
@@ -370,6 +479,26 @@ export function medicAction(s: Life, id: string) {
         s,
         "You covered a night. The morning staff came in smelling of toast.",
       );
+    }
+    const [trust = 0, board = 0, risk = 0, fatigue = 0] =
+      {
+        beds: [12, -10],
+        weekend: [4, 9, 0, 14],
+        contract: [-14, 10],
+        fiddle: [0, 16, 12],
+        free: [10, 0, 4],
+        rooms: [0, 0, -25],
+      }[key] ?? [];
+    m.trust = clamp(m.trust + trust);
+    m.board = clamp(m.board + board);
+    m.risk = clamp(m.risk + risk);
+    m.fatigue = clamp(m.fatigue + fatigue);
+    if (key in daily) note(s, daily[key][s.age % 3]);
+    if (key === "contract") s.cash += 6000;
+    if (key === "rooms") s.cash -= 2500;
+    if (key === "fiddle") {
+      queue(s, "figures", 3);
+      audit(s);
     }
     if (key === "teach") {
       m.trust = clamp(m.trust + 8);

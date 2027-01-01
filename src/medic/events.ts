@@ -3,7 +3,16 @@ import { clamp, money } from "../relationships/shared";
 import { endRelationship } from "../relationships/romance";
 import { quietYear } from "../storyMix";
 import { scenes } from "./scenes";
-import { chance, here, home, leave, note, queue, type Medic } from "./state";
+import {
+  chance,
+  here,
+  home,
+  leave,
+  note,
+  queue,
+  strike,
+  type Medic,
+} from "./state";
 
 const acquittal = (m: Medic) =>
   m.route === "fake" ? 0 : clamp(72 + Math.floor(m.board / 3) - m.risk);
@@ -99,14 +108,11 @@ export function answer(s: Life, key: string, i: number) {
     !m.barred &&
     (fx.bar || (key === "inquiry" && chance(s, "hearing") >= acquittal(m)))
   ) {
-    m.barred = true;
-    leave(s);
-    note(
+    strike(
       s,
       m.route === "fake"
         ? "Your name went on a public list of impostors."
         : "You were struck off. Your name came off the register before lunch.",
-      -12,
     );
   } else if (key === "inquiry") {
     m.risk = 0;
@@ -118,11 +124,7 @@ export function audit(s: Life) {
   const m = s.medic!;
   if (!m.barred && m.risk >= 50) {
     if (!m.seen.some((d) => d.key === "inquiry")) queue(s, "inquiry", 1);
-    else {
-      m.barred = true;
-      leave(s);
-      note(s, "A second finding ended your registration.", -12);
-    }
+    else strike(s, "A second finding ended your registration.");
   }
 }
 export function medicBirthday(s: Life): Choice | null {

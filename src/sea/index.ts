@@ -100,31 +100,29 @@ export function seaPlan(s: Life): Choice {
     text =
       name +
       ". " +
-      past +
-      " " +
-      terms +
-      " You’re " +
+      (q.trips ? "" : past + " " + terms + " ") +
+      "You’re " +
       post(q.rank) +
       (q.stay ? " by choice" : "") +
-      ". Trips " +
-      q.trips +
-      ". Hull " +
-      q.hull +
-      "/100. Crew support " +
-      q.crew +
-      "/100. " +
+      (q.trips
+        ? `, after ${q.trips} ${q.trips === 1 ? "trip" : "trips"}`
+        : ". Vale commands, Wenna’s the mate and Skeggs wants your place") +
+      `. Out of 100, the hull’s at ${q.hull}${q.shore ? "," : " and"} the crew’s support ${q.crew}` +
       (q.shore
-        ? "Keziah’s patience " + q.shore + "/100. "
-        : "Keziah has stopped waiting. ") +
-      (q.rank < 3 ? "Vale commands. " : "You have the bridge. ") +
-      "Wenna’s your mate. Skeggs wants your place. Zero hull sinks you.";
+        ? ` and Keziah’s patience ${q.shore}.`
+        : ". Keziah has stopped waiting.");
     if (q.last && s.age - q.last >= 5)
       text +=
         " You haven’t sailed for " +
         (s.age - q.last) +
         " years. Skeggs has been telling people you drowned.";
     if (q.last !== s.age) {
-      text += " One trip or repair yearly. Storms risk another 22 hull.";
+      // The rules come with the first trip, and again when the hull’s thin.
+      if (!q.trips)
+        text +=
+          " You can make one trip or one repair a year. A storm takes another 22 off the hull, and at zero you sink.";
+      else if (q.hull <= 50)
+        text += " A storm would take another 22, and at zero you sink.";
       const coast = voyage(q, false),
         long = voyage(q, true);
       if (drafted(s)) text += " The army has other plans for you this year.";
@@ -142,12 +140,10 @@ export function seaPlan(s: Life): Choice {
           "Nine months away · " +
           long.terms +
           " · " +
-          (s.age < retirementAge
-            ? "pause shore work until next birthday, "
-            : "") +
+          (s.age < retirementAge ? "shore job paused, " : "") +
           (fieldsOf(s) ? money(relief) + " relief hand, " : "") +
-          (leavesRoom(s) ? "give up your lease, " : "$1,200 upkeep, ") +
-          "strain family ties";
+          (leavesRoom(s) ? "lease given up, " : "$1,200 upkeep, ") +
+          "family strain";
       if (q.hull < 100)
         options["sea:yard"] =
           "Year in dry dock · $2,000 · restore hull and see family";
