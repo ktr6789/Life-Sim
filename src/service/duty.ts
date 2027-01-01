@@ -177,7 +177,7 @@ export const posts: Record<Branch, Record<string, Post>> = {
       ],
     },
     hospital: {
-      label: "Work in a field hospital abroad",
+      label: "Field hospital abroad",
       unit: "medic",
       hurt: 3,
       death: 500,

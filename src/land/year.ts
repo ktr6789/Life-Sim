@@ -58,7 +58,7 @@ export const manners: Record<
     tire: 8,
   },
   usual: {
-    label: "Work it as it comes",
+    label: "Work steadily",
     odds: 0,
     win: 1,
     lose: 1,

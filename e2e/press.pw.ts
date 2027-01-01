@@ -41,6 +41,8 @@ test("investigate and file a report by keyboard at 320px with double text", asyn
   await press(/^Interview the witness/);
   await expect(dialog).toContainText("laying tiles");
   await press("Close notebook");
+  // The notebook closes once the save is down; reloading sooner brings it back open.
+  await expect(dialog).toBeHidden();
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await press("Things to do");

@@ -439,7 +439,7 @@ export const coverStories: Record<string, Story> = {
     when: (c) => !c.did("met"),
     scene: (c) => ({
       title: "A person in a parked car",
-      text: `There’s been a grey car outside for nine days. You took it out a cup of tea in the end, because it was sleeting. The person inside is ${c.hunter}, who’s ${c.post} and ${c.ways.hunter}. “I’m looking for somebody,” says ${c.h}, and takes the tea, and has a good look at you.`,
+      text: `Nine days that grey car’s been outside. When it starts sleeting you take a cup of tea out to ${c.hunter}, who’s ${c.post} and ${c.ways.hunter}. “I’m looking for somebody,” says ${c.h}, and takes the tea, and has a good look at you.`,
       answers: {
         chat: a(
           "Get in, out of the sleet",

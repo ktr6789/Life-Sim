@@ -59,6 +59,7 @@ import { validLand } from "./land";
 import { validCrossed } from "./cross/state";
 import { validSea } from "./sea/validate";
 import { validPitch } from "./pitch/state";
+import { validTeach } from "./teach/state";
 import { validPress } from "./press/state";
 import { validEye } from "./eye/state";
 import { validMarket } from "./market/state";
@@ -68,6 +69,7 @@ import { validGood } from "./good/validate";
 import { validRich } from "./rich/validate";
 import { nightChoice } from "./nights";
 import { validNights } from "./nights/validate";
+import { validMedic } from "./medic/validate";
 import { validOrbit } from "./orbit/validate";
 import { validRooms } from "./rooms";
 import { validLovers } from "./relationships/affair";
@@ -222,6 +224,7 @@ function valid(s: Life | null): s is Life {
     validLand(s) &&
     validCrossed(s) &&
     validSea(s) &&
+    validTeach(s) &&
     validPress(s) &&
     validPitch(s) &&
     validEye(s) &&
@@ -232,6 +235,7 @@ function valid(s: Life | null): s is Life {
     validRich(s) &&
     validNights(s) &&
     validOrbit(s) &&
+    validMedic(s) &&
     validRooms(s) &&
     validHabits(s) &&
     validBirthright(s) &&

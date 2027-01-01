@@ -8,6 +8,7 @@ import { Person } from "./look/Person";
 import { Changes } from "./look/Changes";
 import { Face, looks } from "./look/Face";
 import { Glyph, glyphOf } from "./look/Glyph";
+import { momentAt, moments } from "./look/moments";
 import { Label, Prose } from "./look/Label";
 import { Line, MoneyTop } from "./look/Ledger";
 import { menuPicture } from "./look/menuPictures";
@@ -538,6 +539,8 @@ function App() {
             id.startsWith("same:") ||
             id.startsWith("cross:") ||
             id.startsWith("sea:") ||
+            id.startsWith("teach:") ||
+            id.startsWith("medic:") ||
             id.startsWith("newsroom:") ||
             id.startsWith("pitch:") ||
             id.startsWith("eye:") ||
@@ -816,28 +819,53 @@ function App() {
       )}
       {message && !panel && <aside role="alert">{message}</aside>}
       <main ref={journal} tabIndex={0} aria-label="Life journal">
-        {[...history].map(([heading, { lines }], index) => (
-          <article
-            key={heading}
-            className={index && index === history.size - 1 ? "now" : undefined}
-          >
-            <h2 id={"year-" + index} tabIndex={-1}>
-              {heading.startsWith("Age ") ? (
-                <>
-                  <span className="hidden">Age </span>
-                  {heading.slice(4)}
-                </>
-              ) : (
-                heading
-              )}
-            </h2>
-            {lines.map((line, i) => (
-              <p key={i} id={"entry-" + index + "-" + i} tabIndex={-1}>
-                <Words text={line} find={names} kinds={kinds} />
-              </p>
-            ))}
-          </article>
-        ))}
+        {[...history].map(([heading, { lines, start, end }], index) => {
+          const kind = start === end ? momentAt(s, end) : undefined;
+          return (
+            <article
+              key={heading}
+              data-moment={kind}
+              style={
+                kind
+                  ? ({
+                      "--moment": `var(--${moments[kind][1]})`,
+                    } as CSSProperties)
+                  : undefined
+              }
+              className={
+                index && index === history.size - 1 ? "now" : undefined
+              }
+            >
+              <h2
+                id={"year-" + index}
+                tabIndex={-1}
+                className={heading.startsWith("Age ") ? undefined : "range"}
+              >
+                {heading.startsWith("Age ") ? (
+                  <>
+                    <span className="hidden">Age </span>
+                    {heading.slice(4)}
+                  </>
+                ) : (
+                  heading
+                )}
+                {kind && (
+                  <>
+                    {heading !== kind && (
+                      <span className="hidden">, {kind}</span>
+                    )}
+                    <Glyph name={moments[kind][0]} />
+                  </>
+                )}
+              </h2>
+              {lines.map((line, i) => (
+                <p key={i} id={"entry-" + index + "-" + i} tabIndex={-1}>
+                  <Words text={line} find={names} kinds={kinds} />
+                </p>
+              ))}
+            </article>
+          );
+        })}
         {early && (
           <section className="early">
             <p>

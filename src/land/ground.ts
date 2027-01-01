@@ -325,7 +325,7 @@ export const groundStories: Record<string, Story> = {
     step: 2,
     scene: (c) => ({
       title: "The ones from the airport",
-      text: "There’s somebody in your yard with a cool box. They bring in truffles from the other side of the world, for a tenth of the price. They look the same. They taste of nothing at all. “You put them in your ground on a Monday,” he says, “and the pig finds them on a Tuesday. It isn’t even a lie. The pig really does find them.”",
+      text: "Somebody in your yard opens a cool box. Imported truffles. Same look, a tenth of the price, no taste at all. “Bury them Monday,” they say, “and the pig finds them Tuesday. It isn’t even a lie. The pig really does find them.”",
       answers: {
         bury: bet(
           "Buy the box, and get a spade",
@@ -1130,7 +1130,7 @@ export const groundStories: Record<string, Story> = {
     kind: "guns",
     scene: (c) => ({
       title: "Why it is",
-      text: `${c.parent ? `${c.parent} has` : `${c.friend} has`} asked you, out of nowhere, why anybody who jumps at a toaster would do this for a living. You’ve never told anyone. There was a bang once, when you were six, and a person who’d been standing beside you wasn’t. It was a tyre. It was only a tyre. But you’d both thought the same thing, and they’d run, and left you there.`,
+      text: `${c.parent ? `${c.parent} has` : `${c.friend} has`} asked why somebody who jumps at a toaster does this for a living. You’ve never told anyone. At six you heard a bang. The person beside you vanished. It was a tyre. It was only a tyre. But you’d both thought the same thing, and they’d run, and left you there.`,
       answers: {
         tell: a(
           "Tell them",

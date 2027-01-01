@@ -136,23 +136,24 @@ export function landStories(s: Life) {
 }
 
 // For the obituary: the place, and one thing about it.
-export function landFacts(s: Life) {
+export function landFacts(s: Life, omit: string[] = []) {
   const l = s.land;
   const real = (l?.past ?? []).filter((p) => p.to - p.from >= 3);
   const last: Past | undefined = real.at(-1);
   if (!l || !last) return [];
   const has = (key: string) => l.deeds.filter((d) => d.key === key).at(-1);
   const heir = has("heir");
+  const named = heir?.name && !omit.includes(heir.name) ? heir.name : undefined;
   const main = landless(last)
     ? last.kind === "poach"
       ? "Was never convicted of all of it."
       : "Was the finest shot in nineteen counties, and never hit anything."
     : last.how === "boots"
-      ? heir
-        ? `Farmed ${last.name} to the last morning. ${heir.name} did the milking, and was late for the service.`
+      ? named
+        ? `Farmed ${last.name} to the last morning. ${named} was late for the service after doing the morning chores.`
         : `Farmed ${last.name} to the last morning. The gate’s been left open.`
       : ({
-          heir: `Farmed ${last.name}, and then stood at the fence and watched ${heir?.name ?? "somebody"} do it differently.`,
+          heir: `Farmed ${last.name}, and then stood at the fence and watched ${named ?? "somebody"} do it differently.`,
           mine: `Farmed ${last.name}, which is now a view.`,
           foreclosed: `Lost ${last.name} to the bank, and never crossed that street again.`,
           burned: `Farmed ${last.name} until the fire, about which the family has nothing to add.`,

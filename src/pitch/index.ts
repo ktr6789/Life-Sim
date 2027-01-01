@@ -153,7 +153,7 @@ export function pitchPlan(s: Life): Choice {
     options["pitch:quit"] = "Resign";
   } else if (q.role === "youth") {
     text.push(
-      `You coach the under-sixteens on Tuesdays, in the rain, which also seems to be on Tuesdays. ${q.years.youth ? `You’ve done it for ${count(q.years.youth, "year")}.` : ""} It takes ${youthCost} energy and pays $2,500 a year. People in the game notice.`,
+      `You coach the under-sixteens on Tuesdays, in the rain, which also seems to be on Tuesdays.${q.years.youth ? ` You’ve done it for ${count(q.years.youth, "year")}.` : ""} It takes ${youthCost} energy and pays $2,500 a year. People in the game notice.`,
     );
     options["pitch:quit"] = "Give up the under-sixteens";
   } else if (q.role === "voice") {

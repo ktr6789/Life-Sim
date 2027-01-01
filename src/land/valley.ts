@@ -646,7 +646,7 @@ export const valleyStories: Record<string, Story> = {
       text: "The river’s in the yard. It’s in the kitchen. You’re on the roof with a lamp, and you’re watching the valley go by. There’s been a shed, a pulpit and forty pumpkins. There’s been somebody’s piano, the right way up, with a cat on it. There’s a light, over towards the bridge, going on and off.",
       answers: {
         row: bet(
-          "Get in the bath, and row",
+          "Row the bath",
           c.know(66),
           { tire: 20 },
           [

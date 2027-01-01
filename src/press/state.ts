@@ -27,6 +27,12 @@ export const endings = {
   handed: "handed your weekly to the staff",
   fired: "lost your place over a second false report",
   sold: "left reporting for public relations",
+  lost: "died on assignment in Orra",
+  exposed: "lost your byline when the notebooks were checked",
+  signoff: "signed off for the last time on live television",
+  union: "left with the striking staff",
+  liquidated: "sold the weekly for the price of its debts",
+  last: "wrote one last column in your own name",
   archive: "gave the library your notebooks",
 };
 export type Ending = keyof typeof endings;
@@ -81,7 +87,85 @@ export const events = [
   "phone",
 ] as const;
 export type Event = (typeof events)[number];
+// Earlier saves have no run. Only create it when a decision needs recording.
+export const features = [
+  "debate",
+  "camera",
+  "chemist",
+  "double",
+  "producer",
+  "slot",
+  "sponsor",
+  "clip",
+  "younger",
+  "reel",
+  "hotel",
+  "checkpoint",
+  "photo",
+  "cost",
+  "rent",
+  "hostage",
+  "door",
+  "again",
+  "visa",
+  "translation",
+  "museum",
+  "pay",
+  "copies",
+  "map",
+  "strike",
+  "sale",
+  "owner",
+  "proof",
+  "friendPage",
+  "picket",
+  "successor",
+  "school",
+  "patron",
+  "contract",
+  "cub",
+  "ledger",
+  "interview",
+  "footnote",
+  "nix",
+  "scoop",
+  "peace",
+  "dot",
+  "pencil",
+  "drawer",
+  "list",
+  "retire",
+  "seal",
+  "crisp",
+  "witness",
+  "spiral",
+  "face",
+  "wake",
+  "partner",
+  "kid",
+  "parent",
+  "friend",
+  "adult",
+  "reopen",
+  "thesis",
+  "medal",
+  "fog",
+  "last",
+  "catalogue",
+] as const;
+export type Feature = (typeof features)[number];
+export const blankRun = () => ({
+  ratings: 45,
+  broadcasts: 0,
+  shift: 0,
+  trips: 0,
+  captured: 0,
+  injured: 0,
+  distort: 0,
+  answers: {} as Partial<Record<Feature, { age: number; first: boolean }>>,
+});
 export type Press = {
+  run?: ReturnType<typeof blankRun>;
   from: number;
   desk: Desk;
   paper: string;
@@ -98,6 +182,8 @@ export type Press = {
   corrected: boolean;
   returned: boolean;
 };
+export const run = (q: Press) => (q.run ??= blankRun());
+export const ratings = (q: Press) => q.run?.ratings ?? 45;
 export const available = (s: Life) =>
   s.age >= 18 && s.age < s.end && !away(s) && !atSea(s) && !offWorld(s);
 export const buried = (r: Clip) => r.method === "ad" || r.method === "friend";
@@ -118,7 +204,11 @@ export function finish(s: Life, end: Ending) {
   q.end = end;
   q.to = s.age;
   q.file = null;
-  note(s, "You " + endings[end] + ".", end === "fired" ? -8 : 2);
+  note(
+    s,
+    "You " + endings[end] + ".",
+    ["fired", "exposed", "lost", "liquidated"].includes(end) ? -8 : 2,
+  );
 }
 
 export function validPress(s: Life) {
@@ -135,7 +225,7 @@ export function validPress(s: Life) {
   const unique = (a: unknown[]) =>
     Array.isArray(a) && new Set(a).size === a.length;
   if (
-    !obj(q, 15) ||
+    !obj(q, Object.hasOwn(q, "run") ? 16 : 15) ||
     !int(q.from, 18, s.age) ||
     typeof q.desk !== "string" ||
     !Object.hasOwn(desks, q.desk) ||
@@ -162,6 +252,32 @@ export function validPress(s: Life) {
     q.clips.length > leads.length
   )
     return false;
+  if (Object.hasOwn(q, "run")) {
+    const t = q.run;
+    if (
+      !t ||
+      !obj(t, 8) ||
+      !int(t.ratings, 0, 100) ||
+      !(t.shift === 0 || int(t.shift, q.from, q.to || s.age)) ||
+      !int(t.trips, 0, t.shift ? t.shift - q.from + 1 : 0) ||
+      !int(t.broadcasts, 0, t.shift ? t.shift - q.from + 1 - t.trips : 0) ||
+      !int(t.distort, 0, t.broadcasts) ||
+      !int(t.captured, 0, t.trips) ||
+      !int(t.injured, 0, t.trips - t.captured) ||
+      !t.answers ||
+      typeof t.answers !== "object" ||
+      Array.isArray(t.answers) ||
+      !Object.entries(t.answers).every(
+        ([k, v]) =>
+          features.some((f) => f === k) &&
+          !!v &&
+          obj(v, 2) &&
+          int(v.age, q.from, s.age) &&
+          bool(v.first),
+      )
+    )
+      return false;
+  }
   const used = new Set<number>();
   let last = q.from - 1;
   const fresh = (id: number) => int(id, 0, leads.length - 1) && !used.has(id);
@@ -209,7 +325,10 @@ export function validPress(s: Life) {
     (q.seen.includes("award") && !q.clips.some((r) => r.prize)) ||
     (q.end === "handed" && q.desk !== "independent") ||
     (q.end === "sold" && q.desk !== "pr") ||
-    (q.end === "fired") !== (q.clips.filter((r) => wrong(s, r)).length === 2)
+    (q.end === "fired" && q.clips.filter((r) => wrong(s, r)).length < 2) ||
+    (q.end === "lost" && (q.to !== s.end || !q.run?.trips)) ||
+    (q.end === "liquidated" && q.desk !== "independent") ||
+    (q.end === "signoff" && q.desk !== "tv")
   )
     return false;
   const f = q.file;

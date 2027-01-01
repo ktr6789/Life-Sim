@@ -339,7 +339,7 @@ export const dreamStories: Record<string, Story> = {
           : "None of you has ever stolen so much as a towel.";
       return {
         title: "Any other business",
-        text: `The walking group has stopped walking. It meets in the garden centre café, and for three weeks running ${c.talker} has drawn the same floor plan on a napkin. ${c.driver} drove buses for forty years. ${c.hands} used to mend locks. ${old} “All I’m saying,” says ${c.talker}, “is who’d suspect us?”`,
+        text: `The walking group has stopped walking. Three weeks running, in the garden centre café, ${c.talker} has drawn the same floor plan on a napkin. ${c.driver} drove buses for forty years. ${c.hands} mended locks. ${old} “All I’m saying,” says ${c.talker}, “is who’d suspect us?”`,
         answers: {
           in: [
             "Say you’re in · you choose the job under Growing old",

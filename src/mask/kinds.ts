@@ -21,10 +21,10 @@ export const kinds = {
     wage: 14000,
     big: 95000,
     steps: [
-      ["Find somebody with money and a grudge", 72, 500, 0],
-      ["Rent an office with a brass plate", 66, 3000, 0],
-      ["Let them win a little", 60, 4000, 2000],
-      ["Take the big investment", 48, 2000, 38000],
+      ["Find a rich grudge-holder", 72, 500, 0],
+      ["Rent a brass-plated office", 66, 3000, 0],
+      ["Concede small wins", 60, 4000, 2000],
+      ["Take their investment", 48, 2000, 38000],
     ],
     lines: [
       "You own eleven brass plates now. They’re all for companies, and all of the companies are you.",
