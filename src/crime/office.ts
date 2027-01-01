@@ -1,3 +1,4 @@
+import { onChef } from "../chef/state";
 import { onOdd } from "../odd/state";
 import { loseJob } from "../justice";
 import { onRounds } from "../medic/state";
@@ -140,6 +141,7 @@ const working = (s: Life) =>
   !away(s) &&
   !serving(s) &&
   !onStaff(s) &&
+  !onChef(s) &&
   !onOdd(s) &&
   !onRounds(s) &&
   Object.hasOwn(trades, s.track);

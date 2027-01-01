@@ -50,6 +50,7 @@ const byId: Record<string, string> = {
   abroad: "globe-hemisphere-east",
   drift: "path",
   "teach:home": "chalkboard-teacher",
+  "chef:home": "chef-hat",
   "odd:home": "gavel",
   "lab:home": "microscope",
   "medic:home": "stethoscope",

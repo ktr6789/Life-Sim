@@ -102,6 +102,7 @@ export function momentAt(
       s.eye?.from,
       s.haul?.from,
       s.press?.from,
+      s.chef?.from,
       s.odd?.from,
       s.lab?.from,
       s.medic?.from,

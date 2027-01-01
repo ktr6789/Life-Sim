@@ -1,3 +1,4 @@
+import { onChef } from "../chef/state";
 import { onOdd } from "../odd/state";
 import { onRounds } from "../medic/state";
 import type { Choice, Life } from "../life";
@@ -67,7 +68,7 @@ function ashore(s: Life) {
   if (serving(s)) return "Parliament won’t let you go for nine months.";
   if (offWorld(s))
     return `You’ve been ${whereabouts(s)} for most of this year.`;
-  if (onStaff(s) || onOdd(s) || onRounds(s))
+  if (onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
     return "Your job won’t keep for nine months. Hand in your pass first.";
   if (s.age >= 75) return "No doctor will sign you off for nine months.";
   if (s.good && !s.good.end && s.good.worked === s.age)
