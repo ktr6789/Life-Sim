@@ -17,6 +17,7 @@ import { validFootball } from "./football";
 import { validParliament } from "./parliament";
 import { validCivic } from "./publicLife";
 import { validBooks } from "./books";
+import { validPen } from "./pen/state";
 import { validStudio } from "./film";
 import { validMind } from "./wellbeing";
 import { validActing } from "./acting";
@@ -186,6 +187,7 @@ function valid(s: Life | null): s is Life {
     validParliament(s) &&
     validCivic(s) &&
     validBooks(s) &&
+    validPen(s) &&
     validStudio(s) &&
     validChallenge(s) &&
     validBand(s) &&

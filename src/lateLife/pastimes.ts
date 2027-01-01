@@ -1,5 +1,7 @@
 import type { Life } from "../life";
 
+import { penObituary } from "../pen/story";
+
 // What an obituary would pick out of a life’s pastimes. Three at most.
 export function pastimeFacts(s: Life) {
   const { boxing, acting, band, rescue, trail, terrace, loft, gossip } = s;
@@ -20,6 +22,7 @@ export function pastimeFacts(s: Life) {
       (terrace?.seasons ?? 0) >= 20,
       `Followed Marrow Town for ${terrace?.seasons} seasons without complaint, or with.`,
     ],
+    [penObituary(s), penObituary(s) ?? ""],
     [(loft?.wins ?? 0) >= 3, "Raced pigeons. Some of them won."],
   ];
   return facts

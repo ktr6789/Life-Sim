@@ -15,6 +15,7 @@ import {
 import type { Life } from "./life";
 import { trainingYears, raceMemory } from "./running";
 import { parseCode } from "./challenges";
+import { penNote } from "./pen/story";
 import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
 import { activeAmbition } from "./ambitions";
@@ -37,6 +38,7 @@ const groups: Record<string, string[]> = {
     "film",
     "acting",
     "books",
+    "pen:home",
     "music",
     "band",
     "social",
@@ -107,6 +109,7 @@ const paths: Record<string, string> = {
   "nights:home": "Your own rules, and who gets to know",
   "land:home": "Fields, animals and a feud next door",
   student: "Lectures, housemates and a degree",
+  "pen:home": "Long books, and the people who find themselves in them",
   politics: "Join a party and stand for something",
   faith: "A church, a cult, a quiet house or your own",
   abroad: "Pack up and live in another country",
@@ -124,6 +127,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   const on = s.quest?.on;
+  if (id === "pen:home" && penNote(s)) return penNote(s);
   if (id === "sea:home" && sea)
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
   if (id === "quest:home" && on)
@@ -188,6 +192,7 @@ function takenUp(s: Life) {
     ambition: activeAmbition(s),
     film: s.studio,
     books: s.books,
+    "pen:home": s.pen && s.pen.left === undefined,
     music: s.music,
     social: s.channel,
     game: s.project,
@@ -273,6 +278,8 @@ const keywords: Record<string, string> = {
   game: "developer release project",
   band: "music guitar drums tour album reunion friends",
   books: "write author novel story memoir royalties publishing fantasy mystery",
+  "pen:home":
+    "write writer author novel book editor prize ghostwriter family truth fog",
   film: "movie cinema director video",
   social: "Dayline followers livestream post creator photo",
   music: "tour band song live royalties recording duo",
@@ -409,6 +416,7 @@ const later: Record<string, [string, number]> = {
   trail: ["The Long Edge", 18],
   music: ["Music career", 18],
   books: ["Book publishing", 18],
+  "pen:home": ["Life in writing", 18],
   film: ["Short films", 18],
   publicLife: ["Public life", 18],
   politics: ["Politics", 18],
