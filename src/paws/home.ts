@@ -47,7 +47,7 @@ export const home: Record<string, Scene> = {
             bond: 20,
           },
           {
-            label: `Ask for it to be at home, before it hurts`,
+            label: `Say goodbye at home now, before it hurts`,
             line: `It was a Tuesday. You did all the things, the chicken and the sun and the back step. Then you held ${c.him}, and it was very quick, and you went on holding ${c.him}. ${c.name} died at ten past four.`,
             mood: -12,
             end: "died",
