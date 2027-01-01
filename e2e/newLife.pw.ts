@@ -41,12 +41,15 @@ test("choose a gender, a face and who you fall for by keyboard, then get to know
   await radio("Men").check();
   await fits();
   await button("Start this life").press("Enter");
-  for (const name of ["Skip to 18", "Choose your path", "Work at the café"])
-    // A press is ignored while the game is still saving the last one.
-    await expect(async () => {
-      if (await button(name).count()) await button(name).press("Enter");
-      await expect(button(name)).toHaveCount(0, { timeout: 1000 });
-    }).toPass();
+  // A press is ignored while the game is still saving the new life.
+  await expect(async () => {
+    if (await button("Skip to 18").isVisible())
+      await button("Skip to 18").press("Enter", { timeout: 1000 });
+    await expect(button("Choose your path")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await button("Choose your path").press("Enter");
+  await button("Work at the café").press("Enter");
+  await expect(page.getByRole("main")).toContainText("Barista");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await button(/^Wren 18/).press("Enter");
