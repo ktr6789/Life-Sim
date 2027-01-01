@@ -270,6 +270,16 @@ describe("on the land", () => {
     expect(t.pay).toBeGreaterThan(0);
   });
 
+  it("doesn't put an estranged heir at the funeral", () => {
+    const s = family(farmer(21, "cattle", { age: 60, end: 61 }));
+    s.land!.on!.from = 55;
+    coax(s, "child", 100);
+    const t = act({ ...s, used: [], cash: 50000 }, "age");
+    beginLate(t).warm.child = 0;
+    expect(obituary(t)).toContain("Pearl asked not to be mentioned");
+    expect(obituary(t).match(/Pearl/g)).toHaveLength(1);
+  });
+
   it("goes to a child who wants it, and carries on in their life", async () => {
     const s = family(farmer(21, "cattle", { age: 60, end: 61 }));
     coax(s, "child", 100);

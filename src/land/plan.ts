@@ -637,7 +637,16 @@ function perform(s: Life, id: string, appoint: Appoint): boolean {
     case "insure":
       spend(s, "insure", 0, 1200);
       say(
-        "You insured against hail, flood, fire, frost and “visitation”. You asked what that was. They said that you’d know.",
+        vary(
+          s,
+          [
+            "You insured against hail, flood, fire, frost and “visitation”. You asked what that was. They said that you’d know.",
+            "You paid for farm insurance. The agent took a long look at the sky before signing.",
+            "The policy came in a waterproof envelope. You hoped that wasn’t the extent of the flood cover.",
+            "You bought another year of cover. The small print took up both sides of the kitchen table.",
+          ],
+          0,
+        ),
       );
       return true;
     case "quit":

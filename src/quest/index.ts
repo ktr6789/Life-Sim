@@ -100,12 +100,7 @@ export function questPlan(s: Life): Choice {
         q.past
           .map(
             (h) =>
-              projects[h.kind].subject +
-              " · " +
-              endings[h.end] +
-              " at " +
-              h.age +
-              ".",
+              `At ${h.age}, ${projects[h.kind].subject} · ${endings[h.end]}.`,
           )
           .join(" ");
       if (

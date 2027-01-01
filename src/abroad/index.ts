@@ -252,7 +252,8 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
         odds +
         "%";
       if (short) {
-        text += " " + offer + " (short " + money(cost - s.cash) + ").";
+        const stay = citizen ? status : `${years}-year ${status}`;
+        text += ` ${label} (${stay}) ${money(cost)}, ${odds}% (short ${money(cost - s.cash)}).`;
         continue;
       }
       const family = dependants(s);
@@ -443,7 +444,16 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
           if (!wins(s, "papers", odds)) {
             note(
               s,
-              "They sent the application back. The witness to your signature needs a witness.",
+              vary(
+                s,
+                [
+                  "They sent the application back. The witness to your signature needs a witness.",
+                  "They returned your application. The photograph was the right size. Your head wasn’t.",
+                  "Application refused. The box marked OPTIONAL had been compulsory since March.",
+                  "They sent your papers back in the envelope you’d addressed so hopefully to yourself.",
+                ],
+                0,
+              ),
               -4,
             );
             return;
@@ -456,7 +466,16 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
               ? "At the citizenship ceremony you knew the second verse. The minister had it written on a cuff."
               : target === "resident"
                 ? "The clerk crossed out the box marked DATE OF DEPARTURE. You waited for them to put it back."
-                : "Your permit came through. Three more years.",
+                : vary(
+                    s,
+                    [
+                      "Your permit came through. Three more years.",
+                      "A stamp bought you three more years. You put the kettle on.",
+                      "Three years on the new permit. You wrote the expiry date on the fridge.",
+                      "They approved your permit for three years. You finally unpacked the last bag.",
+                    ],
+                    0,
+                  ),
             8,
           );
         },
@@ -552,7 +571,18 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
         s,
         first
           ? "Kit is here for six months. They show you where to buy a decent pan."
-          : "You own twelve chairs now. On Sunday you had to borrow two.",
+          : vary(
+              s,
+              [
+                "You own twelve chairs now. On Sunday you had to borrow two.",
+                "You sent the neighbours home with leftovers. By Tuesday every container was back, full of something different.",
+                "Somebody brought a folding table to supper. Nobody took it home.",
+                "You cooked for the neighbours. The last two stayed to dry up and missed the last bus.",
+                "The new neighbour brought a dish you knew from home. You both claimed the other one had it wrong.",
+                "You put the pot in the middle and handed out spoons. For once you heard the clock tick.",
+              ],
+              0,
+            ),
         6,
       );
     },
