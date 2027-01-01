@@ -5,6 +5,7 @@ import { giveUpWork } from "../orbit/effects";
 import { yearRoll, quietYear } from "../storyMix";
 import {
   canOdd,
+  closed,
   here,
   trades,
   failures,
@@ -24,10 +25,6 @@ const danger = {
   cards: "lawsuit",
   doors: "complaint",
 };
-const blocked = (m: Odd, t: Trade) =>
-  m.exits.includes(failures[t]) ||
-  (t === "light" && m.exits.includes("timer")) ||
-  (t === "firm" && m.exits.includes("sold"));
 export function oddPlan(s: Life): Choice {
   const m = s.odd,
     t = m?.trade;
@@ -54,7 +51,7 @@ export function oddPlan(s: Life): Choice {
       const [name, pay, price] = trades[k];
       if (
         k !== t &&
-        (!m || !blocked(m, k)) &&
+        (!m || !closed(m.exits, k)) &&
         s.cash >= price &&
         s.energy >= 20
       )
@@ -64,6 +61,7 @@ export function oddPlan(s: Life): Choice {
           money(localPay(s, pay)) +
           "/month · " +
           money(price) +
+          (k === "light" ? " · mood -3/year" : "") +
           " · 20 energy";
     }
     if (!Object.keys(options).some((k) => k.includes("join")) && s.cash < 120)
@@ -85,8 +83,8 @@ function shift(s: Life) {
   const shifts: Record<Trade, [string, Move, Move]> = {
     auction: [
       hot
-        ? "Bo counts three dealers looking under the vase."
-        : "Bo sees one paddle. The bidder keeps looking at the bus stop.",
+        ? "Bo counts three dealers looking under the vase. Nobody has checked the stamp."
+        : "Bo sees one paddle and a suspect stamp. The bidder keeps looking at the bus stop.",
       [
         "Set a low reserve",
         "The first bid came before you drew breath.",
@@ -179,12 +177,21 @@ function shift(s: Life) {
   );
   const options: Record<string, string> = {};
   for (const [i, [label, , cash, trust, risk]] of [safe, bold].entries()) {
+    const change = clamp(m.name + trust) - m.name;
+    const exposure = clamp(m.risk + risk) - m.risk;
     options["odd:do:" + i] = [
       label,
       cash ? "earn " + money(cash) : "",
-      trust ? "trust " + signed(trust) : "",
-      risk > 0 ? odds + "% avoid +" + risk + " risk" : "risk " + risk,
-      "skill +4",
+      change ? "trust " + signed(change) : "",
+      exposure > 0
+        ? 100 -
+          odds +
+          "% " +
+          (exposure + m.risk === 100 ? "dismissal" : "risk +" + exposure)
+        : exposure
+          ? "risk " + exposure
+          : "",
+      m.skill < 100 ? "skill +" + Math.min(4, 100 - m.skill) : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -204,14 +211,47 @@ function event(s: Life, key: string): Scene {
   }
   return scenes[key] ?? memories[key];
 }
+const stakes: Record<string, [number, number]> = {
+  auction_stamp: [-20, 20],
+  auction_still_wet: [-15, 15],
+  auction_paddle: [-10, 15],
+  firm_spruce: [-15, 20],
+  firm_quiet: [10, -10],
+  firm_dust: [-15, 5],
+  light_beam: [10, -15],
+  light_ice: [-10, 5],
+  light_socket: [-10, 10],
+  cards_north: [15, -15],
+  cards_twins: [15, -10],
+  cards_name: [-15, 5],
+  doors_wrong_flat: [-15, 5],
+  doors_cold: [10, -5],
+  doors_blue_door: [15, -10],
+};
+function consequence(s: Life, key: string, i: number) {
+  const m = s.odd!;
+  const risk = clamp(m.risk + (stakes[key]?.[i] ?? 0)) - m.risk;
+  const trust = i ? 0 : Math.min(4, 100 - m.name);
+  const mood = i ? Math.min(3, 100 - s.mood) : 0;
+  const label = [
+    trust ? "town trust +" + trust : "",
+    mood ? "mood +" + mood : "",
+    risk ? "risk " + signed(risk) : "",
+    risk > 0 && m.risk + risk === 100 ? "lose this job" : "",
+  ]
+    .filter(Boolean)
+    .map((x) => " · " + x)
+    .join("");
+  return { risk, trust, mood, label };
+}
 function visit(s: Life, key: string): Choice {
   const [title, text, a, , b] = event(s, key);
   return {
     title,
     text,
     options: {
-      ["odd:event:" + key + ":0"]: a + " · town trust +4",
-      ["odd:event:" + key + ":1"]: b + " · mood +3",
+      ["odd:event:" + key + ":0"]: a + consequence(s, key, 0).label,
+      ["odd:event:" + key + ":1"]: b + consequence(s, key, 1).label,
     },
   };
 }
@@ -238,15 +278,7 @@ export function oddBirthday(s: Life): Choice | null {
   const pool = m.trade
     ? Object.keys(scenes).filter((k) => k.startsWith(m.trade + "_") && fresh(k))
     : jobs.filter(
-        (k) =>
-          fresh(k) &&
-          m.exits.some(
-            (e) =>
-              e === k ||
-              e === failures[k] ||
-              (k === "firm" && e === "sold") ||
-              (k === "light" && e === "timer"),
-          ),
+        (k) => fresh(k) && (m.exits.includes(k) || closed(m.exits, k)),
       );
   return pool.length
     ? visit(s, pool[Math.floor(yearRoll(s, "odd:which") * pool.length)])
@@ -255,18 +287,23 @@ export function oddBirthday(s: Life): Choice | null {
 export function oddAction(s: Life, id: string) {
   const [, key, arg] = id.split(":");
   if (key === "event") {
-    if (!oddBirthday(s)?.options[id]) return false;
+    // Settings can change after a birthday was offered. Keep that choice playable.
+    if (!oddBirthday({ ...s, pace: "busy" })?.options[id]) return false;
     const k = id.slice(10, -2),
       answer = Number(id.at(-1)),
       m = s.odd!;
     note(s, event(s, k)[answer ? 5 : 3]);
     m.seen.push({ key: k, age: s.age, answer });
-    if (answer) s.mood = clamp(s.mood + 3);
-    else m.name = clamp(m.name + 4);
+    const fx = consequence(s, k, answer);
+    m.name += fx.trust;
+    s.mood += fx.mood;
+    m.risk += fx.risk;
+    if (m.trade && m.risk === 100) leave(s, failures[m.trade]);
     return true;
   }
   if (!canOdd(s)) return false;
   if (key === "do") {
+    if (!s.odd?.trade) return false;
     const m = s.odd!,
       t = m.trade!;
     const { safe, bold, odds, choice } = shift(s);

@@ -1,5 +1,5 @@
-import {oddAction,oddPlan,oddBirthday} from "./odd";
-import {canOdd,onOdd,oddYear,reconcileOdd,type Odd} from "./odd/state";
+import { oddAction, oddPlan, oddBirthday } from "./odd";
+import { canOdd, onOdd, oddYear, reconcileOdd, type Odd } from "./odd/state";
 import {
   canSail,
   seaPlan,
@@ -2266,7 +2266,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
     if (id.startsWith("teach:")) return teachAction(s, id) ? s : prev;
-    if (id.startsWith("odd:")) return oddAction(s,id) ? s : prev;
+    if (id.startsWith("odd:")) return oddAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) {
       if (!pressAction(s, id)) return prev;

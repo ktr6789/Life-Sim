@@ -44,10 +44,12 @@ test("work an auction by keyboard at 320px with double text", async ({
   await open();
   await press(/^Read the room/);
   await expect(dialog).toHaveAccessibleName("Read the room");
-  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
   await page.reload();
   await press("Decide");
-  await page.addStyleTag({content:"html{font-size:200%}"});
+  await page.addStyleTag({ content: "html{font-size:200%}" });
   await press(/^Set a low reserve/);
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("main")).toContainText("The first bid");

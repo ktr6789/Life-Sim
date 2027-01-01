@@ -57,7 +57,7 @@ export const ends = {
   timer: "lit the lamp for the last time before the timer took over",
   dark: "lost the light and your post on the same night",
   fake: "lost your licence over a false maker’s mark",
-  chain: "lost the family firm to Spruce for a dollar",
+  chain: "lost the family firm when Spruce called in the debt",
   claim: "closed the tent after a client sued over a prediction",
   badge: "lost your badge for seizing the wrong van",
 };
@@ -69,6 +69,10 @@ export const failures = {
   cards: "claim",
   doors: "badge",
 } as const;
+export const closed = (exits: End[], t: Trade) =>
+  exits.includes(failures[t]) ||
+  (t === "light" && exits.includes("timer")) ||
+  (t === "firm" && exits.includes("sold"));
 export type Odd = {
   from: number;
   moved: number;
@@ -134,7 +138,7 @@ export function oddStories(s: Life) {
     "You took up odd trades at " + m.from + ".",
     ...new Set(m.exits.map((e) => "You " + ends[e] + ".")),
     ...(m.trade
-      ? ["You worked as a " + trades[m.trade][0].toLowerCase() + "."]
+      ? ["Your last trade was " + trades[m.trade][0].toLowerCase() + "."]
       : []),
   ];
 }
@@ -177,7 +181,7 @@ export function validOdd(s: Life) {
         ].includes(k),
     ) ||
     !int(m.from, 18, 60) ||
-    !int(m.moved, m.from, s.age) ||
+    !int(m.moved, m.from, Math.min(60, s.age)) ||
     !int(m.years, 0, s.age - m.moved) ||
     ![m.name, m.skill, m.risk].every((n) => int(n, 0, 100)) ||
     (m.shift !== undefined && !int(m.shift, m.from, s.age)) ||
@@ -189,6 +193,14 @@ export function validOdd(s: Life) {
     !Array.isArray(m.seen)
   )
     return false;
+  if (m.trade && (closed(m.exits, m.trade) || m.risk === 100)) return false;
+  const past = new Set<Trade>();
+  for (const e of m.exits) {
+    const trade = (Object.keys(trades) as Trade[]).find(
+      (t) => e === t || closed([e], t),
+    )!;
+    past.add(trade);
+  }
   const seen = new Map<string, number>();
   let last = m.from - 1;
   for (const a of m.seen) {
@@ -209,7 +221,13 @@ export function validOdd(s: Life) {
         seen.get(k)! + echoes[k][0] > a.age
       )
         return false;
-    } else if (!has(scenes, a.key) && !has(memories, a.key)) return false;
+    } else if (has(memories, a.key)) {
+      if (!past.has(a.key as Trade)) return false;
+    } else {
+      const trade = a.key.split("_")[0] as Trade;
+      if (!has(scenes, a.key) || (trade !== m.trade && !past.has(trade)))
+        return false;
+    }
     seen.set(a.key, a.age);
     last = a.age;
   }
