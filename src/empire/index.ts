@@ -69,7 +69,7 @@ function openings(s: Life, e: Empire, offer: Offer) {
       },
     );
   }
-  return "One decision a year. A skeleton crew costs 15 energy a year. You keep 75% of the price as company cash. Losses can wipe it out. Bent Peg starts with $3,000 and owes $5,000 a year plus 10% interest. Start a restaurant for $8,000, a builder for $12,000 or software for $16,000. Buy Bent Peg for $4,000. A separate $5,000 franchise is available after two years managing Tideway.";
+  return "Yearly, one decision and 15 energy for a skeleton crew. Losses can wipe out company cash (75% of price). Restaurant $8,000, builder $12,000, software $16,000. Bent Peg costs $4,000 with $3,000 cash and $5,000 due yearly plus 10% interest. Manage Tideway two years to unlock a separate $5,000 franchise.";
 }
 function management(s: Life, e: Empire, f: Firm, offer: Offer) {
   const t = trades[f.trade],
@@ -262,7 +262,7 @@ function management(s: Life, e: Empire, f: Firm, offer: Offer) {
     }
   return (
     summary +
-    " Outside investors consider profitable firms. Hire for $3,000 to expand. New sites cost $15,000. Buy rivals from two sites. List after a profit with twelve staffed sites."
+    " Profits attract investors. Expansion needs staff ($3,000). Sites cost $15,000. Two sites unlock acquisitions. Listing requires profit and twelve staffed sites."
   );
 }
 function menu(s: Life) {

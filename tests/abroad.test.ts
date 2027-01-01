@@ -37,6 +37,14 @@ const save = async (s: Life) =>
   readBackup(new File([await exportBackup(s)], "jo.json"));
 const leave = (seed = 42) =>
   go(adult(seed), "abroad", "port", "port:adventure");
+it("has another supper to tell you about next year", () => {
+  const s = leave(116);
+  current(s)!.friend = "close";
+  const cook = (l: Life) =>
+    go({ ...l, age: l.age + 1, used: [], energy: 85 }, "abroad", "club");
+  const first = cook(s);
+  expect(cook(first).log.at(-1)?.text).not.toBe(first.log.at(-1)?.text);
+});
 it("replaces work and housing, suppresses local offers and returns to a room", () => {
   const s = leave();
   expect(s.pay).toBe(0);

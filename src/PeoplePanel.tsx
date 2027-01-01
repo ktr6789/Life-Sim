@@ -4,7 +4,7 @@ import { socialOptions } from "./people";
 import { classAction, classStory } from "./secondary";
 import { connectionActions, coParent } from "./relationships/connections";
 import { siblingInfo, siblingActions } from "./relationships/siblings";
-import { companion, petActions } from "./pets";
+import { companion, petActions, petManner } from "./pets";
 import { inbox } from "./relationships/inbox";
 import {
   childActions,
@@ -240,6 +240,7 @@ export function PeoplePanel({ life, buttons, start = "" }: Props) {
               With you since age {animal.pet.arrival} · ${animal.monthly} a
               month
             </p>
+            <p>{petManner(animal.pet)}.</p>
             {buttons(["petTime", "rehome"], petActions(life))}
           </section>
         )}

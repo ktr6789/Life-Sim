@@ -89,6 +89,13 @@ import {
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
+  canMuse,
+  museAction,
+  museBirthday,
+  museYear,
+  type Muse,
+} from "./songs";
+import {
   changeHome,
   neighbourAction,
   neighbourOffer,
@@ -205,11 +212,13 @@ import {
 import type { Sandbox } from "./sandbox";
 import {
   type Pet,
+  type Paws,
   companion,
   petActions,
   petChoice,
   finishPet,
   petBirthday,
+  pawsBirthday,
   petLoss,
 } from "./pets";
 import {
@@ -424,6 +433,7 @@ import {
   type Toy,
 } from "./relationships/afterDark";
 import {
+  awaitingFestival,
   filmPlan,
   filmAction,
   filmYear,
@@ -548,6 +558,13 @@ import {
   type Press,
 } from "./press";
 import {
+  canPitch,
+  pitchAction,
+  pitchBirthday,
+  pitchYear,
+  type Pitch,
+} from "./pitch";
+import {
   canEye,
   eyePlan,
   eyeAction,
@@ -623,7 +640,17 @@ import {
   reconcileOrbit,
   type Orbit,
 } from "./orbit";
+import { medicAction, medicPlan } from "./medic";
+import {
+  canMedic,
+  medicYear,
+  reconcileMedic,
+  onRounds,
+  type Medic,
+} from "./medic/state";
+import { medicBirthday } from "./medic/events";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
+import { canPen, penAction, penBirthday, penYear, type Pen } from "./pen";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
 import {
@@ -720,6 +747,13 @@ import { bulletin, respondToNews } from "./news";
 import { type Challenge, checkRun } from "./challenges";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
 import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
+import {
+  canSummer,
+  summerAction,
+  summerBirthday,
+  summerYear,
+  type Summers,
+} from "./summers";
 import { canTravel, planTrip, finishTrip } from "./travel";
 import {
   canReturnToWork,
@@ -796,6 +830,7 @@ export type Choice = {
 };
 export type Life = {
   trail?: Trail;
+  summers?: Summers;
   birthright?: Birthright;
   youth?: Youth;
   // Spending, tax and slower careers. Lives begun before those rules don’t have it.
@@ -808,6 +843,7 @@ export type Life = {
   raising?: Raising;
   sandbox?: Sandbox;
   pets?: Pet[];
+  paws?: Paws;
   loft?: Loft;
   business?: Business;
   empire?: Empire;
@@ -821,10 +857,12 @@ export type Life = {
   portfolio?: Portfolio;
   basketball?: Basketball;
   football?: Football;
+  pitch?: Pitch;
   parliament?: Parliament;
   civic?: Civic;
   politics?: Politics;
   books?: Books;
+  pen?: Pen;
   studio?: Studio;
   challenge?: Challenge;
   gossip?: Gossip;
@@ -833,6 +871,7 @@ export type Life = {
   personality?: Personality;
   channel?: Channel;
   music?: Music;
+  muse?: Muse;
   incident?: Incident;
   rescue?: Rescue;
   degree?: Degree;
@@ -884,6 +923,7 @@ export type Life = {
   nights?: Nights;
   // An astronaut’s life, and the ice.
   orbit?: Orbit;
+  medic?: Medic;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1071,7 +1111,7 @@ export function nextRole(s: Life) {
   if (overseasStay(s)) return null;
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
-  if (vocation(s) || onStaff(s)) return null;
+  if (vocation(s) || onStaff(s) || onRounds(s)) return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
   const [title, pay] = next;
@@ -1543,10 +1583,13 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   vehicleYear(s);
   siblingYear(s);
   bookYear(s);
+  penYear(s);
   terraceYear(s);
+  pitchYear(s);
   filmYear(s);
   loftYear(s);
   musicYear(s);
+  museYear(s);
   socialYear(s);
   advanceLoan(s);
   boxingYear(s);
@@ -1588,6 +1631,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   if (!abroad) workingYear(s);
   nightYear(s);
   orbitYear(s);
+  medicYear(s);
   richYear(s, netWorth(s));
   s.used = [];
   if (fallen(s)) {
@@ -1620,9 +1664,11 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     nightRites(s);
     return;
   }
+  summerYear(s);
   if (
     !abroad &&
     s.age === qualificationAge(s) &&
+    !onRounds(s) &&
     (s.track === "tech" || s.track === "trade") &&
     !away(s) &&
     !atHome(s)
@@ -1824,6 +1870,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     !s.dropout &&
     !isBranch(s.track) &&
     !onStaff(s) &&
+    !onRounds(s) &&
     !serving(s)
   ) {
     s.choice = {
@@ -1865,18 +1912,24 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       landBirthday(s, wait) ??
       eyeBirthday(s) ??
       haulBirthday(s) ??
+      medicBirthday(s) ??
       pressBirthday(s) ??
+      summerBirthday(s) ??
       marketBirthday(s) ??
       spyBirthday(s) ??
       pathBirthday(s) ??
+      penBirthday(s) ??
       richBirthday(s) ??
       nightBirthday(s) ??
       orbitBirthday(s) ??
+      pitchBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
+      museBirthday(s) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
       exBirthday(s) ??
+      pawsBirthday(s) ??
       closeToHome(s, love, kids, mates) ??
       beliefBirthday(s) ??
       habitBirthday(s) ??
@@ -2041,6 +2094,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.rich) reconcileRich(prev, next, id);
   if (next !== prev && next.nights && id !== "toggle") reconcileNights(next);
   if (next !== prev && next.orbit) reconcileOrbit(next);
+  if (next !== prev && next.medic) reconcileMedic(next);
   if (next !== prev) reconcileRooms(prev, next);
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
@@ -2163,6 +2217,7 @@ function applyAction(prev: Life, id: string): Life {
       return manageRental(s, id, prev.choice) ? s : prev;
     if (id.startsWith("role:")) return playPart(s, id) ? s : prev;
     if (id.startsWith("campus:")) return enrolSchool(s, id) ? s : prev;
+    if (id.startsWith("muse:")) return museAction(s, id) ? s : prev;
     if (id.startsWith("band:")) return playBand(s, id) ? s : prev;
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
@@ -2191,9 +2246,11 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
     if (id.startsWith("rooms:")) return roomsAction(s, id) ? s : prev;
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("same:")) return summerAction(s, id) ? s : prev;
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
     if (id.startsWith("haul:")) return haulAction(s, id) ? s : prev;
+    if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) {
       if (!pressAction(s, id)) return prev;
       if (s.press?.end === "lost" && s.age === s.end)
@@ -2203,6 +2260,7 @@ function applyAction(prev: Life, id: string): Life {
         );
       return s;
     }
+    if (id.startsWith("pitch:")) return pitchAction(s, id) ? s : prev;
     if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
     if (id.startsWith("market:")) return marketAction(s, id) ? s : prev;
     if (id.startsWith("spy:")) return spyAction(s, id) ? s : prev;
@@ -2233,6 +2291,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("work:")) return workAction(s, id, appoint) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
+    if (id.startsWith("pen:")) return penAction(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
       return filmAction(s, id, prev.choice.subject) ? s : prev;
@@ -2866,6 +2925,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = socialPlan(s);
       return s;
     }
+    if (id === "muse:home") return museAction(s, id) ? s : prev;
     if (id === "music") {
       s.choice = musicPlan(s);
       return s;
@@ -2874,6 +2934,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = bookPlan(s);
       return s;
     }
+    if (id === "pen:home") return penAction(s, id) ? s : prev;
     if (id === "film") {
       s.choice = filmPlan(s);
       return s;
@@ -2972,6 +3033,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = interests(s);
       return s;
     }
+    if (id === "same:home") return summerAction(s, id) ? s : prev;
     if (id === "holiday") {
       s.choice = holidayPlan(s);
       return s;
@@ -3020,6 +3082,11 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = haulPlan(s);
       return s;
     }
+    if (id === "medic:home" && canMedic(s)) {
+      s.choice = medicPlan(s);
+      return s;
+    }
+    if (id === "pitch:home") return pitchAction(s, id) ? s : prev;
     if (id === "newsroom:home" && canPress(s)) {
       s.choice = pressPlan(s);
       return s;
@@ -3277,12 +3344,12 @@ const dayJob = [
 ];
 export function actions(s: Life) {
   const options = available(s);
-  if (serving(s) || atSea(s) || offWorld(s) || onStaff(s))
+  if (serving(s) || atSea(s) || offWorld(s) || onStaff(s) || onRounds(s))
     for (const id of dayJob) delete options[id];
   // The Office has your weekdays, and it isn’t the job in your career record.
-  if (onStaff(s))
+  if (onStaff(s) || onRounds(s))
     for (const id of ["hours", "relocate", "empire"]) delete options[id];
-  if (atSea(s) || offWorld(s) || onStaff(s))
+  if (atSea(s) || offWorld(s) || onStaff(s) || onRounds(s))
     for (const id of ["apply", "assignment", "raise", "working", "service"])
       delete options[id];
   return beliefOptions(s, atDistance(s, options));
@@ -3334,6 +3401,7 @@ function available(s: Life) {
   if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canSail(s)) options["sea:home"] = "At sea";
   if (canHaul(s)) options["haul:home"] = "Lorries and planes";
+  if (canMedic(s)) options["medic:home"] = "Medicine";
   if (canPress(s)) options["newsroom:home"] = "Reporter";
   if (canEye(s)) options["eye:home"] = "Private eye";
   if (canMarket(s)) options["market:home"] = "Playing the markets";
@@ -3359,6 +3427,7 @@ function available(s: Life) {
     grandchildActions(s, "second"),
   );
   if (canTrail(s)) options.trail = "The Long Edge";
+  if (canSummer(s)) options["same:home"] = "The same two weeks";
   if (comparingSchools(s)) options.schools = "Compare high schools";
   if (canPlan(s)) options["youth:menu"] = "Growing up";
   const project = classAction(s);
@@ -3424,12 +3493,18 @@ function available(s: Life) {
       ? "The missing lift fund"
       : "Community fundraiser";
   if (s.age >= 18) options.books = "Book publishing";
+  if (canPen(s)) options["pen:home"] = "Life in writing";
   if (s.age >= 18)
-    options.film = s.studio?.cut ? "Release your short" : "Short films";
+    options.film = awaitingFestival(s)
+      ? "Short films · Festival entry"
+      : s.studio?.cut
+        ? "Release your short"
+        : "Short films";
   if (s.age >= 6 && s.age < 18) options.extras = "Family extras";
   if (s.age >= 5) options.interests = "Interests and values";
   if (s.age >= 13) options.social = "Social media";
   if (s.age >= 18) options.music = "Music career";
+  if (canMuse(s)) options["muse:home"] = "Life in music";
   if (s.age >= 18)
     options.publicLife = pendingVote(s)
       ? "Public life · Parliament vote"
@@ -3439,6 +3514,7 @@ function available(s: Life) {
   if (canEnter(s)) options.politics = politicsLabel(s);
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
+  if (canPitch(s)) options["pitch:home"] = "Life in football";
   if (s.age >= 24 && !overseasStay(s)) options.relocate = "Compare cities";
   if (s.age >= 24) options.rentals = "Rental properties";
   if (s.age >= 18) options.bank = "Banking";

@@ -417,7 +417,7 @@ export const kinds = {
         "You were lost for eleven hours, four hundred yards from a bus stop.",
       ],
       [
-        "Have a coat made with pockets inside the pockets",
+        "Order a coat with pockets inside pockets",
         72,
         300,
         "You can get nine brace in it and still sit down in church. You’ve done both.",
@@ -533,7 +533,7 @@ export const foes = [
   "Swithin Arkwright",
 ];
 export const grudges = [
-  "hasn’t spoken across the fence since somebody moved a gate, three farmers ago",
+  "hasn’t spoken since the gate moved three farmers ago",
   "says that your well is really theirs, and has a drawing",
   "was going to marry somebody from your farmhouse once, and is still waiting to be told why not",
   "lent your farm a ladder before you were born, and mentions it",
@@ -552,7 +552,7 @@ export const handWays = [
   "sings to whatever’s nearest, including machinery",
   "has never been heard to say more than four words together",
   "has been to prison, and tells people before they ask",
-  "was meant to be a violinist, and has the hands for it still",
+  "still has a violinist’s hands",
 ];
 export const bankers = [
   "Prudence Ambler",

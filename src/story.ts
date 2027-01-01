@@ -21,6 +21,7 @@ import { nightShowStories } from "./nightShow";
 import { gossipStory } from "./gossip";
 import { classroomStories } from "./classroom";
 import { trailStory } from "./trail";
+import { summerStories } from "./summers/story";
 import { patientStories } from "./patient";
 import { loftStory } from "./loft";
 import { cornerStories } from "./planning";
@@ -47,6 +48,7 @@ import { footballStory } from "./football";
 import { civicStories } from "./publicLife";
 import { hearingStory } from "./hearing";
 import { bookStory } from "./books";
+import { penStories } from "./pen/story";
 import { filmStory } from "./film";
 import { personalitySummary, satisfaction } from "./personality";
 import { challengeSummary } from "./challenges";
@@ -54,6 +56,7 @@ import { travelStory } from "./holidays";
 import { channelStory } from "./social";
 import { neighbourStories } from "./neighbours";
 import { musicStory } from "./music";
+import { museStories } from "./songs/story";
 import { siblingStory } from "./relationships/siblings";
 import { crimeStories } from "./crime";
 import { birthStories } from "./birthright/state";
@@ -79,6 +82,7 @@ import { conStories } from "./mask";
 import { landStories } from "./land";
 import { crossStories } from "./cross/state";
 import { seaStories } from "./sea/story";
+import { pitchStories } from "./pitch/story";
 import { pressStories } from "./press/story";
 import { eyeStories } from "./eye/story";
 import { marketStories } from "./market/story";
@@ -88,6 +92,7 @@ import { goodStories } from "./good/state";
 import { richStories } from "./rich/story";
 import { nightStories } from "./nights/story";
 import { haulStories } from "./haul/story";
+import { medicStories } from "./medic/state";
 import { orbitStories } from "./orbit/story";
 import { roomsStories } from "./rooms";
 import { loveStories } from "./relationships/affair";
@@ -130,6 +135,7 @@ export function storyDetails(life: Life) {
   const hearing = hearingStory(life);
   const trailed = trailStory(life);
   if (trailed) work.push(trailed);
+  work.push(...summerStories(life));
   if (hearing) work.push(hearing);
   if (life.wellness?.stage === "recovered")
     work.push(
@@ -188,6 +194,7 @@ export function storyDetails(life: Life) {
   work.push(...crossStories(life), ...richStories(life));
   work.push(...nightStories(life));
   work.push(...haulStories(life));
+  work.push(...medicStories(life));
   work.push(...orbitStories(life));
   work.push(...roomsStories(life));
   work.push(...roofStories(life));
@@ -195,6 +202,7 @@ export function storyDetails(life: Life) {
   work.push(...youthStories(life));
   const books = bookStory(life);
   if (books) work.push(books);
+  work.push(...penStories(life));
   const films = filmStory(life);
   if (films) work.push(films);
   if (life.personality)
@@ -208,9 +216,10 @@ export function storyDetails(life: Life) {
   if (trips) work.push(trips);
   const channel = channelStory(life);
   if (channel) work.push(channel);
-  work.push(...musicStory(life));
+  work.push(...musicStory(life), ...museStories(life));
   work.push(...civicStories(life), ...politicsStories(life));
   if (sport) work.push(sport);
+  work.push(...pitchStories(life));
   const boxed = boxingStory(life);
   if (boxed) work.push(boxed);
   if (city(life) === "Newcastle")

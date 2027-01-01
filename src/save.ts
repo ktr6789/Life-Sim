@@ -17,6 +17,7 @@ import { validFootball } from "./football";
 import { validParliament } from "./parliament";
 import { validCivic } from "./publicLife";
 import { validBooks } from "./books";
+import { validPen } from "./pen/state";
 import { validStudio } from "./film";
 import { validMind } from "./wellbeing";
 import { validActing } from "./acting";
@@ -28,7 +29,9 @@ import { validPersonality } from "./personality";
 import { validGossip } from "./gossip";
 import { validChannel } from "./social";
 import { validTrail } from "./trail";
+import { validSummers } from "./summers/state";
 import { validMusic } from "./music";
+import { validMuse } from "./songs/state";
 import { validLoft } from "./loft";
 import { validIncident } from "./justice";
 import { validCrime } from "./crime";
@@ -55,6 +58,7 @@ import { validCon } from "./mask";
 import { validLand } from "./land";
 import { validCrossed } from "./cross/state";
 import { validSea } from "./sea/validate";
+import { validPitch } from "./pitch/state";
 import { validPress } from "./press/state";
 import { validEye } from "./eye/state";
 import { validMarket } from "./market/state";
@@ -65,6 +69,7 @@ import { validRich } from "./rich/validate";
 import { nightChoice } from "./nights";
 import { validNights } from "./nights/validate";
 import { validHaul } from "./haul/state";
+import { validMedic } from "./medic/validate";
 import { validOrbit } from "./orbit/validate";
 import { validRooms } from "./rooms";
 import { validLovers } from "./relationships/affair";
@@ -187,6 +192,7 @@ function valid(s: Life | null): s is Life {
     validParliament(s) &&
     validCivic(s) &&
     validBooks(s) &&
+    validPen(s) &&
     validStudio(s) &&
     validChallenge(s) &&
     validBand(s) &&
@@ -196,9 +202,11 @@ function valid(s: Life | null): s is Life {
     validGossip(s) &&
     validPersonality(s) &&
     validTrail(s) &&
+    validSummers(s) &&
     validChannel(s) &&
     validLoft(s) &&
     validMusic(s) &&
+    validMuse(s) &&
     validIncident(s) &&
     validCrime(s) &&
     validLovers(s) &&
@@ -217,6 +225,7 @@ function valid(s: Life | null): s is Life {
     validCrossed(s) &&
     validSea(s) &&
     validPress(s) &&
+    validPitch(s) &&
     validEye(s) &&
     validMarket(s) &&
     validSpy(s) &&
@@ -226,6 +235,7 @@ function valid(s: Life | null): s is Life {
     validNights(s) &&
     validHaul(s) &&
     validOrbit(s) &&
+    validMedic(s) &&
     validRooms(s) &&
     validHabits(s) &&
     validBirthright(s) &&

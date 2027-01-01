@@ -142,7 +142,7 @@ const extras = {
     "secrets",
   ],
   march: [
-    "Pay a councillor for a vote",
+    "Buy a councillor’s vote",
     "The councillor voted twice. People noticed.",
     "corruption",
   ],
@@ -233,11 +233,11 @@ export function goodPlan(s: Life): Choice {
       g.dirt +
       "/100. Glynis’s trust " +
       g.trust +
-      "/100. At zero reach it folds. At 100 strain you burn out. At 100 scandal the books go public. Miss a year and reach falls by 5. After three shifts Glynis can take over with 55 trust." +
-      (k === "secret" ? "" : " After five, 80 reach gets you a statue.");
+      "/100. Zero reach ends it. 100 strain burns you out. 100 scandal exposes the books. Miss a year, lose 5 reach. Glynis can take over after three shifts with 55 trust." +
+      (k === "secret" ? "" : " Five shifts and 80 reach earn a statue.");
     if (g.last !== s.age) {
       const gone = atSea(s) || offWorld(s);
-      if (atSea(s)) text += " You’ve been at sea for nine months of this year.";
+      if (atSea(s)) text += " Nine months at sea this year.";
       else if (gone)
         text += ` You’ve been ${whereabouts(s)} for most of this year.`;
       if (
@@ -257,7 +257,7 @@ export function goodPlan(s: Life): Choice {
         const work =
           terms(k, g.why) +
           (k === "march" && s.pay && s.age < retirementAge
-            ? " · leave your job"
+            ? " · quit job"
             : "");
         const preview = (mode: string) => {
           const d = changes(g, mode);
@@ -273,7 +273,7 @@ export function goodPlan(s: Life): Choice {
         };
         options["good:work"] = causes[k][2] + " · " + preview("work");
         options["good:push"] =
-          "Give up your nights · " + preview("push") + " · risk family ties";
+          "Work nights · " + preview("push") + " · risk family ties";
         if (s.age >= 18 && !s.crime?.case)
           options["good:wrong"] =
             extras[k][0] + " · " + preview("wrong") + " · 35% arrest risk";

@@ -11,6 +11,7 @@ import { mateFacts, mateMourners, mateRites } from "../friends/story";
 import { studentFacts } from "../student/story";
 import { conFacts } from "../mask/story";
 import { landFacts } from "../land/story";
+import { summerObituary } from "../summers/story";
 import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
 import { haulNotice } from "../haul/story";
@@ -22,11 +23,13 @@ import { questNotice } from "../quest/story";
 import { goodNotice } from "../good/state";
 import { richNotice } from "../rich/story";
 import { nightNotice } from "../nights/story";
+import { medicNotice, medicTrade } from "../medic/state";
 import { orbitNotice, orbitTrade } from "../orbit/story";
 import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
 import { raisingFacts, rites } from "../raising/story";
+import { pawsFacts } from "../paws/story";
 import {
   history as abroadStories,
   location as abroadLocation,
@@ -328,7 +331,7 @@ function facts(s: Life) {
         ? `ran ${crimeCast(s).crew} and went to prison for it`
         : stint && stint.to - stint.from >= 5
           ? `served in ${branches[stint.branch].name} for ${years(stint.to - stint.from)} and left as ${asRole(rankName(stint.branch, stint.rank))}`
-          : (orbitTrade(s) ?? working(s));
+          : (orbitTrade(s) ?? medicTrade(s) ?? working(s));
   lines.push(lead + ".");
   const job = workNotice(s);
   if (job) lines.push(job);
@@ -356,6 +359,8 @@ function facts(s: Life) {
   if (rich) lines.push(rich);
   const nights = nightNotice(s);
   if (nights) lines.push(nights);
+  const medic = medicNotice(s);
+  if (medic) lines.push(medic);
   const orbit = orbitNotice(s);
   if (orbit) lines.push(orbit);
   if (p?.best && p.best < 4)
@@ -398,13 +403,21 @@ function facts(s: Life) {
       }[b.kind],
     );
   lines.push(...raisingFacts(s));
+  lines.push(...pawsFacts(s));
   lines.push(...abroadStories(s, true));
   lines.push(...heartFacts(s), ...beliefFacts(s));
   lines.push(...mateFacts(s));
   lines.push(...studentFacts(s));
   lines.push(...conFacts(s));
-  lines.push(...landFacts(s));
+  lines.push(
+    ...landFacts(
+      s,
+      familyNotice(s).far.map((c) => c.name),
+    ),
+  );
   lines.push(...pastimeFacts(s));
+  const place = summerObituary(s);
+  if (place) lines.push(place);
   const l = s.late!;
   const late: [string, string][] = [
     ["job:caught", "Was arrested in old age beside a pork pie."],
@@ -457,10 +470,14 @@ function tallTales(s: Life) {
   );
   return lines;
 }
-function survivors(s: Life) {
+function familyNotice(s: Life) {
   const kids = children(s).filter((c) => c.age >= 0);
   const near = kids.filter((c) => c.age < 18 || warmth(s, c.id) >= 30);
   const far = kids.filter((c) => !near.includes(c));
+  return { near, far };
+}
+function survivors(s: Life) {
+  const { near, far } = familyNotice(s);
   const names = [
     ...(s.dating ? [s.people.peer.name] : []),
     ...near.map((c) => c.name),
