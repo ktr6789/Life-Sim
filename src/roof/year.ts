@@ -25,7 +25,7 @@ export function roofYear(s: Life) {
     r.good = clamp(r.good + good);
     r.heat = clamp(r.heat + heat);
     s.mood = clamp(s.mood + cheer);
-    if (tired < 0) s.energy -= tired;
+    if (tired < 0) s.energy = clamp(s.energy - tired);
     else spendEnergy(s, tired);
     if (r.way === "hoard") s.fitness = clamp(s.fitness - 2);
     if (r.way === "clean") s.fitness = clamp(s.fitness + 1);

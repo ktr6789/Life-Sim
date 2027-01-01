@@ -248,3 +248,83 @@ it("can be struck off while still owing Salt End years, then work illegally", as
   expect(s.cash).toBe(old - 27000);
   expect(s.medic!.end).toBe("barred");
 });
+
+it("lets the back room be found by its complaints, and the register be won back", async () => {
+  let s = hired();
+  Object.assign(s.medic!, { route: "exam", risk: 60, due: [], trust: 100 });
+  s.age++;
+  queue(s, "inquiry", 0);
+  s.choice = medicBirthday(s);
+  s = pick(s, "event:inquiry:0", "home");
+  expect(s.medic!.struck).toBe(36);
+  expect(s.choice!.text).toContain("your name back at 41");
+  expect(s.choice!.options["medic:restore"]).toBeUndefined();
+  s = pick(s, "post:back", "home");
+  expect(s.choice!.text).toContain("23%");
+  s = pick({ ...s, cash: 5000 }, "rooms", "home");
+  expect(s.medic!.risk).toBe(35);
+  expect(s.choice!.text).toContain("16%");
+  s = pick(s, "close");
+  let won = 0;
+  for (s.age = 41; s.age < 60 && !won; s.age++) {
+    s = pick({ ...s, energy: 80 }, "home", "restore");
+    expect(validMedic(s)).toBe(true);
+    expect(s.medic!.post).toBeUndefined();
+    won = s.medic!.restored ?? 0;
+  }
+  expect(won).toBeGreaterThan(40);
+  expect(s.medic!.barred).toBe(false);
+  expect(medicStories(s).join(" ")).toContain("got your name back");
+  expect(medicNotice(s)).toContain("talked their way back");
+  s = pick({ ...s, energy: 80 }, "home", "post:gp");
+  expect(await restore(s)).toEqual(s);
+  // Losing it again still makes a save that opens.
+  s.medic!.risk = 90;
+  s = pick({ ...s, energy: 80, age: s.age + 1 }, "home", "private");
+  expect(s.medic!.barred).toBe(true);
+  expect(s.medic!.restored).toBeUndefined();
+  expect(await restore(s)).toEqual(s);
+});
+it("never gives a forger a name back", () => {
+  const s = hired();
+  Object.assign(s.medic!, { barred: true, struck: 20, post: undefined });
+  delete s.medic!.post;
+  expect(pick(s, "home").choice!.options["medic:restore"]).toBeUndefined();
+});
+it("runs a hospital, and can be voted out by either side", async () => {
+  const run = (meters: object) => {
+    const s = hired();
+    Object.assign(s.medic!, { route: "exam", due: [], ...meters });
+    setPost(s, "chief");
+    return s;
+  };
+  for (const [key, meter, by] of [
+    ["beds", "trust", 12],
+    ["weekend", "board", 9],
+    ["contract", "trust", -14],
+    ["fiddle", "board", 16],
+  ] as const) {
+    const s = run({ board: 60, trust: 60 });
+    const a = pick(s, "home", key);
+    expect(a.medic![meter]).toBe(60 + by);
+    expect(act(pick(a, "home"), "medic:beds").medic).toEqual(a.medic);
+    expect(await restore(a)).toEqual(a);
+  }
+  for (const [meters, words] of [
+    [{ board: 19, trust: 60 }, "board met without you"],
+    [{ board: 60, trust: 19 }, "no confidence"],
+  ] as const) {
+    const s = run(meters);
+    const cash = s.cash;
+    s.age++;
+    medicYear(s);
+    expect(s.medic!.post).toBeUndefined();
+    expect(s.cash).toBe(cash + 15000);
+    expect(s.log.at(-1)!.text).toContain(words);
+    expect(validMedic(s)).toBe(true);
+  }
+  const safe = run({ board: 20, trust: 20 });
+  safe.age++;
+  medicYear(safe);
+  expect(safe.medic!.post).toBe("chief");
+});

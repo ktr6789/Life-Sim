@@ -1395,6 +1395,7 @@ export function settle(s: Life, key: string, n: number) {
     move(s, "free");
     q.folded = true;
   }
-  if (key === "wellies" && !n && s.channel)
+  // A channel with nothing on it yet has nowhere to put new followers.
+  if (key === "wellies" && !n && s.channel?.posts)
     s.channel.followers += 400 + Math.round(clamp(q.name)) * 10;
 }

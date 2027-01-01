@@ -143,7 +143,7 @@ export function pursue(s: Life, key: Plan) {
             "The school rang back. You washed every window twice.",
             "You forgot the name of your imaginary tutor. Back to the sink.",
           ]);
-      if (won) s.energy += 15;
+      if (won) s.energy = clamp(s.energy + 15);
       else parent.trust = clamp(parent.trust - 10);
       break;
     case "rebel":

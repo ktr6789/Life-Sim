@@ -63,6 +63,9 @@ export type Medic = {
   rest?: number;
   told?: number;
   moved?: number;
+  // The age you were struck off, and the age you got your name back.
+  struck?: number;
+  restored?: number;
   file?: { id: number; clues: number[] };
   cases: {
     id: number;
@@ -129,6 +132,32 @@ export function leave(s: Life) {
   delete m.post;
   delete m.file;
 }
+export function strike(s: Life, line: string) {
+  const m = s.medic!;
+  m.barred = true;
+  m.struck = s.age;
+  delete m.restored;
+  leave(s);
+  note(s, line, -12);
+}
+// The more people have complained, the easier the back room is to find.
+export const raidOdds = (m: Medic) => 8 + Math.floor(m.risk / 4);
+export const restoreFrom = (m: Medic) =>
+  5 + (m.struck ?? m.seen.find((d) => d.key === "inquiry")?.age ?? m.from);
+export const restoreOdds = (s: Life) => {
+  const m = s.medic!;
+  return Math.max(
+    5,
+    Math.min(
+      90,
+      10 +
+        Math.floor(m.trust / 2) +
+        Math.floor(m.board / 4) +
+        2 * (s.age - restoreFrom(m)) -
+        (m.lastPost === "back" ? 15 : 0),
+    ),
+  );
+};
 export function finish(s: Life, end: End) {
   const m = s.medic!;
   leave(s);
@@ -221,7 +250,19 @@ export function medicYear(s: Life) {
       );
     }
   }
-  if (m.post === "back" && chance(s, "raid") < 25) {
+  if (m.post === "chief" && Math.min(m.board, m.trust) < 20) {
+    const staff = m.trust < m.board;
+    leave(s);
+    s.cash += 15000;
+    note(
+      s,
+      staff
+        ? "The staff passed a vote of no confidence in you, and then the night shift came in and passed it again. The hospital paid you $15,000 to go."
+        : "The board met without you. You found out when your parking space had somebody else’s name on it. They paid you $15,000 to go.",
+      -10,
+    );
+  }
+  if (m.post === "back" && chance(s, "raid") < raidOdds(m)) {
     s.cash -= 12000;
     note(
       s,
@@ -250,6 +291,10 @@ export function medicStories(s: Life) {
   const lines = [
     `You first tried medicine at ${m.from}. ${m.route ? routes[m.route] + "." : ""}`,
   ];
+  if (m.restored)
+    lines.push(
+      `You were struck off, and at ${m.restored} you got your name back.`,
+    );
   if (m.years)
     lines.push(
       `Years in practice · ${m.years}. Cases called correctly · ${m.cases.filter((c) => c.result === "right").length}.`,
@@ -273,7 +318,9 @@ export function medicNotice(s: Life) {
       ? "Practised medicine on the strength of an excellent printer."
       : m.barred
         ? "Was struck off the medical register."
-        : m.seen.some((d) => d.key === "forty")
-          ? "Nell sent forty appointment cards tied up in a shoelace."
-          : `${posts[m.lastPost][0]}.`;
+        : m.restored
+          ? "Was struck off the medical register, and talked their way back on to it."
+          : m.seen.some((d) => d.key === "forty")
+            ? "Nell sent forty appointment cards tied up in a shoelace."
+            : `${posts[m.lastPost][0]}.`;
 }

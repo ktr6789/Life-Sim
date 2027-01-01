@@ -372,7 +372,7 @@ export function localBudget(s: Life) {
     (onFloor(s)
       ? "and a bed behind the " +
         places[a.place].shop +
-        " in return for washing up. You won’t run up any more debt, and nobody will rent you a room until you’re out of it or in work."
+        " for washing up. Nobody will rent you a room until you’re out of debt or in work."
       : money(rent(s, a)) +
         " rent and " +
         money(food(s, a)) +

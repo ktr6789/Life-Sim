@@ -15,6 +15,7 @@ import { summerObituary } from "../summers/story";
 import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
 import { haulNotice } from "../haul/story";
+import { teachNotice } from "../teach/story";
 import { pressNotice } from "../press/story";
 import { eyeNotice } from "../eye/story";
 import { marketNotice } from "../market/story";
@@ -341,6 +342,8 @@ function facts(s: Life) {
   if (sea) lines.push(sea);
   const haul = haulNotice(s);
   if (haul) lines.push(haul);
+  const teacher = teachNotice(s);
+  if (teacher) lines.push(teacher);
   const press = pressNotice(s);
   if (press) lines.push(press);
   const eye = eyeNotice(s);

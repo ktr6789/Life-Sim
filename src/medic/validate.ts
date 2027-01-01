@@ -17,7 +17,15 @@ export function validMedic(s: Life) {
   const m = s.medic;
   if (m === undefined) return true;
   const meters = ["fatigue", "board", "risk", "trust"] as const;
-  const dates = ["last", "shift", "rest", "told", "moved"] as const;
+  const dates = [
+    "last",
+    "shift",
+    "rest",
+    "told",
+    "moved",
+    "struck",
+    "restored",
+  ] as const;
   if (
     !shape(
       m,
@@ -54,6 +62,8 @@ export function validMedic(s: Life) {
     (m.route === undefined
       ? !m.blocks && !m.bond && !m.debt
       : has(routes, m.route)) &&
+    (m.restored === undefined ||
+      (m.route !== "fake" && m.restored >= (m.struck ?? m.from))) &&
     (!m.bond || m.route === "bond") &&
     (m.route !== "fake" || m.blocks === 6) &&
     (m.end === undefined ||

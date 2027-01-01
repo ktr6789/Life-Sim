@@ -327,6 +327,15 @@ export const intimateChoice = (choice: Choice | null | undefined) =>
       k.startsWith("dark:"),
   );
 
+// Switched on or off halfway through an evening, the rest of it carries on.
+export function withoutNight(choice: Choice | null): Choice | null {
+  if (!choice) return choice;
+  const options = Object.entries(choice.options).filter(
+    ([id]) => id !== "love:fling" && !id.startsWith("heart:do:date-night:"),
+  );
+  return { ...choice, options: Object.fromEntries(options) };
+}
+
 export function flirtYear(s: Life) {
   for (const spark of s.sparks ?? []) {
     spark.lust = clamp(spark.lust - 8);
