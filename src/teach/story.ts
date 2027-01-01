@@ -39,17 +39,11 @@ export function teachNotice(s: Life) {
   const t = s.teach;
   if (!t || t.studying) return null;
   const face = t.history.find((e) => e.again);
-  return (
-    (t.head ? "Head" : "Teacher") +
-    " at " +
-    schools[t.school] +
-    ". " +
-    (t.end ? "You " + endings[t.end] + ". " : "") +
-    (face
-      ? face.id +
-        " knew your face after " +
-        (face.again! - face.age) +
-        " years."
-      : "")
-  );
+  return [
+    `${t.head ? "Head" : "Teacher"} at ${schools[t.school]}.`,
+    t.end && `You ${endings[t.end]}.`,
+    face && `${face.id} knew your face after ${face.again! - face.age} years.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }

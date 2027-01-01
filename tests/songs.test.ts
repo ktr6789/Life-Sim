@@ -5,7 +5,7 @@ import { mixStories } from "../src/storyMix";
 import { canMuse, museBirthday } from "../src/songs";
 import { answerScene, present, ready } from "../src/songs/events";
 import { hitOdds, museYear } from "../src/songs/index";
-import { scenes } from "../src/songs/scenes";
+import { scenes, settle } from "../src/songs/scenes";
 import { begin, move, stop, validMuse } from "../src/songs/state";
 import { museObituary, museStories } from "../src/songs/story";
 
@@ -283,4 +283,28 @@ it("keeps quiet in the fixed first life and near the end", () => {
   expect(museBirthday(s)).not.toBeNull();
   expect(museBirthday({ ...s, seed: 42 })).toBeNull();
   expect(museBirthday({ ...s, end: s.age + 1 })).toBeNull();
+});
+
+it("gives new followers only to a channel with something on it", async () => {
+  const s = musician();
+  s.channel = {
+    last: 30,
+    followers: 0,
+    posts: 0,
+    income: 0,
+    spam: false,
+    remaining: 0,
+  };
+  settle(s, "wellies", 0);
+  expect(s.channel.followers).toBe(0);
+  expect((await restore(s)).channel).toEqual(s.channel);
+  s.channel = {
+    ...s.channel,
+    posts: 1,
+    topic: "city",
+    latest: "The last bus home",
+  };
+  settle(s, "wellies", 0);
+  expect(s.channel.followers).toBe(900);
+  await restore(s);
 });

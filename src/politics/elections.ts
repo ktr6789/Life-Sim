@@ -70,7 +70,7 @@ export function electionPlan(s: Life): Choice {
   const options: Record<string, string> = {};
   if (s.energy >= 40)
     options["pol:run:doors"] =
-      "Knock till your shoes give out · 40 energy" + at(6);
+      "Knock on doors until your shoes give out · 40 energy" + at(6);
   if (p.fund >= 3000)
     options["pol:run:ads"] =
       `Spend the campaign fund · ${money(p.fund)}` + at(adsWorth(p));

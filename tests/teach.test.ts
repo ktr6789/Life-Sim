@@ -28,6 +28,7 @@ it("opens alongside Nell from Programme teacher onwards", () => {
 import { canTeach, teachBirthday, teachYear } from "../src/teach";
 import { extras, places } from "../src/teach/school";
 import { echoes } from "../src/teach/pupils";
+import { teachNotice } from "../src/teach/story";
 import { cohort, record } from "../src/teach/state";
 import { begin as raise } from "../src/raising/state";
 import { nextEvent } from "../src/teach/scenes";
@@ -319,3 +320,7 @@ it("counts decisions that actually reach the player across whole lives", async (
   expect(calls[0] / years[0]).toBeLessThan(0.27);
   expect(calls[1] / years[1]).toBeLessThan(0.08);
 }, 60000);
+it("ends the obituary line cleanly when no pupil came back", () => {
+  const s = pick(teacher(), "home", "school:hall", "home", "leave");
+  expect(teachNotice(s)).toMatch(/^Teacher at Sable Hall\. You left .*\.$/);
+});
