@@ -17,8 +17,8 @@ test("a twin stays in a single-parent household after skipping school offline", 
   await button("Settings").click();
   await button("New life").click();
   await page.getByLabel("Your name").fill("Jo");
-  await page.getByLabel("Siblings").selectOption("twin");
-  await page.getByLabel("Who raises you?").selectOption("mum");
+  await page.getByRole("radio", { name: "Twin", exact: true }).check();
+  await page.getByRole("radio", { name: "Just Mum", exact: true }).check();
   await button("Start this life").press("Enter");
   await expect(page.getByRole("main")).toContainText("your twin");
   await page.reload();
@@ -30,7 +30,7 @@ test("a twin stays in a single-parent household after skipping school offline", 
   ])
     await button(name).click();
   const d = page.getByRole("dialog");
-  await expect(d).toContainText("Twin · Age 18");
+  await expect(d).toContainText(/Twin (sister|brother) · Age 18/);
   await expect(button(/Dad/)).toHaveCount(0);
   await button(/Spend time with/).press("Enter");
   await expect(d).toHaveAccessibleName(/Twin/);

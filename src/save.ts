@@ -52,6 +52,8 @@ import { validLate } from "./lateLife";
 import { validRaising } from "./raising";
 import { validLoveLife } from "./loveLife";
 import { validLook } from "./look/drawing";
+import { validGender } from "./persona/gender";
+import { validTastes } from "./persona/tastes";
 import { validBelief } from "./belief";
 import { validAbroad } from "./abroad/state";
 import { validFriends } from "./friends";
@@ -220,6 +222,8 @@ function valid(s: Life | null): s is Life {
     (s.pace === undefined || s.pace === "quiet" || s.pace === "busy") &&
     validLoveLife(s) &&
     validLook(s) &&
+    validGender(s) &&
+    validTastes(s) &&
     validBelief(s) &&
     validAbroad(s) &&
     validFriends(s) &&

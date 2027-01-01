@@ -19,18 +19,21 @@
 :root {
   color-scheme: light;
   --display: Bricolage, system-ui, sans-serif;
-  --page: #dfe6e3;
-  --paper: #fbfcfa;
+  --page: #e3e5eb;
+  --paper: #fbfbfd;
   --raised: #ffffff;
-  --ink: #17302b;
-  --soft: #4c625d;
-  --line: #17302b24;
+  --ink: #1b1f2a;
+  --soft: #565c6c;
+  --line: #1b1f2a24;
   --gain: #1b7a4b;
   --loss: #b3372f;
-  --spark: #8a5a00;
+  --spark: #6e6000;
   --luck: #5546b5;
-  --act: #ffc24b;
-  --act-edge: #e29a1e;
+  /* The main button is ink on paper, or paper on ink. Colour belongs to the stage of life or the screen. */
+  --act: #1f2430;
+  --act-ink: #ffffff;
+  --act-edge: #00000066;
+  --focus: #3f83f0;
   --stage: #14594c;
   /* How far coloured words move towards the ink, so they stay readable. */
   --lift: white 0%;
@@ -38,32 +41,38 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0a1210;
-  --paper: #13201d;
-  --raised: #1b2b27;
-  --ink: #e8f0ed;
-  --soft: #a9bdb7;
+  --page: #0b0d12;
+  --paper: #14171e;
+  --raised: #1f232d;
+  --ink: #eef0f5;
+  --soft: #adb3c1;
   --line: #ffffff24;
   --gain: #6fd6a0;
   --loss: #ff9d92;
-  --spark: #ffcf6e;
+  --spark: #f0dc7c;
   --luck: #b9b0ff;
+  --act: #f3f4f8;
+  --act-ink: #171a22;
+  --act-edge: #b9bfcd;
   --lift: white 58%;
   --wash: 30%;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="device"] {
     color-scheme: dark;
-    --page: #0a1210;
-    --paper: #13201d;
-    --raised: #1b2b27;
-    --ink: #e8f0ed;
-    --soft: #a9bdb7;
+    --page: #0b0d12;
+    --paper: #14171e;
+    --raised: #1f232d;
+    --ink: #eef0f5;
+    --soft: #adb3c1;
     --line: #ffffff24;
     --gain: #6fd6a0;
     --loss: #ff9d92;
-    --spark: #ffcf6e;
+    --spark: #f0dc7c;
     --luck: #b9b0ff;
+    --act: #f3f4f8;
+    --act-ink: #171a22;
+    --act-edge: #b9bfcd;
     --lift: white 58%;
     --wash: 30%;
   }
@@ -129,7 +138,7 @@ button svg {
   flex: none;
 }
 :focus-visible {
-  outline: 3px solid #d9601a;
+  outline: 3px solid var(--focus);
   outline-offset: -3px;
 }
 h1,
@@ -156,12 +165,12 @@ a {
   color: inherit;
 }
 
-/* The big yellow button */
+/* The main button */
 .act,
 .age,
 .early button:first-of-type {
   background: var(--act);
-  color: #3b2703;
+  color: var(--act-ink);
   font: 700 1.2rem/1.2 var(--display);
   border-radius: 14px;
   min-height: 54px;
@@ -170,7 +179,7 @@ a {
   box-shadow: inset 0 -4px var(--act-edge);
 }
 :is(.act, .age, .early button:first-of-type):hover {
-  background: #ffcd6b;
+  background: color-mix(in srgb, var(--act) 90%, var(--focus));
 }
 
 /* You */
@@ -265,7 +274,7 @@ header small {
 }
 .meter i {
   z-index: 1;
-  background: var(--act-edge);
+  background: var(--stage-ink);
 }
 .bonds {
   margin: 12px 0 16px;
@@ -379,7 +388,7 @@ b.down {
   margin-block: 14px 2px;
   padding: 12px 14px 6px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--act) 26%, transparent);
+  background: color-mix(in srgb, var(--focus) 16%, transparent);
 }
 .tip div {
   display: flex;
@@ -429,7 +438,7 @@ nav {
   margin-bottom: 6px;
 }
 .tabs button {
-  --c: #8a5a00;
+  --c: #2f63b5;
   justify-content: flex-start;
   flex-direction: column;
   font: 600 0.86rem/1.15 var(--display);
@@ -446,7 +455,7 @@ nav {
   --c: #1b7a4b;
 }
 .tabs .to-do {
-  --c: #5546b5;
+  --c: #7a45ad;
 }
 .tabs svg,
 .badge {
@@ -490,7 +499,7 @@ dialog {
   background: var(--paper);
 }
 dialog::backdrop {
-  background: #0b1a17a6;
+  background: #06070ba6;
 }
 .sheet {
   padding: 16px clamp(14px, 5vw, 22px) 24px;
@@ -711,8 +720,8 @@ input[type="checkbox"] {
 }
 aside {
   padding: 8px 14px;
-  background: #ffe9b8;
-  color: #3b2703;
+  background: #dfe5ff;
+  color: #1b1f2a;
 }
 .look > .person {
   width: 150px;
@@ -810,7 +819,7 @@ legend {
     color: #ffffff;
   }
   25% {
-    color: #ffd166;
+    color: #a9d4ff;
   }
   50% {
     color: #ffc2de;
@@ -1206,8 +1215,8 @@ dialog.screen {
   margin: 0 auto;
 }
 .screen.work {
-  --c: #8a5a00;
-  --top: #7a4b00;
+  --c: #2f63b5;
+  --top: #264f92;
 }
 .screen.people {
   --c: #b0356b;
@@ -1218,8 +1227,16 @@ dialog.screen {
   --top: #14603a;
 }
 .screen.todo {
-  --c: #5546b5;
-  --top: #46389f;
+  --c: #7a45ad;
+  --top: #623590;
+}
+.screen.settings {
+  --c: #59647d;
+  --top: #3b4357;
+}
+.screen.birth {
+  --c: #25719f;
+  --top: #25719f;
 }
 .screen {
   --stage-ink: color-mix(in srgb, var(--c), var(--lift));
@@ -1316,7 +1333,7 @@ button.meter {
   border-radius: 6px;
 }
 .energy {
-  --m: #e29a1e;
+  --m: #dcb62c;
 }
 .mood {
   --m: #d0467f;
@@ -1463,6 +1480,280 @@ aside[role="alert"] {
   }
 }
 
+/* Cards on plain paper, so the faces are the colourful part. */
+.screen.birth {
+  --tint: var(--raised);
+}
+.birth .choices label,
+.birth .card input[name="name"] {
+  background-color: var(--page);
+}
+.birth .choices label:has(:checked) {
+  background-color: var(--c);
+}
+
+/* Groups of things that belong together */
+.card {
+  background: var(--tint);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.card > h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  color: var(--stage-ink);
+}
+.card > :last-child {
+  margin-bottom: 0;
+}
+.card > .row:first-of-type {
+  border-top: 0;
+}
+.row-name {
+  font-weight: inherit;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+}
+.switch input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--soft);
+  border-radius: 30px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.switch input:before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--soft);
+  transition: transform 0.15s;
+}
+.switch input:checked {
+  background: var(--c, var(--stage));
+  border-color: var(--c, var(--stage));
+}
+.switch input:checked:before {
+  background: white;
+  transform: translateX(22px);
+}
+.version {
+  display: block;
+  margin-top: 10px;
+}
+
+/* One of a few: a strip of answers, or cards with pictures */
+.choices {
+  gap: 6px;
+}
+.choices label {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 600 1rem/1.2 var(--display);
+  text-align: center;
+  cursor: pointer;
+}
+.choices input,
+.heads input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.choices label:hover {
+  box-shadow: inset 0 0 0 2px var(--stage-ink);
+}
+.choices label:has(:checked) {
+  background: var(--c, var(--stage));
+  color: white;
+  box-shadow: none;
+}
+.choices label:has(:focus-visible),
+.heads label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.choices .help,
+fieldset .help {
+  flex-basis: 100%;
+}
+.choices.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+}
+.cards label {
+  flex-direction: column;
+  padding: 12px 8px;
+}
+.cards label small {
+  display: block;
+  margin-top: 3px;
+  font:
+    400 0.86rem/1.25 Hyperlegible,
+    system-ui,
+    sans-serif;
+  color: inherit;
+}
+.heads {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px;
+}
+.heads label {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  /* Light in both appearances, because most of the hair is black. */
+  background: #d5dae5;
+}
+.heads img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.heads label:has(:checked) {
+  background: white;
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 5px var(--stage-ink);
+}
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+/* A new life */
+.mirror {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: -16px calc(-1 * clamp(14px, 5vw, 22px)) 16px;
+  padding: 14px 12px 12px;
+  color: white;
+  background: var(--c);
+}
+.mirror .person {
+  flex: none;
+  width: 200px;
+  height: 200px;
+  margin-bottom: -2px;
+}
+.mirror-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.mirror-tools button {
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: #00000038;
+  color: white;
+  font-weight: 600;
+}
+.mirror-tools button[aria-pressed="true"] {
+  background: white;
+  color: #1b1f2a;
+}
+.mirror-tools .shuffle {
+  background: var(--act);
+  color: var(--act-ink);
+}
+.new-life input[name="name"] {
+  font: 600 1.25rem/1.3 var(--display);
+}
+.begin {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--paper) 30%);
+}
+
+/* Who somebody is */
+.sketch {
+  color: var(--soft);
+}
+.about-them {
+  background: var(--tint);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.about-them dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 0 0 10px;
+}
+.about-them dt {
+  font-size: 0.88rem;
+  color: var(--soft);
+}
+.about-them dd {
+  margin: 0;
+  font: 700 1.1rem/1.2 var(--display);
+}
+.about-them .quirk {
+  margin-bottom: 10px;
+}
+.tastes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.about-them .tastes {
+  margin-bottom: 8px;
+}
+.tastes span {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--gain);
+}
+.tastes.dislikes span {
+  box-shadow: inset 0 0 0 1.5px var(--loss);
+}
+
 /* Room to spread out */
 @media (min-width: 40em) and (orientation: landscape) {
   dialog.screen {
@@ -1481,6 +1772,25 @@ aside[role="alert"] {
   .screen.money .sheet {
     max-width: 780px;
     margin: auto;
+  }
+  .settings-groups {
+    columns: 2;
+    column-gap: 16px;
+  }
+  .settings-groups .card {
+    break-inside: avoid;
+  }
+  .new-life {
+    display: grid;
+    grid-template-columns: minmax(15rem, 2fr) 5fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .mirror {
+    position: sticky;
+    top: 76px;
+    margin: 0;
+    border-radius: 20px;
   }
   .screen.work .top,
   .screen.money .top {

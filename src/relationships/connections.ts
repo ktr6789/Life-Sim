@@ -1,5 +1,6 @@
 import type { Life, Choice } from "../life";
 import { sharedInterest } from "../personality";
+import { suits } from "../persona/gender";
 import { city, type People } from "./shared";
 
 const profiles = [
@@ -59,6 +60,7 @@ const strangers = [
   ["teddy", "Teddy", "You met Teddy while running for the same bus."],
 ].map(([id, name, reply]) => ({ id, name, reply }));
 const everyone = [...profiles, ...strangers];
+export const datable = everyone.map((p) => p.name);
 export const isContact = (id: unknown) =>
   id === "original" || everyone.some((p) => p.id === id);
 type Connection = {
@@ -103,6 +105,7 @@ export function coParent(s: Life) {
   return c?.others.find((r) => r.id === c.parent)?.person ?? s.people.peer;
 }
 const unmet = (s: Life) => (p: { id: string; name: string }) =>
+  suits(s, p.name) &&
   p.id !== s.connections?.active &&
   p.id !== s.lovers?.affair?.id &&
   !s.connections?.others.some((r) => r.id === p.id);
@@ -121,8 +124,9 @@ export function connectionActions(s: Life) {
 // Only move memories and yearly limits belonging to this particular person.
 function personal(key: string) {
   return (
-    /^(peer|date|anniversary|vows|dinner|match):|^flirt:\w+:peer$/.test(key) ||
-    ["date", "ask", "propose", "wedding", "groupDinner"].includes(key)
+    /^(peer|date|anniversary|vows|dinner|match):|^flirt:\w+:peer$|^gift:peer$/.test(
+      key,
+    ) || ["date", "ask", "propose", "wedding", "groupDinner"].includes(key)
   );
 }
 function select(s: Life, next: Connection) {

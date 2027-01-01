@@ -4,6 +4,10 @@ import { localBudget } from "./abroad/local";
 import { contacts, known } from "./relationships/shared";
 import { Credits } from "./look/Credits";
 import { LookPicker } from "./look/LookPicker";
+import { NewLife } from "./look/NewLife";
+import { SettingsPanel } from "./look/SettingsPanel";
+import { genders } from "./persona/gender";
+import { spoken } from "./persona/pronouns";
 import { Person } from "./look/Person";
 import { Changes } from "./look/Changes";
 import { Face, looks } from "./look/Face";
@@ -22,12 +26,8 @@ import {
   findFrank,
   fiveTaps,
   frankFound,
-  setTheme,
   showTitle,
-  theme,
-  themes,
   titleSeen,
-  type Theme,
 } from "./look/appearance";
 import { stageOf } from "./look/stage";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -79,7 +79,6 @@ import {
   jobSearch,
   retirementAge,
   careerPath,
-  start,
   type Life,
 } from "./life";
 import { menuStories } from "./menu";
@@ -99,14 +98,12 @@ import { trainingLabel } from "./training";
 import { weekendOffer } from "./weekendWork";
 import { equity } from "./property";
 import { neighbourSummary } from "./neighbours";
-import { families } from "./birthright/state";
-import { mixStories } from "./storyMix";
 import { mindSummary } from "./wellbeing";
 import { bankSummary } from "./bank";
 import { holdings } from "./invest";
 import { vehicleCost } from "./vehicle";
 import { personalitySummary, satisfaction } from "./personality";
-import { allowances, budgetSummary } from "./familyBudget";
+import { budgetSummary } from "./familyBudget";
 import { summary as schoolSummary } from "./schoolResults";
 import { healthCost, healthSummary, needsCare } from "./health";
 import { city } from "./relationships/shared";
@@ -364,6 +361,9 @@ const screens: Record<string, string> = {
   People: "people",
   Money: "money",
   "Things to do": "todo",
+  Settings: "settings",
+  "New life": "birth",
+  "Your look": "birth",
 };
 const covers: Record<string, string> = {
   Work: "briefcase",
@@ -371,6 +371,9 @@ const covers: Record<string, string> = {
   People: "users-three",
   Money: "wallet",
   "Things to do": "compass",
+  Settings: "gear",
+  "New life": "baby-carriage",
+  "Your look": "smiley",
 };
 
 function App() {
@@ -468,6 +471,7 @@ function App() {
     early = s.age < 5,
     ended = s.age >= s.end,
     heir = ended ? successor(s) : null,
+    { say, about } = spoken(s),
     c = s.choice?.options["weekend:teach"]
       ? (weekendOffer(s) ?? s.choice)
       : s.choice;
@@ -690,9 +694,13 @@ function App() {
   const review = panel === "Money" && !s.choice && housingReview(s);
   function buttons(keys: string[], labels = options) {
     const available = keys.filter((k) => labels[k]);
+    // Under a decision, “them” is whoever the decision is about.
+    const who =
+      c && labels === c.options ? about(c.title + " " + c.text) : null;
     return available.length ? (
       available.map((k) => {
         const preview = actionPreview(s, k) ?? pathNote(s, k);
+        const label = say(labels[k], who);
         const icon =
           labels === c?.options ? menuPicture(k, labels[k]) : glyphOf(k);
         return (
@@ -700,12 +708,12 @@ function App() {
             className={icon ? "row pictured" : "row"}
             key={k}
             onClick={() => play(k)}
-            aria-label={labels[k]}
+            aria-label={label}
             aria-describedby={preview === null ? undefined : "preview-" + k}
           >
             <Glyph name={icon} />
             <span>
-              <Label text={labels[k]} />
+              <Label text={label} />
               {preview !== null && (
                 <small id={"preview-" + k}>
                   <Label text={preview} />
@@ -756,7 +764,7 @@ function App() {
     if (!history.has(heading))
       history.set(heading, { start: fromAge ?? age, end: age, lines: [] });
     const { lines } = history.get(heading)!;
-    const line = display(entry, s.nsfw);
+    const line = say(display(entry, s.nsfw));
     // Several hidden things in one year only need saying once.
     if (!entry.private || s.nsfw || !lines.includes(line)) lines.push(line);
   }
@@ -886,7 +894,7 @@ function App() {
         )}
         {c && (
           <section className="decision">
-            <strong>{c.title}</strong>
+            <strong>{say(c.title)}</strong>
             <button ref={nextDecision} onClick={decision}>
               {child || s.track ? "Decide" : "Choose your path"}{" "}
               <ArrowRight size={17} />
@@ -895,7 +903,7 @@ function App() {
         )}
         {news && (
           <section className="decision">
-            <strong>{news.text}</strong>
+            <strong>{say(news.text)}</strong>
             <button onClick={() => play(news.action)}>
               {news.label} <ArrowRight size={17} />
             </button>
@@ -1043,7 +1051,9 @@ function App() {
         <section className={panel === "Decision" ? "sheet deciding" : "sheet"}>
           <div className="top">
             {screens[panel] && <Glyph name={covers[panel]} />}
-            <h3 id="title">{panel === "Decision" ? c?.title : panel}</h3>
+            <h3 id="title">
+              {panel === "Decision" ? c && say(c.title) : panel}
+            </h3>
             <button
               ref={closeButton}
               aria-label="Close"
@@ -1072,95 +1082,29 @@ function App() {
           )}
           {panel === "Decision" && c && (
             <>
-              <Prose text={c.text} />
+              <Prose text={say(c.text)} />
               {buttons(Object.keys(c.options), c.options)}
             </>
           )}
           {panel === "Settings" && (
-            <>
-              <p>Saved automatically in this browser.</p>
-              <small>Version {import.meta.env.VITE_VERSION}</small>
-              {updates.settings}
-              <label>
-                Appearance
-                <select
-                  defaultValue={theme()}
-                  onChange={(e) => setTheme(e.target.value as Theme)}
-                >
-                  {Object.entries(themes).map(([id, name]) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                How much happens
-                <select
-                  value={s.pace ?? "normal"}
-                  onChange={(e) => void play("pace:" + e.target.value)}
-                >
-                  <option value="quiet">Quiet years</option>
-                  <option value="normal">Normal</option>
-                  <option value="busy">Something every year</option>
-                </select>
-              </label>
-              {!ended && (
-                <button className="row" onClick={() => open("Sandbox")}>
-                  Sandbox <ArrowRight />
-                </button>
-              )}
-              <button
-                className="row"
-                onClick={() => open("Checkpoints and branches")}
-              >
-                Checkpoints and branches <ArrowRight />
-              </button>
-              <button className="row" onClick={() => open("Backups")}>
-                Backups <ArrowRight />
-              </button>
-              <button className="row" onClick={() => open("Challenges")}>
-                Challenges <ArrowRight />
-              </button>
-              <button className="row" onClick={() => open("Achievements")}>
-                Achievements <ArrowRight />
-              </button>
-              <button className="row" onClick={() => open("Finished lives")}>
-                Finished lives <ArrowRight />
-              </button>
-              <button className="row" onClick={() => open("New life")}>
-                New life <ArrowRight />
-              </button>
-              <button className="row" onClick={() => open("How to play")}>
-                How to play <ArrowRight />
-              </button>
-              <button className="row" onClick={() => open("Art credits")}>
-                Art credits <ArrowRight />
-              </button>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={s.nsfw}
-                  onChange={async () => {
-                    // Counted even if it’s ignored. The question waits for the save.
-                    const found = fiveTaps();
-                    await play("toggle");
-                    if (found) open("Detailed loving mode");
-                  }}
-                />{" "}
-                NSFW content
-              </label>
-              {s.nsfw && (s.frank || frankFound()) && (
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!!s.frank}
-                    onChange={() => play("frank")}
-                  />{" "}
-                  Detailed loving mode
-                </label>
-              )}
-            </>
+            <SettingsPanel
+              life={s}
+              ended={ended}
+              updates={updates.settings}
+              open={open}
+              play={(id) => void play(id)}
+              nsfw={async () => {
+                // Counted even if it’s ignored. The question waits for the save.
+                const found = fiveTaps();
+                await play("toggle");
+                if (found) open("Detailed loving mode");
+              }}
+              frank={
+                s.nsfw && (s.frank || frankFound())
+                  ? () => void play("frank")
+                  : undefined
+              }
+            />
           )}
           {panel === "Detailed loving mode" && (
             <>
@@ -1216,7 +1160,9 @@ function App() {
           {panel === "Your look" && (
             <LookPicker
               life={s}
-              save={(look) => void play("look", { ...s, look })}
+              save={(look, gender) =>
+                void play("look", { ...s, look, ...(gender ? { gender } : {}) })
+              }
             />
           )}
           {panel === "Sandbox" && !ended && (
@@ -1240,112 +1186,43 @@ function App() {
             <Backups life={s} restore={(next) => play("restore", next)} />
           )}
           {panel === "New life" && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = new FormData(e.currentTarget);
-                const name = String(form.get("name")).trim();
-                const family = form.get("household");
-                const sibling = form.get("sibling");
-                const budget = form.get("budget");
-                if (name)
-                  play(
-                    "new",
-                    mixStories(
-                      start(
-                        crypto.getRandomValues(new Uint32Array(1))[0],
-                        name,
-                        0,
-                        family === "mum" ||
-                          family === "dad" ||
-                          family === "random"
-                          ? family
-                          : "both",
-                        sibling === "older" ||
-                          sibling === "younger" ||
-                          sibling === "twin"
-                          ? sibling
-                          : undefined,
-                        budget === "tight" || budget === "roomy"
-                          ? budget
-                          : "steady",
-                      ),
-                      s.missing,
-                      String(form.get("birthright")),
-                    ),
-                    form.has("keepStory"),
-                  );
-              }}
+            <NewLife
+              before={s}
+              submit={fresh ? "Start this life" : "Replace and start again"}
+              begin={(life, form) =>
+                void play("new", life, form.has("keepStory"))
+              }
             >
-              {ended && <StoryDownload life={s} />}
-              {!fresh && (
-                <p>
-                  {slot.branch
-                    ? `Your branch “${slot.branch.label}” will stay in Checkpoints and branches.`
-                    : `This replaces ${s.name}’s life and journal.`}
-                </p>
+              {(ended || !fresh) && (
+                <section className="card">
+                  {ended && <StoryDownload life={s} />}
+                  {!fresh && (
+                    <p>
+                      {slot.branch
+                        ? `Your branch “${slot.branch.label}” will stay in Checkpoints and branches.`
+                        : `This replaces ${s.name}’s life and journal.`}
+                    </p>
+                  )}
+                  {ended && (
+                    <>
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="keepStory"
+                          defaultChecked
+                        />{" "}
+                        Keep this life story on this device
+                      </label>
+                      <p>
+                        Find the summary in Settings → Finished lives. It
+                        includes names and savings and leaves out private
+                        journal entries.
+                      </p>
+                    </>
+                  )}
+                </section>
               )}
-              {ended && (
-                <>
-                  <label>
-                    <input type="checkbox" name="keepStory" defaultChecked />{" "}
-                    Keep this life story on this device
-                  </label>
-                  <p>
-                    Find the summary in Settings → Finished lives. It includes
-                    names and savings and leaves out private journal entries.
-                  </p>
-                </>
-              )}
-              <label>
-                Your name
-                <input name="name" maxLength={30} required pattern=".*\S.*" />
-              </label>
-              <label>
-                Family background
-                <select name="birthright" defaultValue="random">
-                  <option value="random">Random (usually ordinary)</option>
-                  <option value="ordinary">Ordinary</option>
-                  {Object.entries(families).map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Siblings
-                <select name="sibling" defaultValue="only">
-                  <option value="only">Only child</option>
-                  <option value="older">Older sibling</option>
-                  <option value="twin">Twin</option>
-                  <option value="younger">Younger sibling</option>
-                </select>
-              </label>
-              <label>
-                Family extras per year from age 6
-                <select name="budget" defaultValue="steady">
-                  {Object.entries(allowances).map(([key, amount]) => (
-                    <option key={key} value={key}>
-                      {money(amount)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Who raises you?
-                <select name="household" defaultValue="both">
-                  <option value="both">Mum and Dad</option>
-                  <option value="mum">Mum</option>
-                  <option value="dad">Dad</option>
-                  <option value="random">Surprise me</option>
-                </select>
-              </label>
-              <button className="row">
-                {fresh ? "Start this life" : "Replace and start again"}{" "}
-                <ArrowRight />
-              </button>
-            </form>
+            </NewLife>
           )}
           {panel === "Life story" && ended && (
             <>
@@ -1401,6 +1278,14 @@ function App() {
               <strong>
                 {s.name}, {s.age}
               </strong>
+              {s.gender && (
+                <p className="sketch">
+                  {genders[s.gender]}
+                  {s.into && s.age >= 16
+                    ? " · Falls for " + (s.into === "f" ? "women" : "men")
+                    : ""}
+                </p>
+              )}
               <div className="bonds">
                 <Meters life={s} pick={open} />
               </div>

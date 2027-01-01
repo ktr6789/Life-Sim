@@ -11,11 +11,14 @@ test("choose a royal birth and perform a duty by keyboard", async ({
   await button("Settings").press("Enter");
   await button("New life").press("Enter");
   await page.getByLabel("Your name").fill("Jo");
-  const background = page.getByLabel("Family background");
-  await expect(background).toHaveValue("random");
-  await background.press("Home");
-  for (let i = 0; i < 3; i++) await background.press("ArrowDown");
-  await expect(background).toHaveValue("royal");
+  const background = page.getByRole("group", { name: "Family background" });
+  const first = background.getByRole("radio").first();
+  await expect(first).toBeChecked();
+  await first.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
+  await expect(
+    background.getByRole("radio", { name: /Royalty/ }),
+  ).toBeChecked();
   await button("Start this life").press("Enter");
   await expect(page.getByRole("main")).toContainText("royal house of Orra");
   await button("Skip to 18").press("Enter");

@@ -109,9 +109,9 @@ const groups: Record<string, string[]> = {
 };
 const styles: Record<string, [colour: string, icon: LucideIcon]> = {
   "Love and friends": ["#b0356b", Heart],
-  "Home and family": ["#8a5a00", House],
+  "Home and family": ["#3c6a8f", House],
   "Look after yourself": ["#1b7a4b", HeartPulse],
-  Sport: ["#b8501c", Medal],
+  Sport: ["#b03a48", Medal],
   "Make something": ["#5546b5", Palette],
   "Get away": ["#25719f", TentTree],
   "Out in the world": ["#1c6f80", Landmark],

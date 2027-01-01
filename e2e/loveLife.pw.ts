@@ -54,7 +54,7 @@ test("find somebody by keyboard, get to know them and choose how to love", async
   await button(venue[1]).press("Enter");
   await expect(dialog).toHaveAccessibleName(/^An evening with /);
   expect(await fits()).toBe(true);
-  await button(/^Ask to see them again · \d+%$/).press("Enter");
+  await button(/^Ask to see (her|him|them) again · \d+%$/).press("Enter");
   await expect(main).toContainText("You’re seeing each other");
 
   await page.reload();

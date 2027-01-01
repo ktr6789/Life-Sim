@@ -54,7 +54,7 @@ export function about(s: Life, id: Contact): string {
             ? "You get on. There are subjects that you both walk round."
             : "You get on, as long as nobody mentions it."
         : trust >= 60
-          ? "They trust you. You don’t see enough of each other."
+          ? `${name} trusts you. You don’t see enough of each other.`
           : trust >= 40
             ? "You’ve drifted. It wouldn’t take much to put right."
             : "It’s cold between you, and you both know why.",

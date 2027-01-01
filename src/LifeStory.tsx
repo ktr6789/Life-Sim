@@ -1,5 +1,6 @@
 import type { Life } from "./life";
 import { storyDetails, storySnapshot } from "./story";
+import { spoken } from "./persona/pronouns";
 import { downloadText } from "./download";
 
 export function downloadStory(text: string) {
@@ -23,6 +24,7 @@ export function StoryDownload({ life }: { life: Life }) {
 
 export function LifeStory({ life }: { life: Life }) {
   const story = storyDetails(life);
+  const { say } = spoken(life);
   return (
     <article className="life-story">
       <div className="story-title">
@@ -32,13 +34,13 @@ export function LifeStory({ life }: { life: Life }) {
       <StoryDownload life={life} />
       <h4>Work and home</h4>
       {story.work.map((line) => (
-        <p key={line}>{line}</p>
+        <p key={line}>{say(line)}</p>
       ))}
       {story.pets.length > 0 && (
         <>
           <h4>Pets</h4>
           {story.pets.map((line) => (
-            <p key={line}>{line}</p>
+            <p key={line}>{say(line)}</p>
           ))}
         </>
       )}
@@ -46,7 +48,7 @@ export function LifeStory({ life }: { life: Life }) {
         <>
           <h4>Personal ambitions</h4>
           {story.ambitions.map((line) => (
-            <p key={line}>{line}</p>
+            <p key={line}>{say(line)}</p>
           ))}
         </>
       )}
@@ -66,11 +68,11 @@ export function LifeStory({ life }: { life: Life }) {
       {story.people.map(({ id, title, detail, memories }) => (
         <section key={id}>
           <strong>{title}</strong>
-          <div>{detail}</div>
+          <div>{say(detail)}</div>
           {memories.length > 0 && (
             <ul>
               {memories.map((line) => (
-                <li key={line}>{line}</li>
+                <li key={line}>{say(line)}</li>
               ))}
             </ul>
           )}

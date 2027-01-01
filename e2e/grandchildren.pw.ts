@@ -36,5 +36,5 @@ test("meet a grandchild and spend Fridays together offline at 320px", async ({
   await button(/Look after them on Fridays/).press("Enter");
   await expect(page.getByRole("main")).toContainText("every Friday");
   await click(/People/);
-  await expect(dialog).toContainText("Grandchild · Age 1");
+  await expect(dialog).toContainText(/Grand(daughter|son) · Age 1/);
 });

@@ -1,6 +1,6 @@
 # Years Between handoff
 
-**1 January 2027 · M0 playable prototype**
+**2 January 2027 · M0 playable prototype**
 
 ## Resume
 
@@ -134,6 +134,8 @@ The first batch under D138 builds a whole path.
 **Browser test tip.** After an action that saves, wait for its dialog or journal entry before reloading the page or pressing the next button. The game ignores presses while it saves. This has failed three times on GitHub Actions while passing locally.
 
 **Direction from the owner, 31 December 2026 (D138).** Recent batches drifted into small, cosy one-off stories. Build whole paths instead. Read [the vision](AGENTS.md#know-the-vision-first) first.
+
+**People and colours, 2 January 2027 (D146, D147).** New life asks for a gender, who you’ll fall for and a matching look. Profiles show a gender, birthday, habit, likes and dislikes. Keep writing stories with “they”: [pronouns.ts](src/persona/pronouns.ts) turns it into she or he on screen. Name the person in the sentence before, so it can tell who’s meant. [Gender](src/persona/gender.ts) · [Tastes and presents](src/persona/tastes.ts) · [New life](src/look/NewLife.tsx) · [Settings](src/look/SettingsPanel.tsx) · [Tests](tests/persona.test.ts)
 
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 

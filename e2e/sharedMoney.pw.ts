@@ -19,7 +19,7 @@ test("resume the ibis jar offline at 320px", async ({ page, context }) => {
   });
   await click("Replace and restore");
   await expect(button(/Jo 33 /)).toBeVisible();
-  await click("People", /Jamie.*Spouse/, "Talk about money");
+  await click("People", /Jamie.*(Wife|Husband)/, "Talk about money");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Talk about money");
   await page.reload();

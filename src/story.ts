@@ -1,3 +1,4 @@
+import { spoken } from "./persona/pronouns";
 import { chefStories } from "./chef/state";
 import { oddStories } from "./odd/state";
 import { lifestyleStories } from "./lifestyle";
@@ -419,7 +420,7 @@ export function storySnapshot(life: Life): {
   plain?: string;
 } {
   const story = storyDetails(life);
-  const text = [
+  const written = [
     "Years Between",
     story.name,
     story.lifespan,
@@ -442,6 +443,7 @@ export function storySnapshot(life: Life): {
     ]),
     "",
   ].join("\n");
+  const text = spoken(life).say(written);
   // A kept story can be read later with NSFW content off, so it carries both versions.
   const plain: string | undefined = life.nsfw
     ? storySnapshot({ ...life, nsfw: false }).text

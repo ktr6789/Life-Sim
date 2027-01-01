@@ -134,6 +134,13 @@ export function answer(s: Life, key: string, id: string) {
   if (line) note(s, line);
   return true;
 }
+// The same year can open a scene and then take you off the road it happens on.
+export function dropStale(s: Life) {
+  const id = Object.keys(s.choice?.options ?? {})[0];
+  if (!id?.startsWith("faith:ev:")) return;
+  const road = story(id.split(":")[2])?.on;
+  if (road && !on(s, ...road)) s.choice = null;
+}
 export function apply(s: Life, c: Change) {
   const b = begin(s);
   shift(s, {

@@ -5,6 +5,7 @@ import { commitmentOptions } from "./relationships/commitment";
 import { known, type Contact } from "./relationships/shared";
 import { friendOptions, interactFriend } from "./relationships/friendship";
 import { flirtAction, flirtOptions } from "./relationships/flirting";
+import { giftOption } from "./persona/tastes";
 import { parentTask } from "./relationships/parentCare";
 import { parentOptions, interactParent } from "./relationships/parents";
 import { peerOptions, interactPeer } from "./relationships/peer";
@@ -27,7 +28,7 @@ export function socialOptions(s: Life, id: Contact): Record<string, string> {
     const task = parentTask(s, id);
     if (task) options[id + ":arrange"] = task;
   }
-  Object.assign(options, flirtOptions(s, id));
+  Object.assign(options, flirtOptions(s, id), giftOption(s, id));
   for (const key of s.used) delete options[key];
   return options;
 }

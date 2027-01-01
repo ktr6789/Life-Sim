@@ -273,8 +273,8 @@ describe("a life at home", () => {
     expect(actions(next).groupDinner).toBeUndefined();
     const met = pick(next, "introductions", "meet:kai", "meet:message:kai");
     expect(actions(met)["switch:original"]).toBeUndefined();
-    expect(storySnapshot(next).text).toContain(
-      `You were with ${name} until they died.`,
+    expect(storySnapshot(next).text).toMatch(
+      new RegExp(`You were with ${name} until (she|he|they) died`),
     );
   });
 

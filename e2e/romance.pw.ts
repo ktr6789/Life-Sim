@@ -263,7 +263,7 @@ test("plan an offline wedding, move together and see the cost of divorce", async
     "Decide",
     /Share a studio with Jamie/,
     "People",
-    /Spouse/,
+    /Wife|Husband/,
     "Discuss divorce (0 energy)",
   );
   await expect(page.getByRole("dialog")).toContainText("$1,800");
@@ -271,7 +271,7 @@ test("plan an offline wedding, move together and see the cost of divorce", async
   await expect(page.getByRole("main")).toContainText("finalised the divorce");
   await choose("Money");
   await expect(page.getByRole("dialog")).toContainText("Studio · $1,800");
-  await choose("Close", "People", /Former spouse/);
+  await choose("Close", "People", /Former (wife|husband)/);
   await page.getByText("Shared memories", { exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("You divorced.");
 });
