@@ -203,6 +203,15 @@ export const scenes: Record<string, Scene> = {
     "You signed under a picture of the ruined bell.",
     "fire",
   ],
+  uninsured: [
+    "A black square",
+    "You can see sky through the roof. The fire crew saved the till and nothing else. There was no insurance. The cooks want their last week?s wages.",
+    "Pay from your pocket",
+    "Pip brought the envelopes to the bus stop.",
+    "Leave them the till",
+    "The coins inside had stuck together.",
+    "uninsured",
+  ],
   investor: [
     "Soft hands",
     "Your silent partner wants a table for eight every night. Nobody will come. The bills will be paid in notes.",
@@ -628,8 +637,8 @@ export const scenes: Record<string, Scene> = {
     "A boy pockets every mint. His dad makes him come back to pay.",
     "Give him a bag",
     "He rationed them out to the bus queue.",
-    "Charge a penny",
-    "He asked for a receipt.",
+    "Ask for a receipt",
+    "He wrote one out in crayon.",
     "guest",
   ],
   steam: [

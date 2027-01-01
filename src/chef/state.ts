@@ -230,6 +230,9 @@ export function validChef(s: Life) {
       int(n, 0, 100),
     ) ||
     !int(m.rank, 0, 3) ||
+    (m.active && s.age < s.end && (!onChef(s) || s.age >= retirementAge)) ||
+    (m.lie && (!m.active || m.rank < 2)) ||
+    m.dirty !== (m.room === 3) ||
     (m.style !== undefined && !int(m.style, 0, 3)) ||
     (m.dish !== undefined && (m.style === undefined || !int(m.dish, 0, 2))) ||
     (m.room === undefined
@@ -272,6 +275,11 @@ export function validChef(s: Life) {
       )
         return false;
     } else if (!Object.hasOwn(scenes, a.key)) return false;
+    if (
+      ["dish", "rival", "tattoo", "copy"].includes(a.key) &&
+      m.dish === undefined
+    )
+      return false;
     ages.set(a.key, a.age);
     last = a.age;
   }

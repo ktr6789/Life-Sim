@@ -1,7 +1,7 @@
 import type { Life, Choice } from "../life";
 import { inside } from "../crime/state";
 import { giveUpWork } from "../orbit/effects";
-import { money, clamp } from "../relationships/shared";
+import { money, clamp, faraway } from "../relationships/shared";
 import { quietYear, yearRoll } from "../storyMix";
 import { married } from "../relationships/romance";
 import {
@@ -53,7 +53,10 @@ function effect(s: Life, fx: Fx, apply = false) {
       " · " +
       (key === "cash"
         ? (n > 0 ? "earn " : "") + money(Math.abs(n))
-        : key + " " + (delta > 0 ? "+" : "") + delta);
+        : (key === "pupil" ? "Pip" : key) +
+          " " +
+          (delta > 0 ? "+" : "") +
+          delta);
     if (apply) {
       if (key === "bond") s.people.peer.closeness += delta;
       else if (key === "cash" || key === "fitness" || key === "mood")
@@ -76,14 +79,14 @@ const entries: Record<string, [string, number, number, number, string]> = {
     1,
     8000,
     30,
-    "The school lent you the fee. Your first sauce held.",
+    "You put the tuition on credit. Your first sauce held.",
   ],
   stall: [
-    "Family recipe stall",
+    "Family market stall",
     1,
     450,
     20,
-    "You sold the last dumpling to a man who brought his own vinegar.",
+    "You made dumplings from the family recipe. The last customer brought his own vinegar.",
   ],
   army: [
     "Army mess cook",
@@ -111,7 +114,7 @@ const costs = [8500, 900, 3200, 0];
 function shifts(m: Chef): Record<string, [string, Fx, string]> {
   return {
     star: [
-      "Chase the star",
+      m.star ? "Defend the star" : "Chase the star",
       { skill: 12, heat: 21, crew: -12, bond: -4 },
       "You sent back eleven perfect pears. Nobody spoke on the last bus.",
     ],
@@ -146,7 +149,7 @@ export function chefPlan(s: Life): Choice {
   const m = s.chef,
     options: Record<string, string> = {};
   let text = m
-    ? "Your skill stays with you between kitchens."
+    ? "Replace your job. You keep your skill and your recipes."
     : "Replace your job. Pick a style and a dish. Work one special shift each year. Skill gets you promoted at 20, 40 and 60. At 100 heat you lose your taste. At zero crew everyone walks.";
   if (inside(s))
     text =
@@ -227,8 +230,8 @@ function sub(s: Life, key: string): Choice {
     title = "One more service";
     text =
       m.rank < 3 || m.dish === undefined
-        ? "Only a head chef with a signature dish can win a star."
-        : "A critic in a borrowed coat orders tap water.";
+        ? "Only a head chef with a signature dish can win a star. Pip washes dishes and wants to learn."
+        : "Someone in a borrowed coat orders tap water. Is that the critic?";
     for (const [k, [label, fx]] of Object.entries(shifts(m)))
       options["chef:do:" + k] =
         label +
@@ -262,7 +265,7 @@ export function chefAction(s: Life, id: string) {
   const [, key, arg] = id.split(":");
   if (key === "event") return answer(s, id);
   if (!canChef(s)) return false;
-  if (key === "back") {
+  if (key === "back" && s.chef?.active) {
     s.choice = chefPlan(s);
     return true;
   }
@@ -317,6 +320,7 @@ export function chefAction(s: Life, id: string) {
     return true;
   }
   if (key === "do") {
+    if (m.shift !== s.age || !Object.hasOwn(shifts(m), arg)) return false;
     const [, fx, line] = shifts(m)[arg];
     const chance = odds(m);
     effect(s, fx, true);
@@ -326,20 +330,28 @@ export function chefAction(s: Life, id: string) {
       m.star = true;
       note(
         s,
-        "The guide gave you a star for " +
+        "The diner in the borrowed coat gave you a star for " +
           signature(m) +
           ". Pip bought every copy in the station.",
       );
     }
-    if (m.pupil >= 80 && arg === "train")
+    if (m.pupil >= 80 && m.pupil < 98 && arg === "train")
       note(
         s,
         "You tasted Pip’s sauce twice. Better than yours. You asked for the recipe.",
       );
   } else if (key === "style" || key === "dish") {
+    if (
+      m[key] !== undefined ||
+      (key === "dish" && m.style === undefined) ||
+      !sub(s, key).options[id]
+    )
+      return false;
     m[key] = Number(arg);
     note(s, "They’ll know you for " + (signature(m) || styles[m.style!]) + ".");
   } else if (key === "room") {
+    if (!chefPlan(s).options["chef:open"] || !sub(s, "open").options[id])
+      return false;
     m.room = Number(arg);
     m.rent = rents[m.room];
     m.moved = s.age;
@@ -370,11 +382,13 @@ function eligible(s: Life, k: string) {
   if (!m.active) return false;
   switch (k) {
     case "vows":
-      return s.dating && married(s);
+      return s.dating && !faraway(s) && married(s);
     case "date":
-      return s.dating;
+      return s.dating && !faraway(s);
     case "school":
       return m.lie;
+    case "uninsured":
+      return m.room !== undefined && !m.insured;
     case "fire":
       return m.insured;
     case "investor":
@@ -425,6 +439,7 @@ const stakes: Record<string, [Fx, Fx]> = {
   craft: [{ skill: 6 }, { skill: 3, mood: 3 }],
   guest: [{ regulars: 8 }, { heat: -5 }],
   memory: [{ mood: 5 }, { mood: 2 }],
+  uninsured: [{ cash: -900, crew: 12 }, { crew: -20 }],
   fire: [{}, { cash: 12000 }],
   dirty: [{}, { cash: 6000, heat: 12 }],
   rent: [{ crew: -5 }, {}],
@@ -437,7 +452,7 @@ function visit(s: Life, k: string, answer?: number): Choice {
   for (const [i, label] of [a, b].entries()) {
     const apply = answer === i;
     const end =
-      kind === "fire"
+      kind === "fire" || kind === "uninsured"
         ? "fire"
         : kind === "dirty" && !i
           ? "debt"
