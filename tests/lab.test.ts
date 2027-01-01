@@ -73,7 +73,7 @@ it("offers every scene on a birthday, plays both answers and reloads", async () 
     const states: Partial<Lab>[] = [
       {},
       { seen: { credit: 0, keys: 1 }, told: 44 },
-      { seen: { student: 0 }, told: 44 },
+      { seen: { student: 0 }, told: 36, vienna: 36 },
       { seen: { trial: 1 }, told: 44 },
       { dirty: true },
       { paper: 42, last: 42, due: 58, evidence: 45 },
@@ -222,7 +222,9 @@ it("measures normal and quiet lab decisions per eligible birthday", () => {
         const c = labBirthday(s);
         if (!c) continue;
         counts[Number(s.age >= 65)]++;
-        s.lab.seen[Object.keys(c.options)[0].split(":")[2]] = 0;
+        const key = Object.keys(c.options)[0].split(":")[2];
+        if (key === "student") s.lab.vienna = s.age;
+        s.lab.seen[key] = 0;
       }
     }
     const active = counts[0] / 92,
@@ -277,5 +279,25 @@ it("keeps entry and yearly actions affordable and short", () => {
         label.split(" ").filter((w) => w !== "·").length,
         label,
       ).toBeLessThan(14);
+  }
+});
+it("waits eight years for the student to speak back", async () => {
+  const s = enter();
+  Object.assign(s.lab!, { seen: { student: 1 }, vienna: 35, told: 35 });
+  for (const age of [42, 43]) {
+    s.age = age;
+    let found = false;
+    for (let seed = 1; seed < 200; seed++) {
+      s.seed = seed;
+      const choice = labBirthday(s);
+      if (choice?.title !== "The last slide") continue;
+      found = true;
+      for (const i of [0, 1]) {
+        const a = pick({ ...s, choice }, "event:chair:" + i);
+        expect(await restore(a)).toEqual(a);
+      }
+      break;
+    }
+    expect(found).toBe(age === 43);
   }
 });

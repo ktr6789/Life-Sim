@@ -63,6 +63,17 @@ export function available(m: Lab) {
         { evidence: 10, team: -12 },
       ],
     ];
+    if (m.seen.student === 1)
+      all.chair = [
+        "The last slide",
+        `${student} now runs a lab. They have a copy of the slides you took to Vienna and a slot at the same meeting. They want you in the front row.`,
+        ["Go and apologise", "You stood up before the questions.", { team: 8 }],
+        [
+          "Stay home",
+          "They put your empty seat on the last slide.",
+          { team: -8 },
+        ],
+      ];
     if (m.seen.student === 0)
       all.chair = [
         "The other chair",
@@ -198,6 +209,7 @@ export function answer(s: Life, key: string, i: 0 | 1) {
   const [, line, fx] = i ? b : a;
   m.seen[key] = i;
   m.told = s.age;
+  if (key === "student") m.vienna = s.age;
   for (const k of ["funds", "team", "evidence"] as const)
     m[k] = clamp(m[k] + (fx[k] ?? 0));
   note(s, line);
@@ -217,7 +229,8 @@ export function labBirthday(s: Life) {
   )
     return null;
   const keys = Object.keys(available(m)).filter(
-    (k) => !Object.hasOwn(m.seen, k),
+    (k) =>
+      !Object.hasOwn(m.seen, k) && (k !== "chair" || s.age >= m.vienna! + 8),
   );
   const key =
     ["copy", "insurer", "inquest", "chair"].find((k) => keys.includes(k)) ??

@@ -1,5 +1,7 @@
 # Playtest routes
 
+At 18, search for **scientist**. Open Deep sea, go back and choose Old bones. Wash glassware, run a careful experiment and check that evidence reaches 10. Write grants or pay rent between experiments. Publish at 40, reload and retire. Check the answer in Life story even if the check outlives you. In a second life invent data and watch what happens to the team that trusts it.
+
 At birth, check the small carriage beside Birth. Turn 1 and check the plain heading. Try both appearances and 200% text at 320px. Later, check that a parent’s death earns a flower and that the heading announces Death once.
 
 At 18, search for **espionage** and take the junior posting. Investigate the missing minutes. Get the rota, age a year, get the photograph and reload. Next year, name the only person who fits both records. Check Life story. In another life, sell two papers, resign and wait for the inquiry.

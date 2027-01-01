@@ -18,7 +18,7 @@ export function validLab(s: Life) {
   )
     return false;
   const keys =
-    "route field funds team evidence seen lessons last told paper retired due from end dirty sealed bold".split(
+    "route field funds team evidence seen lessons last told vienna paper retired due from end dirty sealed bold".split(
       " ",
     );
   if (
@@ -42,6 +42,26 @@ export function validLab(s: Life) {
     return false;
   if (m.end !== undefined && !has(endings, m.end)) return false;
   if (!m.seen || typeof m.seen !== "object" || Array.isArray(m.seen))
+    return false;
+  if (
+    m.seen.student === undefined
+      ? m.vienna !== undefined
+      : !int(m.vienna!, m.from, m.told!)
+  )
+    return false;
+  if (
+    m.seen.chair !== undefined &&
+    (m.vienna === undefined || m.told! < m.vienna + 8)
+  )
+    return false;
+  if (m.route === "firm" && !m.sealed) return false;
+  if (
+    m.end &&
+    ["prize", "last", "right", "wrong", "laughed", "buried", "harm"].includes(
+      m.end,
+    ) &&
+    !m.due
+  )
     return false;
   const keysSeen = Object.keys(m.seen);
   if (

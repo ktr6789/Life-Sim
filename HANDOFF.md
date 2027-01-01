@@ -10,6 +10,8 @@ Keep gameplay free, text-led, second-person and lightweight. Each life should st
 
 ## Current state and next task
 
+**Science, local branch.** [One question for life](src/lab/index.ts) adds five fields, five routes, 76 birthday scenes and 14 outcomes. A paper can outlive the lab and its author. [Tests](tests/lab.test.ts) cover both answers, backups, story and obituary. Across 200 seeds, the path alone offered decisions on 24.7% of eligible working birthdays and 3.0% after retirement on Normal, 9.8% and 1.4% on Quiet years. Next playtest the race between paying rent and publishing first.
+
 **Everything below is live on `main` once its pull request merges, and still needs the owner's playtest.** Claude and Astra build small features in parallel on two reusable branches, `agents/claude` and `agents/astra`, which stay on this computer. They combine them on `agents/next`, the only agent branch on GitHub. Reuse these branches and avoid making one per feature. On 31 December 2026 the owner authorised them to merge their own `agents/next` pull requests into `main` when GitHub's check is green, and to keep working without fixed rounds. Merging publishes the game. Contributor pull requests still wait for the owner. Work stays in the owner's areas listed in [AGENTS.md](AGENTS.md#who-works-on-what).
 
 Round 1 adds two features.

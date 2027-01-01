@@ -1,5 +1,7 @@
 # Playing Years Between
 
+From 18 to 64, open **Things to do → Science**. Pick one question for life. Keep your day job and spend one turn a year on research, teaching or funding. Rent takes 3 lab funds each year. At 40 evidence you can publish. Other labs take 5 to 35 years to check the paper. You can keep working or retire while you wait.
+
 **Finding your way about.** Work, People, Money and Things to do each open on their own screen. Tap a person to see their face, who they are to you and how things stand. Tap Energy, Mood, Skills or Fitness for what moves it and what helps. On a phone held upright those four are in your profile, behind your name. A price in red costs you, green pays you, amber takes energy and violet is a chance.
 
 From 18 to 58, open **Things to do → A teacher’s life**. Study at night for two years, take an emergency permit at Foundry or risk a forged reference. Some past jobs get you a classroom on Gull Island. Programme teachers and senior Education staff can choose a school directly. Stay after class to meet pupils. Some turn up twice more over the next 35 years. As head, take the closure vote to the board. After leaving, check your register for a reunion.

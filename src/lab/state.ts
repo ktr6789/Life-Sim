@@ -96,6 +96,7 @@ export type Lab = {
   team: number;
   last?: number;
   told?: number;
+  vienna?: number;
   paper?: number;
   due?: number;
   retired?: boolean;
@@ -187,8 +188,14 @@ export function labStories(s: Life) {
   if (m.seen.student !== undefined)
     lines.push(
       m.seen.student
-        ? `${student} took the next job out of town.`
-        : `${student} got first billing.`,
+        ? `You took ${student}’s slides to Vienna without them.`
+        : `${student} spoke in Vienna in your place.`,
+    );
+  if (m.seen.chair !== undefined)
+    lines.push(
+      m.seen.student
+        ? `${student} still had a copy of those slides eight years later.`
+        : `${student} eventually offered you a desk.`,
     );
   if (m.seen.credit === 1)
     lines.push(`${tech} kept the dated copy that proved it was yours.`);
