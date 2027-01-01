@@ -100,6 +100,8 @@ export function momentAt(
       s.spy?.from,
       s.orbit?.from,
       s.eye?.from,
+      s.press?.from,
+      s.medic?.from,
       attempt?.from ?? s.quest?.on?.from,
     ].includes(age)
   )
