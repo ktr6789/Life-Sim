@@ -1,6 +1,12 @@
 import type { Choice, Life } from "./life";
 import { clamp, currentHousing, money } from "./relationships/shared";
 import { childInfo } from "./relationships/parenting";
+import { answerPaws, prefix } from "./paws/events";
+export { pawsBirthday } from "./paws/events";
+export type { Paws } from "./paws/state";
+import { chance, validPaws } from "./paws/state";
+import { dogSchool, catSchool, outings } from "./paws/outings";
+import { pawsStories } from "./paws/story";
 
 const species = {
   cat: {
@@ -8,15 +14,20 @@ const species = {
     monthly: 80,
     years: 14,
     names: ["Miso", "Cricket", "Fig", "Smudge"],
+    spare: ["Tuppence", "Dumpling", "Tinsel", "Noodle"],
   },
   dog: {
     fee: 220,
     monthly: 140,
     years: 11,
     names: ["Pippin", "Rocket", "Scout", "Olive"],
+    spare: ["Waffle", "Nettle", "Bosun", "Crumpet"],
   },
 };
-type Kind = keyof typeof species;
+export type Kind = keyof typeof species;
+// Where they went, when it wasn’t a new home you chose for them.
+const exits = ["ex", "lost", "court", "owner"] as const;
+export type Left = (typeof exits)[number];
 
 // One adoption per birthday makes the arrival age a stable ID within this life.
 export type Pet = {
@@ -26,10 +37,27 @@ export type Pet = {
   rehomed?: number;
   visits: number;
   familyDay: boolean;
+  // Only when an earlier pet already had the usual name.
+  name?: string;
+  // How much of a pair you are, from 0 to 100.
+  bond?: number;
+  // Classes you’ve taken together.
+  taught?: number;
+  // Already old when you met.
+  old?: true;
+  left?: Left;
 };
+const classes = 3,
+  classFee = 120,
+  start = 30;
+export const bondOf = (pet: Pet) =>
+  pet.bond ?? Math.min(90, start + pet.visits * 8);
 
+const spares: string[] = Object.values(species).flatMap((k) => k.spare);
+const within = (n: unknown, most: number) =>
+  Number.isInteger(n) && (n as number) >= 0 && (n as number) <= most;
 export function validPets(s: Life) {
-  if (s.pets === undefined) return true;
+  if (s.pets === undefined) return s.paws === undefined;
   if (!Array.isArray(s.pets) || s.pets.length > s.age) return false;
   let previous = 17;
   for (const pet of s.pets) {
@@ -41,12 +69,22 @@ export function validPets(s: Life) {
       pet.arrival <= previous ||
       pet.arrival > s.age ||
       !Number.isInteger(pet.lastYear) ||
-      pet.lastYear < pet.arrival + species[pet.kind].years ||
-      pet.lastYear > pet.arrival + species[pet.kind].years + 3 ||
+      // An operation can go either way, so a life with a vet in it allows more.
+      pet.lastYear <
+        pet.arrival + (pet.old || s.paws ? 1 : species[pet.kind].years) ||
+      pet.lastYear > pet.arrival + species[pet.kind].years + (s.paws ? 5 : 3) ||
       !Number.isInteger(pet.visits) ||
       pet.visits < 0 ||
       pet.visits > s.age - pet.arrival + 1 ||
-      typeof pet.familyDay !== "boolean"
+      typeof pet.familyDay !== "boolean" ||
+      !(pet.name === undefined || spares.includes(pet.name)) ||
+      !(pet.bond === undefined || within(pet.bond, 100)) ||
+      !(pet.taught === undefined || within(pet.taught, classes)) ||
+      !(pet.old === undefined || pet.old === true) ||
+      !(
+        pet.left === undefined ||
+        (exits.includes(pet.left) && pet.rehomed !== undefined)
+      )
     )
       return false;
     if (
@@ -59,12 +97,67 @@ export function validPets(s: Life) {
       return false;
     previous = pet.rehomed ?? pet.lastYear;
   }
-  return true;
+  return validPaws(s);
 }
 
-function petName(s: Life, pet: Pet) {
-  const names = species[pet.kind].names;
-  return names[(Math.abs(s.seed) + pet.arrival) % names.length];
+const usual = (s: Life, kind: Kind, arrival: number) => {
+  const { names } = species[kind];
+  return names[(Math.abs(s.seed) + arrival) % names.length];
+};
+export const petName = (s: Life, pet: Pet) =>
+  pet.name ?? usual(s, pet.kind, pet.arrival);
+// Nobody gets a dead dog’s name.
+function nextName(s: Life, kind: Kind) {
+  const taken = (s.pets ?? []).map((p) => petName(s, p));
+  const name = usual(s, kind, s.age);
+  return taken.includes(name)
+    ? (species[kind].spare.find((n) => !taken.includes(n)) ?? name)
+    : name;
+}
+export function adopt(s: Life, kind: Kind, old = false) {
+  const { years } = species[kind];
+  const pet: Pet = {
+    kind,
+    arrival: s.age,
+    lastYear:
+      s.age +
+      (old
+        ? 2 + ((Math.abs(s.seed) + s.age) % 3)
+        : years + ((Math.abs(s.seed) + s.age) % 4)),
+    visits: 0,
+    familyDay: false,
+    bond: start,
+  };
+  const name = nextName(s, kind);
+  if (name !== usual(s, kind, s.age)) pet.name = name;
+  if (old) pet.old = true;
+  (s.pets ??= []).push(pet);
+  return petName(s, pet);
+}
+// Some years there’s one at the end of the row that nobody’s asked about.
+const overlooked = (s: Life): Kind | null =>
+  chance(s, "overlooked") < 0.5
+    ? chance(s, "which") < 0.5
+      ? "dog"
+      : "cat"
+    : null;
+// What they make of you, in words.
+export function petManner(pet: Pet) {
+  const n = bondOf(pet),
+    dog = pet.kind === "dog";
+  if (n >= 80)
+    return dog
+      ? "Knows you’re going out before you do"
+      : "Sits on whatever you’re reading";
+  if (n >= 55)
+    return dog
+      ? "Sleeps where you can be seen"
+      : "Can be stroked, by appointment";
+  if (n >= 30)
+    return dog
+      ? "Comes when called, if there’s something in it"
+      : "Uses the same sofa as you";
+  return "Knows you as the one with the tin opener";
 }
 
 export function companion(s: Life) {
@@ -110,11 +203,18 @@ export function petChoice(s: Life, id: string): Choice | null {
         options["pet:" + kind] =
           `Adopt a ${kind} · ${money(fee)} now, ${money(monthly)}/mo`;
     }
+    const old = overlooked(s);
+    if (old)
+      options["pet:old"] =
+        `Ask about the old ${old} at the end · no fee, ${money(species[old].monthly)}/mo`;
     return {
       title: "At the shelter",
       text:
         "A cat curls up in a box marked donations. A dog drops a tennis ball at your feet. Adoption takes 20 energy. Food and routine care are paid automatically. You can have one pet at a time." +
-        (s.cash < species.cat.fee
+        (old
+          ? ` There’s an old ${old} at the end of the row called ${nextName(s, old)}. ${nextName(s, old)} has been here for two years, and won’t have long.`
+          : "") +
+        (s.cash < species.cat.fee && !old
           ? ` Save at least ${money(species.cat.fee)} to adopt.`
           : ""),
       options: { ...options, "pet:later": "Leave for now" },
@@ -137,6 +237,13 @@ export function petChoice(s: Life, id: string): Choice | null {
     options: {
       "pet:play": dog ? "Walk the foreshore" : "Build a cardboard maze",
       "pet:company": "Invite " + companionGuest(s).name + " along",
+      ...((pet.taught ?? 0) < classes && (!dog || s.cash >= classFee)
+        ? {
+            "pet:teach": dog
+              ? `Go to dog school together · ${money(classFee)}`
+              : `Teach ${name} something`,
+          }
+        : {}),
       "pet:later": "Decide later",
     },
   };
@@ -144,7 +251,8 @@ export function petChoice(s: Life, id: string): Choice | null {
 
 export function finishPet(s: Life, id: string) {
   if (id === "pet:later") return true;
-  const adopting = id === "pet:cat" || id === "pet:dog";
+  if (id.startsWith(prefix)) return answerPaws(s, id);
+  const adopting = ["pet:cat", "pet:dog", "pet:old"].includes(id);
   const plan = petChoice(
     s,
     adopting ? "shelter" : id === "pet:place" ? "rehome" : "petTime",
@@ -152,20 +260,16 @@ export function finishPet(s: Life, id: string) {
   if (!plan || !Object.hasOwn(plan.options, id)) return false;
   const note = (text: string) => s.log.push({ age: s.age, text });
   if (adopting) {
-    const kind = id === "pet:dog" ? "dog" : "cat";
-    const { fee, years, monthly } = species[kind];
-    s.cash -= fee;
+    const old = id === "pet:old";
+    const kind = old ? overlooked(s)! : id === "pet:dog" ? "dog" : "cat";
+    const { fee, monthly } = species[kind];
+    if (!old) s.cash -= fee;
     s.energy -= 20;
-    const pet: Pet = {
-      kind,
-      arrival: s.age,
-      lastYear: s.age + years + ((Math.abs(s.seed) + s.age) % 4),
-      visits: 0,
-      familyDay: false,
-    };
-    (s.pets ??= []).push(pet);
+    const name = adopt(s, kind, old);
     note(
-      `You adopted ${petName(s, pet)}, a shelter ${kind}. Care costs ${money(monthly)} a month. Find your new companion in People.`,
+      old
+        ? `You asked about the old ${kind}. The woman at the desk put down her pen. ${name} came home with you that afternoon. Care costs ${money(monthly)} a month.`
+        : `You adopted ${name}, a shelter ${kind}. Care costs ${money(monthly)} a month. Find your new companion in People.`,
     );
     return true;
   }
@@ -180,28 +284,26 @@ export function finishPet(s: Life, id: string) {
   s.used.push("petTime");
   s.energy -= 20;
   s.mood = clamp(s.mood + 6);
+  pet.bond = clamp(bondOf(pet) + 10);
   pet.visits++;
+  if (id === "pet:teach") {
+    const step = pet.taught ?? 0;
+    pet.taught = step + 1;
+    if (pet.kind === "dog") s.cash -= classFee;
+    note((pet.kind === "dog" ? dogSchool : catSchool)[step](name));
+    return true;
+  }
   if (id === "pet:company") {
     pet.familyDay = true;
     const { name: guest, contact } = companionGuest(s);
     if (contact) contact.closeness = clamp(contact.closeness + 5);
-    note(
-      `${guest} tried to take a photo of you and ${name}. The best one was mostly nose.`,
-    );
+    note(outings.guest[(pet.visits - 1) % outings.guest.length](name, guest));
   } else if (pet.kind === "dog") {
     s.fitness = clamp(s.fitness + 4);
-    note(
-      pet.visits % 2
-        ? `${name} stopped at every bench along the foreshore. You made a few new friends.`
-        : `${name} recognised the path to the bay and brought you the lead before breakfast.`,
-    );
+    note(outings.dog[(pet.visits - 1) % outings.dog.length](name));
   } else {
     s.mood = clamp(s.mood + 3);
-    note(
-      pet.visits % 2
-        ? `You spent an hour cutting tunnels through boxes. ${name} sat on the roof.`
-        : `${name} finally tried the maze when you hid the last treat inside a paper cup.`,
-    );
+    note(outings.cat[(pet.visits - 1) % outings.cat.length](name));
   }
   return true;
 }
@@ -213,28 +315,41 @@ export function petLoss(s: Life) {
     : null;
 }
 export function petBirthday(s: Life) {
+  const now = companion(s)?.pet;
+  // A year of being fed on time and not much else.
+  if (now && now.arrival < s.age) now.bond = clamp(bondOf(now) - 4);
   const lost = petLoss(s);
   if (lost) {
     s.mood = clamp(s.mood - 10);
     const name = petName(s, lost);
+    const years = s.age - lost.arrival;
     s.log.push({
       age: s.age,
-      text: `${name} died after ${s.age - lost.arrival} years with you. ${lost.familyDay ? "You put the blurry photo by the front door." : "You kept the old blanket folded by the window."}`,
+      text: `${name} died after ${years === 1 ? "a year" : years + " years"} with you. ${lost.familyDay ? "You put the blurry photo by the front door." : "You kept the old blanket folded by the window."}`,
     });
   }
 }
+const parted: Record<Left | "home", (name: string, age: number) => string> = {
+  home: (name, age) => `You found ${name} a new home at ${age}.`,
+  ex: (name, age) => `When you split up at ${age}, ${name} went too.`,
+  lost: (name, age) => `${name} got out at ${age} and didn’t come back.`,
+  court: (name, age) => `${name} was taken away when you were ${age}.`,
+  owner: (name, age) =>
+    `At ${age} you gave ${name} back to somebody who’d never stopped looking.`,
+};
 export function petStories(s: Life) {
-  return (s.pets ?? []).map((pet) => {
+  const each = (s.pets ?? []).map((pet) => {
     const name = petName(s, pet);
     const years = Math.min(s.age, pet.rehomed ?? pet.lastYear) - pet.arrival;
     return (
-      `At ${pet.arrival} you adopted ${name}, a ${pet.kind}. ` +
+      `At ${pet.arrival} you adopted ${name}, ${pet.old ? "an old" : "a"} ${pet.kind}. ` +
       (pet.rehomed !== undefined
-        ? `You found ${name} a new home at ${pet.rehomed}.`
+        ? parted[pet.left ?? "home"](name, pet.rehomed)
         : years
           ? `You shared ${years} ${years === 1 ? "year" : "years"} together.`
           : "You made room for a new companion.") +
       (pet.familyDay ? " You kept a photo that was mostly nose." : "")
     );
   });
+  return [...each, ...pawsStories(s)];
 }
