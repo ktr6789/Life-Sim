@@ -20,11 +20,11 @@ import { footballStory } from "./football";
 import { activeAmbition } from "./ambitions";
 import { enrolled } from "./student";
 import { projects } from "./quest/projects";
+import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
 import { orbitNote } from "./orbit/story";
 import { post, ship } from "./sea/state";
-import { museNote } from "./songs/story";
 
 // Which part of life each activity belongs to, with its colour and icon.
 const groups: Record<string, string[]> = {
@@ -102,12 +102,12 @@ const paths: Record<string, string> = {
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
   "newsroom:home": "Chase a lead or run a paper",
-  "muse:home": "Fame, old songs, other people’s and your own two ears",
   "eye:home": "Clients, clues and three suspects",
   "rich:home": "A house, an island and an enemy",
   "market:home": "Bets on prices, clients and a rival",
   "spy:home": "An embassy posting, sources and a mole hunt",
   "nights:home": "Your own rules, and who gets to know",
+  "muse:home": "Fame, old songs, other people’s and your own two ears",
   "land:home": "Fields, animals and a feud next door",
   student: "Lectures, housemates and a degree",
   politics: "Join a party and stand for something",
@@ -124,9 +124,9 @@ export function pathNote(s: Life, id: string) {
   const { sea, good } = s;
   if (id === "spy:home" && s.spy)
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
+  if (id === "muse:home" && museNote(s)) return museNote(s);
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
-  if (id === "muse:home" && museNote(s)) return museNote(s);
   const on = s.quest?.on;
   if (id === "sea:home" && sea)
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
@@ -276,12 +276,12 @@ const keywords: Record<string, string> = {
   acting: "film movie television series audition fame agent",
   football: "soccer league club transfer",
   game: "developer release project",
+  "muse:home":
+    "music song producer label teacher hearing fame farewell tour retire",
   band: "music guitar drums tour album reunion friends",
   books: "write author novel story memoir royalties publishing fantasy mystery",
   film: "movie cinema director video",
   social: "Dayline followers livestream post creator photo",
-  "muse:home":
-    "music song producer label teacher hearing fame farewell tour retire",
   music: "tour band song live royalties recording duo",
   news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife:
@@ -436,11 +436,11 @@ const later: Record<string, [string, number]> = {
 };
 function unavailable(s: Life) {
   const hints: Record<string, string> = {};
+  if (s.age >= 18 && !s.muse && !s.music?.catalogue.length)
+    hints["muse:home"] = "Life in music · Release a single first";
   for (const [id, [label, age]] of Object.entries(later))
     if (s.age < age && (id !== "nights:home" || s.nsfw))
       hints[id] = label + " · From age " + age;
-  if (s.age >= 18 && !s.muse && !s.music?.catalogue.length)
-    hints["muse:home"] = "Life in music · Release a single first";
   if (s.age >= 5) {
     if (!raceMemory(s))
       hints.fiveK =

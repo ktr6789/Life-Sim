@@ -1,10 +1,10 @@
-import type { Life } from "../life";
 import { museObituary } from "../songs/story";
+import type { Life } from "../life";
 
 // What an obituary would pick out of a life’s pastimes. Three at most.
 export function pastimeFacts(s: Life) {
-  const { boxing, acting, band, rescue, trail, terrace, loft, gossip } = s;
   const music = museObituary(s);
+  const { boxing, acting, band, rescue, trail, terrace, loft, gossip } = s;
   const facts: [unknown, string][] = [
     [boxing?.belts, "Was a boxing champion, and could still duck."],
     [acting?.awards, "Won a Golden Haddock and kept it well away from guests."],
