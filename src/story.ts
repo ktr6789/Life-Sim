@@ -79,6 +79,7 @@ import { conStories } from "./mask";
 import { landStories } from "./land";
 import { crossStories } from "./cross/state";
 import { seaStories } from "./sea/story";
+import { pitchStories } from "./pitch/story";
 import { pressStories } from "./press/story";
 import { eyeStories } from "./eye/story";
 import { marketStories } from "./market/story";
@@ -209,6 +210,7 @@ export function storyDetails(life: Life) {
   work.push(...musicStory(life));
   work.push(...civicStories(life), ...politicsStories(life));
   if (sport) work.push(sport);
+  work.push(...pitchStories(life));
   const boxed = boxingStory(life);
   if (boxed) work.push(boxed);
   if (city(life) === "Newcastle")

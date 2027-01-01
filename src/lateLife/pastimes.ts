@@ -1,9 +1,12 @@
 import type { Life } from "../life";
+import { pitchObituary } from "../pitch/story";
 
 // What an obituary would pick out of a life’s pastimes. Three at most.
 export function pastimeFacts(s: Life) {
   const { boxing, acting, band, rescue, trail, terrace, loft, gossip } = s;
+  const football = pitchObituary(s);
   const facts: [unknown, string][] = [
+    [football, football ?? ""],
     [boxing?.belts, "Was a boxing champion, and could still duck."],
     [acting?.awards, "Won a Golden Haddock and kept it well away from guests."],
     [band?.hits, "Had a song that still turns up in supermarkets."],

@@ -1,6 +1,7 @@
 import type { Choice, Life } from "./life";
 import { city, money, clamp } from "./relationships/shared";
 import { trainingYears } from "./running";
+import { mayPlay } from "./pitch/state";
 
 const opponents = [
   "Glass Bay",
@@ -144,7 +145,11 @@ export function validFootball(s: Life) {
 }
 export function canSign(s: Life) {
   return (
-    s.age >= 16 && s.age <= 40 && s.energy >= 20 && s.football?.age !== s.age
+    s.age >= 16 &&
+    s.age <= 40 &&
+    s.energy >= 20 &&
+    s.football?.age !== s.age &&
+    mayPlay(s)
   );
 }
 export function footballStory(s: Life) {
