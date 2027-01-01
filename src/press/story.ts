@@ -32,12 +32,20 @@ export function pressStories(s: Life) {
         "’ wrong." +
         (q.corrected ? " You corrected the record." : ""),
     );
-  const t=q.run
-  if(t?.trips)out.push("Assignments in Orra · "+t.trips+"."+(t.captured?" You came home from captivity.":""))
-  if(t?.answers.photo?.first)out.push("Your photograph won the Glass Plate. Seli’s family had to move.")
-  if(t?.answers.camera?.first)out.push("You apologised on live television.")
-  if(t?.answers.ledger)out.push("Bev checked every story you filed.")
-  if(t?.answers.last?.first&&q.end!=="last")out.push("You came back for one last piece.")
+  const t = q.run;
+  if (t?.trips)
+    out.push(
+      "Assignments in Orra · " +
+        t.trips +
+        "." +
+        (t.captured ? " You came home from captivity." : ""),
+    );
+  if (t?.answers.photo?.first)
+    out.push("Your photograph won the Glass Plate. Seli’s family had to move.");
+  if (t?.answers.camera?.first) out.push("You apologised on live television.");
+  if (t?.answers.ledger) out.push("Bev checked every story you filed.");
+  if (t?.answers.last?.first && q.end !== "last")
+    out.push("You came back for one last piece.");
   if (q.returned) out.push("You returned the Brass Nib.");
   else if (q.seen.includes("award")) out.push("You won the Brass Nib.");
   if (q.source === "out") out.push("Merritt stopped taking your calls.");

@@ -2192,7 +2192,10 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("newsroom:")) {
       if (!pressAction(s, id)) return prev;
       if (s.press?.end === "lost" && s.age === s.end)
-        buried(s, "At the Hotel Minnow in Orra they still take a message if somebody rings for you. The slips fill a drawer.");
+        buried(
+          s,
+          "At the Hotel Minnow in Orra they still take a message if somebody rings for you. The slips fill a drawer.",
+        );
       return s;
     }
     if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;

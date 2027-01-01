@@ -9,7 +9,9 @@ import {
   available,
   buried,
   finish,
-  features,run, type Feature,
+  features,
+  run,
+  type Feature,
   note,
   onPaper,
   wrong,
@@ -18,7 +20,7 @@ import {
 
 type Scene = [Event | string, string, string, Answer, Answer];
 
-function next(s: Life, pending: boolean, key?:string): Scene | null {
+function next(s: Life, pending: boolean, key?: string): Scene | null {
   const q = s.press;
   if (
     !q ||
@@ -29,7 +31,8 @@ function next(s: Life, pending: boolean, key?:string): Scene | null {
   )
     return null;
   // A saved decision owns its turn, even after a pace change or a game update.
-  if(key && features.some(k=>k===key))return candidates(s).find(row=>row[0]===key)??null
+  if (key && features.some((k) => k === key))
+    return candidates(s).find((row) => row[0] === key) ?? null;
   const owed = (k: Event) => !q.seen.includes(k);
   const bad = q.clips.find((r) => wrong(s, r));
   const prize = q.clips.find((r) => r.prize);
@@ -38,8 +41,8 @@ function next(s: Life, pending: boolean, key?:string): Scene | null {
     (r) => !buried(r) && r.method !== "burn" && r.accuse && !wrong(s, r),
   );
   const dated = (age: number, delay: number) => s.age >= age + delay;
-  const delay=bad?.method==="quote"&&!bad.sued&&!bad.prize?15:1
-  if (bad && owed("wrong") && dated(bad.age, key==="wrong"?1:delay)) {
+  const delay = bad?.method === "quote" && !bad.sued && !bad.prize ? 15 : 1;
+  if (bad && owed("wrong") && dated(bad.age, key === "wrong" ? 1 : delay)) {
     const name = leads[bad.id].subject;
     return [
       "wrong",
@@ -258,29 +261,36 @@ function next(s: Life, pending: boolean, key?:string): Scene | null {
         0,
       ],
     ];
-  if (
-    !pending && quietYear(s,true)
-  )return null
-  const draw=yearRoll(s,"newsroom:call")
-  if(!key){
-    if(draw>=(q.end?0.065:0.235))return null
-    const pool=candidates(s)
-    const urgent=pool.find(([k])=>["ledger","cub","hostage","camera","cost","fog"].includes(k))
-    if(urgent)return urgent
-    if(pool.length&&(q.end||yearRoll(s,"newsroom:feature")<0.73)){
+  if (!pending && quietYear(s, true)) return null;
+  const draw = yearRoll(s, "newsroom:call");
+  if (!key) {
+    if (draw >= (q.end ? 0.065 : 0.235)) return null;
+    const pool = candidates(s);
+    const urgent = pool.find(([k]) =>
+      ["ledger", "cub", "hostage", "camera", "cost", "fog"].includes(k),
+    );
+    if (urgent) return urgent;
+    if (pool.length && (q.end || yearRoll(s, "newsroom:feature") < 0.73)) {
       // Let the current assignment lead without crowding out people at home.
-      const desk=pool.filter(([k])=>features.indexOf(k)<features.indexOf("nix"))
-      const options=desk.length&&yearRoll(s,"newsroom:desk")<0.6?desk:pool
-      return options[Math.floor(yearRoll(s,"newsroom:pick")*options.length)]
+      const desk = pool.filter(
+        ([k]) => features.indexOf(k) < features.indexOf("nix"),
+      );
+      const options =
+        desk.length && yearRoll(s, "newsroom:desk") < 0.6 ? desk : pool;
+      return options[Math.floor(yearRoll(s, "newsroom:pick") * options.length)];
     }
   }
-  if(q.end)return null
+  if (q.end) return null;
   if (onPaper(q)) {
     if (owed("cuts") && q.years >= 4)
       return [
         "cuts",
         "Eight pages thinner",
-        q.paper + " is dropping the Saturday section. "+(q.run?.answers.pencil?"The news desk":"Dot Fane")+" is dividing a map of the suburbs with scissors."+(q.desk==="editor"?"":" Pay on the desk will fall."),
+        q.paper +
+          " is dropping the Saturday section. " +
+          (q.run?.answers.pencil ? "The news desk" : "Dot Fane") +
+          " is dividing a map of the suburbs with scissors." +
+          (q.desk === "editor" ? "" : " Pay on the desk will fall."),
         [
           "Take the outer suburbs",
           "You acquired a stretch of coast and both sides of a notorious roundabout.",
@@ -380,7 +390,7 @@ function next(s: Life, pending: boolean, key?:string): Scene | null {
         },
       ],
     ];
-  if (q.desk === "war" && (q.run?.trips||key==="war") && owed("war"))
+  if (q.desk === "war" && (q.run?.trips || key === "war") && owed("war"))
     return [
       "war",
       "Two seats to the border",
@@ -416,7 +426,7 @@ function next(s: Life, pending: boolean, key?:string): Scene | null {
         -3,
       ],
     ];
-  if (q.desk === "editor" && owed("staff")&&!q.run?.answers.peace)
+  if (q.desk === "editor" && owed("staff") && !q.run?.answers.peace)
     return [
       "staff",
       "Your blue pencil",
@@ -470,7 +480,14 @@ function next(s: Life, pending: boolean, key?:string): Scene | null {
         1,
       ],
     ];
-  const left = briefs.map((_, i) => i).filter((i) => !q.briefs.includes(i)&&(key||!(q.run?.answers.peace&&[0,6,18].includes(i))&&!(q.run?.answers.pencil&&i===2)));
+  const left = briefs
+    .map((_, i) => i)
+    .filter(
+      (i) =>
+        !q.briefs.includes(i) &&
+        !(q.run?.answers.peace && [0, 6, 18].includes(i)) &&
+        !(q.run?.answers.pencil && i === 2),
+    );
   if (!left.length) return null;
   const i = left[Math.floor(yearRoll(s, "newsroom:brief") * left.length)];
   const [title, text, a, b] = briefs[i];
@@ -481,7 +498,7 @@ export function pressBirthday(
   pending = false,
   answer?: string,
 ): Choice | null {
-  const scene = next(s, pending,answer?.split(":")[2]);
+  const scene = next(s, pending, answer?.split(":")[2]);
   if (!scene) return null;
   const [key, title, text, a, b] = scene;
   const id = "newsroom:event:" + key + ":";
@@ -489,7 +506,11 @@ export function pressBirthday(
     if (answer !== id + "a" && answer !== id + "b") return null;
     const [, line, fee, reach, effect] = answer === id + "a" ? a : b;
     if (Number.isInteger(Number(key))) s.press!.briefs.push(Number(key));
-    else if(features.some(f=>f===key))run(s.press!).answers[key as Feature]={age:s.age,first:answer===id+"a"}
+    else if (features.some((f) => f === key))
+      run(s.press!).answers[key as Feature] = {
+        age: s.age,
+        first: answer === id + "a",
+      };
     else s.press!.seen.push(key);
     s.cash += fee;
     note(s, line, Math.sign(reach) * 2, reach);
