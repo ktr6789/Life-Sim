@@ -372,7 +372,8 @@ const keywords: Record<string, string> = {
     "lorry haulage truck trucker van rig fleet ice road flight flying airline captain pilot cargo jet smuggling",
   "odd:home":
     "auctioneer undertaker funeral lighthouse keeper fortune teller cards repossession agent bailiff",
-  "lab:home": "science scientist research laboratory doctorate experiment grant professor fossils seeds sleep weather deep sea",
+  "lab:home":
+    "science scientist research laboratory doctorate experiment grant professor fossils seeds sleep weather deep sea",
   "medic:home":
     "doctor medicine medical school surgeon surgery specialist vet hospital gp nurse nursing psychiatry emergency coroner patient diagnosis clinic",
   "orbit:home":

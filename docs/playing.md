@@ -1,7 +1,5 @@
 # Playing Years Between
 
-From 18 to 64, open **Things to do → Science**. Pick one question for life. Keep your day job and spend one turn a year on research, teaching or funding. Rent takes 3 lab funds each year. At 40 evidence you can publish. Other labs take 5 to 35 years to check the paper. You can keep working or retire while you wait.
-
 **Finding your way about.** Work, People, Money and Things to do each open on their own screen. Tap a person to see their face, who they are to you and how things stand. Tap Energy, Mood, Skills or Fitness for what moves it and what helps. On a phone held upright those four are in your profile, behind your name. A price in red costs you, green pays you, amber takes energy and violet is a chance.
 
 From 18 to 58, open **Things to do → A teacher’s life**. Study at night for two years, take an emergency permit at Foundry or risk a forged reference. Some past jobs get you a classroom on Gull Island. Programme teachers and senior Education staff can choose a school directly. Stay after class to meet pupils. Some turn up twice more over the next 35 years. As head, take the closure vote to the board. After leaving, check your register for a reunion.
@@ -324,6 +322,8 @@ From 18, search **The long way up** in **Things to do** to try for an astronaut�
 From 18, search **Lorries and planes**. Pick a route, a load and your hours once a year. Save 20 energy for the run. A paid cross-country trip opens the ice road and a loan for a rig. The bank takes $4,000 on each of six birthdays, even if you go abroad. Flying lessons lead to freight, jets and the captain’s seat. False papers can land you in court. A lasting knee injury adds five energy to every run. Your choices with Kit, Dot, Vic, Nell and the cabin crew can open new ways to leave the trade.
 
 From 18, search **Medicine** under **Things to do → Whole paths**. Take a placement each year, then choose a paid post. At a case conference, spend up to two checks on interviews, examinations or reports. The odds assume your diagnosis is right. At 75 exhaustion you get only one check. Take a call to hear from the ward between birthdays. As director, keep both the board and the staff above 20 or you’re voted out. If you’re struck off, a back room is likelier to be raided the more complaints you have, and after five years you can ask for your name back.
+
+From 18 to 64, open **Things to do → Science**. Pick one question for life. Keep your day job and spend one turn a year on research, teaching or funding. Rent takes 3 lab funds each year. At 40 evidence you can publish. Other labs take 5 to 35 years to check the paper. You can keep working or retire while you wait.
 
 From 18 to 60, search **Odd trades** under **Things to do** to work as an auctioneer, undertaker, lighthouse keeper, fortune teller or repossession agent. Work one special shift a year and pick the careful or the bold way. At 100 risk you lose that trade for good, but skill and the town’s trust follow you to the next.
 

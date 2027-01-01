@@ -272,7 +272,12 @@ export function labAction(s: Life, id: string) {
     s.energy -= job[1];
     job[2]();
     m.last = s.age;
-    if (before < 20 && m.evidence >= 20 && !m.dirty)
+    if (
+      before < 20 &&
+      m.evidence >= 20 &&
+      !m.dirty &&
+      !s.log.some((e) => e.text === firstFind[m.field])
+    )
       note(s, firstFind[m.field]);
   }
   return true;
