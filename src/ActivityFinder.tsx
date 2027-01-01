@@ -261,6 +261,8 @@ const keywords: Record<string, string> = {
   late: "old age elderly care home carer will inheritance funeral obituary letters heist runaway confession last words dementia",
   drift:
     "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
+  "pen:home":
+    "write writer author novel book editor prize ghostwriter family truth fog",
   "play:book": "read story",
   "play:ball": "sport",
   "play:group": "playgroup school",
@@ -278,8 +280,6 @@ const keywords: Record<string, string> = {
   game: "developer release project",
   band: "music guitar drums tour album reunion friends",
   books: "write author novel story memoir royalties publishing fantasy mystery",
-  "pen:home":
-    "write writer author novel book editor prize ghostwriter family truth fog",
   film: "movie cinema director video",
   social: "Dayline followers livestream post creator photo",
   music: "tour band song live royalties recording duo",

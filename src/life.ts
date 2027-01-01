@@ -1868,12 +1868,12 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       marketBirthday(s) ??
       spyBirthday(s) ??
       pathBirthday(s) ??
+      penBirthday(s) ??
       richBirthday(s) ??
       nightBirthday(s) ??
       orbitBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
-      penBirthday(s) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
       exBirthday(s) ??
