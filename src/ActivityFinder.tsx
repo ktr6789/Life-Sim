@@ -17,6 +17,7 @@ import { trainingYears, raceMemory } from "./running";
 import { parseCode } from "./challenges";
 import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
+import { awaitingFestival } from "./film";
 import { activeAmbition } from "./ambitions";
 import { enrolled } from "./student";
 import { projects } from "./quest/projects";
@@ -287,9 +288,9 @@ const keywords: Record<string, string> = {
   game: "developer release project",
   band: "music guitar drums tour album reunion friends",
   books: "write author novel story memoir royalties publishing fantasy mystery",
-  film: "movie cinema director video",
+  film: "movie cinema director video award jury",
   social: "Dayline followers livestream post creator photo",
-  music: "tour band song live royalties recording duo",
+  music: "tour band song live royalties recording duo album",
   news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
@@ -486,7 +487,8 @@ function suggestion(s: Life) {
   }
   if (s.mind?.struggling)
     return "Emotional wellbeing offers support even with no energy left.";
-  if (s.studio?.cut) return "Your short film is ready to release.";
+  if (s.studio?.cut && !awaitingFestival(s))
+    return "Your short film is ready to release.";
   if (s.music?.demo) return "Open Music career to release your demo.";
   return null;
 }

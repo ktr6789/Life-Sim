@@ -7,9 +7,14 @@ const titles = {
   fantasy: "A Lighthouse for Lost Moons",
 };
 export type Genre = keyof typeof titles;
-type Draft = { genre: Genre; revised: boolean };
-type Edition = {
-  genre: Genre;
+// Parts two and three. A memoir covers one life, so it has no sequel.
+const sequels: Partial<Record<Genre, string[]>> = {
+  mystery: ["The Returned Alibi", "The Last Alibi"],
+  fantasy: ["A Harbour for Lost Moons", "The Last Lost Moon"],
+};
+type Volume = { genre: Genre; part?: 2 | 3 };
+type Draft = Volume & { revised: boolean };
+type Edition = Volume & {
   year: number;
   deal: "self" | "print" | "sell";
   copies: number;
@@ -26,6 +31,24 @@ const back = { "book:back": "Back to life" };
 const isGenre = (key: string) =>
   typeof key === "string" && Object.hasOwn(titles, key);
 const natural = (n: number) => Number.isSafeInteger(n) && n >= 0;
+const titleOf = ({ genre, part }: Volume) =>
+  part ? sequels[genre]![part - 2] : titles[genre];
+const latest = (catalogue: Edition[], genre: Genre) =>
+  catalogue.filter((e) => e.genre === genre).at(-1);
+// The next part you can write. Selling all rights gives away the characters.
+function nextPart(catalogue: Edition[], genre: Genre) {
+  const last = latest(catalogue, genre);
+  if (!last || last.deal === "sell") return null;
+  const part = ((last.part ?? 1) + 1) as 2 | 3;
+  return sequels[genre]?.[part - 2] ? part : null;
+}
+// Books in a series come out in order.
+function follows(catalogue: Edition[], v: Volume) {
+  if (!isGenre(v.genre)) return false;
+  return v.part === undefined
+    ? !latest(catalogue, v.genre)
+    : v.part === nextPart(catalogue, v.genre);
+}
 export function validBooks(s: Life) {
   const b = s.books;
   if (b === undefined) return true;
@@ -33,20 +56,18 @@ export function validBooks(s: Life) {
     !b ||
     s.age < 18 ||
     !Array.isArray(b.catalogue) ||
-    b.catalogue.length > Object.keys(titles).length ||
     !natural(b.due) ||
     !natural(b.earned)
   )
     return false;
-  const seen = new Set<Genre>();
+  const seen: Edition[] = [];
   let year = 17,
     earned = 0,
     due = 0;
   for (const e of b.catalogue) {
     if (
       !e ||
-      !isGenre(e.genre) ||
-      seen.has(e.genre) ||
+      !follows(seen, e) ||
       typeof e.deal !== "string" ||
       !Object.hasOwn(deals, e.deal) ||
       !natural(e.copies) ||
@@ -56,7 +77,7 @@ export function validBooks(s: Life) {
     )
       return false;
     year = e.year;
-    seen.add(e.genre);
+    seen.push(e);
     earned += Math.max(0, deals[e.deal]);
     if (year < s.age) earned += rate[e.deal] * e.copies;
     else due = rate[e.deal] * e.copies;
@@ -70,15 +91,14 @@ export function validBooks(s: Life) {
   return (
     b.draft === undefined ||
     (!!b.draft &&
-      isGenre(b.draft.genre) &&
-      !seen.has(b.draft.genre) &&
+      follows(seen, b.draft) &&
       typeof b.draft.revised === "boolean")
   );
 }
 export function adaptations(s: Life) {
   const options: Partial<Record<Genre, string>> = {};
   for (const e of s.books?.catalogue ?? [])
-    if (e.deal !== "sell")
+    if (e.deal !== "sell" && !e.part)
       options[e.genre] = titles[e.genre] + " · Adapt your book";
   return options;
 }
@@ -87,7 +107,7 @@ export function bookStory(s: Life) {
   if (!b?.catalogue.length) return "";
   const sales = b.catalogue.map(
     (e) =>
-      titles[e.genre] +
+      titleOf(e) +
       " (" +
       e.copies +
       " copies, " +
@@ -120,12 +140,12 @@ export function bookPlan(s: Life): Choice {
   if (b?.draft) {
     text =
       "“" +
-      titles[b.draft.genre] +
+      titleOf(b.draft) +
       "” " +
       (b.draft.revised
         ? "has been revised. "
         : "is ready. One revision boosts sales. ") +
-      "Revising or publishing takes 20 energy. Self-publish for $5 per copy or license print rights to Orchard Press for $2 per copy. Both keep screen rights. Royalties arrive next birthday. Selling all rights pays once and rules out an adaptation.";
+      "Revising or publishing takes 20 energy. Self-publish for $5 per copy or license print rights to Orchard Press for $2 per copy. Both keep screen rights. Royalties arrive next birthday. Selling all rights pays once and rules out an adaptation or sequel.";
     if (s.energy >= 20) {
       if (!b.draft.revised) options["book:revise"] = "Revise the manuscript";
       if (s.cash >= -deals.self)
@@ -141,10 +161,26 @@ export function bookPlan(s: Life): Choice {
     const available = (genre: Genre) =>
       !b?.catalogue.some((e) => e.genre === genre);
     const memory = inspiration(s);
+    const genres = Object.keys(titles) as Genre[];
+    const series = genres.flatMap((genre) => {
+      const part = nextPart(b?.catalogue ?? [], genre);
+      return part ? [{ genre, part }] : [];
+    });
     text =
-      b?.catalogue.length === Object.keys(titles).length
-        ? "You’ve published all three books. "
+      !series.length && !genres.some(available)
+        ? "You’ve published every book you can write. "
         : "Draft a book for 40 energy. Your skills and existing readership help sales. ";
+    if (series.length)
+      text += "A sequel also brings back 40% of the last book’s readers. ";
+    if (
+      genres.some(
+        (g) =>
+          sequels[g] &&
+          latest(b?.catalogue ?? [], g)?.deal === "sell" &&
+          latest(b!.catalogue, g)!.part !== 3,
+      )
+    )
+      text += "You can’t continue a story after you’ve sold the rights. ";
     if (available("memoir") && memory)
       text +=
         "Memoir opening from age " +
@@ -159,6 +195,10 @@ export function bookPlan(s: Life): Choice {
         options["book:mystery"] = "Write a mystery · " + titles.mystery;
       if (available("fantasy"))
         options["book:fantasy"] = "Write a fantasy · " + titles.fantasy;
+      for (const v of series)
+        options["book:sequel:" + v.genre] =
+          (v.part === 3 ? "Write the finale · " : "Write a sequel · ") +
+          titleOf(v);
     }
   }
   return {
@@ -174,12 +214,14 @@ export function bookAction(s: Life, id: string) {
   const log = (text: string) => s.log.push({ age: s.age, text });
   const key = id.slice(5);
   if (!b.draft) {
-    const genre = key as Genre;
+    const sequel = key.startsWith("sequel:");
+    const genre = (sequel ? key.slice(7) : key) as Genre;
+    const part = sequel ? nextPart(b.catalogue, genre) : null;
     s.energy -= 40;
-    b.draft = { genre, revised: false };
+    b.draft = { genre, revised: false, ...(part ? { part } : {}) };
     log(
       "You finished the first draft of “" +
-        titles[genre] +
+        titleOf(b.draft) +
         "”." +
         (genre === "memoir"
           ? " You opened with a memory from age " + inspiration(s)!.age + "."
@@ -193,7 +235,9 @@ export function bookAction(s: Life, id: string) {
     log("You cut the first chapter. The last sentence became the first line.");
     return true;
   }
-  const { genre, revised } = b.draft;
+  const { genre, revised, part } = b.draft;
+  const title = titleOf(b.draft);
+  const returning = part ? latest(b.catalogue, genre)!.copies : 0;
   const deal = key as Edition["deal"];
   const copies =
     100 +
@@ -201,15 +245,22 @@ export function bookAction(s: Life, id: string) {
     (revised ? 300 : 0) +
     b.catalogue.length * 80 +
     ((s.seed + s.age * 31) % 250) +
+    Math.floor(returning * 0.4) +
     (deal === "self" ? 0 : 200);
-  b.catalogue.push({ year: s.age, genre, copies, deal });
+  b.catalogue.push({
+    year: s.age,
+    genre,
+    copies,
+    deal,
+    ...(part ? { part } : {}),
+  });
   delete b.draft;
   s.cash += deals[deal];
   b.earned += Math.max(0, deals[deal]);
   b.due = copies * rate[deal];
   log(
     "“" +
-      titles[genre] +
+      title +
       "” sold " +
       copies +
       " copies. " +
