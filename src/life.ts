@@ -89,6 +89,13 @@ import {
 import { schoolYear, playOptions, playTogether, shareGame } from "./childhood";
 import { type Music, musicPlan, perform, musicYear } from "./music";
 import {
+  canMuse,
+  museAction,
+  museBirthday,
+  museYear,
+  type Muse,
+} from "./songs";
+import {
   changeHome,
   neighbourAction,
   neighbourOffer,
@@ -205,11 +212,13 @@ import {
 import type { Sandbox } from "./sandbox";
 import {
   type Pet,
+  type Paws,
   companion,
   petActions,
   petChoice,
   finishPet,
   petBirthday,
+  pawsBirthday,
   petLoss,
 } from "./pets";
 import {
@@ -424,6 +433,7 @@ import {
   type Toy,
 } from "./relationships/afterDark";
 import {
+  awaitingFestival,
   filmPlan,
   filmAction,
   filmYear,
@@ -547,6 +557,13 @@ import {
   type Press,
 } from "./press";
 import {
+  canPitch,
+  pitchAction,
+  pitchBirthday,
+  pitchYear,
+  type Pitch,
+} from "./pitch";
+import {
   canEye,
   eyePlan,
   eyeAction,
@@ -632,6 +649,7 @@ import {
 } from "./medic/state";
 import { medicBirthday } from "./medic/events";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
+import { canPen, penAction, penBirthday, penYear, type Pen } from "./pen";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
 import { hasTeam, teamPlan, finishTeam, mentored } from "./team";
 import {
@@ -728,6 +746,13 @@ import { bulletin, respondToNews } from "./news";
 import { type Challenge, checkRun } from "./challenges";
 import { type Bank, bankYear, banking, bankPlan } from "./bank";
 import { type Holiday, holidayPlan, canBook, bookHoliday } from "./holidays";
+import {
+  canSummer,
+  summerAction,
+  summerBirthday,
+  summerYear,
+  type Summers,
+} from "./summers";
 import { canTravel, planTrip, finishTrip } from "./travel";
 import {
   canReturnToWork,
@@ -804,6 +829,7 @@ export type Choice = {
 };
 export type Life = {
   trail?: Trail;
+  summers?: Summers;
   birthright?: Birthright;
   youth?: Youth;
   // Spending, tax and slower careers. Lives begun before those rules don’t have it.
@@ -816,6 +842,7 @@ export type Life = {
   raising?: Raising;
   sandbox?: Sandbox;
   pets?: Pet[];
+  paws?: Paws;
   loft?: Loft;
   business?: Business;
   empire?: Empire;
@@ -829,10 +856,12 @@ export type Life = {
   portfolio?: Portfolio;
   basketball?: Basketball;
   football?: Football;
+  pitch?: Pitch;
   parliament?: Parliament;
   civic?: Civic;
   politics?: Politics;
   books?: Books;
+  pen?: Pen;
   studio?: Studio;
   challenge?: Challenge;
   gossip?: Gossip;
@@ -841,6 +870,7 @@ export type Life = {
   personality?: Personality;
   channel?: Channel;
   music?: Music;
+  muse?: Muse;
   incident?: Incident;
   rescue?: Rescue;
   degree?: Degree;
@@ -1550,10 +1580,13 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   vehicleYear(s);
   siblingYear(s);
   bookYear(s);
+  penYear(s);
   terraceYear(s);
+  pitchYear(s);
   filmYear(s);
   loftYear(s);
   musicYear(s);
+  museYear(s);
   socialYear(s);
   advanceLoan(s);
   boxingYear(s);
@@ -1628,6 +1661,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     nightRites(s);
     return;
   }
+  summerYear(s);
   if (
     !abroad &&
     s.age === qualificationAge(s) &&
@@ -1876,17 +1910,22 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       eyeBirthday(s) ??
       medicBirthday(s) ??
       pressBirthday(s) ??
+      summerBirthday(s) ??
       marketBirthday(s) ??
       spyBirthday(s) ??
       pathBirthday(s) ??
+      penBirthday(s) ??
       richBirthday(s) ??
       nightBirthday(s) ??
       orbitBirthday(s) ??
+      pitchBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
+      museBirthday(s) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
       exBirthday(s) ??
+      pawsBirthday(s) ??
       closeToHome(s, love, kids, mates) ??
       beliefBirthday(s) ??
       habitBirthday(s) ??
@@ -2174,6 +2213,7 @@ function applyAction(prev: Life, id: string): Life {
       return manageRental(s, id, prev.choice) ? s : prev;
     if (id.startsWith("role:")) return playPart(s, id) ? s : prev;
     if (id.startsWith("campus:")) return enrolSchool(s, id) ? s : prev;
+    if (id.startsWith("muse:")) return museAction(s, id) ? s : prev;
     if (id.startsWith("band:")) return playBand(s, id) ? s : prev;
     if (id.startsWith("class:")) return schoolProject(s, id) ? s : prev;
     if (id.startsWith("uni:"))
@@ -2202,6 +2242,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("mask:")) return conAction(s, id, appoint) ? s : prev;
     if (id.startsWith("rooms:")) return roomsAction(s, id) ? s : prev;
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
+    if (id.startsWith("same:")) return summerAction(s, id) ? s : prev;
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
@@ -2214,6 +2255,7 @@ function applyAction(prev: Life, id: string): Life {
         );
       return s;
     }
+    if (id.startsWith("pitch:")) return pitchAction(s, id) ? s : prev;
     if (id.startsWith("eye:")) return eyeAction(s, id) ? s : prev;
     if (id.startsWith("market:")) return marketAction(s, id) ? s : prev;
     if (id.startsWith("spy:")) return spyAction(s, id) ? s : prev;
@@ -2244,6 +2286,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("svc:")) return serviceAction(s, id) ? s : prev;
     if (id.startsWith("work:")) return workAction(s, id, appoint) ? s : prev;
     if (id.startsWith("repair:")) return rebuild(s, id) ? s : prev;
+    if (id.startsWith("pen:")) return penAction(s, id) ? s : prev;
     if (id.startsWith("book:")) return bookAction(s, id) ? s : prev;
     if (id.startsWith("film:"))
       return filmAction(s, id, prev.choice.subject) ? s : prev;
@@ -2877,6 +2920,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = socialPlan(s);
       return s;
     }
+    if (id === "muse:home") return museAction(s, id) ? s : prev;
     if (id === "music") {
       s.choice = musicPlan(s);
       return s;
@@ -2885,6 +2929,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = bookPlan(s);
       return s;
     }
+    if (id === "pen:home") return penAction(s, id) ? s : prev;
     if (id === "film") {
       s.choice = filmPlan(s);
       return s;
@@ -2983,6 +3028,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = interests(s);
       return s;
     }
+    if (id === "same:home") return summerAction(s, id) ? s : prev;
     if (id === "holiday") {
       s.choice = holidayPlan(s);
       return s;
@@ -3031,6 +3077,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = medicPlan(s);
       return s;
     }
+    if (id === "pitch:home") return pitchAction(s, id) ? s : prev;
     if (id === "newsroom:home" && canPress(s)) {
       s.choice = pressPlan(s);
       return s;
@@ -3370,6 +3417,7 @@ function available(s: Life) {
     grandchildActions(s, "second"),
   );
   if (canTrail(s)) options.trail = "The Long Edge";
+  if (canSummer(s)) options["same:home"] = "The same two weeks";
   if (comparingSchools(s)) options.schools = "Compare high schools";
   if (canPlan(s)) options["youth:menu"] = "Growing up";
   const project = classAction(s);
@@ -3435,12 +3483,18 @@ function available(s: Life) {
       ? "The missing lift fund"
       : "Community fundraiser";
   if (s.age >= 18) options.books = "Book publishing";
+  if (canPen(s)) options["pen:home"] = "Life in writing";
   if (s.age >= 18)
-    options.film = s.studio?.cut ? "Release your short" : "Short films";
+    options.film = awaitingFestival(s)
+      ? "Short films · Festival entry"
+      : s.studio?.cut
+        ? "Release your short"
+        : "Short films";
   if (s.age >= 6 && s.age < 18) options.extras = "Family extras";
   if (s.age >= 5) options.interests = "Interests and values";
   if (s.age >= 13) options.social = "Social media";
   if (s.age >= 18) options.music = "Music career";
+  if (canMuse(s)) options["muse:home"] = "Life in music";
   if (s.age >= 18)
     options.publicLife = pendingVote(s)
       ? "Public life · Parliament vote"
@@ -3450,6 +3504,7 @@ function available(s: Life) {
   if (canEnter(s)) options.politics = politicsLabel(s);
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
+  if (canPitch(s)) options["pitch:home"] = "Life in football";
   if (s.age >= 24 && !overseasStay(s)) options.relocate = "Compare cities";
   if (s.age >= 24) options.rentals = "Rental properties";
   if (s.age >= 18) options.bank = "Banking";

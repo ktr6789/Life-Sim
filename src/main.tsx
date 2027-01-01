@@ -513,6 +513,7 @@ function App() {
             id === "football" ||
             id === "publicLife" ||
             id === "books" ||
+            id.startsWith("pen:") ||
             id === "film" ||
             id === "extras" ||
             id === "social" ||
@@ -535,10 +536,12 @@ function App() {
             id.startsWith("roof:") ||
             id.startsWith("mask:") ||
             id.startsWith("land:") ||
+            id.startsWith("same:") ||
             id.startsWith("cross:") ||
             id.startsWith("sea:") ||
             id.startsWith("medic:") ||
             id.startsWith("newsroom:") ||
+            id.startsWith("pitch:") ||
             id.startsWith("eye:") ||
             id.startsWith("market:") ||
             id.startsWith("spy:") ||
@@ -595,6 +598,7 @@ function App() {
             id === "subjects" ||
             id === "band" ||
             id.startsWith("band:") ||
+            id.startsWith("muse:") ||
             id === "schools" ||
             id === "rescue" ||
             id.startsWith("den:") ||

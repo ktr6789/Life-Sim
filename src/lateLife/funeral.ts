@@ -11,6 +11,7 @@ import { mateFacts, mateMourners, mateRites } from "../friends/story";
 import { studentFacts } from "../student/story";
 import { conFacts } from "../mask/story";
 import { landFacts } from "../land/story";
+import { summerObituary } from "../summers/story";
 import { crossNotice } from "../cross/state";
 import { seaNotice } from "../sea/story";
 import { pressNotice } from "../press/story";
@@ -27,6 +28,7 @@ import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
 import { raisingFacts, rites } from "../raising/story";
+import { pawsFacts } from "../paws/story";
 import {
   history as abroadStories,
   location as abroadLocation,
@@ -398,6 +400,7 @@ function facts(s: Life) {
       }[b.kind],
     );
   lines.push(...raisingFacts(s));
+  lines.push(...pawsFacts(s));
   lines.push(...abroadStories(s, true));
   lines.push(...heartFacts(s), ...beliefFacts(s));
   lines.push(...mateFacts(s));
@@ -410,6 +413,8 @@ function facts(s: Life) {
     ),
   );
   lines.push(...pastimeFacts(s));
+  const place = summerObituary(s);
+  if (place) lines.push(place);
   const l = s.late!;
   const late: [string, string][] = [
     ["job:caught", "Was arrested in old age beside a pork pie."],

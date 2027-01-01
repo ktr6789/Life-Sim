@@ -15,35 +15,50 @@ import {
 import type { Life } from "./life";
 import { trainingYears, raceMemory } from "./running";
 import { parseCode } from "./challenges";
+import { penNote } from "./pen/story";
 import { ActivityProgress } from "./ActivityProgress";
 import { footballStory } from "./football";
+import { awaitingFestival } from "./film";
 import { activeAmbition } from "./ambitions";
 import { enrolled } from "./student";
 import { projects } from "./quest/projects";
+import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
 import { medicNote } from "./medic/state";
+import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
 import { post, ship } from "./sea/state";
+import { pitchNote } from "./pitch/story";
 
 // Which part of life each activity belongs to, with its colour and icon.
 const groups: Record<string, string[]> = {
   "Love and friends": ["heart", "mates", "interests", "groupDinner", "shelter"],
   "Home and family": ["kids", "athome", "roof:home", "birth:family", "late"],
   "Look after yourself": ["health", "mind"],
-  Sport: ["fiveK", "run", "football", "basketball", "boxing", "terrace"],
+  Sport: [
+    "fiveK",
+    "run",
+    "football",
+    "pitch:home",
+    "basketball",
+    "boxing",
+    "terrace",
+  ],
   "Make something": [
     "quest:home",
     "game",
     "film",
     "acting",
     "books",
+    "pen:home",
     "music",
+    "muse:home",
     "band",
     "social",
     "gossip",
   ],
-  "Get away": ["holiday", "trip", "trail", "abroad", "drift"],
+  "Get away": ["holiday", "same:home", "trip", "trail", "abroad", "drift"],
   "Out in the world": [
     "medic:home",
     "newsroom:home",
@@ -103,15 +118,19 @@ const paths: Record<string, string> = {
   "good:home": "A soup kitchen, a mask or a clinic",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
+  "pitch:home": "Goals, knees, a dugout and forty years of Saturdays",
   "eye:home": "Clients, clues and three suspects",
   "rich:home": "A house, an island and an enemy",
   "market:home": "Bets on prices, clients and a rival",
   "spy:home": "An embassy posting, sources and a mole hunt",
   "nights:home": "Your own rules, and who gets to know",
+  "muse:home": "Fame, old songs, other people’s and your own two ears",
   "land:home": "Fields, animals and a feud next door",
   student: "Lectures, housemates and a degree",
+  "pen:home": "Long books, and the people who find themselves in them",
   politics: "Join a party and stand for something",
   faith: "A church, a cult, a quiet house or your own",
+  "same:home": "One place, every summer, for as long as it lasts",
   abroad: "Pack up and live in another country",
   athome: "Run the house instead of going to work",
   drift: "No lease, no job and no fixed address",
@@ -124,14 +143,18 @@ export function pathNote(s: Life, id: string) {
   const { sea, good } = s;
   if (id === "spy:home" && s.spy)
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
+  if (id === "muse:home" && museNote(s)) return museNote(s);
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
+  if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
   const on = s.quest?.on;
+  if (id === "pen:home" && penNote(s)) return penNote(s);
   if (id === "sea:home" && sea)
     return `You’re ${post(sea.rank)} on ${ship(sea)}`;
   if (id === "quest:home" && on)
     return `Step ${Math.min(5, on.step + 1)} of 5 on ${projects[on.kind].subject}`;
+  if (id === "same:home" && summerNote(s)) return summerNote(s);
   if (id === "good:home" && good) return `You run ${causes[good.kind][1]}`;
   return takenUp(s).includes(id) ? null : (paths[id] ?? null);
 }
@@ -193,10 +216,13 @@ function takenUp(s: Life) {
     ambition: activeAmbition(s),
     film: s.studio,
     books: s.books,
+    "pen:home": s.pen && s.pen.left === undefined,
     music: s.music,
+    "muse:home": s.muse && s.muse.left === undefined,
     social: s.channel,
     game: s.project,
     football: s.football,
+    "pitch:home": s.pitch && s.pitch.left === undefined,
     basketball: s.basketball,
     acting: s.acting && s.acting.left === undefined,
     boxing: s.boxing && s.boxing.status !== "retired",
@@ -204,6 +230,7 @@ function takenUp(s: Life) {
     rescue: s.rescue && !s.rescue.ended,
     gossip: s.gossip && !s.gossip.ended,
     trail: s.trail && !s.trail.signed,
+    "same:home": s.summers && !s.summers.gone,
     terrace: s.terrace,
     loft: s.loft && s.loft.ended === undefined,
     habit: s.habits,
@@ -261,10 +288,14 @@ const keywords: Record<string, string> = {
   late: "old age elderly care home carer will inheritance funeral obituary letters heist runaway confession last words dementia",
   drift:
     "homeless homelessness street hostel sofa commune cult road hitch van boat off grid land",
+  "pen:home":
+    "write writer author novel book editor prize ghostwriter family truth fog",
   "play:book": "read story",
   "play:ball": "sport",
   "play:group": "playgroup school",
   holiday: "travel trip holiday scout",
+  "same:home":
+    "travel trip holiday summer seaside beach chalet camping tent lake hotel tradition family",
   trip: "retirement travel postcard",
   interests: "values hobbies birdwatching sketching",
   groupDinner: "meal friend partner",
@@ -275,12 +306,16 @@ const keywords: Record<string, string> = {
   basketball: "sport hoop court junior scholarship coast tour cup",
   acting: "film movie television series audition fame agent",
   football: "soccer league club transfer",
+  "pitch:home":
+    "soccer football manager coach pundit agent career captain national retire",
   game: "developer release project",
+  "muse:home":
+    "music song producer label teacher hearing fame farewell tour retire",
   band: "music guitar drums tour album reunion friends",
   books: "write author novel story memoir royalties publishing fantasy mystery",
-  film: "movie cinema director video",
+  film: "movie cinema director video award jury",
   social: "Dayline followers livestream post creator photo",
-  music: "tour band song live royalties recording duo",
+  music: "tour band song live royalties recording duo album",
   news: "local dispatch hiring economy events shift volunteer regional competition",
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
@@ -413,10 +448,14 @@ const later: Record<string, [string, number]> = {
   basketball: ["3x3 basketball", 12],
   boxing: ["Boxing gym", 16],
   football: ["Play local football", 16],
+  "pitch:home": ["Life in football", 18],
   game: ["Work on your game", 18],
   trail: ["The Long Edge", 18],
+  "same:home": ["The same two weeks", 18],
   music: ["Music career", 18],
+  "muse:home": ["Life in music", 18],
   books: ["Book publishing", 18],
+  "pen:home": ["Life in writing", 18],
   film: ["Short films", 18],
   publicLife: ["Public life", 18],
   politics: ["Politics", 18],
@@ -436,9 +475,13 @@ const later: Record<string, [string, number]> = {
 };
 function unavailable(s: Life) {
   const hints: Record<string, string> = {};
+  if (s.age >= 18 && !s.muse && !s.music?.catalogue.length)
+    hints["muse:home"] = "Life in music · Release a single first";
   for (const [id, [label, age]] of Object.entries(later))
     if (s.age < age && (id !== "nights:home" || s.nsfw))
       hints[id] = label + " · From age " + age;
+  if (s.age >= 18 && !s.pitch && !s.football?.seasons)
+    hints["pitch:home"] = "Life in football · Finish a season first";
   if (s.age >= 5) {
     if (!raceMemory(s))
       hints.fiveK =
@@ -477,7 +520,8 @@ function suggestion(s: Life) {
   }
   if (s.mind?.struggling)
     return "Emotional wellbeing offers support even with no energy left.";
-  if (s.studio?.cut) return "Your short film is ready to release.";
+  if (s.studio?.cut && !awaitingFestival(s))
+    return "Your short film is ready to release.";
   if (s.music?.demo) return "Open Music career to release your demo.";
   return null;
 }
