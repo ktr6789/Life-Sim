@@ -17,14 +17,14 @@ test("a festival entry survives an offline reload and gets an answer next birthd
     "Skip to 18",
     "Choose your path",
     "Work at the café",
-    "Activities",
+    "Things to do",
     "Short films",
     /Last Ferry/,
     /Hire a crew/,
   ])
     await button(name).click();
   await expect(main).toContainText("finished editing");
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Release your short").click();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   const dialog = page.getByRole("dialog");
@@ -35,10 +35,10 @@ test("a festival entry survives an offline reload and gets an answer next birthd
   await button(/Enter the Tin Roof Festival/).press("Enter");
   await expect(main).toContainText("You entered “Last Ferry");
   await page.reload();
-  await button("Activities").click();
+  await button("Things to do").click();
   await button("Short films · Festival entry").press("Enter");
   await expect(dialog).toContainText("next birthday");
   await button("Back to life").click();
-  await button("Age +1").click();
+  await button(/^Turn \d+$/).click();
   await expect(main).toContainText(/(at|on) the Tin Roof Festival/);
 });

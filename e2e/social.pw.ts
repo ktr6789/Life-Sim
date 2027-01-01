@@ -27,7 +27,7 @@ test("resume a sponsor's offer offline and label the advert", async ({
   });
   await click("Replace and restore");
   await expect(button(/Jo 32 /)).toBeVisible();
-  await click("Activities", "Social media", "Read an offer from Kettle & Co");
+  await click("Things to do", "Social media", "Read an offer from Kettle & Co");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("50% chance");
   await page.reload();

@@ -23,7 +23,7 @@ test("press an album from four saved singles offline at 320px", async ({
   });
   await click("Replace and restore");
   await expect(button(/Jo 35 /)).toBeVisible();
-  await click("Activities", "Music career");
+  await click("Things to do", "Music career");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Pocket Sky charges $200");
   await page.reload();

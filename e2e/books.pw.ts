@@ -19,7 +19,7 @@ test("write a sequel offline after keeping the rights to a mystery", async ({
   });
   await click("Replace and restore");
   await expect(button(/Jo 32 /)).toBeVisible();
-  await click("Activities", "Book publishing");
+  await click("Things to do", "Book publishing");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("40% of the last book’s readers");
   await page.reload();
@@ -32,6 +32,6 @@ test("write a sequel offline after keeping the rights to a mystery", async ({
   await button("Write a sequel · The Returned Alibi").press("Enter");
   const main = page.getByRole("main");
   await expect(main).toContainText("first draft of “The Returned Alibi”");
-  await click("Activities", "Book publishing", /License print rights/);
+  await click("Things to do", "Book publishing", /License print rights/);
   await expect(main).toContainText("“The Returned Alibi” sold");
 });
