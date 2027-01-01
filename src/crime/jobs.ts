@@ -43,6 +43,13 @@ const jobs = {
       "You got greedy and took a coffee machine as well. You carried it out like a baby.",
       "You held the door for a woman with a pram on your way out. The bag beeped and she apologised.",
       "You paid for a sandwich and nothing else. The sandwich was the expensive part.",
+      "You delivered the headphones. The buyer asked whether you’d kept the receipt.",
+      "Outside the shop you found a sticker on your sleeve. STAFF PICK.",
+      "The buyer tried the headphones on and started shouting about the bass. You shut the windows.",
+      "You got the headphones out. A week later you were still turning round whenever a till beeped.",
+      "You handed over the box. The buyer shook it next to one ear, as if that would tell them anything.",
+      "The headphones went straight into birthday paper. You held a finger on the knot.",
+      "The buyer wanted to know what colours they came in. You said this one.",
     ],
     lost: "A guard followed you round two aisles. You bought chewing gum and left.",
     caught:
