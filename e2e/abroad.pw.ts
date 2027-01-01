@@ -28,7 +28,7 @@ test("move abroad and come back by keyboard at 320px", async ({ page }) => {
   await enter(/^Port Vela/);
   await expect(dialog).toHaveAccessibleName("Port Vela");
   await expect(dialog).toContainText("give up your room and job");
-  await expect(dialog).toContainText("Monthly rent $650");
+  await expect(dialog).toContainText("Rent’s $650 a month");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );

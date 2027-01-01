@@ -97,7 +97,11 @@ export function questPlan(s: Life): Choice {
     if (q?.past.length) {
       text +=
         " " +
+        (q.past.length > 2
+          ? `You’ve chased ${q.past.length} so far. Most recently · `
+          : "") +
         q.past
+          .slice(-2)
           .map(
             (h) =>
               `At ${h.age}, ${projects[h.kind].subject} · ${endings[h.end]}.`,

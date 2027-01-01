@@ -148,7 +148,7 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
     text =
       "You give up your room and job in " +
       city(s) +
-      ". Only work visas include jobs. Pensions continue. Return fare included. Back home, reapply for work from a temporary room. Moving costs 20 energy, public office and local clients. Refused? Lose $100 and this year’s attempt.";
+      ". A refusal costs $100 and this year’s attempt.";
     const block =
       s.late?.place || s.dropout
         ? "Leave your current living arrangement first."
@@ -168,6 +168,8 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
       return menu();
     }
     if (!destination) {
+      text +=
+        " The move takes 20 energy and ends any public office or local business. Pensions carry on, and the fare home is paid. You’d come back to a temporary room and look for work.";
       for (const key of Object.keys(places) as Place[]) {
         const p = places[key];
         add(
@@ -188,16 +190,10 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
     }
     const p = places[destination];
     title = p.name;
-    text +=
-      " Monthly rent " +
-      money(p.rent) +
-      ", basic costs " +
-      money(p.food) +
-      ". First job · " +
-      p.jobs[0] +
-      " at " +
-      money(p.pay) +
-      " gross/mo.";
+    text += ` Rent’s ${money(p.rent)} a month and everything else ${money(p.food)}.`;
+    if (s.age < retirementAge)
+      text += ` Only a work permit comes with a job, as a ${p.jobs[0].toLowerCase()} on ${money(p.pay)} a month before tax.`;
+    const dear: string[] = [];
     const past = s.abroad
       ?.slice()
       .reverse()
@@ -252,8 +248,7 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
         odds +
         "%";
       if (short) {
-        const stay = citizen ? status : `${years}-year ${status}`;
-        text += ` ${label} (${stay}) ${money(cost)}, ${odds}% (short ${money(cost - s.cash)}).`;
+        dear.push(`${label} ${money(cost)}`);
         continue;
       }
       const family = dependants(s);
@@ -369,6 +364,7 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
         add(route + ":apart", "Go alone · " + money(cost), () => depart(false));
       }
     }
+    if (dear.length) text += ` You can’t afford · ${dear.join(", ")}.`;
     if (debt)
       text += " Borrow the escape fare even below zero. Debts follow you.";
     add("back", "Compare places", () => {
@@ -391,18 +387,13 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
       : legal
         ? ""
         : " · " + risk(a) + "% risk of removal each year") +
-    ". Language " +
-    a.language +
-    "/100. Local ties " +
-    a.roots +
-    "/100. " +
+    `. Out of 100, your language is ${a.language}, local ties ${a.roots} and ${p.local}’s trust ${a.contact}. ` +
     localBudget(s) +
-    " " +
-    p.local +
-    " · trust " +
-    a.contact +
-    "/100. " +
-    (used ? "You’ve made this year’s plan." : "Choose one plan this year.");
+    (used
+      ? " You’ve made this year’s plan."
+      : years < 2
+        ? " You can carry out one plan a year."
+        : "");
   function doPlan(key: string, label: string, fn: () => void, cost = 0) {
     if (used || (cost && s.cash < cost)) return;
     add(key, label + (cost ? " · " + money(cost) : ""), () => {
@@ -482,8 +473,15 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
         onCredit ? 0 : 300,
       );
     }
-    text +=
-      " Papers cost $300. Residency takes four years, a permit and 30 language. Citizenship takes eight years, residency and 60 language.";
+    // Only the next step, and only until you can take it.
+    if (target === "permit")
+      text +=
+        a.status === "permit"
+          ? " Residency takes four years and 30 language."
+          : " After a permit comes residency, at four years and 30 language.";
+    else if (target === "citizen" && (years < 8 || a.language < 60))
+      text += " Citizenship takes eight years and 60 language.";
+    if (target !== "permit" && s.cash < 300) text += " Papers cost $300.";
   }
   if (a.language < 100)
     doPlan("class", "Evening language class", () => {
@@ -630,15 +628,19 @@ function plan(s: Life, destination?: Place, reason?: Reason): Menu {
       a.language = clamp(a.language + 8);
       note(s, child.name + " corrected the wolf’s accent.", 5);
     });
-  text +=
-    s.age < retirementAge
-      ? " Moving back ends your job. You’ll need work and a new lease."
-      : " Moving back means finding a new lease.";
   const there = metThere(s, a);
-  add("return", "Move back to " + city(s) + " · fare paid", () => {
-    if (there) s.choice = bye!.choice;
-    else home(s, a, "returned");
-  });
+  add(
+    "return",
+    "Move back to " +
+      city(s) +
+      " · fare paid" +
+      (a.rank ? " · lose this job" : "") +
+      " · to a temporary room",
+    () => {
+      if (there) s.choice = bye!.choice;
+      else home(s, a, "returned");
+    },
+  );
   const bye = there ? goodbye(s, a, () => home(s, a, "returned")) : undefined;
   if (bye) Object.assign(run, bye.run);
   return menu();

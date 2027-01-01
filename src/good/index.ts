@@ -225,16 +225,20 @@ export function goodPlan(s: Life): Choice {
       causes[k][1] +
       ". " +
       motives[g.why] +
-      " Reach " +
-      g.reach +
-      "/100. Strain " +
-      g.strain +
-      "/100. Scandal " +
-      g.dirt +
-      "/100. Glynis’s trust " +
-      g.trust +
-      "/100. Zero reach ends it. 100 strain burns you out. 100 scandal exposes the books. Miss a year, lose 5 reach. Glynis can take over after three shifts with 55 trust." +
-      (k === "secret" ? "" : " Five shifts and 80 reach earn a statue.");
+      ` Out of 100, reach is ${g.reach}, strain ${g.strain}, scandal ${g.dirt} and Glynis’s trust ${g.trust}.`;
+    // All the rules the first time, then only the one that’s about to matter.
+    if (!g.years)
+      text +=
+        " It ends if reach hits zero, strain hits 100 or scandal hits 100. A missed year costs 5 reach.";
+    else {
+      if (g.reach <= 20) text += " It’s over at zero reach.";
+      if (g.strain >= 65) text += " You burn out at 100 strain.";
+      if (g.dirt >= 65) text += " At 100 scandal the books come out.";
+      if (g.years < 3 || g.trust < 55)
+        text += " Glynis could take over after three shifts, at 55 trust.";
+      else if (k !== "secret" && g.reach < 80 && g.reach >= 50)
+        text += " At 80 reach they’ll want a statue.";
+    }
     if (g.last !== s.age) {
       const gone = atSea(s) || offWorld(s);
       if (atSea(s)) text += " Nine months at sea this year.";
