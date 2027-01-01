@@ -1,3 +1,4 @@
+import { nextThreads } from "../src/haul/threads";
 import { expect, it } from "vitest";
 import { act, start, type Life } from "../src/life";
 import { exportBackup, readBackup } from "../src/save";
@@ -334,4 +335,31 @@ it("measures birthday decisions across 300 lives, including quiet years and reti
   expect(active).toBeLessThan(0.27);
   expect(retired).toBeLessThan(0.08);
   expect(quiet).toBeLessThan(work / 2);
+});
+
+it("drops follow-ups that stopped being true", () => {
+  const s = { ...life(), age: 50, dating: false, haul: fresh(18) };
+  s.haul.answers = {
+    spare: { age: 40, yes: true },
+    coat: { age: 30, yes: true },
+    vic: { age: 41, yes: true },
+    nell: { age: 42, yes: true },
+  };
+  const keys = () => nextThreads(s, s.haul).follow;
+  expect(keys()).toContain("share");
+  expect(keys()).not.toContain("table");
+  expect(keys()).not.toContain("pocket");
+  expect(nextThreads({ ...s, dating: true }, s.haul).follow).toContain("table");
+  s.haul.end = "retired";
+  s.haul.to = 50;
+  expect(keys()).toContain("bow");
+  expect(keys()).not.toContain("share");
+});
+
+it("goes back from a route or a load to the routes", () => {
+  const s = act(life(), "haul:home");
+  const route = act(s, "haul:route:van");
+  const load = act(route, "haul:load:van:cakes");
+  for (const a of [route, load])
+    expect(act(a, "haul:back").choice).toEqual(s.choice);
 });

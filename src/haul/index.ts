@@ -259,7 +259,9 @@ function menu(s: Life, route?: Route, load?: Load) {
       title = loads[load][0];
       text =
         dispatch(q, route, load) +
-        " A crash brings a hearing. 20% kill someone. Injury costs 25 fitness and 5 extra energy per run. Getting caught costs two years and the pay. False records mean court.";
+        (q.runs.length
+          ? ""
+          : " A crash brings a hearing, and one in five kills somebody. Getting hurt costs 25 fitness and 5 extra energy a run. Getting caught costs the pay and two years. False records mean court.");
       for (const h of schedules) {
         const t = terms(s, q, route, load, h);
         if (s.energy >= t.cost)
@@ -451,6 +453,10 @@ export function haulAction(s: Life, id: string) {
   if (id.startsWith("haul:event:")) return !!haulBirthday(s, id);
   if (!canHaul(s)) return false;
   if (id === "haul:close") return true;
+  if (id === "haul:back") {
+    s.choice = haulPlan(s);
+    return true;
+  }
   if (id === "haul:surrender" || id === "haul:evidence") {
     const q = s.haul,
       r = q?.runs.at(-1);

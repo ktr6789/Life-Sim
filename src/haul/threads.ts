@@ -938,11 +938,36 @@ export const threads = {
 } satisfies Record<string, [[string, number], Scene]>;
 export type Thread = keyof typeof threads;
 export const threadKeys = Object.keys(threads) as Thread[];
+// These only make sense while you’re still on the roster.
+const onDuty: Thread[] = [
+  "front",
+  "gate",
+  "number",
+  "silence",
+  "share",
+  "race",
+  "pair",
+  "papers",
+  "twins",
+  "reverse",
+  "room",
+  "vote",
+  "strike",
+  "axle",
+];
+// Years can pass before a follow-up comes round. Check who’s still at home.
+function stillTrue(s: Life, q: Haul, key: Thread) {
+  if (q.end && onDuty.includes(key)) return false;
+  if (key === "pocket" || key === "drawing")
+    return children(s).some((c) => c.age >= 5 && c.age <= 12);
+  if (key === "table" || key === "rent") return s.dating;
+  return true;
+}
 export function nextThreads(s: Life, q: Haul) {
   const follow: Call[] = [],
     work: Call[] = [];
   for (const key of threadKeys) {
-    if (q.answers[key]) continue;
+    if (q.answers[key] || !stillTrue(s, q, key)) continue;
     const [source, delay] = threads[key][0];
     if (
       source === "partner" ||
