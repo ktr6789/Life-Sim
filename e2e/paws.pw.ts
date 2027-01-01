@@ -47,6 +47,7 @@ test("teach a dog and decide its last year by keyboard at 320px with double text
   await press("Go to dog school together · $120");
   await expect(main).toContainText("ate the certificate");
   await press("Turn 31");
+  await press(/^Decide/);
   await expect(dialog).toHaveAccessibleName("The stairs");
   await fits();
   await press("Move your bed downstairs · 10 energy");
