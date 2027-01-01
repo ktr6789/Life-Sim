@@ -180,7 +180,7 @@ export const turns = {
       x.y("friend") * 0.2,
   }),
   money: def({
-    as: "something in finance",
+    as: "someone who works in finance",
     now: "Rich. It can’t be explained to you, but there’s a boat.",
     line: (n, was) =>
       `${n} left ${was} for a job moving numbers to where they’re worth more. They explained it over lunch with a salt cellar. They paid for lunch.`,
@@ -202,7 +202,7 @@ export const turns = {
       x.is("watcher") * 0.6,
   }),
   drifter: def({
-    as: "a postcard from somewhere else",
+    as: "a wanderer who sends postcards from the wrong town",
     now: "Last heard of in a town with one ferry a week.",
     line: (n, was) =>
       `${n} walked out of ${was} at lunchtime and got on a bus. You’ve had a postcard. It’s of a different place from the stamp.`,

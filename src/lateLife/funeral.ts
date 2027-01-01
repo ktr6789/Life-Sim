@@ -403,7 +403,12 @@ function facts(s: Life) {
   lines.push(...mateFacts(s));
   lines.push(...studentFacts(s));
   lines.push(...conFacts(s));
-  lines.push(...landFacts(s));
+  lines.push(
+    ...landFacts(
+      s,
+      familyNotice(s).far.map((c) => c.name),
+    ),
+  );
   lines.push(...pastimeFacts(s));
   const l = s.late!;
   const late: [string, string][] = [
@@ -457,10 +462,14 @@ function tallTales(s: Life) {
   );
   return lines;
 }
-function survivors(s: Life) {
+function familyNotice(s: Life) {
   const kids = children(s).filter((c) => c.age >= 0);
   const near = kids.filter((c) => c.age < 18 || warmth(s, c.id) >= 30);
   const far = kids.filter((c) => !near.includes(c));
+  return { near, far };
+}
+function survivors(s: Life) {
+  const { near, far } = familyNotice(s);
   const names = [
     ...(s.dating ? [s.people.peer.name] : []),
     ...near.map((c) => c.name),

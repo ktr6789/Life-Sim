@@ -179,10 +179,10 @@ export function landPlan(s: Life): Choice {
   } else {
     lines.push(
       l.past.length
-        ? "You haven’t any land at the moment. You still look at the sky before you put a coat on."
-        : "There’s a valley, two hours out, where the buses turn round. People go there to grow things, or to be left alone, or because somebody died and it was theirs now.",
-      "Most places come with a house, and you’d stop paying rent. Poaching and shooting don’t.",
-      "It goes year by year. You choose how hard to push, and the odds and the money are always shown. The weather isn’t up to you.",
+        ? "No land now. You still check the sky before putting on a coat."
+        : "Two hours out, the buses turn round in a valley. People go there to grow things, be left alone or inherit trouble.",
+      "Most places include a rent-free house. Poaching and shooting don’t.",
+      "Each year, weigh the odds and money. The weather decides the rest.",
     );
     options[go("find")] = "Find some land, or do without";
     if (ready(s, "season", 25))
@@ -193,7 +193,7 @@ export function landPlan(s: Life): Choice {
         "Get a job mending other people’s machines · changes your job";
     if (l.seasons)
       lines.push(
-        `You’ve worked ${l.seasons} ${l.seasons === 1 ? "season" : "seasons"} for other people.${l.seasons < 3 ? " After three, somebody may let you take a place on." : ""}`,
+        `You’ve worked ${l.seasons} ${l.seasons === 1 ? "season" : "seasons"} for other people.${l.seasons < 3 ? " After three, you might get a place." : ""}`,
       );
   }
   return {
@@ -371,7 +371,7 @@ function peoplePage(s: Life): Choice {
   const f = first(foe.name);
   const lines = [
     foe.as === "next"
-      ? `${foe.name} is next door, and ${grudges[foe.way]}. ${mood(foe.feud, ["It’s war.", "It’s not friendly.", "It’s been quiet.", "You’d be missed."])}`
+      ? `${foe.name} lives next door and ${grudges[foe.way]}. ${mood(foe.feud, ["It’s war.", "It’s not friendly.", "It’s been quiet.", "You’d be missed."])}`
       : foe.as === "friend"
         ? `There’s no gate between you and ${foe.name} any more.`
         : `${foe.name}’s chimney is cold. You still look.`,
@@ -382,7 +382,7 @@ function peoplePage(s: Life): Choice {
         : hand.as === "partner"
           ? `Half of it’s ${hand.name}’s, and you’ve never been sorry.`
           : `${hand.name} has gone.`,
-    `${baron.name} ${baronWays[baron.way]}, and has got about ${baron.grip}% of the valley.`,
+    `${baron.name} ${baronWays[baron.way]}, and owns about ${baron.grip}% of the valley.`,
     o.beast.gone === undefined
       ? `${o.beast.name}, ${/^[aeiou]/.test(farmer(o.kind).beast) ? "an" : "a"} ${farmer(o.kind).beast}, ${beastWays[o.beast.way]}.`
       : `${o.beast.name} is buried up by the gate, or thought of there.`,
@@ -415,8 +415,7 @@ function peoplePage(s: Life): Choice {
       `Take on ${nextHand(s)} · ${money(wage)} a year · 8% better odds`;
   return {
     title: "Who’s up here",
-    text:
-      lines.join(" ") + (free ? "" : " You’ve seen enough people this year."),
+    text: lines.join(" ") + (free ? "" : " Enough visitors this year."),
     options: { ...options, ...back },
   };
 }
@@ -442,7 +441,7 @@ function outPage(s: Life): Choice {
         `Sell to the mine · you’d clear ${money(clear(s, mineTimes))}, and there’d be a hole`;
     if (ready(s, "burn", 10) && s.age - o.from >= 1)
       options[act("burn")] =
-        `Burn it down for the insurance · ${burnOdds(s)}%, or you’re charged · you’d clear ${money(clear(s, 1.25))} · 10 energy`;
+        `Torch it for insurance · ${burnOdds(s)}%, otherwise charged · clear ${money(clear(s, 1.25))} · 10 energy`;
     for (const c of heirs(s))
       options[act("heir-" + c.id)] =
         `Sign it over to ${c.name}${o.debt ? ", and the debt with it" : ""}`;
@@ -638,7 +637,16 @@ function perform(s: Life, id: string, appoint: Appoint): boolean {
     case "insure":
       spend(s, "insure", 0, 1200);
       say(
-        "You insured against hail, flood, fire, frost and “visitation”. You asked what that was. They said that you’d know.",
+        vary(
+          s,
+          [
+            "You insured against hail, flood, fire, frost and “visitation”. You asked what that was. They said that you’d know.",
+            "You paid for farm insurance. The agent took a long look at the sky before signing.",
+            "The policy came in a waterproof envelope. You hoped that wasn’t the extent of the flood cover.",
+            "You bought another year of cover. The small print took up both sides of the kitchen table.",
+          ],
+          0,
+        ),
       );
       return true;
     case "quit":

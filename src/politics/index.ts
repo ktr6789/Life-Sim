@@ -384,6 +384,13 @@ const lines: Record<string, string[]> = {
     "A dog took your leaflets and seemed to agree with them.",
     "You did the tower block from the top down. By the ninth floor you’d stopped saying your name.",
     "You knocked on a door and your old teacher answered. She corrected the leaflet and promised you her vote.",
+    "A woman in slippers took you out to see the pothole. Four more front doors opened. You held an impromptu meeting in the road.",
+    "The first house wanted the bus stop moved. The second house was where they wanted it moved to.",
+    "You spent the afternoon getting buzzed into blocks of flats and looking for the way out.",
+    "You knocked just as dinner was going on the table. Three streets later you could still smell the garlic.",
+    "You met a voter who kept every leaflet. They went inside for the one you’d rather they hadn’t kept.",
+    "A child took your clipboard and made a very good case for a second swing.",
+    "Somebody had written NO POLITICIANS on a piece of cardboard. Underneath, in smaller letters, was a question about the bins.",
   ],
   good: [
     "You gave the speech without notes. Halfway through, the room stopped rustling.",

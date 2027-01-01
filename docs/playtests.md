@@ -1,5 +1,7 @@
 # Playtest routes
 
+At birth, check the small carriage beside Birth. Turn 1 and check the plain heading. Try both appearances and 200% text at 320px. Later, check that a parent’s death earns a flower and that the heading announces Death once.
+
 At 18, search for **espionage** and take the junior posting. Investigate the missing minutes. Get the rota, age a year, get the photograph and reload. Next year, name the only person who fits both records. Check Life story. In another life, sell two papers, resign and wait for the inquiry.
 
 At 18 with $1,200 saved, use **Things to do → Somewhere else → Port Vela → Adventure**. Check that pay stops and rent changes. Reload and age twice. Try day work or seek a permit, then return and check the temporary room, job search and Life story.
