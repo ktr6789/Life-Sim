@@ -4,6 +4,7 @@ import type { Life } from "../life";
 import { setTheme, theme, themes, type Theme } from "./appearance";
 import { Choices } from "./Choices";
 import { Glyph } from "./Glyph";
+import { setSound, soundOn } from "./sound";
 
 const notes: Record<string, [picture: string, note: string]> = {
   "New life": ["baby-carriage", "Start over as somebody else"],
@@ -34,6 +35,7 @@ export function SettingsPanel({
   // Missing until it’s been found.
   frank?: () => void;
 }) {
+  const [sounds, setSounds] = useState(soundOn);
   const [colours, setColours] = useState<Theme>(theme);
   const go = (panel: string) => (
     <button
@@ -56,7 +58,7 @@ export function SettingsPanel({
   return (
     <div className="settings-groups">
       <section className="card">
-        <h4>Look and pace</h4>
+        <h4>Look, sound and pace</h4>
         <Choices
           legend="Appearance"
           options={Object.entries(themes).map(([id, label]) => ({
@@ -79,6 +81,17 @@ export function SettingsPanel({
           value={life.pace ?? "normal"}
           pick={(id) => play("pace:" + id)}
         />
+        <label className="switch">
+          Sounds
+          <input
+            type="checkbox"
+            checked={sounds}
+            onChange={() => {
+              setSound(!sounds);
+              setSounds(!sounds);
+            }}
+          />
+        </label>
       </section>
       <section className="card">
         <h4>Your lives</h4>

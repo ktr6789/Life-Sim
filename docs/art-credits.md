@@ -7,6 +7,7 @@ Who made every picture, icon and typeface in the game. Players see the same list
 | Characters, including the app icon | Pablo Stanley, *Open Peeps* | Human, drawn by hand | CC0 1.0 | [openpeeps.com](https://www.openpeeps.com/), through [DiceBear](https://www.dicebear.com/styles/open-peeps/) (MIT code) |
 | Pictures beside activities, and on each screen | Helena Zhang and Tobias Fried, *Phosphor* | Human | MIT | [phosphoricons.com](https://phosphoricons.com/) |
 | Icons | Lucide contributors, with work from Feather by Cole Bemis | Human | ISC and MIT | [lucide.dev](https://lucide.dev/license) |
+| Sounds: press, birthday, good news, bad news and coins ([files](../src/sounds)) | Kenney, *Interface Sounds* 1.0 and *RPG Audio* | Human | CC0 1.0 | [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [RPG Audio](https://kenney.nl/assets/rpg-audio), through the copies by [Calinou](https://github.com/Calinou/kenney-interface-sounds) and [Boyquotes](https://github.com/Boyquotes/kenney-rpg-audio-for-godot). Trimmed, and made into small mono files |
 | Bricolage Grotesque (headings) | Mathieu Triay | Human | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque) |
 | Atkinson Hyperlegible Next (text) | Braille Institute | Human | SIL OFL 1.1 | [Braille Institute](https://www.brailleinstitute.org/freefont/) |
 | Layout and colours, including the green behind the app icon | Claude | AI | Part of this project | [style.css](../src/style.css), [stage.ts](../src/look/stage.ts) |

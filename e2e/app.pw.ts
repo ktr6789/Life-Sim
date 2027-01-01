@@ -13,8 +13,10 @@ test("a private entry is hidden after changing settings, including after reload"
   await page.getByRole("button", { name: /Jamie/ }).click();
   await page.getByRole("button", { name: /Ask out/ }).click();
   await click("Settings");
-  await page.getByRole("checkbox").click();
-  await expect(page.getByRole("checkbox")).toBeChecked();
+  await page.getByRole("checkbox", { name: "NSFW content" }).click();
+  await expect(
+    page.getByRole("checkbox", { name: "NSFW content" }),
+  ).toBeChecked();
   await page.keyboard.press("Escape");
   await click("People");
   await page.getByRole("button", { name: /Jamie/ }).click();
@@ -22,8 +24,10 @@ test("a private entry is hidden after changing settings, including after reload"
   await click("Have sex");
   await expect(page.getByText(/had sex/)).toBeVisible();
   await click("Settings");
-  await page.getByRole("checkbox").click();
-  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await page.getByRole("checkbox", { name: "NSFW content" }).click();
+  await expect(
+    page.getByRole("checkbox", { name: "NSFW content" }),
+  ).not.toBeChecked();
   await page.keyboard.press("Escape");
   await click(/^Turn \d+$/);
   await expect(page.getByText("A spare key")).toBeVisible();

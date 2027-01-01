@@ -289,6 +289,8 @@ With a child, open **Things to do → Raising them** (the button uses their name
 
 From 19, tap your school friend or the person you’ve met in **People** to flirt for 10 energy. The button shows the odds, which rise with closeness and love. Some people will never be interested, and their first no is final. Flirting adds **Love** and **Lust** bars to that person’s page. With NSFW on you can try to seduce them for 20 energy without dating. Say goodnight or stay, then decide next year whether it was casual, over or the start of something. Lust fades each year. A partner’s love follows how close you are.
 
+**Settings → Sounds** is off until you turn it on. Then you hear a press, a page turning on your birthday, coins, and a different sound for good and bad news.
+
 **Settings → How much happens** sets how often a birthday brings a surprise. Your first life comes with short tips. Bring them back from **Settings → How to play**.
 
 With NSFW on, **Things to do → After Dark** sells six things in person or by post. Parcels sometimes go to the wrong person. A hidden setting makes nights together longer. Pick three moments, ask what the other person likes or stop at any time. What they enjoy is remembered on their page.

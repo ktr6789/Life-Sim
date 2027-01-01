@@ -30,6 +30,7 @@ import {
   titleSeen,
 } from "./look/appearance";
 import { stageOf } from "./look/stage";
+import { hear, play as sound } from "./look/sound";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { ChallengeLibrary } from "./ChallengeLibrary";
@@ -397,6 +398,18 @@ function App() {
     busy = useRef(false),
     saving = useRef<Promise<void>>(undefined);
   useEffect(() => {
+    const press = (e: MouseEvent) => {
+      if (
+        (e.target as Element).closest?.(
+          "button, summary, input[type=checkbox], input[type=radio]",
+        )
+      )
+        void sound("press");
+    };
+    document.addEventListener("click", press);
+    return () => document.removeEventListener("click", press);
+  }, []);
+  useEffect(() => {
     resume()
       .then((r) => {
         set(r.slot);
@@ -496,6 +509,7 @@ function App() {
           id,
         );
       set(saved);
+      hear(s, next);
       notify("");
       if (id !== "toggle" && id !== "frank" && !id.startsWith("pace:"))
         open(
