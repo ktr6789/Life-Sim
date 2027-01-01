@@ -20,6 +20,15 @@ function pick(s: Life, ...keys: string[]) {
 }
 const restore = async (s: Life) =>
   readBackup(new File([await exportBackup(s)], "life.json"));
+it("keeps a lasting injury after a rare crash and a reload",async()=>{
+ const s=life()
+ while(yearRoll(s,"haul:run")>=0.13||yearRoll(s,"haul:injury")>=0.08)s.seed++
+ const crash=run(s,"van","cakes","fake")
+ expect(crash.fitness).toBe(Math.max(0,s.fitness-25))
+ expect(crash.haul?.injured).toBe(18)
+ const back=later(later(later(pick(await restore(crash),"evidence"))))
+ expect(pick(back,"home","route:van","load:van:cakes").choice?.options["haul:run:van:cakes:rest"]).toContain("25 energy")
+})
 it("restores a load and pays for one run a year", async () => {
   const s = pick(life(), "home", "route:van", "load:van:lift");
   expect(await restore(s)).toEqual(s);
