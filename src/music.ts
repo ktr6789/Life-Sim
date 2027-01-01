@@ -329,8 +329,11 @@ export function musicPlan(s: Life, page?: number): Choice {
         last.debut +
         ". " +
         m.fans +
-        " fans. One live booking each year. Two consecutive duo tours mean a year apart. ";
-      if (!s.used.includes("music:live")) {
+        " fans. " +
+        (s.muse?.stopped
+          ? "You don’t play live any more. "
+          : "One live booking each year. Two consecutive duo tours mean a year apart. ");
+      if (!s.muse?.stopped && !s.used.includes("music:live")) {
         if (s.energy >= 20)
           options["song:local"] =
             "Play in " +

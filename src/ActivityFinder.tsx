@@ -21,6 +21,7 @@ import { awaitingFestival } from "./film";
 import { activeAmbition } from "./ambitions";
 import { enrolled } from "./student";
 import { projects } from "./quest/projects";
+import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
 import { orbitNote } from "./orbit/story";
@@ -48,6 +49,7 @@ const groups: Record<string, string[]> = {
     "acting",
     "books",
     "music",
+    "muse:home",
     "band",
     "social",
     "gossip",
@@ -116,6 +118,7 @@ const paths: Record<string, string> = {
   "market:home": "Bets on prices, clients and a rival",
   "spy:home": "An embassy posting, sources and a mole hunt",
   "nights:home": "Your own rules, and who gets to know",
+  "muse:home": "Fame, old songs, other people’s and your own two ears",
   "land:home": "Fields, animals and a feud next door",
   student: "Lectures, housemates and a degree",
   politics: "Join a party and stand for something",
@@ -132,6 +135,7 @@ export function pathNote(s: Life, id: string) {
   const { sea, good } = s;
   if (id === "spy:home" && s.spy)
     return s.spy.end ? "Your old service file" : "Orvela desk · " + s.spy.post;
+  if (id === "muse:home" && museNote(s)) return museNote(s);
   if (id === "nights:home") return nightNote(s) ?? (s.nsfw ? paths[id] : null);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
@@ -201,6 +205,7 @@ function takenUp(s: Life) {
     film: s.studio,
     books: s.books,
     music: s.music,
+    "muse:home": s.muse && s.muse.left === undefined,
     social: s.channel,
     game: s.project,
     football: s.football,
@@ -286,6 +291,8 @@ const keywords: Record<string, string> = {
   "pitch:home":
     "soccer football manager coach pundit agent career captain national retire",
   game: "developer release project",
+  "muse:home":
+    "music song producer label teacher hearing fame farewell tour retire",
   band: "music guitar drums tour album reunion friends",
   books: "write author novel story memoir royalties publishing fantasy mystery",
   film: "movie cinema director video award jury",
@@ -424,6 +431,7 @@ const later: Record<string, [string, number]> = {
   game: ["Work on your game", 18],
   trail: ["The Long Edge", 18],
   music: ["Music career", 18],
+  "muse:home": ["Life in music", 18],
   books: ["Book publishing", 18],
   film: ["Short films", 18],
   publicLife: ["Public life", 18],
@@ -444,6 +452,8 @@ const later: Record<string, [string, number]> = {
 };
 function unavailable(s: Life) {
   const hints: Record<string, string> = {};
+  if (s.age >= 18 && !s.muse && !s.music?.catalogue.length)
+    hints["muse:home"] = "Life in music · Release a single first";
   for (const [id, [label, age]] of Object.entries(later))
     if (s.age < age && (id !== "nights:home" || s.nsfw))
       hints[id] = label + " · From age " + age;
