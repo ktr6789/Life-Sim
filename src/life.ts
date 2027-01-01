@@ -205,11 +205,13 @@ import {
 import type { Sandbox } from "./sandbox";
 import {
   type Pet,
+  type Paws,
   companion,
   petActions,
   petChoice,
   finishPet,
   petBirthday,
+  pawsBirthday,
   petLoss,
 } from "./pets";
 import {
@@ -807,6 +809,7 @@ export type Life = {
   raising?: Raising;
   sandbox?: Sandbox;
   pets?: Pet[];
+  paws?: Paws;
   loft?: Loft;
   business?: Business;
   empire?: Empire;
@@ -1870,6 +1873,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       orbitBirthday(s) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
+      pawsBirthday(s) ??
       loveBirthday(s) ??
       flirtBirthday(s) ??
       exBirthday(s) ??

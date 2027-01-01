@@ -45,7 +45,7 @@ export const menus: Record<string, Record<string, string>> = {
     contraband: "detective",
     run: "suitcase-rolling",
   },
-  "pet:": { dog: "dog", cat: "cat" },
+  "pet:": { dog: "dog", cat: "cat", old: "paw-print" },
   "hire:": {
     boats: "sailboat",
     education: "chalkboard-teacher",

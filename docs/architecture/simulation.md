@@ -37,7 +37,7 @@
 
 ## Pets
 
-[pets.ts](../../src/pets.ts) validates an optional pets array on v3 saves. The adoption age identifies a companion. Records cannot overlap. The final record supplies current care expenses until rehoming or loss. The story uses all records. Older lives without pets need no migration.
+[pets.ts](../../src/pets.ts) validates an optional pets array on v3 saves. The adoption age identifies a companion. Records cannot overlap. The final record supplies current care expenses until rehoming or loss. The story uses all records. Older lives without pets need no migration. New pets also store bond, classes taken and how they left. Optional `s.paws` holds the decisions made about them. Scenes are data in [scenes.ts](../../src/paws/scenes.ts), and each decision keeps the pet’s arrival age, so later text names the right one. validPets checks both fields. Scenes can change `lastYear`, so lives with `s.paws` allow a wider range.
 
 ## Personal ambitions
 

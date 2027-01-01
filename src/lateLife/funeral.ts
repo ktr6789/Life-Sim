@@ -26,6 +26,7 @@ import { coParent } from "../relationships/connections";
 import { grandchildren } from "../relationships/grandchildren";
 import { children } from "../relationships/parenting";
 import { raisingFacts, rites } from "../raising/story";
+import { pawsFacts } from "../paws/story";
 import {
   history as abroadStories,
   location as abroadLocation,
@@ -395,6 +396,7 @@ function facts(s: Life) {
       }[b.kind],
     );
   lines.push(...raisingFacts(s));
+  lines.push(...pawsFacts(s));
   lines.push(...abroadStories(s, true));
   lines.push(...heartFacts(s), ...beliefFacts(s));
   lines.push(...mateFacts(s));
