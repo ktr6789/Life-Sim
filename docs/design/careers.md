@@ -31,6 +31,7 @@ Standard, advanced and specialist describe how much dedicated gameplay a profess
 | Career area | Distinctive opportunities |
 | --- | --- |
 | Technology, engineering and science | Turn a hobby project into a product, choose a technical speciality, win research grants, publish or make discoveries |
+| Odd trades | Train at 18 to 60 as an auctioneer, undertaker, lighthouse keeper, fortune teller or repossession agent. Carry skill and town trust between jobs. Old customers may return 5 to 35 years later. |
 | Medicine and veterinary work | Complete placements, specialise, handle fictional cases and run a practice |
 | Law, finance, business and real estate | Represent clients, negotiate settlements, manage portfolios and build a professional network |
 | Education, social services and religion | Mentor students, serve communities and meet people again years later |

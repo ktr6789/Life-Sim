@@ -1,3 +1,4 @@
+import { onOdd } from "../odd/state";
 import { loseJob } from "../justice";
 import { onRounds } from "../medic/state";
 import type { Choice, Life } from "../life";
@@ -139,6 +140,7 @@ const working = (s: Life) =>
   !away(s) &&
   !serving(s) &&
   !onStaff(s) &&
+  !onOdd(s) &&
   !onRounds(s) &&
   Object.hasOwn(trades, s.track);
 const rates = { skim: [0.06, 0.15], bills: [0.15, 0.35] };

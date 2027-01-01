@@ -1,3 +1,4 @@
+import { oddStories } from "./odd/state";
 import { lifestyleStories } from "./lifestyle";
 import { rivalStory } from "./business";
 import { empireStory } from "./empire/state";
@@ -196,6 +197,7 @@ export function storyDetails(life: Life) {
   work.push(...crossStories(life), ...richStories(life));
   work.push(...nightStories(life));
   work.push(...haulStories(life));
+  work.push(...oddStories(life));
   work.push(...medicStories(life));
   work.push(...orbitStories(life));
   work.push(...roomsStories(life));
