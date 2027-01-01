@@ -98,7 +98,7 @@ export function recruiting(s: Life): Choice {
   return {
     title: "A uniform",
     text:
-      "Selection means a run, a form and an interview. If they take you, you leave your job for a year of training on low pay, and you can fail it. " +
+      "Pass a run, paperwork and an interview. You leave your job for a year’s low-paid training. You can fail. " +
       (used
         ? "You can apply again next year. "
         : tired

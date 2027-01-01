@@ -453,7 +453,7 @@ export const scenes: Record<string, Scene> = {
       const { name } = s.people.friend;
       return {
         title: "You live in the kitchen",
-        text: `You’ve got fourteen rooms and you live in the kitchen. The bed’s in there now, next to the boiler. You did try the others. ${name} came to stay, and got lost on the way to the bathroom, and rang you. “Which one are you in?” said ${name}. You could hear them through the wall and on the phone. “Do you know that I’ve never asked you?” said ${name}. “How you got it?”`,
+        text: `Fourteen rooms and you sleep beside the kitchen boiler. You did try the others. ${name} got lost looking for the bathroom and rang you. “Which one are you in?” said ${name}. You could hear them through the wall and on the phone. “Do you know that I’ve never asked you?” said ${name}. “How you got it?”`,
         answers: {
           tell: {
             label: "Tell them, over the phone, through the wall",

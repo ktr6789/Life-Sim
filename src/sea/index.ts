@@ -1,3 +1,4 @@
+import { onRounds } from "../medic/state";
 import type { Choice, Life } from "../life";
 import { clamp, money, spendEnergy } from "../relationships/shared";
 import { endRelationship } from "../relationships/romance";
@@ -65,15 +66,15 @@ function ashore(s: Life) {
   if (serving(s)) return "Parliament won’t let you go for nine months.";
   if (offWorld(s))
     return `You’ve been ${whereabouts(s)} for most of this year.`;
-  if (onStaff(s))
+  if (onStaff(s) || onRounds(s))
     return "Your job won’t keep for nine months. Hand in your pass first.";
   if (s.age >= 75) return "No doctor will sign you off for nine months.";
   if (s.good && !s.good.end && s.good.worked === s.age)
-    return "You’ve given this year to your cause, so you can’t go for nine months.";
+    return "Your cause rules out nine months away.";
   if (s.eye?.file?.count && s.eye.file.year === s.age)
-    return "You’ve given this year to a case, so you can’t go for nine months.";
+    return "Your case rules out nine months away.";
   if (s.quest?.on?.last === s.age)
-    return "You’ve given this year to your life’s work, so you can’t go for nine months.";
+    return "Your life’s work rules out nine months away.";
   return null;
 }
 const leavesRoom = (s: Life) =>
@@ -115,16 +116,15 @@ export function seaPlan(s: Life): Choice {
       (q.shore
         ? "Keziah’s patience " + q.shore + "/100. "
         : "Keziah has stopped waiting. ") +
-      (q.rank < 3 ? "Captain Vale has the bridge. " : "You have the bridge. ") +
-      "Wenna is your mate. Skeggs wants your place. At zero hull you lose the ship.";
+      (q.rank < 3 ? "Vale commands. " : "You have the bridge. ") +
+      "Wenna’s your mate. Skeggs wants your place. Zero hull sinks you.";
     if (q.last && s.age - q.last >= 5)
       text +=
         " You haven’t sailed for " +
         (s.age - q.last) +
         " years. Skeggs has been telling people you drowned.";
     if (q.last !== s.age) {
-      text +=
-        " One trip a year. Repairs take the season. A storm can cost another 22 hull.";
+      text += " One trip or repair yearly. Storms risk another 22 hull.";
       const coast = voyage(q, false),
         long = voyage(q, true);
       if (drafted(s)) text += " The army has other plans for you this year.";
@@ -143,14 +143,14 @@ export function seaPlan(s: Life): Choice {
           long.terms +
           " · " +
           (s.age < retirementAge
-            ? "leave shore work until your next birthday, "
+            ? "pause shore work until next birthday, "
             : "") +
-          (fieldsOf(s) ? "pay " + money(relief) + " for a relief hand, " : "") +
-          (leavesRoom(s) ? "give up your lease, " : "pay $1,200 for upkeep, ") +
+          (fieldsOf(s) ? money(relief) + " relief hand, " : "") +
+          (leavesRoom(s) ? "give up your lease, " : "$1,200 upkeep, ") +
           "strain family ties";
       if (q.hull < 100)
         options["sea:yard"] =
-          "Spend the year in dry dock · $2,000 · restore the hull and see family";
+          "Year in dry dock · $2,000 · restore hull and see family";
       if (q.trips && q.shore < 100)
         options["sea:leave"] = q.shore
           ? "Take shore leave · see family and help at the café"
@@ -161,7 +161,7 @@ export function seaPlan(s: Life): Choice {
           options["sea:stay"] = "Refuse promotion for good · gain crew support";
         } else
           text +=
-            " For promotion you need " +
+            " Promotion takes " +
             2 * (q.rank + 1) +
             " trips and 50 crew support.";
       }
@@ -171,7 +171,7 @@ export function seaPlan(s: Life): Choice {
       }
       if (q.rank === 4) {
         text +=
-          " Two sister ships cost $180,000 and send home about $9,000 a year. You need 70 support to crew them.";
+          " Two sister ships need 70 support, cost $180,000 and return about $9,000 yearly.";
         if (q.crew >= 70 && s.cash >= 180000)
           options["sea:fleet"] = "Run a fleet from shore · $180,000";
       }

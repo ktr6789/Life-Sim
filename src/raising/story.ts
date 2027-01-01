@@ -95,9 +95,17 @@ export function raisingFacts(s: Life) {
     (c) => c.age >= 18 && near(c) && became(s, c) !== undefined,
   );
   if (!grown.length) return [];
-  const names = grown.map((c) => turns[became(s, c)!].as);
+  const names = grown.map((c) => {
+    const role = became(s, c)!;
+    return role === "comic"
+      ? "a comedian whose act was all about them"
+      : retell(turns[role].as, "they");
+  });
+  const distinct = [...new Set(names)];
   const lines = [
-    `Raised ${names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0]}.`,
+    distinct.length === 1 && names.length > 1
+      ? `Raised ${names.length} children. Each became ${distinct[0]}.`
+      : `Raised ${distinct.length > 1 ? distinct.slice(0, -1).join(", ") + " and " + distinct.at(-1) : distinct[0]}.`,
   ];
   if (grown.some((c) => did(c, "read it") || did(c, "sued")))
     lines.push("Appears in chapter four of a memoir.");

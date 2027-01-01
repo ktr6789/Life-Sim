@@ -308,6 +308,17 @@ describe("grown children", () => {
     expect(JSON.stringify(obituary(end))).toContain("a con artist");
   });
 
+  it("describes grown children as people and groups identical careers in the paper", () => {
+    const s = parent(126, 68);
+    const r = begin(s);
+    beginLate(s);
+    r.kids.child!.turn = r.kids.second!.turn = "drifter";
+    expect(storySnapshot(s).text).not.toContain("grew up to be a postcard");
+    r.kids.child!.turn = r.kids.second!.turn = "comic";
+    expect(obituary(s)).toContain("Raised 2 children. Each became a comedian");
+    expect(obituary(s)).not.toContain("whose act is you");
+  });
+
   it("waits when later life has already promised a scene", () => {
     const s = mixedParent(7, 74, { late: undefined });
     begin(s).due.push("march:child");

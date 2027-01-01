@@ -341,7 +341,7 @@ function step(s: Life): Act {
       return none;
     const odds = percent(b.standing * 0.95);
     return {
-      label: `Ask to be Keeper · ${odds}% chance · ${money(2900)}/mo before tax, and you give up your job`,
+      label: `Ask to be Keeper · ${odds}% chance · ${money(2900)}/mo gross, quit your job`,
       run: () => {
         if (!lucky(s, "keeper", odds)) {
           shift(s, { standing: 3 });
@@ -1109,7 +1109,7 @@ export function beliefPlan(s: Life): Choice {
         (s.used.includes(turn) ? " You’ve done what you can this year." : "")
       : s.used.includes(set)
         ? "You’ve only just stopped. Give it until next year."
-        : "People give their lives to things nobody can prove, and some of them seem to sleep very well. You could sit at the back, shut the door on the world, fill a tent, eat somebody’s beans, start your own, or spend forty years telling everybody that it’s nonsense." +
+        : "Some people sleep soundly believing things nobody can prove. Sit at the back, shut out the world, fill a tent, eat somebody’s beans, start your own or spend forty years calling it nonsense." +
           (wall ? ` The Quiet House won’t have you yet. ${wall}` : ""),
     options,
   };
