@@ -441,8 +441,6 @@ const later: Record<string, [string, number]> = {
 };
 function unavailable(s: Life) {
   const hints: Record<string, string> = {};
-  if (s.age >= 18 && s.age < 65 && !s.teach && (s.track !== "education" || s.rank < 1))
-    hints["teach:home"] = "A teacher’s life · Become a Programme teacher in Education";
   for (const [id, [label, age]] of Object.entries(later))
     if (s.age < age && (id !== "nights:home" || s.nsfw))
       hints[id] = label + " · From age " + age;

@@ -1,3 +1,5 @@
+import { shift } from "../raising/state";
+import { ownClass } from "./school";
 import type { Life, Choice } from "../life";
 import { clamp, money, spendEnergy } from "../relationships/shared";
 import { loseJob } from "../justice";
@@ -7,7 +9,10 @@ import {
   finish,
   here,
   isPupil,
-  pupils,
+  cohort,
+  prior,
+  salary,
+  appointTeacher,
   record,
   schools,
   type Teach,
@@ -17,7 +22,11 @@ import {
 import { encounter, nextEvent, scene, type Answer, type Scene } from "./scenes";
 export type { Teach };
 export const canTeach = (s: Life) =>
-  s.age >= 18 && s.age < s.end && here(s) && (!!s.teach || employed(s));
+  s.age >= 18 &&
+  s.age < s.end &&
+  !!s.track &&
+  here(s) &&
+  (!!s.teach || employed(s) || s.age <= 58);
 const note = (s: Life, text: string) => s.log.push({ age: s.age, text });
 const limit = (x: number) => Math.max(0, Math.min(10, x));
 const load = (t: Teach, n: number) =>
@@ -75,10 +84,16 @@ function menu(s: Life, event?: Event, reunion = false): Menu {
         label +
           gain(c.trust, "trust") +
           gain(c.results, "results") +
+          gain(c.home, "trust at home") +
+          gain(c.child, "child closeness") +
           gain(c.mood, "mood"),
         () => {
           t.trust = limit(t.trust + (c.trust ?? 0));
           t.results = limit(t.results + (c.results ?? 0));
+          if (c.home && s.dating)
+            s.people.peer.trust = clamp(s.people.peer.trust + c.home);
+          const kid = ownClass(s);
+          if (kid && c.child) shift(s, kid, { warm: c.child });
           s.mood = clamp(s.mood + (c.mood ?? 0));
           note(s, line);
           resolve(first);
@@ -90,28 +105,99 @@ function menu(s: Life, event?: Event, reunion = false): Menu {
     answer(a, true);
     answer(b, false);
   }
-  if (!t) {
+  function enter(school: School, route?: Teach["route"]) {
+    if (route) appointTeacher(s);
+    s.teach = {
+      school,
+      style: school === "yard" ? "workshop" : "drill",
+      job: s.pastJobs?.length ?? 0,
+      from: s.age,
+      trust: school === "yard" ? 3 : school === "hall" ? 0 : 2,
+      results: school === "hall" ? 3 : school === "yard" ? 0 : 2,
+      load: 0,
+      history: [],
+      ...(route ? { route } : {}),
+    };
+    note(s, lines[school]);
+  }
+  const terms = " · leave current job · " + money(salary(s)) + " a month";
+  if (!t && !employed(s)) {
+    choice.text =
+      "Get a teaching qualification in the evenings or take a classroom now. Foundry needs cover. Sable Hall needs two references. You have one.";
+    add(
+      "college",
+      "Train after work · two years",
+      () => {
+        s.teach = {
+          school: "yard",
+          route: "college",
+          studying: true,
+          from: s.age,
+          job: s.pastJobs?.length ?? 0,
+          style: "drill",
+          trust: 0,
+          results: 0,
+          load: 0,
+          history: [],
+        };
+        note(
+          s,
+          "You enrolled in night classes. Your first assignment is to explain long division without saying ‘obviously’.",
+        );
+      },
+      20,
+      -2400,
+    );
+    add(
+      "permit",
+      "Foundry · emergency permit · qualify after two years for $800 and 15 energy or leave" +
+        terms,
+      () => enter("yard", "permit"),
+      10,
+    );
+    add(
+      "fake",
+      "Sable Hall · forge a reference · risk losing your job" + terms,
+      () => enter("hall", "fake"),
+      15,
+    );
+    const past = prior(s);
+    if (past)
+      add(
+        "past",
+        "Gull Island · teach from " + past + terms,
+        () => {
+          enter("island", "past");
+          note(
+            s,
+            "Your first lesson drew on " +
+              past +
+              ". Even the caretaker stayed for questions.",
+          );
+        },
+        15,
+      );
+  } else if (t?.studying && s.age < t.from + 2) {
+    choice.text =
+      "You qualify at " +
+      (t.from + 2) +
+      ". Your lecturer has written ‘explain’ beside the word ‘obviously’.";
+    add("withdraw", "Withdraw · no refund", () => {
+      delete s.teach;
+      note(s, "You handed back your student card.");
+    });
+  } else if (!t || (t.studying && s.age < retirementAge)) {
     choice.text =
       "Choose a school for your education job. Drills lift results each year but cost trust. Workshops do the reverse. At four piles of marking, you lose 15 energy and 4 mood each birthday.";
     for (const school of Object.keys(schools) as School[])
       add(
         "school:" + school,
-        starts[school],
-        () => {
-          s.teach = {
-            school,
-            style: school === "yard" ? "workshop" : "drill",
-            job: s.pastJobs?.length ?? 0,
-            from: s.age,
-            trust: school === "yard" ? 3 : school === "hall" ? 0 : 2,
-            results: school === "hall" ? 3 : school === "yard" ? 0 : 2,
-            load: 0,
-            history: [],
-          };
-          note(s, lines[school]);
-        },
+        starts[school] + (t && !employed(s) ? terms : ""),
+        () => enter(school, t?.route),
         10,
       );
+  } else if (t.studying) {
+    choice.text = "You kept the certificate. You never took a class.";
   } else if (reunion) {
     const old = t.history.find((e) => isPupil(e.id));
     offer(
@@ -141,10 +227,30 @@ function menu(s: Life, event?: Event, reunion = false): Menu {
       "event:" + event,
       back ? encounter(s, event) : scene(s, event),
       (first) => {
-        if (back) {
+        if (back && e.again) {
+          e.later = s.age;
+          e.replied = first;
+        } else if (back) {
           e.again = s.age;
           e.answered = first;
         } else t.history.push({ id: event, age: s.age, first });
+        if (
+          event === "reference" ||
+          (event === "licence" && !first) ||
+          (event === "rescue" && !first)
+        ) {
+          loseJob(s);
+          finish(
+            s,
+            event === "reference"
+              ? first
+                ? "confessed"
+                : "exposed"
+              : event === "licence"
+                ? "expired"
+                : "closed",
+          );
+        }
         if (event === "inquiry" && record(t, "exam")?.first) {
           loseJob(s);
           finish(s, "dismissed");
@@ -176,14 +282,29 @@ function menu(s: Life, event?: Event, reunion = false): Menu {
           s.classroom.method === "map"
             ? " Nell’s paper bus sits on your desk."
             : " You still use Nell’s recording.";
+      if (t.route === "permit" && !record(t, "licence"))
+        choice.text +=
+          " Your permit runs out at " +
+          (t.from + 2) +
+          ". Set aside $800 and 15 energy.";
       if (pending)
         add(
           "hearing",
           "Face the inquiry",
           () => (s.choice = menu(s, "inquiry").choice),
         );
+      else if (
+        t.route === "permit" &&
+        !record(t, "licence") &&
+        s.age >= t.from + 2
+      )
+        add(
+          "assess",
+          "Renew the permit",
+          () => (s.choice = menu(s, "licence").choice),
+        );
       else {
-        const child = pupils.find((p) => !record(t, p));
+        const child = cohort(s).find((p) => !record(t, p));
         if (child && !t.history.some((e) => isPupil(e.id) && e.age === s.age))
           add(
             "pupil",
@@ -259,9 +380,14 @@ function menu(s: Life, event?: Event, reunion = false): Menu {
             },
             15,
           );
-        if (t.head) {
+        if (t.head && !record(t, "rescue")?.first) {
           choice.text +=
             " The board wants to merge your school. You can keep it open and do the extra paperwork.";
+          add(
+            "appeal",
+            "Ask the board to spare the school",
+            () => (s.choice = menu(s, "rescue").choice),
+          );
           add("close", "Sign the closure order · lose your job", () => {
             loseJob(s);
             finish(s, "closed");
@@ -276,6 +402,7 @@ function menu(s: Life, event?: Event, reunion = false): Menu {
           "Tutor the Vale family full time · lose salary · earn $48,000 a year at home until 65 or a new job",
           () => {
             loseJob(s);
+            t.vale ??= s.age;
             finish(s, "private");
           },
         );
@@ -290,6 +417,7 @@ function menu(s: Life, event?: Event, reunion = false): Menu {
         "tutor",
         "Coach the Vale twins · add 2 piles",
         () => {
+          t.vale ??= s.age;
           t.tutored = s.age;
           load(t, 2);
           note(
@@ -329,7 +457,12 @@ export function teachAction(s: Life, id: string) {
         nextEvent(s, true) === event ||
         (employed(s) &&
           !t.end &&
-          ((event === "inquiry" && record(t, "exam") && !record(t, event)) ||
+          ((event === "rescue" && t.head && !record(t, event)) ||
+            (event === "licence" &&
+              t.route === "permit" &&
+              s.age >= t.from + 2 &&
+              !record(t, event)) ||
+            (event === "inquiry" && record(t, "exam") && !record(t, event)) ||
             (isPupil(event) && !record(t, event))))
       ))
   )
@@ -344,12 +477,21 @@ export function teachAction(s: Life, id: string) {
 export function teachYear(s: Life) {
   const t = s.teach;
   if (!t) return;
+  if (t.studying) {
+    if (s.age === t.from + 2)
+      note(
+        s,
+        "You earned your teaching certificate. Choose a school in A teacher’s life.",
+      );
+    return;
+  }
   if (t.end === "private" && s.age <= retirementAge && here(s) && s.pay === 0) {
     s.cash += 48000;
     note(s, "The Vales paid you $48,000 for the year.");
   }
   if (t.end) return;
-  if (s.age >= retirementAge) return finish(s, "retired");
+  if (s.age >= retirementAge)
+    return finish(s, record(t, "rescue")?.first ? "saved" : "retired");
   if (!here(s)) return;
   if (!employed(s)) return finish(s, "left");
   const drill = t.style === "drill" ? 1 : -1;

@@ -1,3 +1,5 @@
+import { campus, ownClass, places, type Extra } from "./school";
+import { echo, echoes, fate, grown, lessons } from "./pupils";
 import type { Life } from "../life";
 import { quietYear, yearRoll, roll } from "../storyMix";
 import {
@@ -5,7 +7,7 @@ import {
   employed,
   here,
   isPupil,
-  pupils,
+  cohort,
   record,
   staff,
   type Event,
@@ -17,6 +19,8 @@ export type Answer = [
   label: string,
   line: string,
   changes?: {
+    home?: number;
+    child?: number;
     trust?: number;
     results?: number;
     mood?: number;
@@ -26,6 +30,7 @@ export type Answer = [
 ];
 export type Scene = [title: string, text: string, a: Answer, b: Answer];
 const classes: Record<Pupil, Scene> = {
+  ...lessons,
   Kit: [
     "The front desk",
     "Kit is your favourite. She knows it. You’ve only got one microscope that works. She’s already put her bag on the stool.",
@@ -88,7 +93,7 @@ const classes: Record<Pupil, Scene> = {
     [
       "Take the chair away",
       "You grew beans in the seat. May read to you by the sink.",
-      { trust: 2 },
+      { energy: 5, trust: 2 },
     ],
     [
       "Keep the daily reading test",
@@ -106,8 +111,13 @@ export const roles = {
 };
 export function encounter(s: Life, id: Pupil): Scene {
   const e = record(s.teach!, id)!;
+  if (e.again) return echo(id, e);
+  const adult = fate(id, e.first);
+  if (adult) return grown(s.age, id, e, adult);
   const years = s.age - e.age + " years later. ";
   switch (id) {
+    default:
+      throw new Error("Missing pupil encounter");
     case "Kit":
       return [
         "Dr Kit",
@@ -206,9 +216,23 @@ export function encounter(s: Life, id: Pupil): Scene {
 export function scene(s: Life, id: Event): Scene {
   const t = s.teach!;
   if (isPupil(id)) return classes[id];
+  if (Object.hasOwn(campus, id)) {
+    const [title, text, a, b] = campus[id as Extra];
+    const kid = ownClass(s);
+    return [
+      title,
+      kid && places.child.some((k) => k === id)
+        ? kid.name + " · " + text
+        : text,
+      a,
+      b,
+    ];
+  }
   const cheat = record(t, "exam")?.first;
   const ally = record(t, "rival")?.first;
   switch (id) {
+    default:
+      throw new Error("Missing school scene");
     case "rival":
       return [
         "Two sets of initials",
@@ -366,8 +390,9 @@ export function due(t: Teach, age: number) {
   return t.history.find(
     (e) =>
       isPupil(e.id) &&
-      !e.again &&
-      age >= e.age + delay[e.id] &&
+      (e.again
+        ? e.id in echoes && !e.later && age >= e.again + 7
+        : age >= e.age + delay[e.id]) &&
       age <= e.age + 35,
   );
 }
@@ -375,6 +400,7 @@ export function nextEvent(s: Life, pending = false) {
   const t = s.teach;
   if (
     !t ||
+    t.studying ||
     !here(s) ||
     s.seed === 42 ||
     s.missing === undefined ||
@@ -384,15 +410,54 @@ export function nextEvent(s: Life, pending = false) {
   )
     return;
   const working = !t.end && employed(s);
-  if (working && record(t, "exam") && !record(t, "inquiry")) return "inquiry";
-  if (yearRoll(s, "teach:bell") >= (working ? 0.235 : 0.065)) return;
-  const back = due(t, s.age);
-  if (back) return back.id;
-  if (!working) return;
   const unseen = (id: Event) => !record(t, id);
-  const pupil = pupils
-    .filter(unseen)
-    .sort((a, b) => roll(s.seed, "teach:" + a) - roll(s.seed, "teach:" + b))[0];
-  const other = staff.find((id) => id !== "inquiry" && unseen(id));
-  return pupil && (!other || t.history.length % 2 === 0) ? pupil : other;
+  if (working && record(t, "exam") && unseen("inquiry")) return "inquiry";
+  if (
+    working &&
+    t.route === "permit" &&
+    s.age >= t.from + 2 &&
+    unseen("licence")
+  )
+    return "licence";
+  if (yearRoll(s, "teach:bell") >= (working ? 0.23 : 0.065)) return;
+  if (
+    working &&
+    t.route === "fake" &&
+    s.age >= t.from + 3 &&
+    unseen("reference")
+  )
+    return "reference";
+
+  const back = due(t, s.age);
+  const vale = t.vale ?? t.tutored;
+  const twins =
+    vale === undefined
+      ? undefined
+      : places.vale.find(
+          (k, i) => unseen(k) && s.age - vale >= [1, 4, 7, 12, 19][i],
+        );
+  const pick = (ids: readonly Event[]) =>
+    ids
+      .filter(unseen)
+      .sort(
+        (a, b) => roll(s.seed, "teach:" + a) - roll(s.seed, "teach:" + b),
+      )[0];
+  if (!working)
+    return back?.id || twins || (s.age >= 65 ? pick(places.old) : undefined);
+  const child = cohort(s).find(unseen);
+  const other = pick([
+    ...places[t.school],
+    ...staff.filter(
+      (k) => k !== "inquiry" && (k !== "farewell" || record(t, "rival")),
+    ),
+    ...(t.head ? places.head : []),
+    ...(s.dating ? places.partner : []),
+    ...(ownClass(s) ? places.child : []),
+  ]);
+  const rollCall = yearRoll(s, "teach:roll");
+  if (back && rollCall < 0.56) return back.id;
+  if (twins && yearRoll(s, "teach:twins") < 0.4) return twins;
+  if (child && (!other || t.history.length === 0 || rollCall < 0.4))
+    return child;
+  return other ?? back?.id ?? twins;
 }

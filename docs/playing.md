@@ -2,7 +2,7 @@
 
 **Finding your way about.** Work, People, Money and Things to do each open on their own screen. Tap a person to see their face, who they are to you and how things stand. Tap Energy, Mood, Skills or Fitness for what moves it and what helps. On a phone held upright those four are in your profile, behind your name. A price in red costs you, green pays you, amber takes energy and violet is a chance.
 
-As a **Programme teacher** or higher in Education, find **A teacher’s life** in **Things to do**. Choose a school, mark work and stay after class. Former pupils can turn up again five to 35 years later. Find the reunion in your register after leaving.
+From 18 to 58, open **Things to do → A teacher’s life**. Study at night for two years, take an emergency permit at Foundry or risk a forged reference. Some past jobs get you a classroom on Gull Island. Programme teachers and senior Education staff can choose a school directly. Stay after class to meet pupils. Some turn up twice more over the next 35 years. As head, take the closure vote to the board. After leaving, check your register for a reunion.
 
 From 18, find **Spies and diplomats** in **Things to do**. Keep your day job and spend 15 energy on one assignment a year. Negotiate for Orvela, look after sources or investigate the missing minutes. Read both records before accusing anyone. Leaving the service won’t stop an inquiry.
 

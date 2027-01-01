@@ -22,10 +22,7 @@ test("choose a school and teach by keyboard at 320px with double text", async ({
         ...act(start(42, "Jo", 18), "food"),
         energy: 90,
         age: 25,
-        track: "education",
-        rank: 1,
-        job: "Programme teacher",
-        pay: 5300,
+        cash: 6000,
       }),
     ),
   });
@@ -49,8 +46,8 @@ test("choose a school and teach by keyboard at 320px with double text", async ({
   await press(/^Gull Island/);
   await open();
   await press(/^Stay after class/);
-  await expect(dialog).toContainText("microscope");
-  await press(/^Set a kitchen timer/);
+  await expect(dialog).toContainText("bike shed");
+  await press(/^Give him the assembly slot/);
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("main")).toContainText("adjusting the stool");
+  await expect(page.getByRole("main")).toContainText("drain unblock");
 });
