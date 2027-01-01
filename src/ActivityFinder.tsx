@@ -51,6 +51,7 @@ const groups: Record<string, string[]> = {
     "good:home",
     "rich:home",
     "sea:home",
+    "haul:home",
     "orbit:home",
     "land:home",
     "student",
@@ -96,6 +97,7 @@ const styles: Record<string, [colour: string, icon: LucideIcon]> = {
 // The ones you could spend a whole life on, with a line for anybody who hasn’t tried them.
 const paths: Record<string, string> = {
   "sea:home": "Ships, storms, salvage and smuggling",
+  "haul:home": "Choose a route and a load each year",
   "orbit:home": "Astronauts, an Antarctic winter and long odds",
   "quest:home": "One big idea, a rival and a prize",
   "good:home": "A soup kitchen, a mask or a clinic",
@@ -184,6 +186,7 @@ function takenUp(s: Life) {
     "good:home": s.good && !s.good.end,
     "rich:home": s.rich && !s.rich.end,
     "nights:home": s.nights && !s.nights.end,
+    "haul:home": s.haul && !s.haul.end,
     "orbit:home": s.orbit && !s.orbit.end,
     ambition: activeAmbition(s),
     film: s.studio,
@@ -312,6 +315,8 @@ const keywords: Record<string, string> = {
   // Only searchable with NSFW content on.
   "nights:home":
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
+  "haul:home":
+    "lorry haulage truck trucker van rig fleet ice road flight flying airline captain pilot cargo jet smuggling",
   "orbit:home":
     "astronaut space rocket station cosmonaut nasa mission control launch moon orbit antarctica antarctic winter ice polar south pole scientist penguin pilot",
   "good:home":
@@ -384,6 +389,7 @@ const later: Record<string, [string, number]> = {
   "good:home": ["Doing good", 16],
   heart: ["Love life", 19],
   "nights:home": ["Working nights", 21],
+  "haul:home": ["Lorries and planes", 18],
   "orbit:home": ["The long way up", 18],
   faith: ["Something to believe in", 18],
   mates: ["Friends and enemies", 19],

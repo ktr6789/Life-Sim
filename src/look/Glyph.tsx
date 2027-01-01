@@ -1,7 +1,7 @@
 // Drawn by Helena Zhang and Tobias Fried (Phosphor, MIT). See docs/art-credits.md.
 // Only the pictures listed here go into the game.
 const drawings = import.meta.glob<string>(
-  "/node_modules/@phosphor-icons/core/assets/duotone/{airplane-takeoff,anchor,arrow-fat-up,baby-carriage,bank,barn,basketball,bed,beer-stein,bicycle,bird,boat,book-open,books,boot,boxing-glove,brain,briefcase,buildings,calendar,camera,campfire,car,carrot,castle-turret,cat,chalkboard-teacher,champagne,chart-line-up,chats-circle,chef-hat,church,clock,coffee,coins,compass,cookie,cooking-pot,couch,cow,crane-tower,crown,cube,detective,dog,drop,egg,envelope-simple,face-mask,farm,film-slate,fire-truck,first-aid-kit,fish,flag-checkered,flag-pennant,flask,flower,fork-knife,game-controller,gear,ghost,gift,globe-hemisphere-east,graduation-cap,grains,guitar,hammer,hand-coins,hand-heart,handshake,heart,heart-break,heartbeat,horse,hourglass-medium,house-line,house-simple,key,laptop,lightbulb,lightning,lock-key,magnifying-glass,martini,mask-happy,mask-sad,megaphone,microphone-stage,money-wavy,moon-stars,mountains,music-notes,newspaper,package,paint-brush,path,paw-print,pen-nib,person-simple-run,person-simple-walk,phone,piggy-bank,pill,planet,plant,poker-chip,police-car,potted-plant,receipt,rocket-launch,sailboat,scales,scissors,scroll,shield-star,shovel,siren,smiley,sneaker-move,snowflake,soccer-ball,spade,star,steering-wheel,stethoscope,storefront,student,suitcase-rolling,sword,ticket,tractor,train,tree,trophy,users-three,van,wallet,waves,wind,wine,wrench}-duotone.svg",
+  "/node_modules/@phosphor-icons/core/assets/duotone/{airplane-takeoff,anchor,arrow-fat-up,baby-carriage,bank,barn,basketball,bed,beer-stein,bicycle,bird,boat,book-open,books,boot,boxing-glove,brain,briefcase,buildings,calendar,camera,campfire,car,carrot,castle-turret,cat,chalkboard-teacher,champagne,chart-line-up,chats-circle,chef-hat,church,clock,coffee,coins,compass,cookie,cooking-pot,couch,cow,crane-tower,crown,cube,detective,dog,drop,egg,envelope-simple,face-mask,farm,film-slate,fire-truck,first-aid-kit,fish,flag-checkered,flag-pennant,flask,flower,fork-knife,game-controller,gear,ghost,gift,globe-hemisphere-east,graduation-cap,grains,guitar,hammer,hand-coins,hand-heart,handshake,heart,heart-break,heartbeat,horse,hourglass-medium,house-line,house-simple,key,laptop,lightbulb,lightning,lock-key,magnifying-glass,martini,mask-happy,mask-sad,megaphone,microphone-stage,money-wavy,moon-stars,mountains,music-notes,newspaper,package,paint-brush,path,paw-print,pen-nib,person-simple-run,person-simple-walk,phone,piggy-bank,pill,planet,plant,poker-chip,police-car,potted-plant,receipt,rocket-launch,sailboat,scales,scissors,scroll,shield-star,shovel,siren,smiley,sneaker-move,snowflake,soccer-ball,spade,star,steering-wheel,stethoscope,storefront,student,suitcase-rolling,sword,ticket,tractor,train,tree,truck,trophy,users-three,van,wallet,waves,wind,wine,wrench}-duotone.svg",
   { query: "?raw", import: "default", eager: true },
 );
 const art = Object.fromEntries(
@@ -49,6 +49,7 @@ const byId: Record<string, string> = {
   "eye:home": "detective",
   "market:home": "chart-line-up",
   "spy:home": "envelope-simple",
+  "haul:home": "truck",
   "orbit:home": "rocket-launch",
   "good:home": "hand-heart",
   "rich:home": "crown",

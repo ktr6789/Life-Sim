@@ -538,6 +538,7 @@ import {
   questYear,
   type Quest,
 } from "./quest";
+import { canHaul, haulAction, haulBirthday, haulPlan, haulYear, type Haul } from "./haul";
 import {
   canPress,
   pressPlan,
@@ -873,6 +874,7 @@ export type Life = {
   crossed?: Crossed;
   quest?: Quest;
   eye?: Eye;
+  haul?: Haul;
   press?: Press;
   market?: Market;
   spy?: Spy;
@@ -1529,6 +1531,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   roofYear(s);
   if (trading) tradeYear(s);
   if (!abroad) empireYear(s);
+  haulYear(s);
   if (!reportingAway) pressYear(s);
   crimeYear(s);
   loveYear(s);
@@ -1861,6 +1864,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
       eyeBirthday(s) ??
+      haulBirthday(s) ??
       pressBirthday(s) ??
       marketBirthday(s) ??
       spyBirthday(s) ??
@@ -2189,6 +2193,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("land:")) return landAction(s, id, appoint) ? s : prev;
     if (id.startsWith("cross:")) return crossAction(s, id) ? s : prev;
     if (id.startsWith("sea:")) return seaAction(s, id) ? s : prev;
+    if (id.startsWith("haul:")) return haulAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) {
       if (!pressAction(s, id)) return prev;
       if (s.press?.end === "lost" && s.age === s.end)
@@ -3011,6 +3016,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = goodPlan(s);
       return s;
     }
+    if (id === "haul:home" && canHaul(s)) {
+      s.choice = haulPlan(s);
+      return s;
+    }
     if (id === "newsroom:home" && canPress(s)) {
       s.choice = pressPlan(s);
       return s;
@@ -3324,6 +3333,7 @@ function available(s: Life) {
   if (canCon(s)) options["mask:home"] = conLabel(s);
   if (canFarm(s)) options["land:home"] = landLabel(s);
   if (canSail(s)) options["sea:home"] = "At sea";
+  if (canHaul(s)) options["haul:home"] = "Lorries and planes";
   if (canPress(s)) options["newsroom:home"] = "Reporter";
   if (canEye(s)) options["eye:home"] = "Private eye";
   if (canMarket(s)) options["market:home"] = "Playing the markets";
