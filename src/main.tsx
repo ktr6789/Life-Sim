@@ -83,10 +83,12 @@ import {
   money,
   nextRole,
   jobSearch,
+  heldUp,
   retirementAge,
   careerPath,
   type Life,
 } from "./life";
+import { SportScreen, sportOf, wayOut } from "./matchday/SportScreen";
 import { menuStories } from "./menu";
 import { festivalSummary } from "./finance";
 import { nightShowSummary } from "./nightShow";
@@ -284,7 +286,7 @@ function WorkOutlook({ life }: { life: Life }) {
     return (
       <section className="contact-update">
         <strong>
-          {search.title} · {money(search.pay)} a month
+          {search.title} · <b className="sum up">{money(search.pay)}</b> a month
         </strong>
         <p>{search.guidance}</p>
         <p>
@@ -306,7 +308,9 @@ function WorkOutlook({ life }: { life: Life }) {
   return (
     <section className="contact-update">
       <strong>Next role · {role.title}</strong>
-      <div>{money(role.pay)} per month</div>
+      <div>
+        <b className="sum up">{money(role.pay)}</b> per month
+      </div>
       {role.qualifyAt ? (
         <p>You qualify automatically at {role.qualifyAt}.</p>
       ) : reviewed && life.age + 1 === retirementAge ? (
@@ -347,11 +351,13 @@ function Hero({
           <span className="fact" key={label}>
             {label === "per month" ? (
               <>
-                <b>{value}</b> <span className="fact-name">{label}</span>
+                <b className="sum up">{value}</b>{" "}
+                <span className="fact-name">{label}</span>
               </>
             ) : (
               <>
-                <span className="fact-name">{label}</span> <b>{value}</b>
+                <span className="fact-name">{label}</span>{" "}
+                <b className={/^\$/.test(value) ? "sum" : undefined}>{value}</b>
               </>
             )}
           </span>
@@ -399,6 +405,8 @@ function App() {
     setDeskNews([]);
     setGroup(activities);
     show(next);
+    // Whatever it was about, you’ve moved on.
+    if (next) notify("");
   };
   const modal = useRef<HTMLDialogElement>(null),
     closeButton = useRef<HTMLButtonElement>(null),
@@ -406,6 +414,7 @@ function App() {
     destination = useRef(""),
     ageButton = useRef<HTMLButtonElement>(null),
     nextDecision = useRef<HTMLButtonElement>(null),
+    seasonCard = useRef<HTMLElement>(null),
     restoreFocus = useRef(false),
     busy = useRef(false),
     saving = useRef<Promise<void>>(undefined);
@@ -560,6 +569,7 @@ function App() {
             id.startsWith("city:") ||
             id === "basketball" ||
             id.startsWith("hoop:") ||
+            id.startsWith("side:") ||
             id === "football" ||
             id === "publicLife" ||
             id === "books" ||
@@ -789,6 +799,28 @@ function App() {
     );
   }
   const decision = () => open("Decision");
+  const held = ended ? null : heldUp(s);
+  const toPlay =
+    held && `${held.left} ${held.left === 1 ? "match" : "matches"} to go`;
+  // Shakes its head, and says why.
+  function refuse() {
+    if (!held) return;
+    notify(`Finish your ${held.name} before you turn ${s.age + 1}. ${toPlay}.`);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const el of [ageButton.current, seasonCard.current])
+      el?.animate(
+        [0, -7, 7, -5, 5, -2, 0].map((x) => ({
+          transform: `translateX(${x}px)`,
+        })),
+        { duration: 420, easing: "ease-out" },
+      );
+  }
+  // Closing a sports page puts it down, so the rest of your year stays open.
+  function shut() {
+    const out = panel === "Decision" ? wayOut(c) : undefined;
+    if (out) void play(out);
+    else open("");
+  }
   function openedPath(next: NonNullable<typeof slot>) {
     restoreFocus.current = true;
     set(next);
@@ -865,7 +897,10 @@ function App() {
             <Settings size={22} />
           </button>
         </div>
-        <button className="balance" onClick={() => open("Money")}>
+        <button
+          className={s.cash < 0 ? "balance owed" : "balance"}
+          onClick={() => open("Money")}
+        >
           {money(onRun(s) ? s.crime!.stash : s.cash)}
         </button>
         {!ended && (
@@ -951,6 +986,16 @@ function App() {
             <button ref={nextDecision} onClick={decision}>
               {child || s.track ? "Decide" : "Choose your path"}{" "}
               <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
+        {held && (
+          <section className="decision" ref={seasonCard}>
+            <strong>
+              {held.club} · {toPlay}
+            </strong>
+            <button ref={nextDecision} onClick={() => play(held.id)}>
+              Play on <ArrowRight size={17} />
             </button>
           </section>
         )}
@@ -1062,10 +1107,16 @@ function App() {
           </button>
         </div>
         <button
-          className="age"
+          className={held ? "age held" : "age"}
           ref={ageButton}
           onClick={() =>
-            ended ? open("New life") : c ? decision() : play("age")
+            ended
+              ? open("New life")
+              : c
+                ? decision()
+                : held
+                  ? refuse()
+                  : play("age")
           }
         >
           {ended ? "New life" : `Turn ${s.age + 1}`}
@@ -1102,9 +1153,12 @@ function App() {
         ref={modal}
         className={screens[panel] ? "screen " + screens[panel] : undefined}
         aria-labelledby="title"
-        onCancel={() => open("")}
+        onCancel={(e) => {
+          e.preventDefault();
+          shut();
+        }}
         onClick={(e) => {
-          if (e.target === modal.current) open("");
+          if (e.target === modal.current) shut();
         }}
       >
         <section className={panel === "Decision" ? "sheet deciding" : "sheet"}>
@@ -1119,11 +1173,7 @@ function App() {
                   ? desk?.title(s)
                   : panel}
             </h3>
-            <button
-              ref={closeButton}
-              aria-label="Close"
-              onClick={() => open("")}
-            >
+            <button ref={closeButton} aria-label="Close" onClick={shut}>
               <X />
             </button>
           </div>
@@ -1156,7 +1206,15 @@ function App() {
               }}
             />
           )}
-          {panel === "Decision" && c && (
+          {panel === "Decision" && c && sportOf(c) && (
+            <SportScreen
+              life={s}
+              choice={c}
+              play={(id) => void play(id)}
+              buttons={(keys) => buttons(keys, c.options)}
+            />
+          )}
+          {panel === "Decision" && c && !sportOf(c) && (
             <>
               <Prose text={say(c.text)} />
               {buttons(Object.keys(c.options), c.options)}

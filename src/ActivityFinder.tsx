@@ -19,7 +19,7 @@ import { trainingYears, raceMemory } from "./running";
 import { parseCode } from "./challenges";
 import { penNote } from "./pen/story";
 import { ActivityProgress } from "./ActivityProgress";
-import { footballStory } from "./football";
+import { sideNote } from "./matchday/story";
 import { awaitingFestival } from "./film";
 import { activeAmbition } from "./ambitions";
 import { enrolled } from "./student";
@@ -45,9 +45,9 @@ const groups: Record<string, string[]> = {
   Sport: [
     "fiveK",
     "run",
-    "football",
+    "side:football",
     "pitch:home",
-    "basketball",
+    "side:basketball",
     "boxing",
     "terrace",
   ],
@@ -176,6 +176,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "tv:home" && s.tv) return tvNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
+  if (id.startsWith("side:")) return sideNote(s, id);
   const on = s.quest?.on;
   if (id === "pen:home" && penNote(s)) return penNote(s);
   if (id === "sea:home" && sea)
@@ -253,9 +254,9 @@ function takenUp(s: Life) {
     "muse:home": s.muse && s.muse.left === undefined,
     social: s.channel,
     game: s.project,
-    football: s.football,
+    "side:football": s.football || s.sides?.football,
     "pitch:home": s.pitch && s.pitch.left === undefined,
-    basketball: s.basketball,
+    "side:basketball": s.basketball || s.sides?.basketball,
     acting: s.acting && s.acting.left === undefined,
     boxing: s.boxing && s.boxing.status !== "retired",
     band: s.band && s.band.split === undefined,
@@ -335,9 +336,10 @@ const keywords: Record<string, string> = {
   boxing: "sport fight gym title coach fitness",
   fiveK: "running race volunteer",
   run: "jog fitness exercise",
-  basketball: "sport hoop court junior scholarship coast tour cup",
+  "side:basketball":
+    "3x3 train club sport hoop court junior scholarship coast tour cup",
   acting: "film movie television series audition fame agent",
-  football: "soccer league club transfer",
+  "side:football": "play local train academy soccer league club transfer",
   "pitch:home":
     "soccer football manager coach pundit agent career captain national retire",
   game: "developer release project",
@@ -500,9 +502,9 @@ const later: Record<string, [string, number]> = {
   schools: ["Compare high schools", 10],
   subjects: ["Choose subjects", 12],
   social: ["Social media", 13],
-  basketball: ["3x3 basketball", 12],
+  "side:basketball": ["Basketball", 6],
   boxing: ["Boxing gym", 16],
-  football: ["Play local football", 16],
+  "side:football": ["Football", 6],
   "pitch:home": ["Life in football", 18],
   game: ["Work on your game", 18],
   trail: ["The Long Edge", 18],
@@ -734,7 +736,6 @@ export function ActivityFinder({
           </section>
         ),
       )}
-      {!term && s.football && <p>{footballStory(s)}</p>}
       {!term && s.age >= 5 && <ActivityProgress life={s} />}
       <label>
         <input

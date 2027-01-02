@@ -28,6 +28,8 @@ const byId: Record<string, string> = {
   fiveK: "flag-checkered",
   run: "sneaker-move",
   football: "soccer-ball",
+  "side:football": "soccer-ball",
+  "side:basketball": "basketball",
   "pitch:home": "trophy",
   basketball: "basketball",
   boxing: "boxing-glove",

@@ -3,7 +3,7 @@ import { act, actions, start } from "../src/life";
 import { about } from "../src/look/about";
 import { drawn } from "../src/look/Glyph";
 import { menuPicture, menus } from "../src/look/menuPictures";
-import { pieces, split } from "../src/look/parts";
+import { kindOf, pieces, split } from "../src/look/parts";
 import { kindsOf, money } from "../src/look/Words";
 import { contacts } from "../src/relationships/shared";
 import { mixStories } from "../src/storyMix";
@@ -34,6 +34,12 @@ it("pulls an option apart into a name, a detail and tags", () => {
     { text: "reach +9", tag: "gain", join: " · " },
     { text: "strain +16", tag: "loss", join: ", " },
   ]);
+});
+it("knows when more, or a monthly sum, is bad news", () => {
+  expect(kindOf("damage +1 or +2 if you lose")).toBe("loss");
+  expect(kindOf("−2 damage")).toBe("gain");
+  expect(kindOf("$80/mo to keep")).toBe("cost");
+  expect(kindOf("$3,100/mo")).toBe("gain");
 });
 it("never loses or changes a word, in anything a life can say", () => {
   for (const seed of [3, 91, 700]) {

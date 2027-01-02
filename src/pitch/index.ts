@@ -118,27 +118,26 @@ export function pitchPlan(s: Life): Choice {
   if (q.role === "player") {
     text.push(
       `${f.club} · ${count(f.seasons, "season")} · ${count(f.goals, "goal")}${q.caps ? ` · ${q.caps} caps` : ""}.`,
-      kneeText(q),
-      nameText(q),
+      `${kneeText(q)} ${nameText(q)}`,
     );
     if (banned(s)) text.push(`You’re banned until you’re ${q.bannedTo}.`);
     else if (canSign(s)) options["pitch:season"] = "Play this year’s season";
     text.push(
-      `Every season you finish pays you more the better known you are. You can play until ${lastPlaying}.`,
+      `You can play until ${lastPlaying}, and each season pays more the better known you are.`,
     );
     options["pitch:stop"] = "Stop playing for good";
   } else if (q.role === "boss") {
     const c = q.club!;
     const { title, bottom } = seasonOdds(q);
     text.push(
-      `You manage ${clubs[c.id].name}.${c.seasons ? ` You’ve been there for ${count(c.seasons, "season")}.` : ""}`,
-      `Next birthday · ${title}% chance of the title · ${bottom}% chance of finishing bottom.`,
+      `${c.seasons ? `You’ve managed ${clubs[c.id].name} for ${count(c.seasons, "season")}` : `You manage ${clubs[c.id].name}`}, and the plan is “${plans[c.plan].name}”.`,
+      `Next birthday · ${title}% chance of the title · ${bottom}% chance of finishing bottom. Pays · ${money(clubs[c.id].pay)} a year. Takes · ${bossCost} energy.`,
       c.board < 35
         ? "The owner has stopped using your first name. One bad season will finish it."
         : c.board < 65
           ? "The owner says you have his full support, which is worrying."
           : "The owner has bought you a parking sign.",
-      `It takes ${bossCost} energy and pays ${money(clubs[c.id].pay)} a year.${workHint(s)}`,
+      workHint(s).trim(),
     );
     for (const id of Object.keys(plans) as Plan[])
       if (id !== c.plan)
@@ -149,7 +148,6 @@ export function pitchPlan(s: Life): Choice {
             young: " · worse odds now, stronger squad later",
             thrift: " · worse odds, happier owner",
           }[id];
-    text.push(`The plan is “${plans[c.plan].name}”.`);
     options["pitch:quit"] = "Resign";
   } else if (q.role === "youth") {
     text.push(
@@ -197,7 +195,7 @@ export function pitchPlan(s: Life): Choice {
   }
   return {
     title: "Life in football · " + roles[q.role],
-    text: text.join(" "),
+    text: text.filter(Boolean).join(" "),
     options: { ...options, ...back },
   };
 }

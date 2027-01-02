@@ -49,6 +49,7 @@ import { equity } from "./property";
 import { investmentStory } from "./invest";
 import { courtRecord } from "./basketball";
 import { footballStory } from "./football";
+import { sideStories } from "./matchday/story";
 import { civicStories } from "./publicLife";
 import { hearingStory } from "./hearing";
 import { bookStory } from "./books";
@@ -128,6 +129,7 @@ export function storyDetails(life: Life) {
   const gossiped = gossipStory(life);
   if (gossiped) work.push(gossiped);
   const sport = footballStory(life);
+  work.push(...sideStories(life));
   if (life.lineage)
     work.push(
       "Generation " +

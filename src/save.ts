@@ -17,6 +17,7 @@ import { validPortfolio } from "./invest";
 import { validBasketball } from "./basketball";
 import { validBoxing } from "./boxing";
 import { validFootball } from "./football";
+import { validSides } from "./matchday/side";
 import { validParliament } from "./parliament";
 import { validCivic } from "./publicLife";
 import { validBooks } from "./books";
@@ -199,6 +200,7 @@ function valid(s: Life | null): s is Life {
     validBoxing(s) &&
     validPortfolio(s) &&
     validBasketball(s) &&
+    validSides(s) &&
     validActing(s) &&
     validFootball(s) &&
     validParliament(s) &&

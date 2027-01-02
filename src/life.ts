@@ -471,6 +471,8 @@ import {
   type Basketball,
 } from "./basketball";
 import { canSign, footballPlan, playFootball, type Football } from "./football";
+import { sideAction, sideActions, sideYear, unfinished } from "./matchday";
+import type { Sides } from "./matchday/side";
 import { relocation, changeCity, localPay } from "./relocation";
 import {
   abroadPlan,
@@ -912,6 +914,7 @@ export type Life = {
   portfolio?: Portfolio;
   basketball?: Basketball;
   football?: Football;
+  sides?: Sides;
   pitch?: Pitch;
   parliament?: Parliament;
   civic?: Civic;
@@ -1616,6 +1619,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   if (s.age < 18) {
     schoolResults(s);
     s.age++;
+    sideYear(s);
     siblingYear(s);
     birthYear(s);
     goodYear(s);
@@ -1720,6 +1724,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   tvYear(s);
   richYear(s, netWorth(s));
   chartYear(s);
+  sideYear(s);
   s.used = [];
   if (fallen(s)) {
     // Killed on duty. The farm still has to go to somebody.
@@ -2148,7 +2153,13 @@ const packed = (s: Life) =>
     (s.crime?.rank ?? 0) > 0 ||
     (!!s.empire?.firm && !s.empire.firm.heir)) &&
   yearRoll(s, "packed") < 0.5;
+// A season you’ve started and can still get to. It has to be finished before your birthday.
+export const heldUp = (s: Life) =>
+  s.choice || (!s.sides && !s.football && !s.basketball)
+    ? null
+    : unfinished(s, actions(s));
 export function canSkipYears(s: Life) {
+  if (heldUp(s)) return false;
   if (away(s)) return !s.choice && s.age < s.end - 1;
   if (aloft(s)) return false;
   return (
@@ -2431,6 +2442,7 @@ function applyAction(prev: Life, id: string): Life {
       return politicsAction(s, id) ? settled(s, prev) : prev;
     if (id.startsWith("clinic:")) return runClinic(s, id) ? s : prev;
     if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
+    if (id.startsWith("side:")) return sideAction(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
     if (id.startsWith("city:"))
       return changeCity(s, id, commitments(s)) ? s : prev;
@@ -2858,8 +2870,10 @@ function applyAction(prev: Life, id: string): Life {
     if (id === "map" || id === "race") shareGame(s, id);
     if (s.age < 18) s.memories.push(id);
     if (s.age <= 18) s.choice = marketCheckIn(s);
-  } else if (id === "age") advance(s);
-  else {
+  } else if (id === "age") {
+    if (heldUp(s)) return prev;
+    advance(s);
+  } else {
     if (!Object.hasOwn(actions(s), id)) return prev;
     if (id === "abroad") {
       s.choice = abroadPlan(s);
@@ -3241,6 +3255,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = tvPlan(s);
       return s;
     }
+    if (id.startsWith("side:")) return sideAction(s, id) ? s : prev;
     if (id === "pitch:home") return pitchAction(s, id) ? s : prev;
     if (id === "newsroom:home" && canPress(s)) {
       s.choice = pressPlan(s);
@@ -3703,6 +3718,7 @@ function available(s: Life) {
         : "Public life";
   if (canEnter(s)) options.politics = politicsLabel(s);
   if (canRule(s)) options["rule:home"] = ruleLabel(s);
+  Object.assign(options, sideActions(s));
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
   if (canPitch(s)) options["pitch:home"] = "Life in football";
