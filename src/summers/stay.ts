@@ -1,4 +1,5 @@
 import type { Scene } from "./scenes";
+import { up } from "../common";
 import {
   beeAge,
   did,
@@ -13,7 +14,6 @@ import {
 
 const met = (q: Summers) => !!did(q, "next");
 const since = (age: number, q: Summers) => age - did(q, "next")!.age;
-const up = (t: string) => t[0].toUpperCase() + t.slice(1);
 
 // The place itself, and the people you only know for two weeks a year.
 export const stay: Record<string, Scene> = {

@@ -1,11 +1,9 @@
 import type { Life } from "../life";
-import { elsewhere } from "../land/state";
-import { offWorld } from "../orbit/state";
-import { clamp, known } from "../relationships/shared";
-import { atSea } from "../sea/state";
+import { here, whole } from "../common";
 import { roll, yearRoll } from "../storyMix";
 import { validTie, type Tie } from "../ties";
 import { scenes } from "./scenes";
+export { here, note, partner } from "../common";
 
 // A life in music, built on the singles, albums and shows in src/music.ts.
 export const roles = {
@@ -55,7 +53,6 @@ export type Muse = {
 export const youngest = 18;
 export const jobs = ["producer", "label", "teacher"] as const;
 
-export const here = (s: Life) => !elsewhere(s) && !atSea(s) && !offWorld(s);
 export const canMuse = (s: Life) =>
   s.age >= youngest &&
   s.age < s.end &&
@@ -74,10 +71,6 @@ export const begin = (s: Life): Muse => ({
   hits: 0,
   deeds: [],
 });
-export const note = (s: Life, text: string, mood = 0) => {
-  s.log.push({ age: s.age, text });
-  s.mood = clamp(s.mood + mood);
-};
 export const chance = (s: Life, tag: string) => yearRoll(s, "muse:" + tag);
 // Works through the whole list before a line comes round again.
 export const pick = (s: Life, tag: string, lines: string[]) =>
@@ -86,8 +79,6 @@ export const did = (q: Muse | undefined, key: string, answer?: number) =>
   q?.deeds.find(
     (d) => d.key === key && (answer === undefined || d.answer === answer),
   );
-export const partner = (s: Life) =>
-  s.dating && known(s, "peer") ? s.people.peer : null;
 // Still at it: something released in the last few years.
 export const active = (s: Life) =>
   s.muse?.role === "artist" &&
@@ -105,8 +96,6 @@ export function stop(s: Life, how: "choice" | "ears") {
   move(s, "free");
 }
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validMuse(s: Life) {
   const q = s.muse;
   if (q === undefined) return true;

@@ -1,12 +1,14 @@
 import type { Life } from "../life";
+import { partner, whole } from "../common";
 import { elsewhere } from "../land/state";
 import { offWorld } from "../orbit/state";
 import { companion } from "../pets";
 import { bond, brood, near, present, shift } from "../raising/state";
-import { clamp, familyParents, known } from "../relationships/shared";
+import { clamp, familyParents } from "../relationships/shared";
 import { atSea } from "../sea/state";
 import { roll, yearRoll } from "../storyMix";
 import { scenes } from "./scenes";
+export { note, partner } from "../common";
 
 // One place, every summer, for as long as there is one.
 export const places = {
@@ -96,10 +98,6 @@ export const canSummer = (s: Life) =>
   !elsewhere(s) &&
   !atSea(s) &&
   !offWorld(s);
-export const note = (s: Life, text: string, mood = 0) => {
-  s.log.push({ age: s.age, text });
-  s.mood = clamp(s.mood + mood);
-};
 export const chance = (s: Life, tag: string) => yearRoll(s, "same:" + tag);
 // Works through the whole list before a line comes round again.
 export const pick = (s: Life, tag: string, lines: string[]) =>
@@ -112,8 +110,6 @@ export const latest = (q: Summers) => q.went.at(-1)!;
 export const first = (q: Summers) => q.went[0].age;
 // You’re there this year, so things can happen to you there.
 export const there = (s: Life, q: Summers) => latest(q).age === s.age;
-export const partner = (s: Life) =>
-  s.dating && known(s, "peer") ? s.people.peer : null;
 export const alive = (s: Life, id: "mum" | "dad", age = s.age) =>
   s.people[id].lostAt > age;
 export const folks = (s: Life, age = s.age) =>
@@ -188,8 +184,6 @@ export function warm(s: Life, who: Group[], by: number) {
       s.people[id].closeness = clamp(s.people[id].closeness + by);
 }
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validSummers(s: Life) {
   const q = s.summers;
   if (q === undefined) return true;

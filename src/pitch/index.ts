@@ -1,4 +1,5 @@
 import type { Choice, Life } from "../life";
+import { count } from "../common";
 import { canSign, footballPlan } from "../football";
 import { clamp, money } from "../relationships/shared";
 import {
@@ -53,8 +54,6 @@ const voice: Voice = {
     `${n} came on Saturday, sat with the other families and was asked to join the raffle committee. There’s no way out of the raffle committee.`,
   refused: (n) => `${n} said no, thank you, and that it always looked cold.`,
 };
-const count = (n: number, thing: string) =>
-  `${n} ${n === 1 ? thing : thing + "s"}`;
 const busy = (s: Life, q: Pitch) =>
   playing(s)
     ? (s.football?.seasons ?? 0) >= 3
