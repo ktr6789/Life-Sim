@@ -15,6 +15,7 @@ import {
 } from "./matchday/engine";
 import {
   average,
+  canTrain,
   improve,
   levels,
   matchKey,
@@ -289,6 +290,9 @@ export function footballPlan(s: Life): Choice {
           : "Play the match",
       ...(role === "out" ? {} : { "kick:skip": "Skip to the result" }),
       "kick:finish": "Skip to the end of the season",
+      ...(canTrain(s, "football")
+        ? { "side:football:train": "Train first" }
+        : {}),
       "kick:back": "Leave it for now",
     },
   };
@@ -410,7 +414,12 @@ function closeMatch(s: Life, f: Football) {
 }
 
 export function playFootball(s: Life, id: string) {
-  if (!Object.hasOwn(footballPlan(s).options, id)) return false;
+  if (!Object.hasOwn(footballPlan(s).options, id)) {
+    // A button from a season an older version left open shows you the season as it is now.
+    if (!seasonUnderWay(s)) return false;
+    s.choice = footballPlan(s);
+    return true;
+  }
   if (id === "kick:back") return true;
   const f = s.football;
   if (id === "kick:fee" || id === "kick:bonus" || id === "kick:transfer") {

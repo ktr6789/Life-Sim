@@ -21,12 +21,13 @@ export function Label({ text }: { text: string }) {
     </span>
   );
 }
+// Whole words, so that “rental income” and “free” aren’t money going out.
+const goesOut =
+  /\b(owe[sd]?|owing|debts?|costs?|rent(?! income)|bills?|fees?|loans?|spent|repay\w*|premiums?|tax(es)?)\b/i;
 export const sumClass = (label: string, value: string) =>
   !/\$\d/.test(value)
     ? undefined
-    : /^-|owe|debt|cost|rent|bills|fee|loan|spent|repay|premium|tax/i.test(
-          value + " " + label,
-        )
+    : /^-/.test(value) || goesOut.test(value + " " + label)
       ? "sum down"
       : kindOf(value) === "gain" ||
           /earn|pay|income|profit|prize|wage/i.test(label)

@@ -542,7 +542,13 @@ function App() {
       set(saved);
       const list = newlyEarned(slot.unlocks, saved.unlocks, !!next.sandbox);
       if (list.length) setWon({ key: Date.now(), list });
-      hear(s, next);
+      // A match makes its own sounds when the ball lands, so nothing gives the result away.
+      if (
+        !/^(kick|side:\w+):(do|rest|play|next|skip|finish)|^hoop:(shoot|pass|drive)/.test(
+          id,
+        )
+      )
+        hear(s, next);
       notify("");
       if (atDesk.current && openDesks(next, actions(next)).includes(desk!)) {
         setDeskNews(

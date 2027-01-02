@@ -92,6 +92,17 @@ export function Table({
     </table>
   );
 }
+// Older versions only kept a line of writing for each match, so the score comes from that.
+function results(matches: string[], games: Game[]): Game[] {
+  const early = matches.slice(0, matches.length - games.length).map((line) => {
+    const [, vs, us, them] = /^(.*?) · (\d+)–(\d+)/.exec(line) ?? [];
+    return { vs: vs ?? "", us: +(us ?? 0), them: +(them ?? 0) };
+  });
+  return [
+    ...early.map((g) => ({ ...g, own: 0, assists: 0, rate: 0 })),
+    ...games,
+  ];
+}
 // This season’s results and table, whoever it’s for.
 export function SeasonSoFar({ life: s, sport }: { life: Life; sport: Sport }) {
   const q = s.sides?.[sport]?.season;
@@ -99,7 +110,7 @@ export function SeasonSoFar({ life: s, sport }: { life: Life; sport: Sport }) {
   if (sport === "football" && f?.age === s.age && f.table)
     return (
       <>
-        <Form games={f.games ?? []} of={6} />
+        <Form games={results(f.matches, f.games ?? [])} of={6} />
         <Table rows={f.table} names={clubsOf(f)} title={league(f)} />
       </>
     );

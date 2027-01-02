@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import { act, actions, heldUp, start, type Life } from "../src/life";
+import { sideYear } from "../src/matchday";
 import { storySnapshot } from "../src/story";
 import { exportBackup, readBackup } from "../src/save";
 
@@ -141,4 +142,34 @@ it("offers the National League after a good season, for one year only", () => {
       "kick:transfer"
     ],
   ).toBeUndefined();
+});
+it("lets you train between the matches of a paid season", () => {
+  const s = matchOf(sign(42));
+  expect(s.choice!.options["side:football:train"]).toBe("Train first");
+  const drilled = act(act(s, "side:football:train"), "side:football:drill:0");
+  expect(drilled.sides!.football!.trained).toEqual({ age: 18, times: 1 });
+  const back = act(drilled, "side:football:home");
+  expect(back.choice!.options["kick:next"]).toBeDefined();
+});
+it("shows the season as it is now when an old button no longer exists", () => {
+  const s = matchOf(sign(42));
+  const old: Life = {
+    ...s,
+    choice: { title: "Match", text: "", options: { "kick:press": "Press" } },
+  };
+  const now = act(old, "kick:press");
+  expect(now.choice).toEqual({ ...s.choice });
+  expect(now.football).toEqual(s.football);
+});
+it("records a paid season you couldn’t finish, once", async () => {
+  const s: Life = { ...matchOf(sign(42)), choice: null };
+  s.age++;
+  sideYear(s);
+  expect(s.log.at(-1)!.text).toContain("finished the season without you");
+  expect(s.sides!.football!.past).toHaveLength(1);
+  expect(s.sides!.football!.past[0].place).toBeUndefined();
+  expect(await resume(s)).toEqual(s);
+  s.age++;
+  sideYear(s);
+  expect(s.sides!.football!.past).toHaveLength(1);
 });

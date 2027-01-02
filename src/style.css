@@ -1077,6 +1077,19 @@ legend {
     .tabs button {
       font-size: 0.82rem;
     }
+    .more .face + span {
+      flex: none;
+      max-width: 60%;
+    }
+    .more .close-bar {
+      flex: 0 1 4.5rem;
+    }
+  }
+}
+@media (min-width: 40em) and (max-width: 62em) and (orientation: landscape) {
+  :where([data-layout="landscape"]) .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }
 @media (min-width: 40em) and (min-height: 32em) and (orientation: landscape) {
@@ -1861,9 +1874,6 @@ b.sum.down {
 .act b.sum {
   color: inherit;
 }
-header .balance {
-  color: #c5f8d8;
-}
 header .balance.owed {
   color: #ffd0ca;
 }
@@ -1898,6 +1908,23 @@ header .balance.owed {
   width: 100%;
   border-radius: 14px;
   overflow: hidden;
+}
+/* A phone on its side is short, so the pitch sits beside your choices. */
+@media (min-width: 40em) and (max-height: 32em) and (orientation: landscape) {
+  dialog:has(.matchday) {
+    width: min(96%, 860px);
+  }
+  .matchday {
+    display: grid;
+    grid-template: auto auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 18px;
+  }
+  .matchday > * {
+    grid-column: 1;
+  }
+  .matchday > .below {
+    grid-area: 1 / 2 / 5 / 3;
+  }
 }
 .field .turf {
   fill: #22603f;
@@ -2070,6 +2097,21 @@ header .balance.owed {
 }
 .moving .stage {
   cursor: pointer;
+}
+.matchday .stage {
+  position: relative;
+}
+.skip-play {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  min-width: 64px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #10131ad9;
+  color: white;
+  font-weight: 700;
 }
 .row.pick > b {
   flex: none;
@@ -2253,6 +2295,8 @@ header .balance.owed {
   .field .camera {
     transition: none;
   }
+}
+
 /* Achievements. Paper on charcoal: the rarer it is, the brighter its tile. */
 .awards ul {
   list-style: none;

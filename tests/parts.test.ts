@@ -3,6 +3,7 @@ import { act, actions, start } from "../src/life";
 import { about } from "../src/look/about";
 import { drawn } from "../src/look/Glyph";
 import { menuPicture, menus } from "../src/look/menuPictures";
+import { sumClass } from "../src/look/Label";
 import { kindOf, pieces, split } from "../src/look/parts";
 import { kindsOf, money } from "../src/look/Words";
 import { contacts } from "../src/relationships/shared";
@@ -90,4 +91,11 @@ it("breaks a long read into short paragraphs without cutting anybody off", () =>
   expect(together(plain)).toBe(plain);
   const speech = "“" + "I saw the van. It was blue. ".repeat(12) + "So there.”";
   expect(pieces(speech)).toEqual([{ say: speech }]);
+});
+it("colours money by whole words, so rental income isn’t a bill", () => {
+  expect(sumClass("Net rental income", "$400/mo")).toBe("sum up");
+  expect(sumClass("Rent", "$400/mo")).toBe("sum down");
+  expect(sumClass("Debts", "$400")).toBe("sum down");
+  expect(sumClass("Income", "-$400")).toBe("sum down");
+  expect(sumClass("Coffee", "$4")).toBe("sum");
 });

@@ -390,7 +390,7 @@ function watch(s: Life, sport: Sport, q: Season) {
   };
   if (q.level === "academy") {
     if (s.age >= 17) {
-      if (mean >= 50 && mayPlayPaid(s, sport))
+      if (mean >= 62 && mayPlayPaid(s, sport))
         give(
           "national",
           `The academy’s finished with you, in the good way. ${name} told the National League about you, and they wrote it down.`,
@@ -455,7 +455,7 @@ function watch(s: Life, sport: Sport, q: Season) {
       "veterans",
       `${name} found you after the match. There’s a national team for over-45s. You laughed, and then saw the ${thing} was serious.`,
     );
-  else if (s.age >= 16 && s.age <= 36 && mean >= 46 && mayPlayPaid(s, sport))
+  else if (s.age >= 16 && s.age <= 36 && mean >= 54 && mayPlayPaid(s, sport))
     give(
       "national",
       side.released !== undefined
@@ -585,6 +585,17 @@ export function sideAction(s: Life, action: string) {
 }
 // Each birthday: a season you couldn’t get to ends without you, and legs get older.
 export function sideYear(s: Life) {
+  const f = s.football;
+  if (f && f.age === s.age - 1 && f.matches.length < 6) {
+    delete f.live;
+    pushSeason(own(s, "football"), {
+      age: f.age,
+      club: f.club,
+      level: f.national ? "national" : "league",
+      games: f.games ?? [],
+    });
+    log(s, `${f.club} finished the season without you, and stopped paying.`);
+  }
   for (const sport of sports) {
     const side = s.sides?.[sport];
     if (!side) continue;

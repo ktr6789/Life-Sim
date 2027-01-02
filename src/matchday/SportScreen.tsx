@@ -173,7 +173,7 @@ function Match({
       stop.current = undefined;
       setFrame(undefined);
       setBoard({ stamp, live });
-      if (steps.length) void sound(good ? "good" : "bad");
+      if (frames) void sound(good ? "good" : "bad");
       // The button you pressed has gone, so carry on from the new ones.
       requestAnimationFrame(() => {
         if (!document.activeElement?.closest("button"))
@@ -224,6 +224,11 @@ function Match({
           near={moving ? (from ?? scene) : scene}
           hot={hot}
         />
+        {moving && !!frames && (
+          <button className="skip-play" onClick={() => stop.current?.()}>
+            Skip
+          </button>
+        )}
       </div>
       <p className="key-to" aria-hidden="true">
         <i className="k-me" /> You <i className="k-us" /> Your team{" "}

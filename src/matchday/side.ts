@@ -110,7 +110,7 @@ export function par(s: Life, level: Level) {
       community: mine,
       academy: mine + 9,
       league: 40,
-      national: 56,
+      national: 64,
       veterans: 32,
     }[level],
   );
@@ -134,10 +134,10 @@ export function gain(s: Life, sport: Sport, skill: Skill) {
       : s.age < 19
         ? 1.25
         : s.age < 27
-          ? 1
+          ? 0.75
           : s.age < 33
-            ? 0.75
-            : 0.5;
+            ? 0.55
+            : 0.4;
   const coached =
     side.season?.level === "academy" && !side.season.done ? 1.25 : 1;
   return Math.max(
