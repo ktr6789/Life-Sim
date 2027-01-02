@@ -1,3 +1,4 @@
+import { whole } from "./common";
 import { away } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
@@ -57,8 +58,6 @@ const names = [
   "the county league, next to a motorway",
 ];
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validTerrace(s: Life) {
   const t = s.terrace;
   if (t === undefined) return true;
@@ -119,7 +118,7 @@ export function terracePlan(s: Life): Choice {
   if (!t)
     return {
       title: "Marrow Town",
-      text: `Marrow Town play in ${names[startDivision - 1]}, on a slope. They have won nothing since a raffle. Someone at the bus stop has a spare ticket and won’t meet your eye.`,
+      text: `Marrow Town play in ${names[startDivision - 1]}, on a slope, and haven’t won anything since a raffle. Someone at the bus stop has a spare ticket and won’t meet your eye.`,
       options: { "fan:join": "Take the ticket", ...back },
     };
   const title = name(t);
@@ -130,18 +129,18 @@ export function terracePlan(s: Life): Choice {
     options["fan:gone"] = "Let it go";
     return {
       title,
-      text: "The ground is flats now. They named one block after the captain and spelled him wrong. Forty people have met in the pub to talk about starting again, in a park, with the wrong size goals.",
+      text: "The ground is flats now. One block is named after the captain and spelled wrong. Forty people have met in the pub to talk about starting again in a park, with the wrong size goals.",
       options: { ...options, ...back },
     };
   }
   const text = [
-    `${name(t)} are in ${names[t.division - 1]}. You have followed them for ${count(t.seasons)}. Next birthday there is a ${promotion(t)}% chance of promotion and a ${relegation(t)}% chance of relegation.`,
+    `${name(t)} are in ${names[t.division - 1]}, and ${t.seasons ? `you’ve watched ${count(t.seasons)} of it` : "this is your first season watching"}. It’s all settled on your birthday. ${promotion(t)}% chance of promotion · ${relegation(t)}% chance of relegation.`,
   ];
   if (t.vance?.choice === "bought")
     text.push("You own a small part of the club: the part with the leak.");
   if (t.seasons >= vanceAfter && !t.vance) {
     text.push(
-      `Barry Vance wants to buy the club. He has a hard hat, a big smile and drawings of the ground with flats on it. Marching has a ${marchChance(t)}% chance of stopping him, and more seasons on the terrace make people listen.`,
+      `Barry Vance wants to buy the club. He has a hard hat, a big smile and drawings of the ground with flats on it. A march has a ${marchChance(t)}% chance of stopping him, because people listen to somebody who’s stood there as long as you have.`,
     );
     if (s.cash >= shares)
       options["fan:vance:buy"] =
@@ -155,13 +154,13 @@ export function terracePlan(s: Life): Choice {
   Object.assign(options, home.options);
   if (t.seasons >= cliveAfter && !t.clive) {
     text.push(
-      "The man in the next seat hasn’t come for three weeks. You have shared his flask for ten seasons and never asked his name. It says Clive on the flask.",
+      "The man in the next seat hasn’t come for three weeks. You’ve shared his flask for ten seasons and never asked his name, though it says Clive on the flask.",
     );
     options["fan:clive:found"] = "Find out where Clive is";
     options["fan:clive:kept"] = "Keep his seat free and say nothing";
   }
   if (t.acted === s.age)
-    text.push("The season is over. Nobody wants to talk about it.");
+    text.push("The season is over, and nobody wants to talk about it.");
   else {
     const add = (id: keyof typeof costs, label: string) => {
       const c = costs[id];

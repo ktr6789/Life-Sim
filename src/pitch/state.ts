@@ -1,11 +1,9 @@
 import type { Life } from "../life";
-import { elsewhere } from "../land/state";
-import { offWorld } from "../orbit/state";
-import { clamp, known } from "../relationships/shared";
-import { atSea } from "../sea/state";
+import { here, whole } from "../common";
 import { roll, yearRoll } from "../storyMix";
 import { validTie, type Tie } from "../ties";
 import { scenes } from "./scenes";
+export { here, note, partner } from "../common";
 
 // A life in football, built on the seasons in src/football.ts. Playing is only the first part.
 export const roles = {
@@ -74,7 +72,6 @@ export const canPitch = (s: Life) =>
   s.age < s.end &&
   (!!s.pitch || (s.football?.seasons ?? 0) > 0) &&
   here(s);
-export const here = (s: Life) => !elsewhere(s) && !atSea(s) && !offWorld(s);
 export function begin(s: Life): Pitch {
   const over = s.age > lastPlaying;
   return {
@@ -92,10 +89,6 @@ export function begin(s: Life): Pitch {
     deeds: [],
   };
 }
-export const note = (s: Life, text: string, mood = 0) => {
-  s.log.push({ age: s.age, text });
-  s.mood = clamp(s.mood + mood);
-};
 export const chance = (s: Life, tag: string) => yearRoll(s, "pitch:" + tag);
 // Works through the whole list before a line comes round again.
 export const pick = (s: Life, tag: string, lines: string[]) =>
@@ -105,8 +98,6 @@ export const did = (q: Pitch | undefined, key: string, answer?: number) =>
     (d) => d.key === key && (answer === undefined || d.answer === answer),
   );
 // Your partner, when there is one.
-export const partner = (s: Life) =>
-  s.dating && known(s, "peer") ? s.people.peer : null;
 export const playing = (s: Life) =>
   s.pitch?.role === "player" && (s.football?.age ?? 0) >= s.age - 1;
 export const banned = (s: Life) => (s.pitch?.bannedTo ?? 0) > s.age;
@@ -130,8 +121,6 @@ export function join(s: Life, id: ClubId) {
   s.pitch!.club = { id, squad, board, seasons: 0, plan: "young" };
 }
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validPitch(s: Life) {
   const q = s.pitch;
   if (q === undefined) return true;

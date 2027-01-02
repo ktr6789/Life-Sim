@@ -281,9 +281,11 @@ export function musicPlan(s: Life, page?: number): Choice {
       d.title +
       "”" +
       credit(s, d) +
-      ". Release for 20 energy. Independent artists pay for distribution and keep the master and royalties. Pocket Sky owns the master and doubles your first audience. Your 30% royalty pays back the advance on this recording first. " +
-      (d.duo ? "You split costs and earnings equally. " : "") +
-      "Amounts below are your share.";
+      ". Go independent and you pay for distribution, but you keep the master and the royalties. Pocket Sky would double your first audience and own the master, and your 30% royalty would pay back the advance on this recording first. " +
+      (d.duo
+        ? "You split costs and earnings equally, and the amounts below are your share. "
+        : "") +
+      "Releasing it · 20 energy.";
     if (s.energy >= 20) {
       if (s.cash >= split(d.duo, 600))
         options["song:indie"] =
@@ -293,7 +295,7 @@ export function musicPlan(s: Life, page?: number): Choice {
     } else text += " Come back with 20 energy.";
   } else {
     text =
-      "Record one single a year. Skill and collaborators improve its chart chances. ";
+      "You can record one single a year, and skill and good company both help it chart. ";
     if (last?.age !== s.age && s.energy >= 20) {
       options["song:solo"] = "Record solo · 20 energy";
       if (

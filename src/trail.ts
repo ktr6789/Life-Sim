@@ -1,4 +1,5 @@
 import type { Choice, Life } from "./life";
+import { whole } from "./common";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
 import {
@@ -54,8 +55,6 @@ const walks = {
   mend: { energy: 20, cost: 0, wear: 0 },
 };
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validTrail(s: Life) {
   const t = s.trail;
   if (t === undefined) return true;
@@ -120,7 +119,7 @@ export function trailPlan(s: Life): Choice {
   if (!t)
     return {
       title,
-      text: `The Long Edge is a path around ${stretches * length} kilometres of cliffs, from a car park to a lighthouse. Most people walk one stretch a year and take over ten years. Most people also stop at the second pub.`,
+      text: `The Long Edge runs around ${stretches * length} kilometres of cliffs, from a car park to a lighthouse. At one stretch a year it takes most people over ten years, and most people stop at the second pub.`,
       options: { "trek:start": "Buy the map", ...back },
     };
   const add = (id: keyof typeof walks, label: string) => {
@@ -131,8 +130,11 @@ export function trailPlan(s: Life): Choice {
         (w.cost ? ` · ${money(w.cost)}` : "") +
         (w.energy ? ` · ${w.energy} energy` : "");
   };
+  const hurt = t.rest !== undefined && s.age < t.rest;
+  const open = t.acted !== s.age && !hurt && !t.signed && t.done < stretches;
   const text = [
-    `You are ${count(t.done)} along, out of ${stretches}. ${knees(t.knees)}.`,
+    `${knees(t.knees)}${open ? ", and the weather has its own plans" : ""}.`,
+    `Walked ${t.done}/${stretches}${open ? ` · ${chance(t, false)}% chance of turning back` : ""}.`,
   ];
   if (t.signed) {
     text.push(
@@ -161,14 +163,10 @@ export function trailPlan(s: Life): Choice {
     options["trek:later:slow"] = "Walk a mile at a time with her this year";
     options["trek:later:ahead"] = "Go on without her";
   }
-  const hurt = t.rest !== undefined && s.age < t.rest;
   if (t.acted === s.age)
     text.push("The path is closed for lambing until next year.");
   else if (hurt) text.push(`Your leg needs rest until you’re ${t.rest}.`);
-  else if (!t.signed && t.done < stretches) {
-    text.push(
-      `There is a ${chance(t, false)}% chance that weather or your legs turn you back.`,
-    );
+  else if (open) {
     add("walk", "Walk the next stretch");
     if (t.done + 1 < stretches && t.knees < kneeLimit)
       add(

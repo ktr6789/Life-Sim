@@ -16,7 +16,7 @@ test("join the gym and resume a first fight offline", async ({
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await button("Decide").press("Enter");
   await expect(button("Close")).toBeFocused();
-  await expect(dialog).toContainText("Your opponent is");
+  await expect(dialog).toContainText("You’re up against");
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );

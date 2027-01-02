@@ -2,7 +2,6 @@ import type { Scene } from "./scenes";
 import {
   ago,
   count,
-  did,
   hasShell,
   kids,
   she,

@@ -40,7 +40,8 @@ export function raceDay(s: Life): Choice {
   return {
     title: "Five kilometres by the bay",
     text:
-      invite + " Running or helping out uses this year's run and 20 energy.",
+      invite +
+      " It’s this year’s run, and it takes 20 energy whether you race or help out.",
     options,
   };
 }

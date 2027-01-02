@@ -201,19 +201,20 @@ export function petChoice(s: Life, id: string): Choice | null {
       const { fee, monthly } = species[kind];
       if (s.cash >= fee)
         options["pet:" + kind] =
-          `Adopt a ${kind} · ${money(fee)} now, ${money(monthly)}/mo`;
+          `Adopt a ${kind} · ${money(fee)} now, ${money(monthly)}/mo to keep`;
     }
     const old = overlooked(s);
     if (old)
       options["pet:old"] =
-        `Ask about the old ${old} at the end · no fee, ${money(species[old].monthly)}/mo`;
+        `Ask about the old ${old} at the end · no fee, ${money(species[old].monthly)}/mo to keep`;
     return {
       title: "At the shelter",
       text:
-        "A cat curls up in a box marked donations. A dog drops a tennis ball at your feet. Adoption takes 20 energy. Food and routine care are paid automatically. You can have one pet at a time." +
+        "A cat curls up in a box marked donations while a dog drops a tennis ball at your feet." +
         (old
-          ? ` There’s an old ${old} at the end of the row called ${nextName(s, old)}. ${nextName(s, old)} has been here for two years, and won’t have long.`
+          ? ` There’s an old ${old} at the end of the row called ${nextName(s, old)}, who has been here for two years and won’t have long.`
           : "") +
+        " You can have one pet at a time, and food and routine care are paid automatically. Adoption · 20 energy." +
         (s.cash < species.cat.fee && !old
           ? ` Save at least ${money(species.cat.fee)} to adopt.`
           : ""),

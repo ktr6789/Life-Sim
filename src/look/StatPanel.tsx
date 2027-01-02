@@ -57,7 +57,7 @@ const helps: Record<Stat, string[]> = {
   Energy: ["health", "hours", "support"],
   Mood: ["mind", "interests", "visit", "groupDinner", "holiday", "heart"],
   Skills: ["study", "practice", "university", "assignment"],
-  Fitness: ["run", "health", "football", "basketball", "boxing"],
+  Fitness: ["run", "health", "side:football", "side:basketball", "boxing"],
 };
 function now(s: Life, stat: Stat) {
   if (stat === "Energy")
