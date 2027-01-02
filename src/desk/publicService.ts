@@ -1,4 +1,4 @@
-﻿import { money } from "../relationships/shared";
+import { money } from "../relationships/shared";
 import { adrift } from "../service/after";
 import { testOdds } from "../service/join";
 import {

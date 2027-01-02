@@ -15,6 +15,7 @@ import {
 } from "./matchday/engine";
 import {
   average,
+  canSide,
   canTrain,
   improve,
   levels,
@@ -262,7 +263,7 @@ export function footballPlan(s: Life): Choice {
               ? "Your contract ends here. Return to the Coast League next year."
               : "The Coast League will welcome you back."),
       options: {
-        "side:football:home": "Your football",
+        ...(canSide(s) ? { "side:football:home": "Your football" } : {}),
         "kick:back": "Back to life",
       },
     };
@@ -290,7 +291,7 @@ export function footballPlan(s: Life): Choice {
           : "Play the match",
       ...(role === "out" ? {} : { "kick:skip": "Skip to the result" }),
       "kick:finish": "Skip to the end of the season",
-      ...(canTrain(s, "football")
+      ...(canSide(s) && canTrain(s, "football")
         ? { "side:football:train": "Train first" }
         : {}),
       "kick:back": "Leave it for now",

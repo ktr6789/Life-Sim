@@ -1,4 +1,4 @@
-﻿import type { Life } from "../life";
+import type { Life } from "../life";
 import { clamp, spendEnergy } from "../relationships/shared";
 import { cast, chance, cheer, note, onDuty, shift } from "./state";
 

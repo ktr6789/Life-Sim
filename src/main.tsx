@@ -1157,7 +1157,11 @@ function App() {
       </section>
       <dialog
         ref={modal}
-        style={panel === "Desk" && desk?.hue ? ({ "--h": desk.hue } as CSSProperties) : undefined}
+        style={
+          panel === "Desk" && desk?.hue
+            ? ({ "--h": desk.hue } as CSSProperties)
+            : undefined
+        }
         className={screens[panel] ? "screen " + screens[panel] : undefined}
         aria-labelledby="title"
         onCancel={(e) => {

@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import { act, actions, heldUp, start, type Life } from "../src/life";
+import { footballPlan } from "../src/football";
 import { sideYear } from "../src/matchday";
 import { storySnapshot } from "../src/story";
 import { exportBackup, readBackup } from "../src/save";
@@ -172,4 +173,10 @@ it("records a paid season you couldn’t finish, once", async () => {
   s.age++;
   sideYear(s);
   expect(s.sides!.football!.past).toHaveLength(1);
+});
+it("only offers training and your page where you can get to them", () => {
+  const s = matchOf(sign(42));
+  const away: Life = { ...s, end: s.age };
+  const ids = Object.keys(footballPlan(away).options);
+  expect(ids.filter((id) => id.startsWith("side:"))).toEqual([]);
 });
