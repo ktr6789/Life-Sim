@@ -56,6 +56,8 @@ test("answer a letter, stop playing and take a team by keyboard at 320px with do
   await press("Coach the under-sixteens");
   await expect(dialog).toContainText("Youth coach");
   await press("Back to life");
+  await expect(dialog).toBeHidden();
   await press("Things to do");
-  await expect(button("Play local football")).toHaveCount(0);
+  await press("Football");
+  await expect(button(/^See this year’s contracts/)).toHaveCount(0);
 });

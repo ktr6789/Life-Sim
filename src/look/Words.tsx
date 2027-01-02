@@ -51,6 +51,19 @@ export function money(sentence: string) {
     );
   return gain === loss ? "sum" : gain ? "sum up" : "sum down";
 }
+const sums = /(-?\$\d+(?:,\d{3})*)/;
+// Any line with money in it. Green comes to you, red leaves you, and blue is just an amount.
+export function Cash({ text, as }: { text: string; as?: string }) {
+  return text.split(sums).map((part, i) =>
+    i % 2 ? (
+      <b key={i} className={as ?? money(text)}>
+        {part}
+      </b>
+    ) : (
+      part
+    ),
+  );
+}
 export function Words({
   text,
   find,

@@ -15,6 +15,8 @@ export type Basketball = {
   earnings: number;
   tour: boolean;
   games: { won: boolean; text: string }[];
+  // What the last possession looked like.
+  last?: { read: number; play: string };
 };
 const fresh: Basketball = {
   drills: 0,
@@ -29,7 +31,7 @@ const fresh: Basketball = {
   games: [],
 };
 const rounds = ["Quarter-final", "Semi-final", "Final"];
-const plays = ["shoot", "pass", "drive"];
+export const plays = ["shoot", "pass", "drive"];
 const defence = [
   "Their centre is guarding the paint. You have space beyond the arc.",
   "They double team you. Your teammate is free under the basket.",
@@ -74,6 +76,10 @@ export function validBasketball(s: Life) {
     b.titles * 3 <= b.wins &&
     b.points + 2 * b.assists <= 2 * b.wins &&
     typeof b.tour === "boolean" &&
+    (b.last === undefined ||
+      (!!b.last &&
+        [0, 1, 2].includes(b.last.read) &&
+        plays.includes(b.last.play))) &&
     Array.isArray(b.games) &&
     b.games.length <= 3 &&
     b.games.every(
@@ -95,7 +101,7 @@ function canCoach(s: Life) {
   );
 }
 export function canHoop(s: Life) {
-  if (canCoach(s)) return true;
+  if (canCoach(s) || (s.basketball && active(s, s.basketball))) return true;
   return (
     s.age >= 12 &&
     s.basketball?.age !== s.age &&
@@ -129,7 +135,8 @@ export function courtRecord(s: Life) {
 }
 const invited = (s: Life, b: Basketball) =>
   s.age >= 18 && b.wins >= 2 && b.drills > 0;
-const read = (s: Life, b: Basketball) => (s.seed + s.age + b.games.length) % 3;
+export const read = (s: Life, b: Basketball) =>
+  (s.seed + s.age + b.games.length) % 3;
 const active = (s: Life, b: Basketball) =>
   b.age === s.age && b.games.length < 3 && b.games.at(-1)?.won !== false;
 export function cupPlan(s: Life): Choice {
@@ -150,6 +157,7 @@ export function cupPlan(s: Life): Choice {
         "hoop:pass": "Pass inside",
         "hoop:drive": "Drive to the basket",
         "hoop:simulate": "Simulate remaining games",
+        "hoop:back": "Leave it for now",
       },
     };
   const options: Record<string, string> = {};
@@ -266,6 +274,7 @@ function possession(s: Life, b: Basketball, play: string) {
     : pass
       ? "They intercepted your pass."
       : "Your shot rattled out.";
+  b.last = { read: read(s, b), play };
   b.games.push({ won, text: rounds[i] + " · " + score + " " + detail });
   if (!won) return;
   b.wins++;
@@ -314,6 +323,7 @@ export function playCup(s: Life, id: string) {
     b.age = s.age;
     b.cups++;
     b.games = [];
+    delete b.last;
     b.tour = id === "hoop:tour";
   } else {
     do {

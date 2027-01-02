@@ -1,7 +1,36 @@
 import type { Choice, Life } from "./life";
 import { city, money, clamp } from "./relationships/shared";
 import { trainingYears } from "./running";
+import { roll } from "./storyMix";
 import { mayPlay } from "./pitch/state";
+import { momentPlan } from "./matchday";
+import {
+  answer,
+  kickOff,
+  outcome,
+  playOut,
+  score,
+  validLive,
+  type Live,
+} from "./matchday/engine";
+import {
+  average,
+  improve,
+  levels,
+  matchKey,
+  offered,
+  own,
+  par,
+  playedThisYear,
+  pushSeason,
+  ready,
+  sideOf,
+  trainedNow,
+  validGame,
+  type Game,
+} from "./matchday/side";
+import { gameOf, placeOf, settle, type Row } from "./matchday/table";
+import type { Skill } from "./matchday/types";
 
 const opponents = [
   "Glass Bay",
@@ -15,33 +44,12 @@ const fee = 150,
   bonus = 400;
 const nationalFee = 900;
 const nationalOpponents = ["North Quay", "Red Gum", "Cape United"];
-type Row = { points: number; difference: number; goals: number };
-function clubs(f: Football) {
-  return [f.club, ...(f.national ? nationalOpponents : opponents.slice(0, 3))];
-}
-function standings(f: Football) {
-  return (f.table ?? [])
-    .map((row, id) => ({ ...row, id, name: clubs(f)[id] }))
-    .sort(
-      (a, b) =>
-        b.points - a.points ||
-        b.difference - a.difference ||
-        b.goals - a.goals ||
-        a.name.localeCompare(b.name, "en"),
-    );
-}
-function rank(f: Football) {
-  return standings(f).findIndex((row) => row.id === 0) + 1;
-}
-function recordResult(a: Row, b: Row, home: number, away: number) {
-  a.goals += home;
-  b.goals += away;
-  a.difference += home - away;
-  b.difference += away - home;
-  a.points += home > away ? 3 : home === away ? 1 : 0;
-  b.points += away > home ? 3 : away === home ? 1 : 0;
-}
-function earnsOffer(f: Football) {
+export const clubsOf = (f: Football) => [
+  f.club,
+  ...(f.national ? nationalOpponents : opponents.slice(0, 3)),
+];
+export const rank = (f: Football) => placeOf(f.table ?? [], clubsOf(f));
+export function earnsOffer(f: Football) {
   const place = rank(f);
   return f.seasonGoals >= 2 || (place > 0 && place <= (f.national ? 3 : 2));
 }
@@ -49,7 +57,7 @@ function nationalClub(s: Life) {
   if (city(s) === "Wellington") return "Wellington Gales";
   return city(s) === "Sydney" ? "Sydney Kestrels" : "Newcastle Comets";
 }
-function league(f: Football) {
+export function league(f: Football) {
   return f.national ? "National League" : "Coast League";
 }
 type DerbyRecord = { wins: number; draws: number; losses: number };
@@ -75,6 +83,11 @@ function derbyStory(name: string, r: DerbyRecord) {
   );
 }
 export type Football = {
+  // The match you’re in the middle of, or the last one you finished.
+  live?: Live;
+  // This season’s matches, with what you did in each.
+  games?: Game[];
+  assists?: number;
   derbies?: { coast: DerbyRecord; national: DerbyRecord };
   table?: Row[];
   national?: boolean;
@@ -99,6 +112,13 @@ export function validFootball(s: Life) {
   if (f === undefined) return true;
   return (
     !!f &&
+    validLive(f.live, "football") &&
+    (f.assists === undefined ||
+      (Number.isSafeInteger(f.assists) && f.assists >= 0)) &&
+    (f.games === undefined ||
+      (Array.isArray(f.games) &&
+        f.games.length <= f.matches.length &&
+        f.games.every(validGame))) &&
     (f.derbies === undefined ||
       (!!f.derbies &&
         validRecord(f.derbies.coast, f.seasons - (f.nationalSeasons ?? 0)) &&
@@ -149,6 +169,7 @@ export function canSign(s: Life) {
     s.age <= 40 &&
     s.energy >= 20 &&
     s.football?.age !== s.age &&
+    !playedThisYear(s, "football") &&
     mayPlay(s)
   );
 }
@@ -181,18 +202,30 @@ function club(s: Life) {
   if (city(s) === "Wellington") return "Wellington Rovers";
   return city(s) === "Sydney" ? "Sydney Lanterns" : "Newcastle Breakers";
 }
+export const seasonUnderWay = (s: Life) => {
+  const f = s.football;
+  return f && f.age === s.age ? opponents.length - f.matches.length : 0;
+};
+const isDerby = (f: Football) =>
+  f.derbies !== undefined && f.matches.length === opponents.length - 1;
+export const wanted = (s: Life) => {
+  const f = s.football;
+  return (
+    (!!f && f.age === s.age - 1 && f.matches.length === 6 && earnsOffer(f)) ||
+    offered(s, sideOf(s, "football")) === "national"
+  );
+};
 export function footballPlan(s: Life): Choice {
   const f = s.football;
   if (!f || f.age !== s.age) {
-    const transfer =
-      f && f.age === s.age - 1 && f.matches.length === 6 && earnsOffer(f);
+    const transfer = wanted(s);
     const options: Record<string, string> = {
       "kick:fee": "Sign for " + money(fee) + " per appearance",
       "kick:bonus": "Sign for " + money(bonus) + " per goal",
     };
     if (transfer)
       options["kick:transfer"] =
-        (f.club === nationalClub(s) ? "Renew with " : "Transfer to ") +
+        (f?.club === nationalClub(s) ? "Renew with " : "Transfer to ") +
         nationalClub(s) +
         " · " +
         money(nationalFee) +
@@ -201,257 +234,178 @@ export function footballPlan(s: Life): Choice {
       title: "A six-match contract",
       text:
         club(s) +
-        " need a forward in the Coast League. Sign for 20 energy and finish the season now, one match at a time or in one go. Fitness and training help you make the team. " +
+        " need a forward in the Coast League. Signing takes 20 energy. Play the matches whenever you like before your birthday. " +
         (transfer
-          ? "The National League also wants you this year. Selection is tougher and chances are rarer. "
-          : "Finish in the top two or score twice for a National League offer next year. ") +
-        (footballStory(s) ?? ""),
+          ? "The National League also wants you this year. It’s harder to get picked there, and harder to score."
+          : "Finish in the top two or score twice for a National League offer next year."),
       options: { ...options, "kick:back": "Decide later" },
     };
   }
   const n = f.matches.length;
-  const record =
-    f.played +
-    " appearances · " +
-    f.seasonGoals +
-    " goals · " +
-    f.points +
-    " club points. ";
+  const g = f.live;
+  if (g && !g.over) return momentPlan(s, "football", g, "kick:do", "kick:rest");
+  const was = g?.last ? outcome(g) + " " : "";
   if (n === opponents.length)
     return {
       title: "Season complete",
       text:
+        was +
         f.club +
-        " · " +
-        record +
-        f.matches.join(" ") +
-        " " +
-        footballStory(s) +
-        (f.table
-          ? " " +
-            league(f) +
-            " standings · " +
-            standings(f)
-              .map(
-                (r, i) =>
-                  i +
-                  1 +
-                  ". " +
-                  r.name +
-                  " " +
-                  r.points +
-                  " pts (GD " +
-                  r.difference +
-                  ")",
-              )
-              .join(" · ") +
-            ". "
-          : " ") +
+        ` finished ${["first", "second", "third", "last"][rank(f) - 1] ?? "the season"} in the ${league(f)}. ` +
         (s.age >= 40
-          ? "Your last playing season."
+          ? "That was your last playing season."
           : earnsOffer(f)
             ? "You earned a National League offer for next year."
             : f.national
               ? "Your contract ends here. Return to the Coast League next year."
               : "The Coast League will welcome you back."),
-      options: { "kick:back": "Back to life" },
+      options: {
+        "side:football:home": "Your football",
+        "kick:back": "Back to life",
+      },
     };
-  const options: Record<string, string> = {};
-  if (isDerby(f)) {
-    const { selected, us, them, keeperFar, aimFar } = drawFixture(s, f);
-    const rival = clubs(f)[3];
-    if (selected) {
-      options["kick:next"] = "Shoot for the " + post(aimFar);
-      options["kick:switch"] = "Shoot for the " + post(!aimFar);
-    } else
-      options["kick:next"] = f.injured
-        ? "Recover on the sidelines"
-        : "Watch from the bench";
-    options["kick:finish"] = "Finish season · balanced";
-    return {
-      title: f.club + " · Match 6 of 6",
-      text:
-        f.matches[n - 1] +
-        " " +
-        record +
-        rival +
-        " derby · " +
-        (selected
-          ? `89th minute. ${f.club} ${us}–${them} ${rival}. You break clear. The keeper hugs the ${post(keeperFar)}. Aim for the open side for a better chance. A miss leaves the score as it stands.` +
-            (f.contract === "bonus" ? " A goal pays $400." : "")
-          : f.injured
-            ? "Your ankle needs rest. You’ll miss the derby."
-            : "You’re an unused substitute today."),
-      options,
-    };
-  }
-  if (!n && !f.trained && s.energy >= 20)
-    options["kick:train"] = "Practise finishing · 20 energy";
-  if (!f.injured) options["kick:press"] = "Press high · risk a knock";
-  options["kick:next"] = f.injured
-    ? "Recover on the sidelines"
-    : "Play a balanced match";
-  options["kick:finish"] = "Finish season · balanced";
+  const role = selection(s, f);
+  const rival = clubsOf(f)[1 + (n % 3)];
   return {
     title: f.club + " · Match " + (n + 1) + " of 6",
     text:
-      (n ? f.matches[n - 1] + " " + record : "") +
-      "Next up · " +
-      clubs(f)[1 + (n % 3)] +
-      ". " +
-      (f.injured
-        ? "You’ll miss this match. "
-        : f.trained
-          ? "Finishing practice complete. "
-          : "") +
-      (f.national
-        ? "National League · $900 per appearance. Avoid last place or score twice to stay."
-        : f.contract === "fee"
-          ? "$150 per appearance."
-          : "$400 per goal."),
-    options,
+      was +
+      `Next up · ${rival}. ` +
+      (isDerby(f) ? "It’s the derby, so nobody’s slept. " : "") +
+      {
+        start: "You’re in the team.",
+        sub: "You’re on the bench, but you’ll get on.",
+        out: f.injured
+          ? "Your ankle needs rest. You’ll miss this one."
+          : "You haven’t been picked. Training and fitness help.",
+      }[role],
+    options: {
+      "kick:next":
+        role === "out"
+          ? f.injured
+            ? "Recover on the sidelines"
+            : "Watch from the bench"
+          : "Play the match",
+      ...(role === "out" ? {} : { "kick:skip": "Skip to the result" }),
+      "kick:finish": "Skip to the end of the season",
+      "kick:back": "Leave it for now",
+    },
   };
 }
-
-function isDerby(f: Football) {
-  return f.derbies !== undefined && f.matches.length === opponents.length - 1;
-}
-function post(far: boolean) {
-  return far ? "far post" : "near post";
-}
-function fixtureRoll(state: number) {
-  return function roll(max: number) {
-    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
-    return Math.floor((state / 4294967296) * max);
-  };
-}
-// Preview and settlement replay the same draws. Keep the old injury roll in place.
-function drawFixture(s: Life, f: Football) {
-  const n = f.matches.length;
-  const roll = fixtureRoll(
-    s.seed ^ Math.imul(s.age, 15485863) ^ Math.imul(n + 1, 32452843),
-  );
+// Whether you’re picked depends on your legs, your training and how you’ve been doing.
+function selection(s: Life, f: Football): "start" | "sub" | "out" {
+  if (f.injured) return "out";
+  const key = matchKey(s, "football", f.matches.length);
+  const side = sideOf(s, "football");
   const fitness =
     s.fitness + trainingYears(s) * 4 - Math.max(0, s.age - 32) * 3;
-  const selection = roll(100),
-    shot = roll(100);
-  const selected =
-    !f.injured &&
-    selection <
-      Math.min(
-        95,
-        20 +
-          fitness * 0.65 +
-          (f.trained ? 15 : 0) +
-          f.seasonGoals * 3 -
-          (f.national ? 15 : 0),
-      );
-  const us = roll(3),
-    them = roll(4);
-  const lastPlay = roll(100);
-  const aimFar = roll(2) === 1;
-  return {
-    selected,
-    shot,
-    us,
-    them,
-    knock: lastPlay < 25,
-    aimFar,
-    keeperFar: lastPlay >= 50,
-  };
+  const need =
+    22 +
+    fitness * 0.55 +
+    (average(side) - 25) * 0.6 +
+    (f.trained || trainedNow(s, side) ? 12 : 0) +
+    f.seasonGoals * 3 -
+    (f.national ? 18 : 0);
+  const drawn = roll(key, "picked") * 100;
+  return drawn < Math.min(95, need)
+    ? "start"
+    : drawn < need + 20
+      ? "sub"
+      : "out";
 }
-function fixture(s: Life, f: Football, id: string) {
+function begin(s: Life, f: Football) {
   const n = f.matches.length;
-  const press = id === "kick:press";
-  const draw = drawFixture(s, f);
-  const { selected, shot, them, knock } = draw;
-  const derby = isDerby(f);
-  const far = id === "kick:switch" ? !draw.aimFar : draw.aimFar;
-  const open = far !== draw.keeperFar;
-  const adjustment = derby ? (open ? 15 : -15) : press ? 20 : 0;
-  const scored =
-    selected &&
-    shot < (f.national ? 15 : 25) + (f.trained ? 15 : 0) + adjustment;
-  const goals = Number(scored);
-  const us = draw.us + goals;
-  const pay =
-    f.contract === "fee"
-      ? Number(selected) * (f.national ? nationalFee : fee)
-      : goals * bonus;
-  const status = f.injured
-    ? "Rested."
-    : !selected
-      ? "Unused sub."
-      : scored
-        ? "You scored."
-        : "You played.";
-  f.injured = selected && press && knock && n + 1 < opponents.length;
-  if (derby && f.derbies) {
-    const r = f.national ? f.derbies.national : f.derbies.coast;
+  const role = selection(s, f);
+  f.live = kickOff(
+    "football",
+    matchKey(s, "football", n),
+    f.club,
+    clubsOf(f)[1 + (n % 3)],
+    par(s, f.national ? "national" : "league"),
+    {
+      away: role === "out",
+      sub: role === "sub",
+      ...(isDerby(f) ? { derby: true as const } : {}),
+    },
+  );
+}
+function closeMatch(s: Life, f: Football) {
+  const g = f.live!;
+  const n = f.matches.length;
+  const played = g.count > 0;
+  const result = score(g);
+  const [us, them] = result;
+  const goals = g.own;
+  const game = gameOf(g, result, played);
+  if (isDerby(f)) {
+    const r = f.national ? f.derbies!.national : f.derbies!.coast;
     if (us > them) r.wins++;
     else if (us === them) r.draws++;
     else r.losses++;
   }
+  const rested = f.injured;
+  f.injured = !!g.hurt && n + 1 < opponents.length;
   f.matches.push(
-    clubs(f)[1 + (n % 3)] +
-      " · " +
-      us +
-      "–" +
-      them +
-      ". " +
-      (derby && selected
-        ? "Derby · You aimed for the " +
-          post(far) +
-          (scored
-            ? " and scored."
-            : open
-              ? " but hit the woodwork."
-              : " and the keeper saved it.")
-        : status) +
-      (f.injured ? " An ankle knock rules you out next match." : ""),
+    `${g.vs} · ${us}–${them}. ` +
+      (rested
+        ? "Rested."
+        : !played
+          ? "Unused sub."
+          : goals
+            ? goals > 1
+              ? `You scored ${goals}.`
+              : "You scored."
+            : "You played."),
   );
+  (f.games ??= []).push(game);
   f.points += us > them ? 3 : us === them ? 1 : 0;
-  if (f.table) {
-    const rival = 1 + (n % 3);
-    const [a, b] = [1, 2, 3].filter((id) => id !== rival);
-    recordResult(f.table[0], f.table[rival], us, them);
-    // Resolve the other two teams independently of the player's injury roll.
-    const roll = fixtureRoll(
-      s.seed ^ Math.imul(s.age, 95131) ^ Math.imul(n + 1, 73571),
-    );
-    recordResult(f.table[a], f.table[b], roll(4), roll(4));
-  }
-  f.appearances += Number(selected);
-  f.played += Number(selected);
+  if (f.table) settle(f.table, n, game, "football", g.key);
+  const pay =
+    f.contract === "fee"
+      ? Number(played) * (f.national ? nationalFee : fee)
+      : goals * bonus;
+  const mine = own(s, "football");
+  if (played && s.age < 30) improve(mine, ((g.key >>> 3) % 4) as Skill, 1);
+  f.appearances += Number(played);
+  f.played += Number(played);
   f.goals += goals;
   f.seasonGoals += goals;
+  f.assists = (f.assists ?? 0) + g.assists;
   f.earnings += pay;
   s.cash += pay;
-  if (f.matches.length === opponents.length) {
-    f.seasons++;
-    if (f.national) f.nationalSeasons = (f.nationalSeasons ?? 0) + 1;
-    if (rank(f) === 1) {
-      f.titles = (f.titles ?? 0) + 1;
-      s.log.push({
-        age: s.age,
-        text: "You lifted the " + league(f) + " trophy with " + f.club + ".",
-      });
-    }
-    s.fitness = clamp(s.fitness + (f.trained ? 5 : 2));
+  if (f.matches.length < opponents.length) return;
+  f.seasons++;
+  if (f.national) f.nationalSeasons = (f.nationalSeasons ?? 0) + 1;
+  if (rank(f) === 1) {
+    f.titles = (f.titles ?? 0) + 1;
     s.log.push({
       age: s.age,
-      text:
-        "You finished the football season with " +
-        f.club +
-        ". The club took " +
-        f.points +
-        " points. You scored " +
-        f.seasonGoals +
-        (f.seasonGoals === 1 ? " goal in " : " goals in ") +
-        f.played +
-        " appearances.",
+      text: "You lifted the " + league(f) + " trophy with " + f.club + ".",
     });
   }
+  pushSeason(mine, {
+    age: f.age,
+    club: f.club,
+    level: f.national ? "national" : "league",
+    games: f.games,
+    place: rank(f) || undefined,
+  });
+  s.fitness = clamp(
+    s.fitness + (f.trained || mine.trained?.age === s.age ? 5 : 2),
+  );
+  s.log.push({
+    age: s.age,
+    text:
+      "You finished the football season with " +
+      f.club +
+      ". The club took " +
+      f.points +
+      " points. You scored " +
+      f.seasonGoals +
+      (f.seasonGoals === 1 ? " goal in " : " goals in ") +
+      f.played +
+      " appearances.",
+  });
 }
 
 export function playFootball(s: Life, id: string) {
@@ -460,7 +414,10 @@ export function playFootball(s: Life, id: string) {
   const f = s.football;
   if (id === "kick:fee" || id === "kick:bonus" || id === "kick:transfer") {
     if (!canSign(s)) return false;
-    s.energy -= 20;
+    s.energy -= levels.league.energy;
+    const side = s.sides?.football;
+    if (id === "kick:transfer" && side?.offer?.level === "national")
+      delete side.offer;
     s.football = {
       derbies: f?.derbies ?? {
         coast: { wins: 0, draws: 0, losses: 0 },
@@ -480,12 +437,14 @@ export function playFootball(s: Life, id: string) {
       trained: false,
       injured: false,
       matches: [],
+      games: [],
       points: 0,
       seasonGoals: 0,
       played: 0,
       seasons: f?.seasons ?? 0,
       appearances: f?.appearances ?? 0,
       goals: f?.goals ?? 0,
+      assists: f?.assists ?? 0,
       earnings: f?.earnings ?? 0,
     };
     if (id === "kick:transfer")
@@ -495,12 +454,16 @@ export function playFootball(s: Life, id: string) {
           "You signed a National League contract with " + s.football.club + ".",
       });
   } else if (!f || f.age !== s.age) return false;
-  else if (id === "kick:train") {
-    s.energy -= 20;
-    f.trained = true;
+  else if (f.live && !f.live.over) {
+    if (id === "kick:rest") playOut(f.live, ready(s, "football"));
+    else if (!answer(f.live, Number(id.split(":")[2]), ready(s, "football")))
+      return false;
+    if (f.live.over) closeMatch(s, f);
   } else {
     do {
-      fixture(s, f, id);
+      begin(s, f);
+      if (id !== "kick:next") playOut(f.live!, ready(s, "football"));
+      if (f.live!.over) closeMatch(s, f);
     } while (id === "kick:finish" && f.matches.length < opponents.length);
   }
   s.choice = footballPlan(s);

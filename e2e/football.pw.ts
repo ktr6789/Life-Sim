@@ -1,5 +1,8 @@
-import { test, expect } from "@playwright/test";
-test("resume a football match offline and finish the same contract", async ({
+import { expect, test } from "@playwright/test";
+import { start } from "../src/life";
+import { exportBackup } from "../src/save";
+
+test("play some of a season, live the rest of the year, and finish before the birthday", async ({
   page,
   context,
 }) => {
@@ -11,61 +14,85 @@ test("resume a football match offline and finish the same contract", async ({
   await context.setOffline(true);
   const button = (name: string | RegExp) =>
     page.getByRole("button", { name, exact: typeof name === "string" });
+  const dialog = page.getByRole("dialog");
+  const fits = async () =>
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
   for (const name of [
     "Skip to 18",
     "Choose your path",
     "Work at the café",
     "Things to do",
-    "Play local football",
-    /Sign for .* per appearance/,
-    /Practise finishing/,
-    "Play a balanced match",
+    "Football",
   ])
     await button(name).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toHaveAccessibleName(/Match 2 of 6/);
-  await page.reload();
-  await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Decide").press("Enter");
-  await expect(dialog).toContainText("Glass Bay");
-  for (let match = 3; match <= 6; match++) {
-    await button("Play a balanced match").press("Enter");
-    await expect(dialog).toHaveAccessibleName(
-      new RegExp("Match " + match + " of 6"),
-    );
-  }
-  await expect(dialog).toContainText("89th minute");
-  const chance = await dialog.innerText();
-  await page.reload();
-  await page.addStyleTag({ content: "html{font-size:200%}" });
-  await button("Decide").press("Enter");
-  expect(await dialog.innerText()).toBe(chance);
-  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
-    true,
-  );
-  await button(/Shoot for the near post/).press("Enter");
-  await expect(dialog).toHaveAccessibleName("Season complete");
-  await expect(dialog).toContainText("You aimed for the near post");
-  await expect(dialog).toContainText("Coast League standings");
-  await expect(dialog).toContainText("Rivergate derby");
-  await expect(dialog).toContainText("National League offer");
-  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
-    true,
-  );
-  await button("Back to life").click();
-  await button("Things to do").click();
-  await expect(button("Play local football")).toHaveCount(0);
-  await expect(dialog).toContainText("Local football");
+  await expect(dialog).toContainText("Overall");
+  await fits();
+  await button(/^See this year’s contracts/).click();
+  await button(/^Sign for .* per appearance/).click();
+  await expect(dialog).toHaveAccessibleName(/Match 1 of 6/);
+  await button(/^(Play the match|Watch from the bench)/).click();
   await button("Close").click();
-  await button(/^Turn \d+$/).click();
-  await expect(button(/Arun Das 19/)).toBeVisible();
+  // The season’s put down, so the year is still yours.
+  await expect(page.getByRole("main")).toContainText("matches to go");
+  await button(/^Turn 19$/).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Finish your football season before you turn 19",
+  );
   await button("Things to do").click();
-  await button("Play local football").click();
-  await button(/Transfer to Sydney Kestrels/).press("Enter");
-  await expect(dialog).toContainText("North Quay");
+  await button("Go running").click();
+  await expect(page.getByRole("main")).toContainText("running group");
   await page.reload();
-  await button("Decide").press("Enter");
-  await expect(dialog).toContainText("$900 per appearance");
-  await button(/Finish season/).press("Enter");
-  await expect(dialog).toContainText("National League standings");
+  await page.addStyleTag({ content: "html{font-size:200%}" });
+  await button(/^Play on/).press("Enter");
+  await fits();
+  // Whatever’s on the pitch, finish it and then the season.
+  const skip = button("Skip to full time");
+  await expect(skip.or(button("Skip to the end of the season"))).toBeVisible();
+  if (await skip.isVisible()) await skip.press("Enter");
+  await button("Skip to the end of the season").press("Enter");
+  await expect(dialog).toHaveAccessibleName("Season complete");
+  await expect(dialog).toContainText("Coast League standings");
+  await fits();
+  await button("Back to life").click();
+  await button(/^Turn 19$/).click();
+  await expect(button(/^Jo 19|19 ·/).first()).toBeVisible();
+});
+
+test("a child trains, joins a team and answers a key moment by keyboard", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("./");
+  const button = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: typeof name === "string" });
+  const press = (name: string | RegExp) => button(name).press("Enter");
+  const dialog = page.getByRole("dialog");
+  const child = { ...start(42, "Jo"), age: 8, energy: 90, choice: null };
+  await press("Settings");
+  await press("Backups");
+  await page.getByLabel("Choose backup file").setInputFiles({
+    name: "child.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await exportBackup(child)),
+  });
+  await press("Replace and restore");
+  await expect(button(/^Turn 9$/)).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await press("Things to do");
+  await press("Basketball");
+  await press("Train");
+  await press(/^Handling/);
+  await press("Back");
+  await press(/^Play for Leisure Centre Two Juniors/);
+  await press("Play the match");
+  const choices = dialog.locator("button.pick");
+  await expect(choices.first()).toContainText("% chance");
+  await expect(dialog.locator("svg.field")).toBeVisible();
+  const was = await dialog.innerText();
+  await choices.first().press("Enter");
+  await expect(dialog.locator(".said")).not.toBeEmpty();
+  expect(await dialog.innerText()).not.toBe(was);
 });
