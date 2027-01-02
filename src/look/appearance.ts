@@ -27,6 +27,30 @@ export function setTheme(next: Theme) {
 export function applyTheme(next = theme()) {
   document.documentElement.dataset.theme = next;
 }
+// Portrait is one column, like a phone. Landscape spreads your life, journal and menus side by side.
+export const layouts = {
+  portrait: "Portrait",
+  landscape: "Landscape",
+} as const;
+export type Layout = keyof typeof layouts;
+export const layout = (): Layout =>
+  read("years-layout") === "landscape" ? "landscape" : "portrait";
+export function setLayout(next: Layout) {
+  try {
+    localStorage.setItem("years-layout", next);
+  } catch {
+    // It still applies until the game closes.
+  }
+  applyLayout(next);
+}
+// One column doesn’t fit on a phone held sideways, so a short window is always landscape.
+let chosen = layout();
+const short = globalThis.matchMedia?.("(max-height: 500px)");
+export function applyLayout(next = chosen) {
+  chosen = next;
+  document.documentElement.dataset.layout = short?.matches ? "landscape" : next;
+}
+short?.addEventListener("change", () => applyLayout());
 // The opening screen shows once each time you open the game, and not after a reload.
 export function showTitle() {
   try {

@@ -6,15 +6,15 @@ import good from "../sounds/good.wav?inline";
 import page from "../sounds/page.wav?inline";
 import press from "../sounds/press.wav?inline";
 
-// Kept inside the game’s own code, so they work offline. Nothing is heard until you ask for it.
+// Kept inside the game’s own code, so they work offline. They play until you turn them off in Settings.
 const files = { bad, coins, good, page, press };
 export type Sound = keyof typeof files;
 
-let on = false;
+let on = true;
 try {
-  on = localStorage.getItem("years-sound") === "on";
+  on = localStorage.getItem("years-sound") !== "off";
 } catch {
-  // Storage is blocked, so it’s off each time you open the game.
+  // Storage is blocked, so it’s on each time you open the game.
 }
 export const soundOn = () => on;
 export function setSound(next: boolean) {

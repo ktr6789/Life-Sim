@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { pinSeed } from "./pinSeed";
 
-test("turn sounds on by keyboard, hear a birthday, and keep the choice", async ({
+test("hear a birthday, turn sounds off by keyboard and keep the choice", async ({
   page,
 }) => {
   await pinSeed(page);
@@ -21,21 +21,22 @@ test("turn sounds on by keyboard, hear a birthday, and keep the choice", async (
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const sounds = page.getByRole("checkbox", { name: "Sounds" });
+  // A press, and the page turning.
   await button("Turn 1").press("Enter");
   await expect(button("Turn 2")).toBeVisible();
+  await expect.poll(heard).toBeGreaterThan(1);
+  await button("Settings").press("Enter");
+  await expect(sounds).toBeChecked();
+  await sounds.press("Space");
+  await page.reload();
+  await button("Turn 2").press("Enter");
+  await expect(button("Turn 3")).toBeVisible();
   await button("Settings").press("Enter");
   await expect(sounds).not.toBeChecked();
   expect(await heard()).toBe(0);
   await sounds.press("Space");
   await expect.poll(heard).toBeGreaterThan(0);
   await page.reload();
-  // A press, and the page turning.
-  await button("Turn 2").press("Enter");
-  await expect.poll(heard).toBeGreaterThan(1);
   await button("Settings").press("Enter");
   await expect(sounds).toBeChecked();
-  await sounds.press("Space");
-  await page.reload();
-  await button("Settings").press("Enter");
-  await expect(sounds).not.toBeChecked();
 });

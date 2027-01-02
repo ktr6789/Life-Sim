@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { act, start } from "../src/life";
 import { soundOn, soundsOf } from "../src/look/sound";
 
-it("is silent until asked, and sounds like what happened", () => {
-  expect(soundOn()).toBe(false);
+it("is on unless you turn it off, and sounds like what happened", () => {
+  expect(soundOn()).toBe(true);
   const s = act(start(42, "Jo", 18), "food");
   const heard = (change: object) => soundsOf(s, { ...s, ...change });
   expect(heard({})).toEqual([]);

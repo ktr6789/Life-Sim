@@ -22,6 +22,7 @@ import { startTips } from "./look/tipList";
 import { TitleScreen } from "./look/TitleScreen";
 import { kindsOf, namesIn, pattern, Words } from "./look/Words";
 import {
+  applyLayout,
   applyTheme,
   findFrank,
   fiveTaps,
@@ -1646,4 +1647,5 @@ function App() {
   );
 }
 applyTheme();
+applyLayout();
 createRoot(document.getElementById("root")!).render(<App />);

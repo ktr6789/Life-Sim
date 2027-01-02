@@ -26,6 +26,22 @@ for (const [size, width, height] of [
       buffer: Buffer.from(await exportBackup(s)),
     });
     await button("Replace and restore").click();
+    if (size === "computer") {
+      // One column until you ask for more.
+      const shortcuts = page.getByRole("region", { name: "Shortcuts" });
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-layout",
+        "portrait",
+      );
+      await expect(shortcuts).toHaveCount(0);
+      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+      await button("Settings").click();
+      await page.getByRole("radio", { name: "Landscape" }).check();
+      await button("Close").click();
+      await expect(shortcuts).toBeVisible();
+      await page.reload();
+      await expect(shortcuts).toBeVisible();
+    }
     const screen = page.locator("dialog.screen");
     for (const name of ["Work", "People", "Money", "Things to do"]) {
       await page.locator(".tabs button", { hasText: name }).click();
