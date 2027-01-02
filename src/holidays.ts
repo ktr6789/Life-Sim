@@ -66,7 +66,7 @@ export function holidayPlan(s: Life, holiday?: Holiday): Choice {
   const child = childInfo(s, guest === "second" ? "second" : "child");
   let title = "Choose a destination",
     text =
-      "One holiday each year · 20 energy. You pay for everyone. Only the final choice takes payment.";
+      "You pay for everyone who comes, but not until the last choice. One holiday each year · 20 energy.";
   if (!place || !destinations(s).includes(place)) {
     for (const d of destinations(s))
       options["away:" + d] = d === "local" ? "A free day in " + city(s) : d;

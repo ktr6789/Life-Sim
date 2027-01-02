@@ -169,7 +169,7 @@ export function bookPlan(s: Life): Choice {
     text =
       !series.length && !genres.some(available)
         ? "You’ve published every book you can write. "
-        : "Draft a book for 40 energy. Your skills and existing readership help sales. ";
+        : "A draft takes 40 energy, and it sells better the more skill and readers you have. ";
     if (series.length)
       text += "A sequel also brings back 40% of the last book’s readers. ";
     if (

@@ -234,10 +234,11 @@ export function footballPlan(s: Life): Choice {
       title: "A six-match contract",
       text:
         club(s) +
-        " need a forward in the Coast League. Signing takes 20 energy. Play the matches whenever you like before your birthday. " +
+        " need a forward in the Coast League, and you can play the matches whenever you like before your birthday. " +
         (transfer
-          ? "The National League also wants you this year. It’s harder to get picked there, and harder to score."
-          : "Finish in the top two or score twice for a National League offer next year."),
+          ? "The National League wants you too, though it’s harder to get picked there and harder to score."
+          : "Finish in the top two or score twice, and the National League will want you next year.") +
+        " Signing · 20 energy.",
       options: { ...options, "kick:back": "Decide later" },
     };
   }

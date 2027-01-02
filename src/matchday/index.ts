@@ -196,8 +196,8 @@ export function hub(s: Life, sport: Sport): Choice {
   else
     text.push(
       s.age < 18
-        ? "Train, and play for a local team. You never know who’s watching."
-        : "Train, and play for a local team. It’s never too late for somebody to notice.",
+        ? "Train and play for a local team, because you never know who’s watching."
+        : "It’s never too late to train, find a local team and get noticed.",
     );
   if (s.energy < trainEnergy) text.push("You’re out of energy for this year.");
   else if (!canTrain(s, sport))
@@ -216,14 +216,14 @@ function guess(s: Life, sport: Sport) {
     ? `${who} says you could go as far as you like, which ${who} doesn’t say.`
     : t > 0.4
       ? `${who} says there’s a player in there somewhere.`
-      : `${who} says you’ll have to work for it. ${who} likes the ones who work for it.`;
+      : `${who} says you’ll have to work for it, and likes the ones who do.`;
 }
 function training(s: Life, sport: Sport): Choice {
   const side = sideOf(s, sport);
   const left = sessions(side) - trainedNow(s, side);
   return {
     title: named[sport] + " · Training",
-    text: `What do you want to work on? You can fit in ${left} more ${left === 1 ? "session" : "sessions"} this year.${s.age < 19 ? " You’ll never learn faster than you do now." : ""}`,
+    text: `What do you want to work on? There’s time for ${left} more ${left === 1 ? "session" : "sessions"} this year${s.age < 19 ? ", and you’ll never learn faster than you do now" : ""}.`,
     options: {
       ...(canTrain(s, sport)
         ? Object.fromEntries(

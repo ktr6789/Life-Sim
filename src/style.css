@@ -1117,6 +1117,7 @@ legend {
   gap: 7px;
 }
 .fact {
+  align-content: center;
   padding: 5px 11px 7px;
   border-radius: 11px;
   background: color-mix(in srgb, var(--stage-ink) 13%, transparent);

@@ -33,9 +33,9 @@ const fresh: Basketball = {
 const rounds = ["Quarter-final", "Semi-final", "Final"];
 export const plays = ["shoot", "pass", "drive"];
 const defence = [
-  "Their centre is guarding the paint. You have space beyond the arc.",
-  "They double team you. Your teammate is free under the basket.",
-  "Your defender charges out to the arc. The lane opens up.",
+  "Their centre is guarding the paint, so you have space beyond the arc.",
+  "They double team you, so your teammate is free under the basket.",
+  "Your defender charges out to the arc and the lane opens up.",
 ];
 const back = { "hoop:back": "Back to life" };
 export function validBasketball(s: Life) {
@@ -149,9 +149,8 @@ export function cupPlan(s: Life): Choice {
         (b.tour ? "Coast Tour" : city(s) + " 3x3"),
       text:
         (b.games.at(-1)?.text ?? "") +
-        " Tied at 19. One possession each before the buzzer. " +
-        defence[read(s, b)] +
-        " A loss ends your cup.",
+        " It’s tied at 19, with one possession each before the buzzer, and losing ends your cup. " +
+        defence[read(s, b)],
       options: {
         "hoop:shoot": "Shoot for two",
         "hoop:pass": "Pass inside",
@@ -180,12 +179,12 @@ export function cupPlan(s: Life): Choice {
   return {
     title: "3x3 basketball",
     text:
-      "Three knockout games in " +
+      "It’s three knockout games in " +
       city(s) +
-      ". Practice builds skill and fitness. Read the defence or simulate each possession. " +
+      ", and each one comes down to the last possession. Read the defence and choose the play yourself, or let it play out. Practice makes you better and fitter" +
       (s.age < 18
-        ? "A junior title earns a single $1,200 study grant at 18. "
-        : "A city title pays $300. Practise and win two games across your career for a tougher Coast Tour invitation worth $1,800 to the winners. ") +
+        ? ". Junior title · $1,200 grant at 18. "
+        : ", and once you’ve practised and won two games, the tougher Coast Tour will have you. City prize $300 · Coast Tour prize $1,800. ") +
       courtRecord(s),
     options: { ...options, ...back },
   };
