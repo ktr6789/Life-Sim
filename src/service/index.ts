@@ -1,5 +1,6 @@
 import type { Choice, Life } from "../life";
 import { retirementAge } from "../retirementWork";
+import { crewAction } from "./crew";
 import { adrift, civilian, civilianPlan } from "./after";
 import {
   board,
@@ -72,6 +73,8 @@ export function serviceAction(s: Life, id: string): boolean {
       if (!Object.hasOwn(trainingPlan(s).options, id)) return false;
       s.choice = present(s, "exam");
       return true;
+    case "crew":
+      return crewAction(s, id);
     case "posts":
       if (!onDuty(s) || s.service!.post) return false;
       s.choice = postPlan(s);

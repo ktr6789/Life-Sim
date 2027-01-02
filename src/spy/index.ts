@@ -59,6 +59,60 @@ function entry(s: Life, d: Desk) {
   );
 }
 function official(s: Life, d: Desk, p: Spy) {
+  if (s.cash >= 400 && s.skill < 100)
+    d.work("study", "Take evening language classes · $400, +4 skill", () => {
+      s.cash -= 400;
+      s.skill = clamp(s.skill + 4);
+      note(
+        s,
+        "You read last year’s treaty without help. You owe the interpreter an apology.",
+      );
+    });
+  if (p.heat > 0)
+    d.work(
+      "correction",
+      "Correct the public record · clear suspicion, lose one briefing if you have one",
+      () => {
+        p.heat = 0;
+        p.briefs = Math.max(0, p.briefs - 1);
+        note(
+          s,
+          "You read the correction aloud. The minister had a train to catch. They missed it.",
+        );
+      },
+    );
+  d.work(
+    "summit",
+    "Chair the summit · 60% chance of two agreements, otherwise +2 suspicion",
+    () => {
+      if (yearRoll(s, "spy:summit") < 0.6) {
+        p.official += 2;
+        note(
+          s,
+          "You got both sides to sign before lunch. After lunch they signed again for the cameras.",
+        );
+      } else {
+        p.heat += 2;
+        note(
+          s,
+          "You booked a round table. They still found a way to argue over who sat at the head.",
+        );
+      }
+    },
+  );
+  if (p.official)
+    d.work(
+      "review",
+      "Reopen a treaty · trade one agreement for a sound briefing",
+      () => {
+        p.official--;
+        p.briefs++;
+        note(
+          s,
+          "You found two different dates for the same handover. The minister read your note and cancelled the ceremony.",
+        );
+      },
+    );
   const pay =
     p.post === "ambassador" ? 9000 : p.post === "junior diplomat" ? 3000 : 6000;
   d.work("trade", "Negotiate a trade agreement · " + money(pay), () => {

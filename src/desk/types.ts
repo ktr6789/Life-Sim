@@ -32,6 +32,8 @@ export type Desk = {
   // The word on the button at the bottom of the screen. Keep it short.
   tab: string;
   art: string;
+  hue?: number;
+  keepMenu?: (s: Life) => boolean;
   // The action that opens the path’s own menu, and the one that closes it.
   home: string;
   close: string;

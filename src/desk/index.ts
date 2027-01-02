@@ -1,11 +1,19 @@
 import { act, type Life } from "../life";
 import { company } from "./company";
 import { office } from "./office";
+import { forces, embassy } from "./publicService";
 import { studio } from "./studio";
 import { tideway } from "./tideway";
 import type { Desk, Menu } from "./types";
 
-export const desks: Desk[] = [office, company, studio, tideway];
+export const desks: Desk[] = [
+  office,
+  company,
+  studio,
+  tideway,
+  forces,
+  embassy,
+];
 export const openDesks = (s: Life, offered: Record<string, string>) =>
   s.age >= s.end
     ? []
@@ -23,7 +31,9 @@ export function take(s: Life, steps: string[]): Life | undefined {
 }
 // A path puts its own menu back up after most things. The desk is that menu, so it’s closed again.
 export const settle = (d: Desk, next: Life) =>
-  next.choice?.options[d.close] ? act(next, d.close) : next;
+  next.choice?.options[d.close] && !d.keepMenu?.(next)
+    ? act(next, d.close)
+    : next;
 
 export function pagesOf(d: Desk, s: Life) {
   const seen = new Map<string, Life["choice"]>();
