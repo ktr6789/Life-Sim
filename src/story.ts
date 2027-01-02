@@ -1,3 +1,4 @@
+import { traitStory } from "./traits";
 import { spoken } from "./persona/pronouns";
 import { chefStories } from "./chef/state";
 import { oddStories } from "./odd/state";
@@ -111,6 +112,7 @@ import { caseStory, recoveryStory } from "./justice";
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
   const work = [
+    ...traitStory(life),
     ...homeStories(life),
     careerPath(life).join(" → "),
     homeLabel(life) +
