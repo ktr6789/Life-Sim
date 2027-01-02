@@ -664,6 +664,16 @@ import {
 import { labAction, labPlan } from "./lab";
 import { canLab, labYear, type Lab } from "./lab/state";
 import { labBirthday } from "./lab/events";
+import {
+  canRule,
+  ruleAction,
+  ruleBirthday,
+  ruleLabel,
+  rulePlan,
+  ruleYear,
+  settled,
+  type Rule,
+} from "./rule";
 import { medicAction, medicPlan } from "./medic";
 import {
   canMedic,
@@ -673,6 +683,8 @@ import {
   type Medic,
 } from "./medic/state";
 import { medicBirthday } from "./medic/events";
+import { tvAction, tvBirthday, tvPlan } from "./tv";
+import { canTv, onTv, reconcileTv, tvYear, type Tv } from "./tv/state";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canPen, penAction, penBirthday, penYear, type Pen } from "./pen";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
@@ -966,7 +978,9 @@ export type Life = {
   chef?: Chef;
   odd?: Odd;
   lab?: Lab;
+  rule?: Rule;
   medic?: Medic;
+  tv?: Tv;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1154,7 +1168,14 @@ export function nextRole(s: Life) {
   if (overseasStay(s)) return null;
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
-  if (vocation(s) || onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
+  if (
+    vocation(s) ||
+    onStaff(s) ||
+    onChef(s) ||
+    onOdd(s) ||
+    onRounds(s) ||
+    onTv(s)
+  )
     return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
@@ -1652,6 +1673,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   if (!abroad) parliamentYear(s);
   actingYear(s);
   if (!abroad) politicsYear(s);
+  ruleYear(s);
   gossipYear(s);
   healthYear(s);
   rescueYear(s);
@@ -1680,6 +1702,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   oddYear(s);
   labYear(s);
   medicYear(s);
+  tvYear(s);
   richYear(s, netWorth(s));
   s.used = [];
   if (fallen(s)) {
@@ -1719,6 +1742,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     !onChef(s) &&
     !onOdd(s) &&
     !onRounds(s) &&
+    !onTv(s) &&
     (s.track === "tech" || s.track === "trade") &&
     !away(s) &&
     !atHome(s)
@@ -1923,6 +1947,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     !onChef(s) &&
     !onOdd(s) &&
     !onRounds(s) &&
+    !onTv(s) &&
     !serving(s)
   ) {
     s.choice = {
@@ -1952,6 +1977,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       // The last scenes can’t wait for another year.
       (s.age >= s.end - 2 ? lateBirthday(s) : null) ??
       birthBirthday(s) ??
+      ruleBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
       (overlooked(s) ? raisingBirthday(s, "fresh") : null) ??
@@ -1969,6 +1995,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       oddBirthday(s) ??
       labBirthday(s) ??
       medicBirthday(s) ??
+      tvBirthday(s) ??
       pressBirthday(s) ??
       summerBirthday(s) ??
       marketBirthday(s) ??
@@ -2156,6 +2183,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.chef) reconcileChef(next);
   if (next !== prev && next.odd) reconcileOdd(next);
   if (next !== prev && next.medic) reconcileMedic(next);
+  if (next !== prev && next.tv) reconcileTv(next);
   if (next !== prev) reconcileRooms(prev, next);
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
@@ -2318,7 +2346,17 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("chef:")) return chefAction(s, id) ? s : prev;
     if (id.startsWith("odd:")) return oddAction(s, id) ? s : prev;
     if (id.startsWith("lab:")) return labAction(s, id) ? s : prev;
+    if (id.startsWith("rule:")) return ruleAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
+    if (id.startsWith("tv:")) {
+      if (!tvAction(s, id)) return prev;
+      if (s.tv?.exits.at(-1)?.how === "lost" && s.age === s.end)
+        buried(
+          s,
+          "The programme ended that night without any music. People at home sat and looked at the names, and nobody got up to put the kettle on.",
+        );
+      return s;
+    }
     if (id.startsWith("newsroom:")) {
       if (!pressAction(s, id)) return prev;
       if (s.press?.end === "lost" && s.age === s.end)
@@ -2370,7 +2408,8 @@ function applyAction(prev: Life, id: string): Life {
       return perform(s, id, prev.choice.musicPage) ? s : prev;
     if (id.startsWith("civic:"))
       return civicAction(s, id, prev.choice.campaign) ? s : prev;
-    if (id.startsWith("pol:")) return politicsAction(s, id) ? s : prev;
+    if (id.startsWith("pol:"))
+      return politicsAction(s, id) ? settled(s, prev) : prev;
     if (id.startsWith("clinic:")) return runClinic(s, id) ? s : prev;
     if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
@@ -3163,12 +3202,20 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = oddPlan(s);
       return s;
     }
+    if (id === "rule:home" && canRule(s)) {
+      s.choice = rulePlan(s);
+      return s;
+    }
     if (id === "lab:home" && canLab(s)) {
       s.choice = labPlan(s);
       return s;
     }
     if (id === "medic:home" && canMedic(s)) {
       s.choice = medicPlan(s);
+      return s;
+    }
+    if (id === "tv:home" && canTv(s)) {
+      s.choice = tvPlan(s);
       return s;
     }
     if (id === "pitch:home") return pitchAction(s, id) ? s : prev;
@@ -3443,11 +3490,12 @@ export function actions(s: Life) {
     onStaff(s) ||
     onChef(s) ||
     onOdd(s) ||
-    onRounds(s)
+    onRounds(s) ||
+    onTv(s)
   )
     for (const id of dayJob) delete options[id];
   // The Office has your weekdays, and it isn’t the job in your career record.
-  if (onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
+  if (onStaff(s) || onChef(s) || onOdd(s) || onRounds(s) || onTv(s))
     for (const id of ["hours", "relocate", "empire"]) delete options[id];
   if (
     atSea(s) ||
@@ -3455,7 +3503,8 @@ export function actions(s: Life) {
     onStaff(s) ||
     onChef(s) ||
     onOdd(s) ||
-    onRounds(s)
+    onRounds(s) ||
+    onTv(s)
   )
     for (const id of ["apply", "assignment", "raise", "working", "service"])
       delete options[id];
@@ -3516,6 +3565,7 @@ function available(s: Life) {
   if (canOdd(s)) options["odd:home"] = "Odd trades";
   if (canLab(s)) options["lab:home"] = "Science";
   if (canMedic(s)) options["medic:home"] = "Medicine";
+  if (canTv(s)) options["tv:home"] = "Television";
   if (canPress(s)) options["newsroom:home"] = "Reporter";
   if (canEye(s)) options["eye:home"] = "Private eye";
   if (canMarket(s)) options["market:home"] = "Playing the markets";
@@ -3626,6 +3676,7 @@ function available(s: Life) {
         ? "Public life · Council grant"
         : "Public life";
   if (canEnter(s)) options.politics = politicsLabel(s);
+  if (canRule(s)) options["rule:home"] = ruleLabel(s);
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
   if (canPitch(s)) options["pitch:home"] = "Life in football";

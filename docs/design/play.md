@@ -35,4 +35,4 @@ Proposed after the owner’s playtest on 1 January 2027 (D145). They found the i
 
 1. Shorten the longest decision texts. More than about 60 words is worth a second look. Since 2 January 2027 anything over 50 words also breaks into short paragraphs by itself ([parts.ts](../../src/look/parts.ts)).
 2. Mark a year that changed your life in the journal, such as a birth, a death or a win. Done. **Search journal** and the life story also list these years as turning points.
-3. Sound. A soft press, a page for a birthday, and a different note for good and bad news. Recorded by people, free to use, credited like the art, and off until chosen. Done on 2 January 2027 and waiting for the owner to listen.
+3. Sound. A soft press, a page for a birthday, and a different note for good and bad news. Recorded by people, free to use, and credited like the art. Done on 2 January 2027 and on by default since (D149).

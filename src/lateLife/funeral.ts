@@ -27,6 +27,8 @@ import { goodNotice } from "../good/state";
 import { richNotice } from "../rich/story";
 import { nightNotice } from "../nights/story";
 import { labNotice } from "../lab/state";
+import { tvNotice, tvTrade } from "../tv/state";
+import { ruleNotice } from "../rule/story";
 import { medicNotice, medicTrade } from "../medic/state";
 import { orbitNotice, orbitTrade } from "../orbit/story";
 import { coParent } from "../relationships/connections";
@@ -335,7 +337,7 @@ function facts(s: Life) {
         ? `ran ${crimeCast(s).crew} and went to prison for it`
         : stint && stint.to - stint.from >= 5
           ? `served in ${branches[stint.branch].name} for ${years(stint.to - stint.from)} and left as ${asRole(rankName(stint.branch, stint.rank))}`
-          : (orbitTrade(s) ?? medicTrade(s) ?? working(s));
+          : (orbitTrade(s) ?? medicTrade(s) ?? tvTrade(s) ?? working(s));
   lines.push(lead + ".");
   const job = workNotice(s);
   if (job) lines.push(job);
@@ -371,8 +373,12 @@ function facts(s: Life) {
   if (odd) lines.push(odd);
   const lab = labNotice(s);
   if (lab) lines.push(lab);
+  const rule = ruleNotice(s);
+  if (rule) lines.push(rule);
   const medic = medicNotice(s);
   if (medic) lines.push(medic);
+  const tv = tvNotice(s);
+  if (tv) lines.push(tv);
   const orbit = orbitNotice(s);
   if (orbit) lines.push(orbit);
   if (p?.best && p.best < 4)

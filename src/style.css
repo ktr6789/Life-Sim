@@ -953,136 +953,140 @@ legend {
 
 /* Sideways, or on a computer: you, your journal and everything you could do */
 @media (min-width: 40em) and (orientation: landscape) {
-  #root {
-    max-width: 1180px;
-  }
-  .app {
-    display: grid;
-    grid-template:
-      auto minmax(0, 1fr) auto / clamp(12rem, 24%, 17rem) minmax(0, 1fr)
-      clamp(12rem, 25%, 18rem);
-  }
-  header {
-    grid-area: 1 / 1 / 4 / 2;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 6px;
-    overflow: hidden auto;
-    scrollbar-width: none;
-  }
-  .profile {
-    padding: 0;
-  }
-  .profile strong {
-    white-space: normal;
-  }
-  .tools {
-    order: 5;
-    margin-left: -10px;
-  }
-  .balance {
-    align-self: flex-start;
-    font-size: 1.7rem;
-  }
-  .numeral {
-    display: none;
-  }
-  .meters {
-    display: block;
-    margin-top: 4px;
-  }
-  .meters .meter i {
-    background: white;
-  }
-  .app > aside {
-    grid-area: 1 / 2;
-  }
-  main {
-    grid-area: 2 / 2;
-    min-height: 0;
-    padding-inline-end: 20px;
-  }
-  main > :not(article) {
-    margin-left: 20px;
-  }
-  nav {
-    display: contents;
-  }
-  .age {
-    grid-area: 3 / 2;
-    width: auto;
-    margin: 8px 20px 16px;
-  }
-  .tabs {
-    grid-area: 1 / 3;
-    margin: 0;
-    padding: 10px 12px 0;
-    border-left: 1px solid var(--line);
-    background: var(--raised);
-  }
-  .more {
-    grid-area: 2 / 3 / 4 / 4;
-    display: block;
-    overflow: auto;
-    scrollbar-width: thin;
-    padding: 8px 12px 16px;
-    border-left: 1px solid var(--line);
-    background: var(--raised);
-  }
-  .more h2 {
-    font-size: 1.1rem;
-    margin: 10px 0 4px;
-  }
-  .more button {
-    width: 100%;
-    justify-content: flex-start;
-    gap: 10px;
-    text-align: left;
-    font: 600 1.02rem/1.2 var(--display);
-  }
-  .close-bar {
-    flex: 0 0 4.5rem;
-    height: 8px;
-    margin-left: auto;
-    border-radius: 9px;
-    overflow: hidden;
-    background: color-mix(in srgb, currentColor 14%, transparent);
-  }
-  .close-bar i {
-    display: block;
-    height: 100%;
-    background: #d0467f;
-  }
-  .title {
-    padding-top: clamp(12px, 5vh, 48px);
-  }
-  .title h1 {
-    max-width: none;
-    font-size: min(6rem, 17vh);
-  }
-  .tabs button {
-    font-size: 0.82rem;
+  :where([data-layout="landscape"]) {
+    #root {
+      max-width: 1180px;
+    }
+    .app {
+      display: grid;
+      grid-template:
+        auto minmax(0, 1fr) auto / clamp(12rem, 24%, 17rem) minmax(0, 1fr)
+        clamp(12rem, 25%, 18rem);
+    }
+    header {
+      grid-area: 1 / 1 / 4 / 2;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 6px;
+      overflow: hidden auto;
+      scrollbar-width: none;
+    }
+    .profile {
+      padding: 0;
+    }
+    .profile strong {
+      white-space: normal;
+    }
+    .tools {
+      order: 5;
+      margin-left: -10px;
+    }
+    .balance {
+      align-self: flex-start;
+      font-size: 1.7rem;
+    }
+    .numeral {
+      display: none;
+    }
+    .meters {
+      display: block;
+      margin-top: 4px;
+    }
+    .meters .meter i {
+      background: white;
+    }
+    .app > aside {
+      grid-area: 1 / 2;
+    }
+    main {
+      grid-area: 2 / 2;
+      min-height: 0;
+      padding-inline-end: 20px;
+    }
+    main > :not(article) {
+      margin-left: 20px;
+    }
+    nav {
+      display: contents;
+    }
+    .age {
+      grid-area: 3 / 2;
+      width: auto;
+      margin: 8px 20px 16px;
+    }
+    .tabs {
+      grid-area: 1 / 3;
+      margin: 0;
+      padding: 10px 12px 0;
+      border-left: 1px solid var(--line);
+      background: var(--raised);
+    }
+    .more {
+      grid-area: 2 / 3 / 4 / 4;
+      display: block;
+      overflow: auto;
+      scrollbar-width: thin;
+      padding: 8px 12px 16px;
+      border-left: 1px solid var(--line);
+      background: var(--raised);
+    }
+    .more h2 {
+      font-size: 1.1rem;
+      margin: 10px 0 4px;
+    }
+    .more button {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 10px;
+      text-align: left;
+      font: 600 1.02rem/1.2 var(--display);
+    }
+    .close-bar {
+      flex: 0 0 4.5rem;
+      height: 8px;
+      margin-left: auto;
+      border-radius: 9px;
+      overflow: hidden;
+      background: color-mix(in srgb, currentColor 14%, transparent);
+    }
+    .close-bar i {
+      display: block;
+      height: 100%;
+      background: #d0467f;
+    }
+    .title {
+      padding-top: clamp(12px, 5vh, 48px);
+    }
+    .title h1 {
+      max-width: none;
+      font-size: min(6rem, 17vh);
+    }
+    .tabs button {
+      font-size: 0.82rem;
+    }
   }
 }
 @media (min-width: 40em) and (min-height: 32em) and (orientation: landscape) {
-  .profile {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .profile .person {
-    width: 110px;
-    height: 110px;
-  }
-  .tools {
-    margin-top: auto;
-  }
-  .numeral {
-    display: block;
-    bottom: 44px;
-    font-size: 9rem;
+  :where([data-layout="landscape"]) {
+    .profile {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .profile .person {
+      width: 110px;
+      height: 110px;
+    }
+    .tools {
+      margin-top: auto;
+    }
+    .numeral {
+      display: block;
+      bottom: 44px;
+      font-size: 9rem;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1789,45 +1793,47 @@ fieldset .help {
 
 /* Room to spread out */
 @media (min-width: 40em) and (orientation: landscape) {
-  dialog.screen {
-    max-width: min(100%, 1180px);
-  }
-  .screen .sheet > div.faces,
-  .screen .group {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-    column-gap: 14px;
-  }
-  .screen .group h4 {
-    grid-column: 1 / -1;
-  }
-  .screen.work .sheet,
-  .screen.money .sheet {
-    max-width: 780px;
-    margin: auto;
-  }
-  .settings-groups {
-    columns: 2;
-    column-gap: 16px;
-  }
-  .settings-groups .card {
-    break-inside: avoid;
-  }
-  .new-life {
-    display: grid;
-    grid-template-columns: minmax(15rem, 2fr) 5fr;
-    gap: 20px;
-    align-items: start;
-  }
-  .mirror {
-    position: sticky;
-    top: 76px;
-    margin: 0;
-    border-radius: 20px;
-  }
-  .screen.work .top,
-  .screen.money .top {
-    border-radius: 0 0 18px 18px;
+  :where([data-layout="landscape"]) {
+    dialog.screen {
+      max-width: min(100%, 1180px);
+    }
+    .screen .sheet > div.faces,
+    .screen .group {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+      column-gap: 14px;
+    }
+    .screen .group h4 {
+      grid-column: 1 / -1;
+    }
+    .screen.work .sheet,
+    .screen.money .sheet {
+      max-width: 780px;
+      margin: auto;
+    }
+    .settings-groups {
+      columns: 2;
+      column-gap: 16px;
+    }
+    .settings-groups .card {
+      break-inside: avoid;
+    }
+    .new-life {
+      display: grid;
+      grid-template-columns: minmax(15rem, 2fr) 5fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .mirror {
+      position: sticky;
+      top: 76px;
+      margin: 0;
+      border-radius: 20px;
+    }
+    .screen.work .top,
+    .screen.money .top {
+      border-radius: 0 0 18px 18px;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1836,5 +1842,205 @@ fieldset .help {
   *:after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Achievements. Paper on charcoal: the rarer it is, the brighter its tile. */
+.awards ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.awards .tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 4px;
+}
+.awards .tally strong {
+  font: 800 1.5rem/1.2 var(--display);
+}
+.awards .tally span,
+.awards .award-note {
+  color: var(--soft);
+}
+.awards details {
+  border-top: 1px solid var(--line);
+}
+.awards summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 2px;
+  cursor: pointer;
+  list-style: none;
+}
+.awards summary::-webkit-details-marker {
+  display: none;
+}
+.awards summary > svg {
+  flex: none;
+  opacity: 0.55;
+  transition: transform 0.16s;
+}
+.awards details[open] > summary > svg {
+  transform: rotate(90deg);
+}
+.awards .glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--raised);
+}
+.awards .glyph svg {
+  width: 25px;
+  height: 25px;
+}
+.award-group {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.award-group b {
+  font: 650 1.06rem/1.25 var(--display);
+}
+.award-group small {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.award-group progress {
+  appearance: none;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 5px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--line);
+}
+.award-group progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.award-group progress::-webkit-progress-value {
+  background: var(--ink);
+}
+.award-group progress::-moz-progress-bar {
+  background: var(--ink);
+}
+.award {
+  display: flex;
+  gap: 12px;
+  padding: 10px 2px;
+}
+.award > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+.award strong {
+  font: 700 1.04rem/1.25 var(--display);
+}
+.award small {
+  color: var(--soft);
+}
+.award.locked {
+  color: var(--soft);
+}
+.award.locked strong {
+  font-weight: 600;
+}
+.award.locked .glyph {
+  color: var(--soft);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.award.earned .glyph {
+  background: color-mix(in srgb, var(--ink) 18%, var(--paper));
+}
+.award.earned.Rare .glyph {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.award.earned.Extraordinary .glyph {
+  color: var(--act-ink);
+  background: var(--act);
+}
+.awards .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.awards .award-note {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.award-notice {
+  position: fixed;
+  z-index: 6;
+  inset: 136px 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px;
+  pointer-events: none;
+}
+dialog .award-notice {
+  inset: auto 0 24px;
+}
+.award-notice > div {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: min(100%, 420px);
+  padding: 10px 18px 10px 12px;
+  border-radius: 16px;
+  color: var(--act-ink);
+  background: var(--act);
+  box-shadow: 0 6px 24px #0007;
+  animation: arrive 0.25s both;
+}
+.award-notice .glyph {
+  flex: none;
+  display: grid;
+}
+.award-notice .glyph svg {
+  width: 28px;
+  height: 28px;
+}
+.award-notice p {
+  margin: 0;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.award-notice small {
+  display: block;
+  color: inherit;
+}
+.award-notice strong {
+  font: 700 1.05rem/1.2 var(--display);
+}
+@keyframes arrive {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+@media (max-width: 40em), (max-height: 500px) {
+  .roomy {
+    display: none;
   }
 }

@@ -2,6 +2,7 @@ import { onChef } from "../chef/state";
 import { onOdd } from "../odd/state";
 import { loseJob } from "../justice";
 import { onRounds } from "../medic/state";
+import { onTv } from "../tv/state";
 import type { Choice, Life } from "../life";
 import { clamp, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
@@ -144,6 +145,7 @@ const working = (s: Life) =>
   !onChef(s) &&
   !onOdd(s) &&
   !onRounds(s) &&
+  !onTv(s) &&
   Object.hasOwn(trades, s.track);
 const rates = { skim: [0.06, 0.15], bills: [0.15, 0.35] };
 const yields = (s: Life, kind: Scheme["kind"], bold: boolean) =>

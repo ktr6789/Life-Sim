@@ -1,7 +1,16 @@
 import { useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Life } from "../life";
-import { setTheme, theme, themes, type Theme } from "./appearance";
+import {
+  layout,
+  layouts,
+  setLayout,
+  setTheme,
+  theme,
+  themes,
+  type Layout,
+  type Theme,
+} from "./appearance";
 import { Choices } from "./Choices";
 import { Glyph } from "./Glyph";
 import { setSound, soundOn } from "./sound";
@@ -37,6 +46,7 @@ export function SettingsPanel({
 }) {
   const [sounds, setSounds] = useState(soundOn);
   const [colours, setColours] = useState<Theme>(theme);
+  const [shape, setShape] = useState<Layout>(layout);
   const go = (panel: string) => (
     <button
       className="row pictured"
@@ -71,6 +81,20 @@ export function SettingsPanel({
             setColours(id as Theme);
           }}
         />
+        <div className="roomy">
+          <Choices
+            legend="Layout on a wide screen"
+            options={Object.entries(layouts).map(([id, label]) => ({
+              id,
+              label,
+            }))}
+            value={shape}
+            pick={(id) => {
+              setLayout(id as Layout);
+              setShape(id as Layout);
+            }}
+          />
+        </div>
         <Choices
           legend="How much happens"
           options={[

@@ -28,6 +28,8 @@ import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
 import { labNotice } from "./lab/state";
+import { tvNote } from "./tv/state";
+import { ruleNote } from "./rule";
 import { medicNote } from "./medic/state";
 import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
@@ -68,6 +70,7 @@ const groups: Record<string, string[]> = {
     "odd:home",
     "lab:home",
     "medic:home",
+    "tv:home",
     "newsroom:home",
     "eye:home",
     "market:home",
@@ -83,6 +86,7 @@ const groups: Record<string, string[]> = {
     "news",
     "publicLife",
     "politics",
+    "rule:home",
     "rescue",
     "loft",
     "incident",
@@ -128,8 +132,10 @@ const paths: Record<string, string> = {
   "chef:home": "Work the line or open a restaurant",
   "odd:home": "Call bids, keep a light or read fortunes",
   "lab:home": "Follow one question from a shed or a research lab",
+  "rule:home": "Plots, coalitions, a cabinet and a way out",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
+  "tv:home": "Fetch the coffee, read the news or report a war",
   "pitch:home": "Goals, knees, a dugout and forty years of Saturdays",
   "teach:home": "Choose a school and follow your pupils",
   "eye:home": "Clients, clues and three suspects",
@@ -161,7 +167,9 @@ export function pathNote(s: Life, id: string) {
   if (id === "chef:home" && s.chef) return chefNote(s);
   if (id === "odd:home" && s.odd) return oddNote(s);
   if (id === "lab:home" && s.lab) return labNotice(s);
+  if (id === "rule:home" && ruleNote(s)) return ruleNote(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
+  if (id === "tv:home" && s.tv) return tvNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
   const on = s.quest?.on;
@@ -222,7 +230,9 @@ function takenUp(s: Life) {
     "chef:home": !!s.chef?.active,
     "odd:home": !!s.odd?.trade,
     "lab:home": s.lab && !s.lab.end,
+    "rule:home": s.rule,
     "medic:home": s.medic && !s.medic.end,
+    "tv:home": s.tv?.post,
     "newsroom:home": s.press && !s.press.end,
     "teach:home": s.teach && !s.teach.end,
     "eye:home": s.eye && !s.eye.end,
@@ -341,6 +351,8 @@ const keywords: Record<string, string> = {
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
   rescue: "pet dog cat goat shelter charity volunteer",
+  "rule:home":
+    "prime minister country cabinet budget coalition election dictator coup leader president power parliament library exile",
   politics:
     "election party minister prime minister parliament leader government law march protest vote scandal",
   gossip: "social media rumour secret post followers news",
@@ -375,7 +387,8 @@ const keywords: Record<string, string> = {
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
   "haul:home":
     "lorry haulage truck trucker van rig fleet ice road flight flying airline captain pilot cargo jet smuggling",
-  "chef:home": "chef cook restaurant food kitchen dish star sous pastry pots supper club",
+  "chef:home":
+    "chef cook restaurant food kitchen dish star sous pastry pots supper club",
   "odd:home":
     "auctioneer undertaker funeral lighthouse keeper fortune teller cards repossession agent bailiff",
   "lab:home":
@@ -388,6 +401,8 @@ const keywords: Record<string, string> = {
     "charity volunteer cause vigilante mask street kitchen philanthropy philanthropist clinic whistleblower protest activist rescue shelter secret helper donation",
   "newsroom:home":
     "journalist journalism press newspaper media dispatch reporter television newsroom editor scoop source libel news",
+  "tv:home":
+    "television tv presenter newsreader anchor weather breakfast chat show game show host producer runner foreign correspondent war reporter broadcast ratings",
   "teach:home":
     "teacher teaching school education classroom pupil tutor headmaster",
   "eye:home":
@@ -462,6 +477,7 @@ const later: Record<string, [string, number]> = {
   "odd:home": ["Odd trades", 18],
   "lab:home": ["Science", 18],
   "medic:home": ["Medicine", 18],
+  "tv:home": ["Television", 18],
   "orbit:home": ["The long way up", 18],
   faith: ["Something to believe in", 18],
   mates: ["Friends and enemies", 19],

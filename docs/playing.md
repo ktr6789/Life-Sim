@@ -41,7 +41,7 @@ From 18, choose **Things to do → The same two weeks** to go back to one place 
 
 Open **Things to do** and type a label or topic such as “loan”, “band” or “council”. Search includes shortcuts from School, Work and Money. Choose **Show unavailable activities** for age and training hints. Clear your search to see activity progress and groups again.
 
-Open **Settings → Achievements** to see badges and the age at which each was first recorded. They stay on this device across branches and new lives. A downloaded backup contains one life and leaves the wider collection on the device. Switch to sandbox records to see practice runs. Badges are cosmetic.
+Open **Settings → Achievements** to see about 160 awards in 13 groups, with your progress in each and the age at which each was first recorded. About a fifth are secret and stay out of sight until you earn them. A short notice appears when you earn one. They stay on this device across branches and new lives. A downloaded backup contains one life and leaves the wider collection on the device. Switch to sandbox records to see practice runs. Badges are cosmetic.
 
 When a parent asks for help, open **People**, select them and choose **Plan help at home**. Visit or organise remote help for 20 energy, split errands with a close adult sibling for 10, or pay $900 for a local helper. Choose again each year. After a loss, reopen their contact to gather over tea and keep your share of the savings or donate it. Siblings receive equal shares.
 
@@ -289,7 +289,7 @@ With a child, open **Things to do → Raising them** (the button uses their name
 
 From 19, tap your school friend or the person you’ve met in **People** to flirt for 10 energy. The button shows the odds, which rise with closeness and love. Some people will never be interested, and their first no is final. Flirting adds **Love** and **Lust** bars to that person’s page. With NSFW on you can try to seduce them for 20 energy without dating. Say goodnight or stay, then decide next year whether it was casual, over or the start of something. Lust fades each year. A partner’s love follows how close you are.
 
-**Settings → Sounds** is off until you turn it on. Then you hear a press, a page turning on your birthday, coins, and a different sound for good and bad news.
+The game plays a press, a page turning on your birthday, coins, and a different sound for good and bad news. Turn it off in **Settings → Sounds**. On a wide screen, **Settings → Layout** switches between one column and everything side by side.
 
 **Settings → How much happens** sets how often a birthday brings a surprise. Your first life comes with short tips. Bring them back from **Settings → How to play**.
 

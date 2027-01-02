@@ -22,6 +22,7 @@ import { startTips } from "./look/tipList";
 import { TitleScreen } from "./look/TitleScreen";
 import { kindsOf, namesIn, pattern, Words } from "./look/Words";
 import {
+  applyLayout,
   applyTheme,
   findFrank,
   fiveTaps,
@@ -35,8 +36,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { ChallengeLibrary } from "./ChallengeLibrary";
 import { challengeSummary } from "./challenges";
-import { Achievements } from "./AchievementShelf";
-import { badges } from "./achievements";
+import { Achievements, AwardNotice, type Won } from "./AchievementShelf";
+import { earnedBadges, newlyEarned } from "./achievements";
 import { businessEquity, ownership } from "./business";
 import { empireWorth } from "./empire/state";
 import { rentalIncome } from "./rentals";
@@ -397,6 +398,7 @@ function App() {
     restoreFocus = useRef(false),
     busy = useRef(false),
     saving = useRef<Promise<void>>(undefined);
+  const [won, setWon] = useState<Won>();
   useEffect(() => {
     const press = (e: MouseEvent) => {
       if (
@@ -509,6 +511,8 @@ function App() {
           id,
         );
       set(saved);
+      const list = newlyEarned(slot.unlocks, saved.unlocks, !!next.sandbox);
+      if (list.length) setWon({ key: Date.now(), list });
       hear(s, next);
       notify("");
       if (id !== "toggle" && id !== "frank" && !id.startsWith("pace:"))
@@ -561,7 +565,9 @@ function App() {
             id.startsWith("chef:") ||
             id.startsWith("odd:") ||
             id.startsWith("lab:") ||
+            id.startsWith("rule:") ||
             id.startsWith("medic:") ||
+            id.startsWith("tv:") ||
             id.startsWith("newsroom:") ||
             id.startsWith("pitch:") ||
             id.startsWith("eye:") ||
@@ -684,9 +690,7 @@ function App() {
       busy.current = false;
     }
   }
-  const earned = badges(slot.unlocks, !!s.sandbox).filter(
-    (a) => a.age !== undefined,
-  );
+  const earned = earnedBadges(slot.unlocks, !!s.sandbox);
   const options = actions(s);
   const highSchool = campus(s);
   const mailCount = Object.keys(options).filter((id) =>
@@ -840,6 +844,7 @@ function App() {
         </span>
       </header>
       <Changes life={s} />
+      {!panel && <AwardNotice won={won} />}
       {updates.update && panel !== "Settings" && (
         <aside role="status">{updates.update}</aside>
       )}
@@ -1077,6 +1082,7 @@ function App() {
             </button>
           </div>
           {message && panel && <aside role="alert">{message}</aside>}
+          {panel && <AwardNotice won={won} />}
           {isStat(panel) && (
             <StatPanel
               life={s}
@@ -1641,4 +1647,5 @@ function App() {
   );
 }
 applyTheme();
+applyLayout();
 createRoot(document.getElementById("root")!).render(<App />);
