@@ -12,6 +12,7 @@ import {
 import { names } from "../spy/state";
 import type { Desk } from "./types";
 
+const capital = (x: string) => x[0].toUpperCase() + x.slice(1);
 export const forces: Desk = {
   id: "service",
   tab: "Uniform",
@@ -143,7 +144,7 @@ export const embassy: Desk = {
           {
             kind: "figures",
             items: [
-              ["Post", p.end || p.post],
+              ["Post", capital(p.end || p.post)],
               ["Cover", s.job || "Trade assistant"],
               ["Agreements", String(p.official)],
               ["Sound briefings", String(p.briefs)],
@@ -173,7 +174,7 @@ export const embassy: Desk = {
             kind: "people",
             items: p.sources.map((a, i) => ({
               name: names[i],
-              role: a.state,
+              role: capital(a.state),
               note: `Trust ${a.trust}/5 · Risk ${a.risk}/2 · Reports ${a.reports}`,
             })),
           },

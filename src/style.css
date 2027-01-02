@@ -2626,7 +2626,7 @@ dialog .award-notice {
   align-items: center;
   margin: 12px 0;
 }
-.staff > span {
+.staff > span:not(.face) {
   flex: 1;
   min-width: 0;
 }
