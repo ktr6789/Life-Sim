@@ -664,6 +664,16 @@ import {
 import { labAction, labPlan } from "./lab";
 import { canLab, labYear, type Lab } from "./lab/state";
 import { labBirthday } from "./lab/events";
+import {
+  canRule,
+  ruleAction,
+  ruleBirthday,
+  ruleLabel,
+  rulePlan,
+  ruleYear,
+  settled,
+  type Rule,
+} from "./rule";
 import { medicAction, medicPlan } from "./medic";
 import {
   canMedic,
@@ -968,6 +978,7 @@ export type Life = {
   chef?: Chef;
   odd?: Odd;
   lab?: Lab;
+  rule?: Rule;
   medic?: Medic;
   tv?: Tv;
   rooms?: Rooms;
@@ -1662,6 +1673,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   if (!abroad) parliamentYear(s);
   actingYear(s);
   if (!abroad) politicsYear(s);
+  ruleYear(s);
   gossipYear(s);
   healthYear(s);
   rescueYear(s);
@@ -1965,6 +1977,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       // The last scenes can’t wait for another year.
       (s.age >= s.end - 2 ? lateBirthday(s) : null) ??
       birthBirthday(s) ??
+      ruleBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
       (overlooked(s) ? raisingBirthday(s, "fresh") : null) ??
@@ -2333,6 +2346,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("chef:")) return chefAction(s, id) ? s : prev;
     if (id.startsWith("odd:")) return oddAction(s, id) ? s : prev;
     if (id.startsWith("lab:")) return labAction(s, id) ? s : prev;
+    if (id.startsWith("rule:")) return ruleAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("tv:")) {
       if (!tvAction(s, id)) return prev;
@@ -2394,7 +2408,8 @@ function applyAction(prev: Life, id: string): Life {
       return perform(s, id, prev.choice.musicPage) ? s : prev;
     if (id.startsWith("civic:"))
       return civicAction(s, id, prev.choice.campaign) ? s : prev;
-    if (id.startsWith("pol:")) return politicsAction(s, id) ? s : prev;
+    if (id.startsWith("pol:"))
+      return politicsAction(s, id) ? settled(s, prev) : prev;
     if (id.startsWith("clinic:")) return runClinic(s, id) ? s : prev;
     if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
@@ -3187,6 +3202,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = oddPlan(s);
       return s;
     }
+    if (id === "rule:home" && canRule(s)) {
+      s.choice = rulePlan(s);
+      return s;
+    }
     if (id === "lab:home" && canLab(s)) {
       s.choice = labPlan(s);
       return s;
@@ -3657,6 +3676,7 @@ function available(s: Life) {
         ? "Public life · Council grant"
         : "Public life";
   if (canEnter(s)) options.politics = politicsLabel(s);
+  if (canRule(s)) options["rule:home"] = ruleLabel(s);
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
   if (canPitch(s)) options["pitch:home"] = "Life in football";

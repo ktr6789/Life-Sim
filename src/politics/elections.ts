@@ -2,6 +2,7 @@ import type { Choice, Life } from "../life";
 import { city, clamp, money } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
 import { vary } from "../wording";
+import { hang, hangs } from "../rule/hung";
 import { repeal } from "./laws";
 import {
   base,
@@ -102,10 +103,18 @@ export function electionPlan(s: Life): Choice {
   };
 }
 
-function settle(s: Life, bonus: number, rigged = false) {
+// True when nobody has won and the leaders have to start ringing round.
+function settle(s: Life, bonus: number, rigged = false, leads = false) {
   const p = s.politics!;
   const was = p.power;
   const lead = countryLead(s) + bonus + swing(s, "pol:country", 10);
+  delete s.rule?.on?.partner;
+  if (leads && !rigged && hangs(s, lead)) {
+    p.next = s.age + 3;
+    delete p.vacant;
+    hang(s, lead);
+    return true;
+  }
   p.power = rigged
     ? "lead"
     : p.party === "none"
@@ -119,6 +128,53 @@ function settle(s: Life, bonus: number, rigged = false) {
   delete p.vacant;
   if (was !== p.power && (was === "lead" || p.power === "none"))
     repeal(s, was === "none" ? 0 : 0.35);
+  return false;
+}
+// How a hung parliament ends, one way or the other.
+export function formed(s: Life, won: boolean, was: Politics["power"]) {
+  const p = s.politics!;
+  p.power = won ? "lead" : "none";
+  if (was === "lead" && !won) repeal(s, 0.35);
+  led(s, was === "lead", false, won);
+}
+// What the result means for whoever led the party into it.
+function led(s: Life, wasPrime: boolean, rigged = false, bargained = false) {
+  const p = s.politics!;
+  const party = upper(partyName(p));
+  if (small(p)) p.roots = Math.min(24, p.roots + 2);
+  if (p.power === "lead") {
+    promote(s, 3);
+    s.mood = clamp(s.mood + 12);
+    if (rigged) {
+      p.seen.push("rigged:" + s.age);
+      shift(p, { voice: -12 });
+      note(
+        s,
+        `You won 91% of the vote. In one town more people voted than live there. ${s.people.friend.name} sent a one-word message. “Really?”`,
+      );
+    } else
+      note(
+        s,
+        bargained
+          ? "You’ve got the numbers, just. At noon they let you into Harbour House by the side door, because nobody had been told which of you to expect."
+          : wasPrime
+            ? "You won again. The cleaners at Harbour House had a sweepstake on it, and two of them were pleased."
+            : `${party} won. At four in the morning a car you’d never seen before took you to Harbour House, and everyone in it stopped using your first name.`,
+      );
+  } else {
+    delete p.since;
+    promote(s, 3);
+    shift(p, { standing: -22, voice: -6 });
+    p.seen = p.seen.filter((k) => k !== "beaten");
+    p.seen.push("beaten");
+    s.mood = clamp(s.mood - 15);
+    note(
+      s,
+      wasPrime
+        ? "You lost the election. The removal van was outside Harbour House before you’d finished your speech."
+        : `${party} lost. You rang the winner from a hotel corridor and said congratulations as if you’d practised it. You had.`,
+    );
+  }
 }
 export function runCampaign(s: Life, id: string) {
   const p = s.politics!;
@@ -140,9 +196,9 @@ export function runCampaign(s: Life, id: string) {
   if (p.dirt.some((d) => d.kind === "promise" && d.age < s.age) && wasPrime)
     by -= 4;
   const local = seatLead(s) + by + swing(s, "pol:seat", 12);
-  settle(s, leads ? by : 0, rigged);
+  const hung = settle(s, leads ? by : 0, rigged, leads);
   const party = upper(partyName(p));
-  const seat = rigged || (leads && p.power === "lead") || local > 0;
+  const seat = rigged || hung || (leads && p.power === "lead") || local > 0;
   const share = rigged
     ? 91
     : Math.min(88, Math.max(4, 50 + Math.round(local / 1.4) + (seat ? 1 : 0)));
@@ -169,39 +225,9 @@ export function runCampaign(s: Life, id: string) {
     );
     return true;
   }
+  if (hung) return true;
   if (leads) {
-    if (small(p)) p.roots = Math.min(24, p.roots + 2);
-    if (p.power === "lead") {
-      promote(s, 3);
-      s.mood = clamp(s.mood + 12);
-      if (rigged) {
-        p.seen.push("rigged:" + s.age);
-        shift(p, { voice: -12 });
-        note(
-          s,
-          `You won 91% of the vote. In one town more people voted than live there. ${s.people.friend.name} sent a one-word message. “Really?”`,
-        );
-      } else
-        note(
-          s,
-          wasPrime
-            ? "You won again. The cleaners at Harbour House had a sweepstake on it, and two of them were pleased."
-            : `${party} won. At four in the morning a car you’d never seen before took you to Harbour House, and everyone in it stopped using your first name.`,
-        );
-    } else {
-      delete p.since;
-      promote(s, 3);
-      shift(p, { standing: -22, voice: -6 });
-      p.seen = p.seen.filter((k) => k !== "beaten");
-      p.seen.push("beaten");
-      s.mood = clamp(s.mood - 15);
-      note(
-        s,
-        wasPrime
-          ? "You lost the election. The removal van was outside Harbour House before you’d finished your speech."
-          : `${party} lost. You rang the winner from a hotel corridor and said congratulations as if you’d practised it. You had.`,
-      );
-    }
+    led(s, wasPrime, rigged);
     return true;
   }
   const first = !wasSeated;

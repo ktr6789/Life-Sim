@@ -98,6 +98,7 @@ import { nightStories } from "./nights/story";
 import { haulStories } from "./haul/story";
 import { labStories } from "./lab/state";
 import { tvStories } from "./tv/state";
+import { ruleStories } from "./rule/story";
 import { medicStories } from "./medic/state";
 import { orbitStories } from "./orbit/story";
 import { roomsStories } from "./rooms";
@@ -229,6 +230,7 @@ export function storyDetails(life: Life) {
   if (channel) work.push(channel);
   work.push(...musicStory(life), ...museStories(life));
   work.push(...civicStories(life), ...politicsStories(life));
+  work.push(...ruleStories(life));
   if (sport) work.push(sport);
   work.push(...pitchStories(life));
   const boxed = boxingStory(life);

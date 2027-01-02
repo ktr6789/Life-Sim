@@ -28,6 +28,7 @@ import { richNotice } from "../rich/story";
 import { nightNotice } from "../nights/story";
 import { labNotice } from "../lab/state";
 import { tvNotice, tvTrade } from "../tv/state";
+import { ruleNotice } from "../rule/story";
 import { medicNotice, medicTrade } from "../medic/state";
 import { orbitNotice, orbitTrade } from "../orbit/story";
 import { coParent } from "../relationships/connections";
@@ -372,6 +373,8 @@ function facts(s: Life) {
   if (odd) lines.push(odd);
   const lab = labNotice(s);
   if (lab) lines.push(lab);
+  const rule = ruleNotice(s);
+  if (rule) lines.push(rule);
   const medic = medicNotice(s);
   if (medic) lines.push(medic);
   const tv = tvNotice(s);

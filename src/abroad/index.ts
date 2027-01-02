@@ -128,6 +128,46 @@ export function abroadYear(s: Life) {
   if (a.roots < 20) s.mood = clamp(s.mood - 2);
   localYear(s, a);
 }
+// Out of the country in a hurry, with nothing stamped. Only for people with nowhere else to go.
+export const canFlee = (s: Life) =>
+  !current(s) &&
+  !s.late?.place &&
+  !s.dropout &&
+  !needed(s) &&
+  s.mortgage === undefined &&
+  !s.crime?.case &&
+  !away(s);
+export function flee(s: Life, place: Place) {
+  const family = dependants(s) > 0;
+  const past = s.abroad
+    ?.slice()
+    .reverse()
+    .find((x) => x.place === place);
+  move(s);
+  const stay: Stay = {
+    place,
+    reason: "escape",
+    from: s.age,
+    last: s.age,
+    status: "permit",
+    until: s.age + 6,
+    language: past?.language ?? 0,
+    roots: 5,
+    sent: 0,
+    visits: 0,
+    rank: 0,
+    family: family ? "together" : "alone",
+    contact: 20,
+    alias: 0,
+    shop: 0,
+    welcome: 0,
+    reunion: 0,
+    friend: s.abroad?.at(-1)?.friend ?? "stranger",
+    seen: [],
+  };
+  (s.abroad ??= []).push(stay);
+  settle(s, stay);
+}
 type Menu = { choice: Choice; run: Record<string, () => void> };
 function plan(s: Life, destination?: Place, reason?: Reason): Menu {
   const options: Record<string, string> = {};

@@ -6,6 +6,7 @@ import { city, clamp, money } from "../relationships/shared";
 import { yearRoll } from "../storyMix";
 import { vary } from "../wording";
 import { contest, contestPlan, runCampaign, watchElection } from "./elections";
+import { ruleLabel } from "../rule";
 import { answerPolitics } from "./events";
 import { laws, lawPlan, lawYear, openLaws, passLaw, repeal } from "./laws";
 import { answerStory } from "./scandal";
@@ -118,6 +119,7 @@ export function politicsPlan(s: Life): Choice {
             "Ask to be a candidate and tell them about your record";
       }
     }
+    if (p.role >= 2) options["rule:home"] = ruleLabel(s);
     if (p.candidate) options["pol:withdraw"] = "Pull out of the next election";
     if (p.role === 2 && p.party !== "own" && !s.used.includes("pol:strike"))
       options["pol:strike"] = `Try to bring down ${p.chief}`;

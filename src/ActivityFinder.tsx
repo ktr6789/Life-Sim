@@ -29,6 +29,7 @@ import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
 import { labNotice } from "./lab/state";
 import { tvNote } from "./tv/state";
+import { ruleNote } from "./rule";
 import { medicNote } from "./medic/state";
 import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
@@ -85,6 +86,7 @@ const groups: Record<string, string[]> = {
     "news",
     "publicLife",
     "politics",
+    "rule:home",
     "rescue",
     "loft",
     "incident",
@@ -130,6 +132,7 @@ const paths: Record<string, string> = {
   "chef:home": "Work the line or open a restaurant",
   "odd:home": "Call bids, keep a light or read fortunes",
   "lab:home": "Follow one question from a shed or a research lab",
+  "rule:home": "Plots, coalitions, a cabinet and a way out",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
   "tv:home": "Fetch the coffee, read the news or report a war",
@@ -164,6 +167,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "chef:home" && s.chef) return chefNote(s);
   if (id === "odd:home" && s.odd) return oddNote(s);
   if (id === "lab:home" && s.lab) return labNotice(s);
+  if (id === "rule:home" && ruleNote(s)) return ruleNote(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "tv:home" && s.tv) return tvNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
@@ -226,6 +230,7 @@ function takenUp(s: Life) {
     "chef:home": !!s.chef?.active,
     "odd:home": !!s.odd?.trade,
     "lab:home": s.lab && !s.lab.end,
+    "rule:home": s.rule,
     "medic:home": s.medic && !s.medic.end,
     "tv:home": s.tv?.post,
     "newsroom:home": s.press && !s.press.end,
@@ -346,6 +351,8 @@ const keywords: Record<string, string> = {
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
   rescue: "pet dog cat goat shelter charity volunteer",
+  "rule:home":
+    "prime minister country cabinet budget coalition election dictator coup leader president power parliament library exile",
   politics:
     "election party minister prime minister parliament leader government law march protest vote scandal",
   gossip: "social media rumour secret post followers news",

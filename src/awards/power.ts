@@ -139,6 +139,36 @@ export const power: AwardGroup = {
       "microphone-stage",
       (s) => s.politics?.best === 4,
     ),
+    top(
+      "giveback",
+      "After you",
+      "Rule as a strongman, then hand the power back.",
+      "key",
+      (s) => s.rule?.past.some((r) => r.how === "handed"),
+    ),
+    rare(
+      "ownside",
+      "Full confidence",
+      "Be brought down by your own side.",
+      "handshake",
+      (s) => s.rule?.past.some((r) => r.how === "knifed"),
+    ),
+    rare(
+      "ownlibrary",
+      "A quiet room with your name on it",
+      "Open your own library after running the country.",
+      "books",
+      (s) => s.rule?.deeds.some((d) => d.key === "library"),
+    ),
+    secret(
+      top(
+        "balcony",
+        "Off the balcony",
+        "Be overthrown by your own guard.",
+        "crown",
+        (s) => s.rule?.past.some((r) => r.how === "coup"),
+      ),
+    ),
     secret(
       rare(
         "tyrant",

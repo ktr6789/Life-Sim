@@ -137,7 +137,8 @@ function governing(s: Life, p: Politics) {
       },
     );
   if (!primeMinister(s)) return null;
-  if (p.since === s.age - 1 && once(p, "cabinet:" + p.terms))
+  // Lives with a whole cabinet to run choose it there.
+  if (!s.rule?.on && p.since === s.age - 1 && once(p, "cabinet:" + p.terms))
     return ask(
       "Around the table",
       `You have twenty chairs to fill. ${rival} expects one. ${s.people.friend.name} has joked about it three times now.`,

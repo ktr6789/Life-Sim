@@ -3,6 +3,7 @@ import { nation } from "../parliament";
 import { children } from "../relationships/parenting";
 import { bigHouse, city, clamp, farmhouse } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
+import { ruleIncome } from "../rule/reforms";
 import { yearRoll } from "../storyMix";
 import {
   minister,
@@ -175,8 +176,8 @@ export function underLaw(s: Life, id: LawId) {
   return !!p && p.nation === nation(city(s)) && live(p, id, s.age);
 }
 export function lawIncome(s: Life, pay: number) {
-  if (!s.politics?.laws.length) return 0;
-  let sum = 0;
+  let sum = ruleIncome(s, pay);
+  if (!s.politics?.laws.length) return sum;
   if (
     underLaw(s, "homes") &&
     s.mortgage === undefined &&

@@ -10,7 +10,8 @@ Hepzibah Grice, Thirza Wexcombe, Lavinia Brock, Zofia, Kerensa, Nettie, Dorcas, 
 Lettice Swann, Cosima Tolland, Vesper Loxley, Drusilla Kettering, Ursula Birtwhistle, Mirabel Ashgrove, Philomena Sackville, Hermione Tremlett, Cecily Strickland, Beatrix Bellamy, Romilly Penhallow,
 Oonagh, Sunniva, Mirela, Ingrid, Solange, Nerys, Thora, Perpetua, Araminta Lisle, Jocasta Mudge, Evadne Cribb, Corisande Pinnock, Hyacinth Bottomley, Dymphna, Elspeth, Hildegard Rooke,
 Gwen Pollard, Sunita Rao, Imelda Cross, Lorraine Tiller, Philippa Dunne, Judith Marlowe, Portia Lang, Saskia Thorne, Bronwyn Slate, Celeste Marr, Delphine Cobb, Farida Haddad, Shona Blythe, Tansy Wills, Rhona Pike, Lupe Santos, Anouk Perrin, Hattie Grove, Poppy Lund, Suki Tanaka, Dani Croft,
-Roz Tilbury, Augusta Flint, Delia Onslow, Calla Amberley, Halina Brodzki, Nour Sabeth`;
+Roz Tilbury, Augusta Flint, Delia Onslow, Calla Amberley, Halina Brodzki, Nour Sabeth,
+Ottilie Farr, Ama Boateng, Nasrin Halabi, Greta Pyke, Constance Ellery, Roswitha Lindahl, Delia Marsden, Willow Ashdown, Edie Lockhart, Ilse Kovar, Doreen Spall`;
 const men = `Tobias Ekwall, Ludo Marchetti, Piers Halloran, Fergus Nye, Jory Blackwood, Callum Dray, Danny Frost, Anselm Crewe, Dominic Fairlight, Osric, Bram, Ray Castle, Cole Mercer, Abel Crane, Walter Pym, Nev Papas, Stan Lomax, Bernard Quill, Lionel Abara, Tadeusz, Kelvin, Hector Bray,
 Percy, Cyril Appleyard, Dudley Quarmby, Wilfred Tunnicliffe, Mortimer Cobbold, Bertram Ferris, Simon Voss, Miles Okonjo, Jonah, Otis Grant,
 Jonah Pell, Ravi Stroud, Colm Abbott, Corin, Theo Lund, Colin Adeyemi, Tomas Quill,
@@ -18,7 +19,8 @@ Obadiah Stannard, Jethro Skelton, Swithin Arkwright, Mungo, Cormac, Thaddeus, Ja
 Sefton Crake, Pascoe Quayle, Osbert Truscott, Benedict Haversham, Cornelius Vantreight, Leopold Marchbanks, Ignatius Peverell, Horace Ollerton, Augustin Hartnoll,
 Kwame, Crispin, Vikram, Ezra, Basil Whitlam, Ptolemy Garrick, Lysander Wetherby, Clovis, Orson, Gervase, Norbert, Casimir, Lucian Tollemache, Septimus Larkspur,
 Dermot Lyle, Barry Stoddart, Howard Penn, Yusuf Karan, Magnus Eide, Terrence Obi, Fergus Vane, Damien Kroll, Julian Peake, Anders Holm, Rupert Ainge, Olly Trent, Dougal Reid, Marek Novak, Benji Okoro, Cyrus Bell, Toby Marsh, Zeke Lowry, Idris Vaughan, Kieran Fogg, Wilf Ames,
-Bevan Tidy, Tarquin Sholto, Stellan Rook, Emre Caddick, Ilyan Dresk, Petrik Osho`;
+Bevan Tidy, Tarquin Sholto, Stellan Rook, Emre Caddick, Ilyan Dresk, Petrik Osho,
+Gareth Loomis, Tariq Selwyn, Laszlo Benedek, Alasdair Orr, Winston Tate, Auberon Fisk, Bruno Stack, Viktor Brandt, Fabian Rusk`;
 const list = (names: string, gender: Gender) =>
   names.split(/,\s+/).map((name) => [name, gender] as const);
 export const characters = new Map<string, Gender>([

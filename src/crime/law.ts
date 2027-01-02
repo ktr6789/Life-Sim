@@ -6,6 +6,7 @@ import { seated } from "../parliament";
 import { leaveOffice } from "../politics/state";
 import { inOffice } from "../publicLife";
 import { retirementAge } from "../retirementWork";
+import { termShift } from "../rule/reforms";
 import { endRelationship } from "../relationships/romance";
 import { clamp, familyParents, money } from "../relationships/shared";
 import { bailOption, captured } from "./run";
@@ -29,7 +30,10 @@ export function arrest(s: Life, kind: Offence, evidence: number) {
   s.choice = chargeSheet(s);
 }
 const sentence = (s: Life, kind: Offence) =>
-  offences[kind].years + Math.min(4, s.crime!.record.length);
+  Math.max(
+    1,
+    offences[kind].years + Math.min(4, s.crime!.record.length) + termShift(s),
+  );
 const pleaYears = (s: Life, kind: Offence) =>
   Math.max(1, Math.floor((sentence(s, kind) * 2) / 3));
 // A first small offence doesn't send anyone to prison if they own up.
