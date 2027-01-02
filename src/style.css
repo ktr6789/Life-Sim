@@ -20,63 +20,90 @@
 :root {
   color-scheme: light;
   --display: Archivo, system-ui, sans-serif;
-  --page: #dcdcd7;
-  --paper: #ffffff;
-  --raised: #ffffff;
-  --ink: #141414;
-  --soft: #595954;
-  --line: #14141430;
-  --gain: #1b7a4b;
-  --loss: #b3372f;
-  --spark: #6e6000;
-  --luck: #5546b5;
-  /* The main button is ink on paper, or paper on ink. Colour belongs to the stage of life or the screen. */
-  --act: #141414;
-  --act-ink: #ffffff;
-  --act-edge: #00000066;
+  --gain: #1b6b45;
+  --loss: #a5352e;
   --focus: #3f83f0;
-  --stage: #2546c4;
-  /* How far coloured words move towards the ink, so they stay readable. */
-  --lift: white 0%;
-  --wash: 11%;
+  /* Lightness and strength of each shade. See docs/design/look.md. */
+  --l-page: 91%;
+  --l-paper: 98.5%;
+  --l-raised: 100%;
+  --l-tint: 94%;
+  --l-ink: 22%;
+  --l-soft: 45%;
+  --l-lift: 42%;
+  --l-act: 27%;
+  --l-act-ink: 97%;
+  --s-paper: 0.005;
+  --s-tint: 0.016;
+  --s-lift: 0.085;
+  --s-act: 0.045;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0c0c0c;
-  --paper: #141414;
-  --raised: #212121;
-  --ink: #f4f4f1;
-  --soft: #b4b4ae;
-  --line: #ffffff24;
-  --gain: #6fd6a0;
-  --loss: #ff9d92;
-  --spark: #f0dc7c;
-  --luck: #b9b0ff;
-  --act: #f4f4f1;
-  --act-ink: #141414;
-  --act-edge: #bdbdb6;
-  --lift: white 47%;
-  --wash: 30%;
+  --gain: #86cfa6;
+  --loss: #eda79c;
+  --l-page: 14%;
+  --l-paper: 20%;
+  --l-raised: 25%;
+  --l-tint: 27.5%;
+  --l-ink: 95%;
+  --l-soft: 77%;
+  --l-lift: 79%;
+  --l-act: 90%;
+  --l-act-ink: 21%;
+  --s-paper: 0.016;
+  --s-tint: 0.027;
+  --s-lift: 0.07;
+  --s-act: 0.04;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="device"] {
     color-scheme: dark;
-    --page: #0c0c0c;
-    --paper: #141414;
-    --raised: #212121;
-    --ink: #f4f4f1;
-    --soft: #b4b4ae;
-    --line: #ffffff24;
-    --gain: #6fd6a0;
-    --loss: #ff9d92;
-    --spark: #f0dc7c;
-    --luck: #b9b0ff;
-    --act: #f4f4f1;
-    --act-ink: #141414;
-    --act-edge: #bdbdb6;
-    --lift: white 47%;
-    --wash: 30%;
+    --gain: #86cfa6;
+    --loss: #eda79c;
+    --l-page: 14%;
+    --l-paper: 20%;
+    --l-raised: 25%;
+    --l-tint: 27.5%;
+    --l-ink: 95%;
+    --l-soft: 77%;
+    --l-lift: 79%;
+    --l-act: 90%;
+    --l-act-ink: 21%;
+    --s-paper: 0.016;
+    --s-tint: 0.027;
+    --s-lift: 0.07;
+    --s-act: 0.04;
   }
+}
+/* Every colour on a screen is a shade of one hue: --h, and --s for how strong it is. */
+:root,
+.app,
+.screen {
+  --page: oklch(var(--l-page) 0.01 var(--h));
+  --paper: oklch(var(--l-paper) calc(var(--s-paper) * var(--s)) var(--h));
+  --raised: oklch(var(--l-raised) calc(var(--s-paper) * var(--s)) var(--h));
+  --tint: oklch(var(--l-tint) calc(var(--s-tint) * var(--s)) var(--h));
+  --ink: oklch(var(--l-ink) 0.012 var(--h));
+  --soft: oklch(var(--l-soft) 0.022 var(--h));
+  --line: color-mix(in srgb, var(--ink) 15%, transparent);
+  --stage: oklch(38.5% calc(0.058 * var(--s)) var(--h));
+  --top: var(--stage);
+  --c: oklch(50% calc(0.07 * var(--s)) var(--h));
+  /* Coloured words, bars and lines lean a little towards the next hue along. */
+  --stage-ink: oklch(
+    var(--l-lift) calc(var(--s-lift) * var(--s)) calc(var(--h) - 15)
+  );
+  /* The next thing to press: as light as the screen is dark, or the other way round. */
+  --act: oklch(var(--l-act) calc(var(--s-act) * var(--s)) calc(var(--h) - 15));
+  --act-ink: oklch(var(--l-act-ink) 0.02 var(--h));
+  --spark: var(--ink);
+  --luck: var(--ink);
+  color: var(--ink);
+}
+:root {
+  --h: 250;
+  --s: 1;
 }
 body {
   background: var(--page);
@@ -100,8 +127,6 @@ body {
   margin: 0;
 }
 .app {
-  --stage-ink: color-mix(in srgb, var(--stage), var(--lift));
-  --tint: color-mix(in srgb, var(--stage) var(--wash), var(--paper));
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -127,7 +152,7 @@ button {
   font: inherit;
   cursor: pointer;
   padding: 4px;
-  border-radius: 0;
+  border-radius: 10px;
 }
 button:hover {
   background: color-mix(in srgb, currentColor 9%, transparent);
@@ -173,11 +198,10 @@ a {
   background: var(--act);
   color: var(--act-ink);
   font: 700 1.2rem/1.2 var(--display);
-  border-radius: 0;
+  border-radius: 14px;
   min-height: 54px;
   padding: 10px 14px 13px;
   width: 100%;
-  box-shadow: inset 0 -4px var(--act-edge);
 }
 :is(.act, .age, .early button:first-of-type):hover {
   background: color-mix(in srgb, var(--act) 90%, var(--focus));
@@ -270,7 +294,7 @@ header small {
   bottom: 0;
   height: 10px;
   width: 100%;
-  border-radius: 0;
+  border-radius: 9px;
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 .meter i {
@@ -337,7 +361,7 @@ article > p {
 }
 article.now {
   background: var(--tint);
-  border-radius: 0;
+  border-radius: 0 16px 16px 0;
   padding-block: 12px 6px;
 }
 main article :is(h2, p) {
@@ -350,7 +374,7 @@ main b.kin {
   color: var(--spark);
 }
 main b.love {
-  color: color-mix(in srgb, #b0356b, var(--lift));
+  color: var(--stage-ink);
 }
 main b.pal {
   color: var(--luck);
@@ -370,7 +394,7 @@ b.down {
   flex-wrap: wrap;
   background: var(--stage);
   color: white;
-  border-radius: 0;
+  border-radius: 16px;
   padding: 12px 14px;
 }
 .decision strong {
@@ -388,7 +412,7 @@ b.down {
 .tip {
   margin-block: 14px 2px;
   padding: 12px 14px 6px;
-  border-radius: 0;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--focus) 16%, transparent);
 }
 .tip div {
@@ -454,8 +478,8 @@ nav {
   width: 38px;
   height: 32px;
   padding: 5px 8px;
-  border-radius: 0;
-  color: color-mix(in srgb, var(--c), var(--lift));
+  border-radius: 11px;
+  color: var(--stage-ink);
   background: color-mix(in srgb, var(--c) 16%, var(--raised));
 }
 .badge {
@@ -486,7 +510,7 @@ dialog {
   width: min(92%, 460px);
   max-width: calc(100% - 16px);
   max-height: calc(100dvh - 24px);
-  border-radius: 0;
+  border-radius: 20px;
   color: inherit;
   background: var(--paper);
 }
@@ -543,7 +567,7 @@ h4 {
 .deciding > .row {
   border: 2px solid var(--stage-ink);
   color: var(--stage-ink);
-  border-radius: 0;
+  border-radius: 14px;
   padding: 11px 13px;
   margin-top: 9px;
 }
@@ -552,7 +576,7 @@ h4 {
 }
 .contact-update {
   background: var(--tint);
-  border-radius: 0;
+  border-radius: 14px;
   padding: 0.75rem 0.9rem;
   margin-bottom: 14px;
 }
@@ -566,17 +590,17 @@ h4 {
   margin: 10px 0 14px;
 }
 .chips button {
-  color: color-mix(in srgb, var(--c), var(--lift));
+  color: var(--stage-ink);
   background: color-mix(in srgb, var(--c) 16%, var(--raised));
-  border-radius: 0;
+  border-radius: 12px;
 }
 .chips button[aria-pressed="true"] {
   color: white;
   background: var(--c);
 }
 .group {
-  background: color-mix(in srgb, var(--c) var(--wash), var(--paper));
-  border-radius: 0;
+  background: var(--tint);
+  border-radius: 16px;
   padding: 11px 13px 4px;
   margin-top: 11px;
 }
@@ -588,7 +612,7 @@ h4 {
   color: color-mix(in srgb, var(--c) 82%, var(--ink));
 }
 :root:not([data-theme="light"]) .group h4 {
-  color: color-mix(in srgb, var(--c), var(--lift));
+  color: var(--stage-ink);
 }
 .group .row {
   border-color: color-mix(in srgb, var(--c) 28%, transparent);
@@ -598,19 +622,12 @@ h4 {
   position: relative;
   margin-top: 8px;
 }
-.mine > div > svg {
-  position: absolute;
-  left: 14px;
-  top: calc(50% - 10px);
-  color: white;
-  pointer-events: none;
-}
 .mine .row {
   background: var(--c);
   color: white;
   border: 0;
-  border-radius: 0;
-  padding: 11px 13px 11px 46px;
+  border-radius: 14px;
+  padding: 11px 13px;
 }
 .mine .row:hover {
   background: color-mix(in srgb, var(--c) 88%, white);
@@ -633,7 +650,7 @@ h4 {
   padding: 1rem;
   background: var(--stage);
   color: white;
-  border-radius: 0;
+  border-radius: 16px;
 }
 .story-title small {
   color: inherit;
@@ -670,7 +687,7 @@ h4 {
   margin: 0;
   padding: 9px 11px;
   border: 0;
-  border-radius: 0;
+  border-radius: 12px;
   background: var(--tint);
   color: inherit;
   font: 600 1rem/1.25 var(--display);
@@ -690,7 +707,7 @@ h4 {
   margin: 0 0 1rem;
   padding: 0 0.8rem;
   background: var(--tint);
-  border-radius: 0;
+  border-radius: 14px;
   overflow-wrap: anywhere;
 }
 .memories summary {
@@ -731,7 +748,7 @@ select {
   color: inherit;
   background: var(--raised);
   border: 1px solid var(--soft);
-  border-radius: 0;
+  border-radius: 11px;
   accent-color: var(--stage);
   padding: 10px;
   margin: 6px 0 12px;
@@ -818,7 +835,7 @@ legend {
   gap: 4px;
   width: 100%;
   padding: 18px 8px 14px;
-  border-radius: 0;
+  border-radius: 16px;
 }
 /* Stretches the button over everything except the links. */
 .tap:before {
@@ -1040,7 +1057,7 @@ legend {
       flex: 0 0 4.5rem;
       height: 8px;
       margin-left: auto;
-      border-radius: 0;
+      border-radius: 9px;
       overflow: hidden;
       background: color-mix(in srgb, currentColor 14%, transparent);
     }
@@ -1112,7 +1129,7 @@ legend {
   display: inline-block;
   margin: 3px 5px 1px 0;
   padding: 1px 8px 2px;
-  border-radius: 0;
+  border-radius: 7px;
   font:
     600 0.84rem/1.4 Hyperlegible,
     system-ui,
@@ -1144,7 +1161,7 @@ legend {
 }
 .fact {
   padding: 5px 11px 7px;
-  border-radius: 0;
+  border-radius: 11px;
   background: color-mix(in srgb, var(--stage-ink) 13%, transparent);
   line-height: 1.25;
 }
@@ -1167,8 +1184,8 @@ legend {
   width: 42px;
   height: 42px;
   padding: 7px;
-  border-radius: 0;
-  color: color-mix(in srgb, var(--c, var(--stage)), var(--lift));
+  border-radius: 13px;
+  color: var(--stage-ink);
   background: color-mix(in srgb, var(--c, var(--stage)) 20%, var(--raised));
   transition: transform 0.16s;
 }
@@ -1221,7 +1238,7 @@ legend {
   display: block;
   flex: 0 0 4.5rem;
   height: 8px;
-  border-radius: 0;
+  border-radius: 9px;
   overflow: hidden;
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
@@ -1244,32 +1261,23 @@ dialog.screen {
   margin: 0 auto;
 }
 .screen.work {
-  --c: var(--stage);
-  --top: var(--stage);
+  --h: 250;
 }
 .screen.people {
-  --c: var(--stage);
-  --top: var(--stage);
+  --h: 355;
 }
 .screen.money {
-  --c: var(--stage);
-  --top: var(--stage);
+  --h: 162;
 }
 .screen.todo {
-  --c: var(--stage);
-  --top: var(--stage);
+  --h: 205;
 }
 .screen.settings {
-  --c: var(--stage);
-  --top: var(--stage);
+  --h: 266;
+  --s: 0.65;
 }
 .screen.birth {
-  --c: var(--stage);
-  --top: var(--stage);
-}
-.screen {
-  --stage-ink: color-mix(in srgb, var(--c), var(--lift));
-  --tint: color-mix(in srgb, var(--c) var(--wash), var(--paper));
+  --h: 230;
 }
 .screen .sheet {
   padding-top: 0;
@@ -1297,7 +1305,7 @@ dialog.screen {
 }
 .hero {
   background: var(--tint);
-  border-radius: 0;
+  border-radius: 20px;
   padding: 16px 18px;
   margin-bottom: 16px;
 }
@@ -1331,7 +1339,7 @@ dialog.screen {
 .in-out i {
   height: 13px;
   min-width: 4px;
-  border-radius: 0;
+  border-radius: 9px;
   background: var(--gain);
   transform-origin: left;
 }
@@ -1359,7 +1367,7 @@ button.meter {
   align-items: start;
   text-align: left;
   padding: 4px 0 14px;
-  border-radius: 0;
+  border-radius: 6px;
 }
 .energy {
   --m: #dcb62c;
@@ -1383,7 +1391,7 @@ button.meter {
 .stat-hero > b {
   font: 800 6rem/1 var(--display);
   letter-spacing: -0.05em;
-  color: color-mix(in srgb, var(--m), var(--lift));
+  color: var(--stage-ink);
 }
 .sheet .stat-word {
   font: 700 1.25rem/1.3 var(--display);
@@ -1405,7 +1413,7 @@ button.meter {
 }
 .changes i {
   padding: 6px 14px 8px;
-  border-radius: 0;
+  border-radius: 99px;
   font: 700 1.05rem/1.2 var(--display);
   color: #062b1b;
   background: #6fd6a0;
@@ -1426,7 +1434,6 @@ button:active {
 }
 .age:active {
   transform: translateY(3px);
-  box-shadow: inset 0 -1px var(--act-edge);
 }
 .row > svg:last-child {
   transition: transform 0.16s;
@@ -1524,7 +1531,7 @@ aside[role="alert"] {
 /* Groups of things that belong together */
 .card {
   background: var(--tint);
-  border-radius: 0;
+  border-radius: 18px;
   padding: 14px 16px;
   margin-bottom: 14px;
 }
@@ -1602,7 +1609,7 @@ aside[role="alert"] {
   gap: 8px;
   min-height: 46px;
   padding: 8px 12px;
-  border-radius: 0;
+  border-radius: 12px;
   background: var(--raised);
   box-shadow: inset 0 0 0 1px var(--line);
   font: 600 1rem/1.2 var(--display);
@@ -1665,7 +1672,7 @@ fieldset .help {
 .heads label {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 0;
+  border-radius: 16px;
   overflow: hidden;
   /* Light in both appearances, because most of the hair is black. */
   background: #d5dae5;
@@ -1713,7 +1720,7 @@ fieldset .help {
 .mirror-tools button {
   gap: 6px;
   padding: 8px 13px;
-  border-radius: 0;
+  border-radius: 999px;
   background: #00000038;
   color: white;
   font-weight: 600;
@@ -1743,7 +1750,7 @@ fieldset .help {
 }
 .about-them {
   background: var(--tint);
-  border-radius: 0;
+  border-radius: 18px;
   padding: 14px 16px;
   margin-bottom: 14px;
 }
@@ -1775,7 +1782,7 @@ fieldset .help {
 }
 .tastes span {
   padding: 4px 11px;
-  border-radius: 0;
+  border-radius: 999px;
   background: var(--raised);
   box-shadow: inset 0 0 0 1.5px var(--gain);
 }
@@ -1820,11 +1827,11 @@ fieldset .help {
       position: sticky;
       top: 76px;
       margin: 0;
-      border-radius: 0;
+      border-radius: 20px;
     }
     .screen.work .top,
     .screen.money .top {
-      border-radius: 0;
+      border-radius: 0 0 18px 18px;
     }
   }
 }
@@ -1886,7 +1893,7 @@ fieldset .help {
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 0;
+  border-radius: 12px;
   color: var(--ink);
   background: var(--raised);
 }
@@ -1917,7 +1924,7 @@ fieldset .help {
   height: 5px;
   margin-top: 3px;
   border: 0;
-  border-radius: 0;
+  border-radius: 9px;
   overflow: hidden;
   background: var(--line);
 }
@@ -1998,7 +2005,7 @@ dialog .award-notice {
   gap: 11px;
   max-width: min(100%, 420px);
   padding: 10px 18px 10px 12px;
-  border-radius: 0;
+  border-radius: 16px;
   color: var(--act-ink);
   background: var(--act);
   box-shadow: 0 6px 24px #0007;
@@ -2038,8 +2045,7 @@ dialog .award-notice {
 }
 /* A path’s own screens, such as a company or the prime minister’s office. */
 .screen.desk {
-  --c: var(--stage);
-  --top: var(--stage);
+  --h: 325;
 }
 .tabs:has(> :nth-child(5)) {
   grid-template-columns: repeat(5, 1fr);
@@ -2049,7 +2055,7 @@ dialog .award-notice {
   height: 32px;
   padding: 2px 5px;
   border-radius: 0;
-  color: color-mix(in srgb, var(--c), var(--lift));
+  color: var(--stage-ink);
   background: color-mix(in srgb, var(--c) 16%, var(--raised));
 }
 .tabs .glyph svg {
@@ -2073,11 +2079,11 @@ dialog .award-notice {
   font: 600 1rem/1.2 var(--display);
 }
 .desk-tabs button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--c), var(--lift));
+  background: var(--stage-ink);
   color: var(--paper);
 }
 .desk-switch button[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c), var(--lift));
+  box-shadow: inset 0 0 0 2px var(--stage-ink);
 }
 .desk-page > * {
   margin: 0 0 16px;
@@ -2122,7 +2128,7 @@ dialog .award-notice {
   display: block;
   height: 100%;
   border-radius: 0;
-  background: color-mix(in srgb, var(--c), var(--lift));
+  background: var(--stage-ink);
 }
 .gauge.bad i i {
   background: var(--loss);
@@ -2148,7 +2154,7 @@ dialog .award-notice {
 }
 .chart polyline {
   fill: none;
-  stroke: color-mix(in srgb, var(--c), var(--lift));
+  stroke: var(--stage-ink);
   stroke-width: 3;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -2185,17 +2191,16 @@ dialog .award-notice {
 .staff .close-bar i {
   display: block;
   height: 100%;
-  background: color-mix(in srgb, var(--c), var(--lift));
+  background: var(--stage-ink);
 }
 .card.urgent {
   box-shadow: inset 0 0 0 2px var(--loss);
 }
 
-/* Printed matter. See docs/design/look.md: a diary with coloured dividers.
-   Flat ink, square corners, ruled lines and big numbers. No tiles, tints or decoration. */
-:root {
-  --pop: #ffe04a;
-  --pop-ink: #141414;
+/* The look. See docs/design/look.md: one quiet colour a screen, in a few shades,
+   with panels that hold a whole group and a few very large words and numbers. */
+.app,
+.screen {
   --gutter: clamp(14px, 5vw, 22px);
 }
 h1,
@@ -2254,6 +2259,11 @@ nav {
 }
 .tabs {
   margin: 0;
+}
+.tabs button,
+.age,
+article.now {
+  border-radius: 0;
 }
 .tabs button {
   color: white;
@@ -2319,14 +2329,14 @@ nav {
   height: 100%;
 }
 
-/* Something is waiting for you. Nothing else is this yellow. */
-main > :is(.decision, article.now) {
-  margin-inline: 0 -16px;
+/* Something is waiting for you, so the birthday button steps back until you’ve dealt with it. */
+article.now {
+  margin-right: -16px;
 }
 .decision {
   padding: 18px 14px;
-  color: var(--pop-ink);
-  background: var(--pop);
+  color: var(--act-ink);
+  background: var(--act);
 }
 .decision strong {
   font-size: 1.5rem;
@@ -2335,58 +2345,43 @@ main > :is(.decision, article.now) {
   line-height: 1.05;
 }
 .decision button {
-  color: white;
-  background: var(--pop-ink);
+  color: var(--act);
+  background: var(--act-ink);
   padding: 11px 16px;
 }
 .decision button:hover {
-  background: #3a3a36;
+  background: color-mix(in srgb, var(--act-ink) 85%, var(--act));
 }
 .deciding > .top {
   margin: -16px calc(-1 * var(--gutter)) 16px;
   padding: 18px var(--gutter);
-  color: var(--pop-ink);
-  background: var(--pop);
+  color: var(--act-ink);
+  background: var(--act);
 }
 .deciding > .top h3 {
   color: inherit;
 }
 .deciding > .row {
-  margin: 0;
-  padding: 15px 2px;
+  padding: 14px;
   border: 0;
-  border-top: 2px solid var(--ink);
   color: var(--ink);
-  font-size: 1.15rem;
+  background: var(--tint);
+  font-size: 1.08rem;
 }
 .card.urgent {
-  margin-inline: calc(-1 * var(--gutter));
-  padding: 16px var(--gutter);
-  color: var(--pop-ink);
-  background: var(--pop);
-  border: 0;
+  color: var(--act-ink);
+  background: var(--act);
   box-shadow: none;
 }
 .card.urgent h4 {
   color: inherit;
 }
 
-/* Lists: the drawing on its own, and a line between */
-.row > .glyph,
-.badge,
-.awards .glyph {
-  padding: 0;
-  width: 34px;
-  height: 34px;
-  background: none;
-}
-.badge svg,
-.row > .glyph svg {
-  width: 100%;
-  height: 100%;
-}
-.row:hover > .glyph {
-  transform: none;
+/* Lists */
+.screen .row > .glyph,
+.badge {
+  color: white;
+  background: var(--c);
 }
 .tag {
   padding: 0;
@@ -2395,14 +2390,13 @@ main > :is(.decision, article.now) {
   background: none;
 }
 
-/* Groups: a ruled heading, never a box */
+/* One panel for each group, in a shade of the screen’s own colour */
 .card,
-.about-them,
-.memories {
-  padding: 10px 0 0;
-  margin-bottom: 24px;
-  background: none;
-  border-top: 4px solid color-mix(in srgb, var(--c, var(--stage)), var(--lift));
+.group {
+  margin: 0 0 14px;
+  padding: 16px 16px 8px;
+  background: var(--tint);
+  border-radius: 18px;
 }
 .card > h4 {
   font-size: 1.45rem;
@@ -2410,34 +2404,12 @@ main > :is(.decision, article.now) {
   font-stretch: 78%;
   color: var(--ink);
 }
-.group {
-  margin: 22px calc(-1 * var(--gutter)) 0;
-  padding: 0 var(--gutter) 4px;
-  background: none;
-}
 .group h4,
 :root:not([data-theme="light"]) .group h4 {
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 9px var(--gutter);
   font-size: 1.4rem;
   font-weight: 800;
   font-stretch: 78%;
-  color: white;
-  background: var(--c);
-}
-.group h4 .badge {
-  color: white;
-}
-.contact-update {
-  padding: 2px 0 2px 12px;
-  background: none;
-  border-left: 4px solid var(--stage-ink);
-}
-.chips {
-  gap: 0;
-}
-.chips button {
-  background: none;
+  color: var(--ink);
 }
 
 /* Money and a job carry on the colour of the header above them */
@@ -2446,6 +2418,7 @@ main > :is(.decision, article.now) {
   padding: 4px var(--gutter) 20px;
   color: white;
   background: var(--top, var(--stage));
+  border-radius: 0;
 }
 .hero :is(small, .purse, .purse.owed, b, .fact-name) {
   color: white;
@@ -2487,7 +2460,7 @@ main > :is(.decision, article.now) {
   box-shadow: inset 0 -4px var(--stage-ink);
 }
 .desk-tabs {
-  margin-inline: -12px;
+  margin-left: -12px;
 }
 .desk .desk-switch {
   margin: -18px calc(-1 * var(--gutter)) 10px;
@@ -2555,8 +2528,7 @@ main > :is(.decision, article.now) {
   font-stretch: 100%;
 }
 
-/* One colour at a time: the stage of life, with ink and paper. Green and red only mean
-   gain and loss. Everything else stays in the family. */
+/* Nothing on a screen uses a colour from another family. Green and red only mean gain and loss. */
 .tabs button + button {
   border-left: 1px solid #ffffff33;
 }
@@ -2573,6 +2545,25 @@ article h2 .glyph {
 .tag:is(.energy, .odds) {
   --t: var(--ink);
 }
-.mine .row > .glyph {
-  color: white;
+.screen .mine .row > .glyph {
+  background: #ffffff26;
+}
+.desk-page > .figures,
+.desk-page > .chart {
+  padding: 16px;
+  background: var(--tint);
+  border-radius: 18px;
+}
+.figures > :last-child {
+  border-bottom: 0;
+}
+.figures > :first-child dd {
+  color: var(--ink);
+}
+.app:has(main > .decision) .age {
+  color: var(--ink);
+  background: var(--tint);
+}
+.mine {
+  margin-bottom: 20px;
 }

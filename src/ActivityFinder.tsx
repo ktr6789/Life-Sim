@@ -186,8 +186,6 @@ export function pathNote(s: Life, id: string) {
   if (id === "good:home" && good) return `You run ${causes[good.kind][1]}`;
   return takenUp(s).includes(id) ? null : (paths[id] ?? null);
 }
-const groupOf = (id: string) =>
-  Object.keys(groups).find((name) => groups[name].includes(id)) ?? "";
 function Icon({ group }: { group: string }) {
   const Drawn = icons[group];
   return Drawn ? <Drawn size={20} aria-hidden="true" /> : null;
@@ -719,10 +717,7 @@ export function ActivityFinder({
           <section key={group} className="mine">
             <h4>{group}</h4>
             {ids.map((id) => (
-              <div key={id}>
-                <Icon group={groupOf(id)} />
-                {buttons([id])}
-              </div>
+              <div key={id}>{buttons([id])}</div>
             ))}
           </section>
         ) : (

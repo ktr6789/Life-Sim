@@ -831,7 +831,7 @@ function App() {
     .sort((a, b) => s.people[b].closeness - s.people[a].closeness)
     .slice(0, 4);
   return (
-    <div className="app" style={{ "--stage": stage.colour } as CSSProperties}>
+    <div className="app" style={{ "--h": stage.hue } as CSSProperties}>
       <header>
         <h1 className="hidden">Years Between</h1>
         <button className="profile" onClick={() => open("Profile")}>

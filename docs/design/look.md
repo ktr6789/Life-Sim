@@ -13,18 +13,28 @@ The owner asked on 2 January 2027 for more contrast, more shapes and less boredo
 | Persona 5 steers the eye with one strong colour, contrast and slanted shapes. Its slanted text was unreadable at first and had to be fixed. | [Siliconera](https://www.siliconera.com/atlus-reveals-design-secrets-behind-persona-5s-distinctive-ui/), [GamesRadar](https://www.gamesradar.com/games/jrpg/persona-director-and-jrpg-veteran-says-the-amazing-menus-in-metaphor-refantazio-were-really-annoying-to-make-just-as-persona-5s-were-impossible-to-read-at-first) | One strong colour and hard edges. Words stay straight.                                 |
 | Put the figure beside the decision it’s for, and leave out the rest.                                                                        | [Game Developer](https://gamedeveloper.com/design/creating-business-dashboards-that-improve-in-game-decision-making-)                                                                                                                                                                                                         | The most important figure comes first and is set very large. Details sit behind a tab. |
 
+| People liked pairs of the same hue in different shades best, and liked them less as the hues moved apart. There was almost no evidence for opposites such as yellow and blue. Dark yellow and orange were the least liked colours of all. | [Schloss and Palmer, 2011](https://link.springer.com/article/10.3758/s13414-010-0027-0) | Build each screen from light and dark shades of one hue. |
+| Themes with two or three hues, or fewer, beat busier ones. A clear step from dark to light helped. Several bright and dark colours side by side scored badly. People again disliked yellows. | [O’Donovan, Agarwala and Hertzmann, 2011](https://www.dgp.toronto.edu/~donovan/color/colorcomp.pdf) | One very light block on a dark screen, and one dark block on a light one. |
+| Of 450 websites rated by 548 people, how busy a page looked mattered much more to its appeal than how colourful it was. | [Reinecke and others, 2013](https://kgajos.seas.harvard.edu/papers/reinecke13aesthetics.pdf) | Take things away before changing a colour. |
+| Designers keep most of a screen neutral, about a third in one colour, and a tenth in an accent. | [60-30-10](https://www.freecodecamp.org/news/the-60-30-10-rule-in-design/) | Mostly a near-black or near-white shade, then the header, then one light block. |
+
 ## What made it look machine-made
 
-The first bold version on 2 January 2027 had solid rounded tiles, slanted stripes and a colour for each screen. The owner said it looked like “AI slop”, and named the repeated boxes, the gradients and colours that didn’t belong together. The usual signs are [the same rounded card repeated, gradients, one default typeface and an icon in every box](https://booplex.com/blog/what-is-ai-design-slop). We had all of them. They appear when nobody decides what the thing is meant to be.
+The first bold version on 2 January 2027 had bright tiles, slanted stripes and five loud colours on one screen. The owner said it looked like “AI slop”, and suspected the repeated boxes, the gradients and colours that didn’t belong together. Lists of giveaways name [indigo and violet gradients, glows, one default typeface and identical cards](https://booplex.com/blog/what-is-ai-design-slop), and [boxes inside boxes with the same thin icon in each](https://ukrtecho.com/en/how-to-spot-a-vibe-coded-website-the-list-topping-hacker-news/). No single one proves anything. Several at once do.
 
-So it’s meant to be **a printed diary with divider tabs**. When you add something, ask how a printer with two inks would do it. [Sunless Skies](https://gamedeveloper.com/design/reading-by-gaslight-a-look-inside-sunless-skies-ui-redesign) made the same move in another game that’s mostly reading: it swapped buttons for colour, indents and dividers, and kept bright colour for things you can press.
+A second try put one loud blue over the whole game, with a yellow card for decisions. The owner called the yellow, blue and black “gross”. They didn’t mind each screen having a colour, such as green for Money. Their favourite was **Settings**.
+
+Measuring showed why. Settings had no strong colour at all: one slate hue at four depths. Money was 26% strong green. We also looked at 106 store screenshots from 18 games with a lot of reading or managing. In 16 of them, neutral shades covered over 60% of the picture, and vivid colour covered 7% or less in every one. Roadwarden is nearly all navy with pale text. So every screen now uses the Settings recipe.
 
 ## Rules
 
-- **One colour at a time.** It belongs to the stage of life and covers the header, the dividers and every screen. Add ink and paper, and nothing else. Green and red only mean gain and loss.
-- **One yellow.** It means something is waiting for you: a decision, or a problem at your company.
-- **No boxes.** Separate things with a line, a thick rule or space. Square corners. Only faces and switches are round.
-- **No decoration.** No gradients, tints, glows, stripes or icons in tiles. Each screen is told apart by its own drawing, cropped large in the header.
+- **One hue a screen.** Set `--h` and the shades follow: page, panel, header, picture tile, coloured words and the light block. They’re in `:root, .app, .screen` in [style.css](../../src/style.css). Never write a new colour for a category or a kind of person.
+- **Every hue uses the same depths and strength,** so the screens look like one family. `--s` makes one quieter, as Settings does.
+- **The main screen uses the stage of life’s hue,** including the buttons at the bottom.
+- **One block stands out, by lightness.** It’s the next thing to press: usually the birthday button. When a decision waits, the decision lights up and the birthday button steps back.
+- **Green and red only mean gain and loss,** and both are soft. No yellow, orange or brown. Avoid bright indigo and violet.
+- **A panel holds a group, never one thing.** No grids of small boxes, and no panel inside a panel. Separate things inside it with a line.
+- **No decoration.** No gradients, glows, stripes or shadows. Each screen has its own drawing, cropped large in the header.
 - **Big against small.** One huge figure or number a screen, and everything else near reading size. Headings are Archivo, narrow and heavy.
 - **Quiet where you read.** Journal text keeps straight lines on a plain background. Keep text at 4.5 to 1 or better.
 - **Nothing that traps people.** No streaks, countdowns, daily rewards, loot boxes or reminders to return.
