@@ -75,6 +75,9 @@ export function momentAt(
   )
     return "Seat lost";
   if (lines.some((e) => e.text.startsWith("You retired."))) return "Retirement";
+  if (s.rule?.past.some((x) => x.from === age) || s.rule?.on?.from === age)
+    return "New path";
+  if (s.rule?.past.some((x) => x.to === age)) return "Path ended";
   const attempt = s.quest?.past[0];
   if (attempt?.age === age) {
     if (attempt.end === "won" || attempt.end === "bluff") return "Big win";

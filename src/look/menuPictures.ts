@@ -41,6 +41,22 @@ export const menus: Record<string, Record<string, string>> = {
     doors: "key",
   },
   "odd:": { shift: "briefcase", leave: "person-simple-walk", sell: "coins" },
+  "rule:go:": {
+    cabinet: "users-three",
+    budget: "coins",
+    reform: "scroll",
+    people: "calendar",
+    iron: "crown",
+    leave: "suitcase-rolling",
+    plot: "fork-knife",
+    split: "flag-pennant",
+  },
+  "rule:life:": {
+    library: "books",
+    talks: "microphone-stage",
+    envoy: "handshake",
+    quiet: "house-simple",
+  },
   "lab:field:": {
     sea: "waves",
     bones: "shovel",

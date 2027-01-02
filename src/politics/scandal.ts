@@ -129,7 +129,10 @@ export function breakStory(s: Life): Choice | null {
   const p = s.politics!;
   const list = skeletons(s);
   if (!p.role || !list.length) return null;
-  const chance = Math.min(0.45, 0.05 + p.role * 0.05 + list.length * 0.04);
+  // Nobody rings at ten at night once they need a licence to print.
+  const chance =
+    Math.min(0.45, 0.05 + p.role * 0.05 + list.length * 0.04) *
+    (s.rule?.on?.iron.includes("press") ? 0.3 : 1);
   if (yearRoll(s, "pol:story") >= chance) return null;
   const kind = list[Math.floor(yearRoll(s, "pol:which") * list.length)];
   p.story = kind;

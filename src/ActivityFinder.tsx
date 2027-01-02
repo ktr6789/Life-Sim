@@ -28,6 +28,7 @@ import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
 import { labNotice } from "./lab/state";
+import { ruleNote } from "./rule";
 import { medicNote } from "./medic/state";
 import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
@@ -83,6 +84,7 @@ const groups: Record<string, string[]> = {
     "news",
     "publicLife",
     "politics",
+    "rule:home",
     "rescue",
     "loft",
     "incident",
@@ -128,6 +130,7 @@ const paths: Record<string, string> = {
   "chef:home": "Work the line or open a restaurant",
   "odd:home": "Call bids, keep a light or read fortunes",
   "lab:home": "Follow one question from a shed or a research lab",
+  "rule:home": "Plots, coalitions, a cabinet and a way out",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
   "pitch:home": "Goals, knees, a dugout and forty years of Saturdays",
@@ -161,6 +164,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "chef:home" && s.chef) return chefNote(s);
   if (id === "odd:home" && s.odd) return oddNote(s);
   if (id === "lab:home" && s.lab) return labNotice(s);
+  if (id === "rule:home" && ruleNote(s)) return ruleNote(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
@@ -222,6 +226,7 @@ function takenUp(s: Life) {
     "chef:home": !!s.chef?.active,
     "odd:home": !!s.odd?.trade,
     "lab:home": s.lab && !s.lab.end,
+    "rule:home": s.rule,
     "medic:home": s.medic && !s.medic.end,
     "newsroom:home": s.press && !s.press.end,
     "teach:home": s.teach && !s.teach.end,
@@ -341,6 +346,8 @@ const keywords: Record<string, string> = {
   publicLife:
     "politics election mayor council sponsor advert party parliament pension reform",
   rescue: "pet dog cat goat shelter charity volunteer",
+  "rule:home":
+    "prime minister country cabinet budget coalition election dictator coup leader president power parliament library exile",
   politics:
     "election party minister prime minister parliament leader government law march protest vote scandal",
   gossip: "social media rumour secret post followers news",
@@ -375,7 +382,8 @@ const keywords: Record<string, string> = {
     "adult industry sex work stripper strip club dancer escort companion subscription page creator phone line nightclub manager co-operative stage",
   "haul:home":
     "lorry haulage truck trucker van rig fleet ice road flight flying airline captain pilot cargo jet smuggling",
-  "chef:home": "chef cook restaurant food kitchen dish star sous pastry pots supper club",
+  "chef:home":
+    "chef cook restaurant food kitchen dish star sous pastry pots supper club",
   "odd:home":
     "auctioneer undertaker funeral lighthouse keeper fortune teller cards repossession agent bailiff",
   "lab:home":
