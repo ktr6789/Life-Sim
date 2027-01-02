@@ -97,6 +97,7 @@ import { richStories } from "./rich/story";
 import { nightStories } from "./nights/story";
 import { haulStories } from "./haul/story";
 import { labStories } from "./lab/state";
+import { fashionStories } from "./fashion/state";
 import { medicStories } from "./medic/state";
 import { orbitStories } from "./orbit/story";
 import { roomsStories } from "./rooms";
@@ -203,6 +204,7 @@ export function storyDetails(life: Life) {
   work.push(...chefStories(life));
   work.push(...oddStories(life));
   work.push(...labStories(life));
+  work.push(...fashionStories(life));
   work.push(...medicStories(life));
   work.push(...orbitStories(life));
   work.push(...roomsStories(life));

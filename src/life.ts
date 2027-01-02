@@ -664,6 +664,14 @@ import {
 import { labAction, labPlan } from "./lab";
 import { canLab, labYear, type Lab } from "./lab/state";
 import { labBirthday } from "./lab/events";
+import {
+  canFashion,
+  fashionAction,
+  fashionBirthday,
+  fashionPlan,
+  fashionYear,
+  type Fashion,
+} from "./fashion";
 import { medicAction, medicPlan } from "./medic";
 import {
   canMedic,
@@ -966,6 +974,7 @@ export type Life = {
   chef?: Chef;
   odd?: Odd;
   lab?: Lab;
+  fashion?: Fashion;
   medic?: Medic;
   rooms?: Rooms;
   habits?: Habits;
@@ -1679,6 +1688,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   chefYear(s);
   oddYear(s);
   labYear(s);
+  fashionYear(s);
   medicYear(s);
   richYear(s, netWorth(s));
   s.used = [];
@@ -1968,6 +1978,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       chefBirthday(s) ??
       oddBirthday(s) ??
       labBirthday(s) ??
+      fashionBirthday(s) ??
       medicBirthday(s) ??
       pressBirthday(s) ??
       summerBirthday(s) ??
@@ -2318,6 +2329,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("chef:")) return chefAction(s, id) ? s : prev;
     if (id.startsWith("odd:")) return oddAction(s, id) ? s : prev;
     if (id.startsWith("lab:")) return labAction(s, id) ? s : prev;
+    if (id.startsWith("fashion:")) return fashionAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("newsroom:")) {
       if (!pressAction(s, id)) return prev;
@@ -3167,6 +3179,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = labPlan(s);
       return s;
     }
+    if (id === "fashion:home" && canFashion(s)) {
+      s.choice = fashionPlan(s);
+      return s;
+    }
     if (id === "medic:home" && canMedic(s)) {
       s.choice = medicPlan(s);
       return s;
@@ -3515,6 +3531,7 @@ function available(s: Life) {
   if (canChef(s)) options["chef:home"] = "Kitchens";
   if (canOdd(s)) options["odd:home"] = "Odd trades";
   if (canLab(s)) options["lab:home"] = "Science";
+  if (canFashion(s)) options["fashion:home"] = "Fashion";
   if (canMedic(s)) options["medic:home"] = "Medicine";
   if (canPress(s)) options["newsroom:home"] = "Reporter";
   if (canEye(s)) options["eye:home"] = "Private eye";

@@ -75,6 +75,7 @@ import { nightChoice } from "./nights";
 import { validNights } from "./nights/validate";
 import { validHaul } from "./haul/state";
 import { validLab } from "./lab/validate";
+import { validFashion } from "./fashion/validate";
 import { validMedic } from "./medic/validate";
 import { validOrbit } from "./orbit/validate";
 import { validRooms } from "./rooms";
@@ -247,6 +248,7 @@ function valid(s: Life | null): s is Life {
     validChef(s) &&
     validOdd(s) &&
     validLab(s) &&
+    validFashion(s) &&
     validMedic(s) &&
     validRooms(s) &&
     validHabits(s) &&

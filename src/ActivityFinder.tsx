@@ -28,6 +28,7 @@ import { museNote } from "./songs/story";
 import { causes } from "./good/state";
 import { nightNote } from "./nights/story";
 import { labNotice } from "./lab/state";
+import { fashionNote } from "./fashion/state";
 import { medicNote } from "./medic/state";
 import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
@@ -67,6 +68,7 @@ const groups: Record<string, string[]> = {
     "chef:home",
     "odd:home",
     "lab:home",
+    "fashion:home",
     "medic:home",
     "newsroom:home",
     "eye:home",
@@ -128,6 +130,7 @@ const paths: Record<string, string> = {
   "chef:home": "Work the line or open a restaurant",
   "odd:home": "Call bids, keep a light or read fortunes",
   "lab:home": "Follow one question from a shed or a research lab",
+  "fashion:home": "Stand in the clothes or make them",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
   "pitch:home": "Goals, knees, a dugout and forty years of Saturdays",
@@ -161,6 +164,7 @@ export function pathNote(s: Life, id: string) {
   if (id === "chef:home" && s.chef) return chefNote(s);
   if (id === "odd:home" && s.odd) return oddNote(s);
   if (id === "lab:home" && s.lab) return labNotice(s);
+  if (id === "fashion:home" && s.fashion) return fashionNote(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
@@ -222,6 +226,7 @@ function takenUp(s: Life) {
     "chef:home": !!s.chef?.active,
     "odd:home": !!s.odd?.trade,
     "lab:home": s.lab && !s.lab.end,
+    "fashion:home": s.fashion && !s.fashion.end,
     "medic:home": s.medic && !s.medic.end,
     "newsroom:home": s.press && !s.press.end,
     "teach:home": s.teach && !s.teach.end,
@@ -380,6 +385,8 @@ const keywords: Record<string, string> = {
     "auctioneer undertaker funeral lighthouse keeper fortune teller cards repossession agent bailiff",
   "lab:home":
     "science scientist research laboratory doctorate experiment grant professor fossils seeds sleep weather deep sea",
+  "fashion:home":
+    "fashion model modelling runway catwalk catalogue agency campaign designer design sewing tailor alterations label collection clothes coat muse",
   "medic:home":
     "doctor medicine medical school surgeon surgery specialist vet hospital gp nurse nursing psychiatry emergency coroner patient diagnosis clinic",
   "orbit:home":
@@ -461,6 +468,7 @@ const later: Record<string, [string, number]> = {
   "chef:home": ["Kitchens", 18],
   "odd:home": ["Odd trades", 18],
   "lab:home": ["Science", 18],
+  "fashion:home": ["Fashion", 18],
   "medic:home": ["Medicine", 18],
   "orbit:home": ["The long way up", 18],
   faith: ["Something to believe in", 18],

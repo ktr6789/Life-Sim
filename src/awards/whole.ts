@@ -26,6 +26,7 @@ const paths = [
   "chef",
   "odd",
   "lab",
+  "fashion",
   "medic",
   "teach",
   "land",

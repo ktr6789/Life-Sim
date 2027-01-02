@@ -53,6 +53,7 @@ const byId: Record<string, string> = {
   "chef:home": "chef-hat",
   "odd:home": "gavel",
   "lab:home": "microscope",
+  "fashion:home": "scissors",
   "medic:home": "stethoscope",
   "newsroom:home": "newspaper",
   "eye:home": "detective",

@@ -150,6 +150,29 @@ export const callings: AwardGroup = {
       "microscope",
       (s) => s.lab?.end === "prize",
     ),
+    rare(
+      "everywhere",
+      "On the bus and on the driver",
+      "Design something nobody asked for until everybody wanted it.",
+      "scissors",
+      (s) => s.fashion?.deeds.some((d) => d.key === "set"),
+    ),
+    top(
+      "ownname",
+      "Allowed to sign for it",
+      "Sell your own name, then buy it back.",
+      "pen-nib",
+      (s) => s.fashion?.sold?.back !== undefined,
+    ),
+    secret(
+      rare(
+        "genuine",
+        "A genuine fake",
+        "End up making forgeries of your own coats.",
+        "mask-happy",
+        (s) => s.fashion?.exits.some((e) => e.how === "fakes"),
+      ),
+    ),
     common(
       "correction",
       "We regret the error",

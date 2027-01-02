@@ -55,6 +55,21 @@ export const menus: Record<string, Record<string, string>> = {
     teach: "student",
     tidy: "chart-line-up",
   },
+  "fashion:go:": {
+    model: "star",
+    sew: "scissors",
+    who: "users-three",
+    ways: "path",
+    agency: "handshake",
+    rules: "shield-star",
+    rail: "suitcase-rolling",
+    factory: "buildings",
+  },
+  "fashion:place:": {
+    stall: "storefront",
+    shop: "scissors",
+    house: "castle-turret",
+  },
   "medic:join:": {
     exam: "student",
     nurse: "heartbeat",
