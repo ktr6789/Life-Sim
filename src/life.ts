@@ -674,6 +674,14 @@ import {
   settled,
   type Rule,
 } from "./rule";
+import {
+  canFashion,
+  fashionAction,
+  fashionBirthday,
+  fashionPlan,
+  fashionYear,
+  type Fashion,
+} from "./fashion";
 import { medicAction, medicPlan } from "./medic";
 import {
   canMedic,
@@ -980,6 +988,7 @@ export type Life = {
   odd?: Odd;
   lab?: Lab;
   rule?: Rule;
+  fashion?: Fashion;
   medic?: Medic;
   tv?: Tv;
   // How the things you run have gone, a number a year.
@@ -1704,6 +1713,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   chefYear(s);
   oddYear(s);
   labYear(s);
+  fashionYear(s);
   medicYear(s);
   tvYear(s);
   richYear(s, netWorth(s));
@@ -1998,6 +2008,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       chefBirthday(s) ??
       oddBirthday(s) ??
       labBirthday(s) ??
+      fashionBirthday(s) ??
       medicBirthday(s) ??
       tvBirthday(s) ??
       pressBirthday(s) ??
@@ -2351,6 +2362,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("odd:")) return oddAction(s, id) ? s : prev;
     if (id.startsWith("lab:")) return labAction(s, id) ? s : prev;
     if (id.startsWith("rule:")) return ruleAction(s, id) ? s : prev;
+    if (id.startsWith("fashion:")) return fashionAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("tv:")) {
       if (!tvAction(s, id)) return prev;
@@ -3214,6 +3226,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = labPlan(s);
       return s;
     }
+    if (id === "fashion:home" && canFashion(s)) {
+      s.choice = fashionPlan(s);
+      return s;
+    }
     if (id === "medic:home" && canMedic(s)) {
       s.choice = medicPlan(s);
       return s;
@@ -3570,6 +3586,7 @@ function available(s: Life) {
   if (canChef(s)) options["chef:home"] = "Kitchens";
   if (canOdd(s)) options["odd:home"] = "Odd trades";
   if (canLab(s)) options["lab:home"] = "Science";
+  if (canFashion(s)) options["fashion:home"] = "Fashion";
   if (canMedic(s)) options["medic:home"] = "Medicine";
   if (canTv(s)) options["tv:home"] = "Television";
   if (canPress(s)) options["newsroom:home"] = "Reporter";

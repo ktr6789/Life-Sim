@@ -592,6 +592,7 @@ function App() {
             id.startsWith("odd:") ||
             id.startsWith("lab:") ||
             id.startsWith("rule:") ||
+            id.startsWith("fashion:") ||
             id.startsWith("medic:") ||
             id.startsWith("tv:") ||
             id.startsWith("newsroom:") ||

@@ -78,6 +78,7 @@ import { validLab } from "./lab/validate";
 import { validCharts } from "./desk/charts";
 import { validTv } from "./tv/validate";
 import { validRule } from "./rule/validate";
+import { validFashion } from "./fashion/validate";
 import { validMedic } from "./medic/validate";
 import { validOrbit } from "./orbit/validate";
 import { validRooms } from "./rooms";
@@ -251,6 +252,7 @@ function valid(s: Life | null): s is Life {
     validOdd(s) &&
     validLab(s) &&
     validRule(s) &&
+    validFashion(s) &&
     validMedic(s) &&
     validTv(s) &&
     validCharts(s) &&

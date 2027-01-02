@@ -108,6 +108,7 @@ export function momentAt(
       s.chef?.from,
       s.odd?.from,
       s.lab?.from,
+      s.fashion?.from,
       s.medic?.from,
       s.tv?.from,
       s.teach?.from,
