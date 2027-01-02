@@ -1,4 +1,5 @@
 import type { Choice, Life } from "../life";
+import { count } from "../common";
 import { musicPlan } from "../music";
 import { clamp, money } from "../relationships/shared";
 import {
@@ -44,8 +45,6 @@ const voice: Voice = {
   refused: (n) =>
     `${n} said no, thank you, and that it always smelled of cable.`,
 };
-const count = (n: number, thing: string) =>
-  `${n} ${n === 1 ? thing : thing + "s"}`;
 const busy = (s: Life, q: Muse) =>
   q.role === "artist"
     ? active(s) && s.music!.shows >= 8

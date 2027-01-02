@@ -49,7 +49,6 @@ export type Scene = {
     q: Summers,
   ) => { title: string; text: string; answers: Answer[] };
 };
-export const up = (t: string) => t[0].toUpperCase() + t.slice(1);
 export const cost = money;
 // Only while the first one’s still there to talk to.
 export const still = (_: Life, q: Summers) => old(q);

@@ -37,7 +37,6 @@ import {
   trainEnergy,
   type Level,
   type Season,
-  type Side,
 } from "./side";
 import { emptyTable, gameOf, placeOf, settle } from "./table";
 import { skillNames, sports, type Skill, type Sport } from "./types";

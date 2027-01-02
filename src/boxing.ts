@@ -1,4 +1,5 @@
 import type { Choice, Life } from "./life";
+import { whole } from "./common";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
 import {
@@ -79,8 +80,6 @@ type Tactic = keyof typeof tactics;
 
 // How good a boxer this life can become, from 7 to 10.
 const potential = (s: Life) => 7 + (luck({ seed: s.seed, age: 0 }, 49) % 4);
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validBoxing(s: Life) {
   const b = s.boxing;
   if (b === undefined) return true;

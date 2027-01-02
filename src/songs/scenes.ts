@@ -1,3 +1,4 @@
+import type { CareerScene, SceneAnswer, SceneFx } from "../careerScenes";
 import type { Life } from "../life";
 import { companion } from "../pets";
 import { brood, isOwn, shift } from "../raising/state";
@@ -6,43 +7,15 @@ import { roll } from "../storyMix";
 import { active, move, partner, stop, type Muse } from "./state";
 
 // What an answer changes. Money, energy and odds are written on the button by events.ts.
-export type Fx = {
-  cash?: number;
-  energy?: number;
-  mood?: number;
+export type Fx = SceneFx & {
   ears?: number;
   name?: number;
   word?: number;
-  fit?: number;
-  // How close you are to your partner, if you have one, and your friend’s trust.
-  love?: number;
-  friend?: number;
-  do?: () => void;
 };
-export type Answer = Fx & {
-  label: string;
-  line: string;
-  // The chance it works, and what happens when it doesn’t.
-  odds?: number;
-  // You can agree to pay it even if that leaves you in debt.
-  owe?: true;
-  lose?: Fx & { line: string };
-};
-export type Scene = {
-  // The share of lives that could ever see it. Follow-ups always arrive.
-  odds?: number;
-  // Can’t wait for a free year.
-  soon?: true;
+export type Answer = SceneAnswer<Fx>;
+export type Scene = CareerScene<Muse, Fx> & {
   // Makes no sense once your hearing has gone.
   hears?: true;
-  // Still happens after you’ve left music for good.
-  late?: true;
-  after?: { key: string; years: number; answers?: number[]; won?: boolean };
-  when?: (s: Life, q: Muse) => boolean;
-  scene: (
-    s: Life,
-    q: Muse,
-  ) => { title: string; text: string; answers: Answer[] };
 };
 const songs = (s: Life) => s.music!.catalogue;
 const first = (s: Life) => `“${songs(s)[0].title}”`;

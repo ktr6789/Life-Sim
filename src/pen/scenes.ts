@@ -1,4 +1,6 @@
+import type { CareerScene, SceneAnswer, SceneFx } from "../careerScenes";
 import type { Life } from "../life";
+import { up } from "../common";
 import { companion } from "../pets";
 import { brood, isOwn, shift } from "../raising/state";
 import { clamp, known } from "../relationships/shared";
@@ -15,49 +17,14 @@ import {
 } from "./state";
 
 // What an answer changes. Money, energy and odds are written on the button by events.ts.
-export type Fx = {
-  cash?: number;
-  energy?: number;
-  mood?: number;
-  name?: number;
-  nerve?: number;
-  fit?: number;
-  // How close you are to your partner, if you have one, and your friend’s trust.
-  love?: number;
-  friend?: number;
-  do?: () => void;
-};
-export type Answer = Fx & {
-  label: string;
-  line: string;
-  // The chance it works, and what happens when it doesn’t.
-  odds?: number;
-  // You can agree to pay it even if that leaves you in debt.
-  owe?: true;
-  lose?: Fx & { line: string };
-};
-export type Scene = {
-  // The share of lives that could ever see it. Follow-ups always arrive.
-  odds?: number;
-  // Can’t wait for a free year.
-  soon?: true;
-  // Still happens after you’ve stopped writing.
-  late?: true;
-  after?: { key: string; years: number; answers?: number[]; won?: boolean };
-  when?: (s: Life, q: Pen) => boolean;
-  scene: (
-    s: Life,
-    q: Pen,
-  ) => { title: string; text: string; answers: Answer[] };
-};
+export type Fx = SceneFx & { name?: number; nerve?: number };
+export type Answer = SceneAnswer<Fx>;
+export type Scene = CareerScene<Pen, Fx>;
 type Kin = "mum" | "dad";
 const kin = ["mum", "dad"] as const;
 const call = (s: Life, id: Kin) => (s.lineage ? "parent" : id);
 const they = (s: Life, id: Kin) =>
   s.lineage ? "they" : id === "mum" ? "she" : "he";
-const their = (s: Life, id: Kin) =>
-  s.lineage ? "their" : id === "mum" ? "her" : "his";
-const up = (t: string) => t[0].toUpperCase() + t.slice(1);
 // Somebody you told the truth about, a year or more after it came out.
 const told = (q: Pen, about: "friend" | "peer" | "town") =>
   book(q, about)?.truth === true;

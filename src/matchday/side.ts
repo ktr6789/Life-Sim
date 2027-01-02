@@ -1,11 +1,10 @@
 import type { Life } from "../life";
-import { elsewhere } from "../land/state";
-import { offWorld } from "../orbit/state";
+import { here } from "../common";
 import { clamp } from "../relationships/shared";
-import { atSea } from "../sea/state";
 import { roll } from "../storyMix";
 import { validLive, type Live, type Ready } from "./engine";
 import { sports, type Skill, type Sport } from "./types";
+export { here } from "../common";
 
 // What you’re like at a sport, who you’ve played for and who’s been watching.
 export type Level =
@@ -68,7 +67,6 @@ export const levels: Record<
 export const youngest = 6,
   oldest = 80,
   lastLeague = 38;
-export const here = (s: Life) => !elsewhere(s) && !atSea(s) && !offWorld(s);
 export const canSide = (s: Life) =>
   s.age >= youngest && s.age <= oldest && s.age < s.end && here(s);
 

@@ -1,3 +1,4 @@
+import { whole } from "./common";
 import { away, inside } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
@@ -81,8 +82,6 @@ const fromAge = 18,
 
 // How good an actor this life can become, from 6 to 10.
 const potential = (s: Life) => 6 + (luck({ seed: s.seed, age: 0 }, 58) % 5);
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 const isKind = (kind: unknown) =>
   typeof kind === "string" && Object.hasOwn(kinds, kind);
 export function validActing(s: Life) {

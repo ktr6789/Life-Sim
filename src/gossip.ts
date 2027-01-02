@@ -1,3 +1,4 @@
+import { whole } from "./common";
 import { away } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
@@ -37,8 +38,6 @@ const fromAge = 18,
   saleWait = 2;
 const energy = { kind: 15, true: 25, rumour: 10, quiet: 0 };
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validGossip(s: Life) {
   const g = s.gossip;
   if (g === undefined) return true;

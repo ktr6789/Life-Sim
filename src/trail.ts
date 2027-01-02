@@ -1,4 +1,5 @@
 import type { Choice, Life } from "./life";
+import { whole } from "./common";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
 import {
@@ -54,8 +55,6 @@ const walks = {
   mend: { energy: 20, cost: 0, wear: 0 },
 };
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validTrail(s: Life) {
   const t = s.trail;
   if (t === undefined) return true;

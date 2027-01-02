@@ -1,3 +1,4 @@
+import { whole } from "./common";
 import { away } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
@@ -57,8 +58,6 @@ const names = [
   "the county league, next to a motorway",
 ];
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validTerrace(s: Life) {
   const t = s.terrace;
   if (t === undefined) return true;
