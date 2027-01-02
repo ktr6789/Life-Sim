@@ -1838,3 +1838,198 @@ fieldset .help {
     transition: none !important;
   }
 }
+
+/* Achievements. Paper on charcoal: the rarer it is, the brighter its tile. */
+.awards ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.awards .tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 4px;
+}
+.awards .tally strong {
+  font: 800 1.5rem/1.2 var(--display);
+}
+.awards .tally span,
+.awards .award-note {
+  color: var(--soft);
+}
+.awards details {
+  border-top: 1px solid var(--line);
+}
+.awards summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 2px;
+  cursor: pointer;
+  list-style: none;
+}
+.awards summary::-webkit-details-marker {
+  display: none;
+}
+.awards summary > svg {
+  flex: none;
+  opacity: 0.55;
+  transition: transform 0.16s;
+}
+.awards details[open] > summary > svg {
+  transform: rotate(90deg);
+}
+.awards .glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--raised);
+}
+.awards .glyph svg {
+  width: 25px;
+  height: 25px;
+}
+.award-group {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.award-group b {
+  font: 650 1.06rem/1.25 var(--display);
+}
+.award-group small {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.award-group progress {
+  appearance: none;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 5px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--line);
+}
+.award-group progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.award-group progress::-webkit-progress-value {
+  background: var(--ink);
+}
+.award-group progress::-moz-progress-bar {
+  background: var(--ink);
+}
+.award {
+  display: flex;
+  gap: 12px;
+  padding: 10px 2px;
+}
+.award > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+.award strong {
+  font: 700 1.04rem/1.25 var(--display);
+}
+.award small {
+  color: var(--soft);
+}
+.award.locked {
+  color: var(--soft);
+}
+.award.locked strong {
+  font-weight: 600;
+}
+.award.locked .glyph {
+  color: var(--soft);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.award.earned .glyph {
+  background: color-mix(in srgb, var(--ink) 18%, var(--paper));
+}
+.award.earned.Rare .glyph {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.award.earned.Extraordinary .glyph {
+  color: var(--act-ink);
+  background: var(--act);
+}
+.awards .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.awards .award-note {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.award-notice {
+  position: fixed;
+  z-index: 6;
+  inset: 136px 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px;
+  pointer-events: none;
+}
+dialog .award-notice {
+  inset: auto 0 24px;
+}
+.award-notice > div {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: min(100%, 420px);
+  padding: 10px 18px 10px 12px;
+  border-radius: 16px;
+  color: var(--act-ink);
+  background: var(--act);
+  box-shadow: 0 6px 24px #0007;
+  animation: arrive 0.25s both;
+}
+.award-notice .glyph {
+  flex: none;
+  display: grid;
+}
+.award-notice .glyph svg {
+  width: 28px;
+  height: 28px;
+}
+.award-notice p {
+  margin: 0;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.award-notice small {
+  display: block;
+  color: inherit;
+}
+.award-notice strong {
+  font: 700 1.05rem/1.2 var(--display);
+}
+@keyframes arrive {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
