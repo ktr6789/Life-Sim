@@ -51,6 +51,8 @@ test("follow a detail to a course by keyboard", async ({ page }, info) => {
     .poll(() => dialog.evaluate((el) => el.scrollWidth - el.clientWidth))
     .toBeLessThanOrEqual(1);
   await course.press("Enter");
+  // Saving closes the page. Pressing anything before then presses the course again.
+  await expect(dialog).toBeHidden();
   await press(/Sam 18 /);
   await press(/^Skills /);
   await expect(dialog).toContainText(/Memory \+\d+ · your course/);
