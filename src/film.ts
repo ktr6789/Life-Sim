@@ -185,7 +185,7 @@ export function filmPlan(s: Life, subject?: Subject): Choice {
       text:
         "“" +
         f.cut.title +
-        "” is ready. Spend 20 energy to release it. Grow a following with uncertain royalties next year, take a fixed fee now or keep it between friends. You can save the cut for later. " +
+        "” is ready. You could grow a following and hope for royalties next year, take a fixed fee now or keep it between friends. The cut will wait if you’d rather. Releasing it · 20 energy. " +
         next,
       options: { ...options, ...back },
     };
@@ -201,7 +201,7 @@ export function filmPlan(s: Life, subject?: Subject): Choice {
       subject,
       text:
         available[subject] +
-        ". A crew improves the sound and saves time. Your skill shapes the edit. Release the film for another 20 energy now or in a later year.",
+        ". A crew improves the sound and saves you time, but the edit comes down to your own skill. Once it’s cut you can release it now or in a later year. Releasing it · 20 energy.",
       options: { ...options, ...back },
     };
   }
@@ -213,7 +213,7 @@ export function filmPlan(s: Life, subject?: Subject): Choice {
     text:
       (f.last === s.age
         ? "Your next shoot can start next year. "
-        : "Choose a subject. Books with screen rights, football, game releases and running a company unlock new stories. ") +
+        : "What will you film? Books with screen rights, football, game releases and running a company all open up new stories. ") +
       (filmStory(s) ?? "") +
       (f.due ? " Expected royalties · " + money(f.due) + "." : ""),
     options: { ...options, ...back },

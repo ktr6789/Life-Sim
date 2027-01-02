@@ -195,16 +195,17 @@ export function socialPlan(s: Life, composer?: Composer): Choice {
       composer,
       text:
         available[composer.topic] +
-        ". Public clips bring in ad revenue from 300 followers. Live shows bring in tips and twice as many new followers.",
+        ". A public clip earns advert money once you have 300 followers, while a live show brings tips and twice as many new followers.",
       options: { ...options, ...back },
     };
   }
   const friend = s.people.friend.name;
-  let text = "One post per year. ";
+  let text = "";
   if (c.spam) options["feed:block"] = "Block the ticket bot and remove spam";
   if (ready)
     options["feed:private"] = "Send a photo to " + friend + " only · 20 energy";
-  if (s.age < 18) text += "Private messages only until 18. ";
+  if (s.age < 18)
+    text += "You get one post a year, and only to friends until you’re 18. ";
   else {
     text +=
       c.followers +
@@ -214,7 +215,7 @@ export function socialPlan(s: Life, composer?: Composer): Choice {
       money(c.income) +
       " earned. Trending now · " +
       topics[trend(s)] +
-      ". Get double discovery on this topic. ";
+      ". You get one post a year, and twice as many people find it if it’s about what’s trending. ";
     if (c.latest) text += "Latest · " + c.latest + ". ";
     if (c.spam) text += "Ticket spam is slowing your growth. ";
     if (canDeal(s)) options["feed:offer"] = "Read an offer from Kettle & Co";
