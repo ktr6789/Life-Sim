@@ -85,6 +85,8 @@ test("a child trains, joins a team and answers a key moment by keyboard", async 
   await press("Basketball");
   await press("Train");
   await press(/^Handling/);
+  // A press while the last one is saving is ignored.
+  await expect(dialog).toContainText("1 more session");
   await press("Back");
   await press(/^Play for Leisure Centre Two Juniors/);
   await press("Play the match");
