@@ -73,3 +73,15 @@ it("colours names by who they are, and savings as a gain", () => {
     "sum up",
   );
 });
+it("breaks a long read into short paragraphs without cutting anybody off", () => {
+  const short = "The ceiling leaks. The tray is full.";
+  expect(pieces(short)).toEqual([{ say: short }]);
+  const plain = "The rain came in again and nobody had a bucket. ".repeat(12);
+  const parts = pieces(plain);
+  expect(parts.length).toBeGreaterThan(2);
+  for (const part of parts)
+    expect("say" in part && part.say.split(" ").length).toBeLessThan(50);
+  expect(together(plain)).toBe(plain);
+  const speech = "“" + "I saw the van. It was blue. ".repeat(12) + "So there.”";
+  expect(pieces(speech)).toEqual([{ say: speech }]);
+});

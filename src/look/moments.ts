@@ -115,3 +115,10 @@ export function momentAt(
   )
     return "New path";
 }
+
+// Every marked year so far, oldest first. Childhood and skipped years count too.
+export const turningPoints = (s: Life) =>
+  Array.from({ length: s.age + 1 }, (_, age) => ({
+    age,
+    kind: momentAt(s, age),
+  })).filter((m): m is { age: number; kind: keyof typeof moments } => !!m.kind);

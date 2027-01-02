@@ -542,6 +542,9 @@ h4 {
   font-weight: 400;
   margin-top: 2px;
 }
+.prose > p + p {
+  margin-top: 0.75em;
+}
 .deciding > p {
   font-size: 1.14rem;
 }
@@ -657,6 +660,36 @@ h4 {
 }
 .contact small {
   margin-top: 2px;
+}
+.life-story .turning,
+.turning {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: 8px;
+  margin: 0.4rem 0 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+.turning > * {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tint);
+  color: inherit;
+  font: 600 1rem/1.25 var(--display);
+  text-align: left;
+}
+.turning svg {
+  flex: none;
+  color: var(--moment);
+}
+.turning small {
+  display: block;
 }
 .journal-match small {
   margin-top: 0.3em;

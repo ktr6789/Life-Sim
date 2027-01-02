@@ -1,4 +1,7 @@
+import type { CSSProperties } from "react";
 import type { Life } from "./life";
+import { Glyph } from "./look/Glyph";
+import { moments, turningPoints } from "./look/moments";
 import { storyDetails, storySnapshot } from "./story";
 import { spoken } from "./persona/pronouns";
 import { downloadText } from "./download";
@@ -25,6 +28,7 @@ export function StoryDownload({ life }: { life: Life }) {
 export function LifeStory({ life }: { life: Life }) {
   const story = storyDetails(life);
   const { say } = spoken(life);
+  const points = turningPoints(life);
   return (
     <article className="life-story">
       <div className="story-title">
@@ -32,6 +36,27 @@ export function LifeStory({ life }: { life: Life }) {
         {story.lifespan}
       </div>
       <StoryDownload life={life} />
+      {points.length > 1 && (
+        <>
+          <h4>Turning points</h4>
+          <ul className="turning">
+            {points.map(({ age, kind }) => (
+              <li
+                key={age}
+                style={
+                  { "--moment": `var(--${moments[kind][1]})` } as CSSProperties
+                }
+              >
+                <Glyph name={moments[kind][0]} />
+                <span>
+                  {kind}
+                  <small>{age ? "Age " + age : "Day one"}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <h4>Work and home</h4>
       {story.work.map((line) => (
         <p key={line}>{say(line)}</p>

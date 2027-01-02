@@ -91,5 +91,22 @@ export function pieces(text: string): Piece[] {
     if (prev && "facts" in prev) prev.facts.push(...facts);
     else out.push({ facts });
   }
+  return out.flatMap((piece): Piece[] =>
+    "say" in piece ? paragraphs(piece.say).map((say) => ({ say })) : [piece],
+  );
+}
+const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+// Anything short stays whole. Longer text breaks between sentences, never in the middle of what somebody is saying.
+function paragraphs(text: string) {
+  if (words(text) <= 50) return [text];
+  const out = [""];
+  let left = words(text);
+  for (const sentence of text.match(/.*?[.!?]+”?(?:\s+|$)|.+$/gs) ?? [text]) {
+    const now = out[out.length - 1];
+    const open = now.split("“").length > now.split("”").length;
+    if (words(now) >= 25 && left >= 10 && !open) out.push(sentence);
+    else out[out.length - 1] += sentence;
+    left -= words(sentence);
+  }
   return out;
 }

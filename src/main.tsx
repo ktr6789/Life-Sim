@@ -1087,6 +1087,7 @@ function App() {
           )}
           {panel === "Search journal" && (
             <JournalSearch
+              life={s}
               history={history}
               jump={(target) => {
                 destination.current = target;
