@@ -18,7 +18,7 @@ writeFileSync(
     "## phosphor-icons\n\n" +
       readFileSync("node_modules/@phosphor-icons/core/LICENSE", "utf8"),
     // Fonts reach the build through CSS, so Vite doesn’t list them.
-    ...["bricolage-grotesque", "atkinson-hyperlegible-next"].map(
+    ...["archivo", "atkinson-hyperlegible-next"].map(
       (font) =>
         `## ${font}\n\n` +
         readFileSync(

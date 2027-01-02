@@ -1,9 +1,10 @@
 /* Typefaces are drawn by people and shipped with the game. See docs/art-credits.md. */
 @font-face {
-  font-family: Bricolage;
-  font-weight: 200 800;
+  font-family: Archivo;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-display: swap;
-  src: url("../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2")
+  src: url("../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2")
     format("woff2");
 }
 @font-face {
@@ -18,62 +19,62 @@
 }
 :root {
   color-scheme: light;
-  --display: Bricolage, system-ui, sans-serif;
-  --page: #e3e5eb;
-  --paper: #fbfbfd;
+  --display: Archivo, system-ui, sans-serif;
+  --page: #dcdcd7;
+  --paper: #ffffff;
   --raised: #ffffff;
-  --ink: #1b1f2a;
-  --soft: #565c6c;
-  --line: #1b1f2a24;
+  --ink: #141414;
+  --soft: #595954;
+  --line: #14141430;
   --gain: #1b7a4b;
   --loss: #b3372f;
   --spark: #6e6000;
   --luck: #5546b5;
   /* The main button is ink on paper, or paper on ink. Colour belongs to the stage of life or the screen. */
-  --act: #1f2430;
+  --act: #141414;
   --act-ink: #ffffff;
   --act-edge: #00000066;
   --focus: #3f83f0;
-  --stage: #14594c;
+  --stage: #2546c4;
   /* How far coloured words move towards the ink, so they stay readable. */
   --lift: white 0%;
   --wash: 11%;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0d12;
-  --paper: #14171e;
-  --raised: #1f232d;
-  --ink: #eef0f5;
-  --soft: #adb3c1;
+  --page: #0c0c0c;
+  --paper: #141414;
+  --raised: #212121;
+  --ink: #f4f4f1;
+  --soft: #b4b4ae;
   --line: #ffffff24;
   --gain: #6fd6a0;
   --loss: #ff9d92;
   --spark: #f0dc7c;
   --luck: #b9b0ff;
-  --act: #f3f4f8;
-  --act-ink: #171a22;
-  --act-edge: #b9bfcd;
-  --lift: white 58%;
+  --act: #f4f4f1;
+  --act-ink: #141414;
+  --act-edge: #bdbdb6;
+  --lift: white 47%;
   --wash: 30%;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="device"] {
     color-scheme: dark;
-    --page: #0b0d12;
-    --paper: #14171e;
-    --raised: #1f232d;
-    --ink: #eef0f5;
-    --soft: #adb3c1;
+    --page: #0c0c0c;
+    --paper: #141414;
+    --raised: #212121;
+    --ink: #f4f4f1;
+    --soft: #b4b4ae;
     --line: #ffffff24;
     --gain: #6fd6a0;
     --loss: #ff9d92;
     --spark: #f0dc7c;
     --luck: #b9b0ff;
-    --act: #f3f4f8;
-    --act-ink: #171a22;
-    --act-edge: #b9bfcd;
-    --lift: white 58%;
+    --act: #f4f4f1;
+    --act-ink: #141414;
+    --act-edge: #bdbdb6;
+    --lift: white 47%;
     --wash: 30%;
   }
 }
@@ -126,7 +127,7 @@ button {
   font: inherit;
   cursor: pointer;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 0;
 }
 button:hover {
   background: color-mix(in srgb, currentColor 9%, transparent);
@@ -172,7 +173,7 @@ a {
   background: var(--act);
   color: var(--act-ink);
   font: 700 1.2rem/1.2 var(--display);
-  border-radius: 14px;
+  border-radius: 0;
   min-height: 54px;
   padding: 10px 14px 13px;
   width: 100%;
@@ -269,7 +270,7 @@ header small {
   bottom: 0;
   height: 10px;
   width: 100%;
-  border-radius: 9px;
+  border-radius: 0;
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 .meter i {
@@ -336,7 +337,7 @@ article > p {
 }
 article.now {
   background: var(--tint);
-  border-radius: 0 16px 16px 0;
+  border-radius: 0;
   padding-block: 12px 6px;
 }
 main article :is(h2, p) {
@@ -369,7 +370,7 @@ b.down {
   flex-wrap: wrap;
   background: var(--stage);
   color: white;
-  border-radius: 16px;
+  border-radius: 0;
   padding: 12px 14px;
 }
 .decision strong {
@@ -387,7 +388,7 @@ b.down {
 .tip {
   margin-block: 14px 2px;
   padding: 12px 14px 6px;
-  border-radius: 16px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--focus) 16%, transparent);
 }
 .tip div {
@@ -438,7 +439,7 @@ nav {
   margin-bottom: 6px;
 }
 .tabs button {
-  --c: #2f63b5;
+  --c: var(--stage);
   justify-content: flex-start;
   flex-direction: column;
   font: 600 0.86rem/1.15 var(--display);
@@ -448,21 +449,12 @@ nav {
 .people-button {
   position: relative;
 }
-.tabs .people-button {
-  --c: #b0356b;
-}
-.tabs .to-money {
-  --c: #1b7a4b;
-}
-.tabs .to-do {
-  --c: #7a45ad;
-}
 .tabs svg,
 .badge {
   width: 38px;
   height: 32px;
   padding: 5px 8px;
-  border-radius: 11px;
+  border-radius: 0;
   color: color-mix(in srgb, var(--c), var(--lift));
   background: color-mix(in srgb, var(--c) 16%, var(--raised));
 }
@@ -494,7 +486,7 @@ dialog {
   width: min(92%, 460px);
   max-width: calc(100% - 16px);
   max-height: calc(100dvh - 24px);
-  border-radius: 20px;
+  border-radius: 0;
   color: inherit;
   background: var(--paper);
 }
@@ -551,7 +543,7 @@ h4 {
 .deciding > .row {
   border: 2px solid var(--stage-ink);
   color: var(--stage-ink);
-  border-radius: 14px;
+  border-radius: 0;
   padding: 11px 13px;
   margin-top: 9px;
 }
@@ -560,7 +552,7 @@ h4 {
 }
 .contact-update {
   background: var(--tint);
-  border-radius: 14px;
+  border-radius: 0;
   padding: 0.75rem 0.9rem;
   margin-bottom: 14px;
 }
@@ -576,7 +568,7 @@ h4 {
 .chips button {
   color: color-mix(in srgb, var(--c), var(--lift));
   background: color-mix(in srgb, var(--c) 16%, var(--raised));
-  border-radius: 12px;
+  border-radius: 0;
 }
 .chips button[aria-pressed="true"] {
   color: white;
@@ -584,7 +576,7 @@ h4 {
 }
 .group {
   background: color-mix(in srgb, var(--c) var(--wash), var(--paper));
-  border-radius: 16px;
+  border-radius: 0;
   padding: 11px 13px 4px;
   margin-top: 11px;
 }
@@ -617,7 +609,7 @@ h4 {
   background: var(--c);
   color: white;
   border: 0;
-  border-radius: 14px;
+  border-radius: 0;
   padding: 11px 13px 11px 46px;
 }
 .mine .row:hover {
@@ -641,7 +633,7 @@ h4 {
   padding: 1rem;
   background: var(--stage);
   color: white;
-  border-radius: 16px;
+  border-radius: 0;
 }
 .story-title small {
   color: inherit;
@@ -678,7 +670,7 @@ h4 {
   margin: 0;
   padding: 9px 11px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--tint);
   color: inherit;
   font: 600 1rem/1.25 var(--display);
@@ -698,7 +690,7 @@ h4 {
   margin: 0 0 1rem;
   padding: 0 0.8rem;
   background: var(--tint);
-  border-radius: 14px;
+  border-radius: 0;
   overflow-wrap: anywhere;
 }
 .memories summary {
@@ -739,7 +731,7 @@ select {
   color: inherit;
   background: var(--raised);
   border: 1px solid var(--soft);
-  border-radius: 11px;
+  border-radius: 0;
   accent-color: var(--stage);
   padding: 10px;
   margin: 6px 0 12px;
@@ -826,7 +818,7 @@ legend {
   gap: 4px;
   width: 100%;
   padding: 18px 8px 14px;
-  border-radius: 16px;
+  border-radius: 0;
 }
 /* Stretches the button over everything except the links. */
 .tap:before {
@@ -1048,14 +1040,14 @@ legend {
       flex: 0 0 4.5rem;
       height: 8px;
       margin-left: auto;
-      border-radius: 9px;
+      border-radius: 0;
       overflow: hidden;
       background: color-mix(in srgb, currentColor 14%, transparent);
     }
     .close-bar i {
       display: block;
       height: 100%;
-      background: #d0467f;
+      background: var(--stage-ink);
     }
     .title {
       padding-top: clamp(12px, 5vh, 48px);
@@ -1120,7 +1112,7 @@ legend {
   display: inline-block;
   margin: 3px 5px 1px 0;
   padding: 1px 8px 2px;
-  border-radius: 7px;
+  border-radius: 0;
   font:
     600 0.84rem/1.4 Hyperlegible,
     system-ui,
@@ -1152,7 +1144,7 @@ legend {
 }
 .fact {
   padding: 5px 11px 7px;
-  border-radius: 11px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--stage-ink) 13%, transparent);
   line-height: 1.25;
 }
@@ -1175,7 +1167,7 @@ legend {
   width: 42px;
   height: 42px;
   padding: 7px;
-  border-radius: 13px;
+  border-radius: 0;
   color: color-mix(in srgb, var(--c, var(--stage)), var(--lift));
   background: color-mix(in srgb, var(--c, var(--stage)) 20%, var(--raised));
   transition: transform 0.16s;
@@ -1229,14 +1221,14 @@ legend {
   display: block;
   flex: 0 0 4.5rem;
   height: 8px;
-  border-radius: 9px;
+  border-radius: 0;
   overflow: hidden;
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 .close-bar i {
   display: block;
   height: 100%;
-  background: #d0467f;
+  background: var(--stage-ink);
 }
 .contact .close-bar {
   margin-top: 8px;
@@ -1252,28 +1244,28 @@ dialog.screen {
   margin: 0 auto;
 }
 .screen.work {
-  --c: #2f63b5;
-  --top: #264f92;
+  --c: var(--stage);
+  --top: var(--stage);
 }
 .screen.people {
-  --c: #b0356b;
-  --top: #96285a;
+  --c: var(--stage);
+  --top: var(--stage);
 }
 .screen.money {
-  --c: #1b7a4b;
-  --top: #14603a;
+  --c: var(--stage);
+  --top: var(--stage);
 }
 .screen.todo {
-  --c: #7a45ad;
-  --top: #623590;
+  --c: var(--stage);
+  --top: var(--stage);
 }
 .screen.settings {
-  --c: #59647d;
-  --top: #3b4357;
+  --c: var(--stage);
+  --top: var(--stage);
 }
 .screen.birth {
-  --c: #25719f;
-  --top: #25719f;
+  --c: var(--stage);
+  --top: var(--stage);
 }
 .screen {
   --stage-ink: color-mix(in srgb, var(--c), var(--lift));
@@ -1305,7 +1297,7 @@ dialog.screen {
 }
 .hero {
   background: var(--tint);
-  border-radius: 20px;
+  border-radius: 0;
   padding: 16px 18px;
   margin-bottom: 16px;
 }
@@ -1339,7 +1331,7 @@ dialog.screen {
 .in-out i {
   height: 13px;
   min-width: 4px;
-  border-radius: 9px;
+  border-radius: 0;
   background: var(--gain);
   transform-origin: left;
 }
@@ -1367,7 +1359,7 @@ button.meter {
   align-items: start;
   text-align: left;
   padding: 4px 0 14px;
-  border-radius: 6px;
+  border-radius: 0;
 }
 .energy {
   --m: #dcb62c;
@@ -1413,7 +1405,7 @@ button.meter {
 }
 .changes i {
   padding: 6px 14px 8px;
-  border-radius: 99px;
+  border-radius: 0;
   font: 700 1.05rem/1.2 var(--display);
   color: #062b1b;
   background: #6fd6a0;
@@ -1532,7 +1524,7 @@ aside[role="alert"] {
 /* Groups of things that belong together */
 .card {
   background: var(--tint);
-  border-radius: 18px;
+  border-radius: 0;
   padding: 14px 16px;
   margin-bottom: 14px;
 }
@@ -1610,7 +1602,7 @@ aside[role="alert"] {
   gap: 8px;
   min-height: 46px;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--raised);
   box-shadow: inset 0 0 0 1px var(--line);
   font: 600 1rem/1.2 var(--display);
@@ -1673,7 +1665,7 @@ fieldset .help {
 .heads label {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 16px;
+  border-radius: 0;
   overflow: hidden;
   /* Light in both appearances, because most of the hair is black. */
   background: #d5dae5;
@@ -1721,7 +1713,7 @@ fieldset .help {
 .mirror-tools button {
   gap: 6px;
   padding: 8px 13px;
-  border-radius: 999px;
+  border-radius: 0;
   background: #00000038;
   color: white;
   font-weight: 600;
@@ -1751,7 +1743,7 @@ fieldset .help {
 }
 .about-them {
   background: var(--tint);
-  border-radius: 18px;
+  border-radius: 0;
   padding: 14px 16px;
   margin-bottom: 14px;
 }
@@ -1783,7 +1775,7 @@ fieldset .help {
 }
 .tastes span {
   padding: 4px 11px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--raised);
   box-shadow: inset 0 0 0 1.5px var(--gain);
 }
@@ -1828,11 +1820,11 @@ fieldset .help {
       position: sticky;
       top: 76px;
       margin: 0;
-      border-radius: 20px;
+      border-radius: 0;
     }
     .screen.work .top,
     .screen.money .top {
-      border-radius: 0 0 18px 18px;
+      border-radius: 0;
     }
   }
 }
@@ -1894,7 +1886,7 @@ fieldset .help {
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: 0;
   color: var(--ink);
   background: var(--raised);
 }
@@ -1925,7 +1917,7 @@ fieldset .help {
   height: 5px;
   margin-top: 3px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 0;
   overflow: hidden;
   background: var(--line);
 }
@@ -2006,7 +1998,7 @@ dialog .award-notice {
   gap: 11px;
   max-width: min(100%, 420px);
   padding: 10px 18px 10px 12px;
-  border-radius: 16px;
+  border-radius: 0;
   color: var(--act-ink);
   background: var(--act);
   box-shadow: 0 6px 24px #0007;
@@ -2043,4 +2035,544 @@ dialog .award-notice {
   .roomy {
     display: none;
   }
+}
+/* A path’s own screens, such as a company or the prime minister’s office. */
+.screen.desk {
+  --c: var(--stage);
+  --top: var(--stage);
+}
+.tabs:has(> :nth-child(5)) {
+  grid-template-columns: repeat(5, 1fr);
+}
+.tabs .glyph {
+  width: 38px;
+  height: 32px;
+  padding: 2px 5px;
+  border-radius: 0;
+  color: color-mix(in srgb, var(--c), var(--lift));
+  background: color-mix(in srgb, var(--c) 16%, var(--raised));
+}
+.tabs .glyph svg {
+  all: unset;
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+.desk-tabs,
+.desk-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 16px;
+}
+.desk-tabs button,
+.desk-switch button {
+  padding: 8px 14px;
+  border-radius: 0;
+  background: var(--raised);
+  font: 600 1rem/1.2 var(--display);
+}
+.desk-tabs button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--c), var(--lift));
+  color: var(--paper);
+}
+.desk-switch button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c), var(--lift));
+}
+.desk-page > * {
+  margin: 0 0 16px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 8px;
+}
+.figures > div {
+  padding: 12px 14px;
+  border-radius: 0;
+  background: var(--raised);
+}
+.figures dt {
+  opacity: 0.75;
+}
+.figures dd {
+  margin: 2px 0 0;
+  font: 800 1.35rem/1.15 var(--display);
+}
+.figures .down {
+  color: var(--loss);
+}
+.gauge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  margin: 12px 0;
+}
+.gauge > i,
+.gauge > small {
+  grid-column: 1 / -1;
+}
+.gauge > i {
+  height: 10px;
+  border-radius: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.gauge i i {
+  display: block;
+  height: 100%;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--c), var(--lift));
+}
+.gauge.bad i i {
+  background: var(--loss);
+}
+.chart {
+  padding: 14px 16px;
+  border-radius: 0;
+  background: var(--raised);
+}
+.chart figcaption {
+  font: 700 1.05rem/1.3 var(--display);
+}
+.chart small {
+  display: block;
+  font-weight: 400;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 110px;
+  margin: 10px 0 4px;
+  overflow: visible;
+}
+.chart polyline {
+  fill: none;
+  stroke: color-mix(in srgb, var(--c), var(--lift));
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.chart polygon {
+  fill: color-mix(in srgb, var(--c) 30%, transparent);
+}
+.chart > div {
+  display: flex;
+  justify-content: space-between;
+  opacity: 0.75;
+}
+.staff {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+.staff > span {
+  flex: 1;
+  min-width: 0;
+}
+.staff small {
+  display: block;
+}
+.staff .close-bar {
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.staff .close-bar i {
+  display: block;
+  height: 100%;
+  background: color-mix(in srgb, var(--c), var(--lift));
+}
+.card.urgent {
+  box-shadow: inset 0 0 0 2px var(--loss);
+}
+
+/* Printed matter. See docs/design/look.md: a diary with coloured dividers.
+   Flat ink, square corners, ruled lines and big numbers. No tiles, tints or decoration. */
+:root {
+  --pop: #ffe04a;
+  --pop-ink: #141414;
+  --gutter: clamp(14px, 5vw, 22px);
+}
+h1,
+h2,
+h3,
+.numeral,
+.purse,
+.balance,
+.figures dd {
+  font-stretch: 78%;
+}
+button:hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+/* The diary */
+.numeral {
+  right: 8px;
+  bottom: -0.17em;
+  font: 900 9.2rem/1 var(--display);
+  font-stretch: 62%;
+  letter-spacing: -0.04em;
+  color: #0000003b;
+}
+.balance {
+  font-weight: 800;
+  font-size: 1.9rem;
+}
+article > h2 {
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 0.95;
+}
+article.now {
+  margin-top: 18px;
+  padding-top: 14px;
+  background: none;
+  border-top: 4px solid var(--stage-ink);
+}
+article.now > h2 {
+  font-size: 2.9rem;
+  font-weight: 900;
+  font-stretch: 62%;
+}
+article.now > p {
+  font-size: 1.1rem;
+}
+article[data-moment] {
+  box-shadow: none;
+}
+
+/* The dividers: cut from the same card, edge to edge */
+nav {
+  padding: 0;
+  border: 0;
+}
+.tabs {
+  margin: 0;
+}
+.tabs button {
+  color: white;
+  background: var(--c);
+  padding: 9px 2px 8px;
+  justify-content: center;
+}
+.tabs button:hover {
+  background: color-mix(in srgb, var(--c) 82%, black);
+}
+.tabs svg,
+.tabs .glyph {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  color: white;
+  background: none;
+}
+.tabs .glyph svg {
+  width: 27px;
+  height: 27px;
+  fill: currentColor;
+}
+.age {
+  min-height: 62px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  box-shadow: none;
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-stretch: 78%;
+}
+.age:active {
+  box-shadow: none;
+}
+
+/* A divider opens to its own page, with the same drawing cropped large */
+.screen .top {
+  overflow: hidden;
+  min-height: 92px;
+  margin: 0 calc(-1 * var(--gutter)) 18px;
+  padding: 14px var(--gutter);
+}
+.screen .top h3 {
+  font-size: min(2.7rem, 11vw);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.screen .top > * {
+  position: relative;
+  z-index: 1;
+}
+.screen .top > .glyph {
+  position: absolute;
+  z-index: 0;
+  right: 44px;
+  top: -14px;
+  width: 132px;
+  height: 132px;
+  color: #0000004d;
+}
+.screen .top > .glyph svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Something is waiting for you. Nothing else is this yellow. */
+main > :is(.decision, article.now) {
+  margin-inline: 0 -16px;
+}
+.decision {
+  padding: 18px 14px;
+  color: var(--pop-ink);
+  background: var(--pop);
+}
+.decision strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.05;
+}
+.decision button {
+  color: white;
+  background: var(--pop-ink);
+  padding: 11px 16px;
+}
+.decision button:hover {
+  background: #3a3a36;
+}
+.deciding > .top {
+  margin: -16px calc(-1 * var(--gutter)) 16px;
+  padding: 18px var(--gutter);
+  color: var(--pop-ink);
+  background: var(--pop);
+}
+.deciding > .top h3 {
+  color: inherit;
+}
+.deciding > .row {
+  margin: 0;
+  padding: 15px 2px;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: 1.15rem;
+}
+.card.urgent {
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 16px var(--gutter);
+  color: var(--pop-ink);
+  background: var(--pop);
+  border: 0;
+  box-shadow: none;
+}
+.card.urgent h4 {
+  color: inherit;
+}
+
+/* Lists: the drawing on its own, and a line between */
+.row > .glyph,
+.badge,
+.awards .glyph {
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  background: none;
+}
+.badge svg,
+.row > .glyph svg {
+  width: 100%;
+  height: 100%;
+}
+.row:hover > .glyph {
+  transform: none;
+}
+.tag {
+  padding: 0;
+  margin-right: 10px;
+  font-weight: 700;
+  background: none;
+}
+
+/* Groups: a ruled heading, never a box */
+.card,
+.about-them,
+.memories {
+  padding: 10px 0 0;
+  margin-bottom: 24px;
+  background: none;
+  border-top: 4px solid color-mix(in srgb, var(--c, var(--stage)), var(--lift));
+}
+.card > h4 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  color: var(--ink);
+}
+.group {
+  margin: 22px calc(-1 * var(--gutter)) 0;
+  padding: 0 var(--gutter) 4px;
+  background: none;
+}
+.group h4,
+:root:not([data-theme="light"]) .group h4 {
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 9px var(--gutter);
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  color: white;
+  background: var(--c);
+}
+.group h4 .badge {
+  color: white;
+}
+.contact-update {
+  padding: 2px 0 2px 12px;
+  background: none;
+  border-left: 4px solid var(--stage-ink);
+}
+.chips {
+  gap: 0;
+}
+.chips button {
+  background: none;
+}
+
+/* Money and a job carry on the colour of the header above them */
+.hero {
+  margin: -18px calc(-1 * var(--gutter)) 20px;
+  padding: 4px var(--gutter) 20px;
+  color: white;
+  background: var(--top, var(--stage));
+}
+.hero :is(small, .purse, .purse.owed, b, .fact-name) {
+  color: white;
+}
+.purse {
+  font-size: min(4.2rem, 17vw);
+  font-weight: 900;
+}
+.hero .fact {
+  padding: 0 18px 0 0;
+  background: none;
+}
+.hero .fact b {
+  font-size: 1.35rem;
+}
+.hero .in-out i {
+  background: white;
+}
+.hero .in-out .out {
+  background: #00000066;
+}
+
+/* Career screens */
+.desk-tabs,
+.desk-switch {
+  gap: 0;
+  margin: 0 0 16px;
+  border-bottom: 2px solid var(--line);
+}
+.desk-tabs button,
+.desk-switch button {
+  padding: 10px 12px;
+  background: none;
+}
+.desk-switch button[aria-pressed="true"],
+.desk-tabs button[aria-pressed="true"] {
+  color: var(--stage-ink);
+  background: none;
+  box-shadow: inset 0 -4px var(--stage-ink);
+}
+.desk-tabs {
+  margin-inline: -12px;
+}
+.desk .desk-switch {
+  margin: -18px calc(-1 * var(--gutter)) 10px;
+  padding-inline: calc(var(--gutter) - 12px);
+  color: white;
+  background: color-mix(in srgb, var(--top) 78%, black);
+  border: 0;
+}
+.desk .desk-switch button[aria-pressed="true"] {
+  color: white;
+  box-shadow: inset 0 -4px white;
+}
+.figures {
+  display: block;
+}
+.figures > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 12px;
+  padding: 9px 0;
+  background: none;
+  border-bottom: 1px solid var(--line);
+}
+.figures dt {
+  opacity: 1;
+}
+.figures dd {
+  font-size: 1.3rem;
+}
+.figures > :first-child {
+  display: block;
+  padding-top: 0;
+}
+.figures > :first-child dd {
+  font-size: min(3.6rem, 15vw);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--stage-ink);
+}
+.figures > :first-child .down {
+  color: var(--loss);
+}
+.gauge > i,
+.meter i,
+.meter:after,
+.close-bar,
+.staff .close-bar {
+  height: 6px;
+}
+.gauge > b {
+  font-family: var(--display);
+}
+.chart {
+  padding: 0;
+  background: none;
+}
+.chart figcaption {
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-stretch: 78%;
+}
+.chart small {
+  font-stretch: 100%;
+}
+
+/* One colour at a time: the stage of life, with ink and paper. Green and red only mean
+   gain and loss. Everything else stays in the family. */
+.tabs button + button {
+  border-left: 1px solid #ffffff33;
+}
+main :is(b.name, b.kin, b.love, b.pal) {
+  color: var(--stage-ink);
+}
+article {
+  --moment: var(--stage-ink) !important;
+}
+article.now h2 .glyph,
+article h2 .glyph {
+  color: var(--stage-ink);
+}
+.tag:is(.energy, .odds) {
+  --t: var(--ink);
+}
+.mine .row > .glyph {
+  color: white;
 }

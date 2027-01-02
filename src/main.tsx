@@ -36,6 +36,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { ChallengeLibrary } from "./ChallengeLibrary";
 import { challengeSummary } from "./challenges";
+import { DeskScreen } from "./desk/DeskScreen";
+import { openDesks, settle, take } from "./desk";
 import { Achievements, AwardNotice, type Won } from "./AchievementShelf";
 import { earnedBadges, newlyEarned } from "./achievements";
 import { businessEquity, ownership } from "./business";
@@ -359,6 +361,7 @@ function Hero({
 // Each of these takes the whole window, in a colour of its own.
 const screens: Record<string, string> = {
   Work: "work",
+  Desk: "desk",
   School: "work",
   People: "people",
   Money: "money",
@@ -385,7 +388,13 @@ function App() {
   const [panel, show] = useState("");
   const [group, setGroup] = useState("");
   const [title, setTitle] = useState(showTitle);
+  const [deskId, setDesk] = useState("");
+  const [deskNews, setDeskNews] = useState<string[]>([]);
+  // A decision that came up at your desk goes back there when it’s made.
+  const atDesk = useRef(false);
   const open = (next: string, activities = "") => {
+    atDesk.current = next === "Desk";
+    setDeskNews([]);
     setGroup(activities);
     show(next);
   };
@@ -490,10 +499,19 @@ function App() {
     c = s.choice?.options["weekend:teach"]
       ? (weekendOffer(s) ?? s.choice)
       : s.choice;
+  const options = actions(s);
+  const desks = openDesks(s, options);
+  const desk = desks.find((d) => d.id === deskId) ?? desks[0];
   // A press during a save is ignored, but whoever pressed can still wait for that save.
   function play(id: string, next: Life = act(s, id), keepStory = false) {
     if (busy.current) return saving.current;
+    if (desk && atDesk.current) next = settle(desk, next);
     return (saving.current = record(id, next, keepStory));
+  }
+  // Takes the same steps you’d take through the menus, in one press.
+  function playDesk(steps: string[]) {
+    const next = take(s, steps);
+    if (next) void play(steps.at(-1)!, next);
   }
   async function record(id: string, next: Life, keepStory: boolean) {
     if (!slot || busy.current || next === s) return;
@@ -515,7 +533,15 @@ function App() {
       if (list.length) setWon({ key: Date.now(), list });
       hear(s, next);
       notify("");
-      if (id !== "toggle" && id !== "frank" && !id.startsWith("pace:"))
+      if (atDesk.current && openDesks(next, actions(next)).includes(desk!)) {
+        setDeskNews(
+          next.log
+            .slice(s.log.length)
+            .filter((e) => !e.private)
+            .map((e) => e.text),
+        );
+        show(next.choice ? "Decision" : "Desk");
+      } else if (id !== "toggle" && id !== "frank" && !id.startsWith("pace:"))
         open(
           (panel === "People" ||
             id === "move" ||
@@ -691,7 +717,6 @@ function App() {
     }
   }
   const earned = earnedBadges(slot.unlocks, !!s.sandbox);
-  const options = actions(s);
   const highSchool = campus(s);
   const mailCount = Object.keys(options).filter((id) =>
     id.startsWith("mail:"),
@@ -997,6 +1022,12 @@ function App() {
               {child ? "School" : "Work"}
             </button>
           )}
+          {desk && (
+            <button className="to-desk" onClick={() => open("Desk")}>
+              <Glyph name={desk.art} />
+              {desk.tab}
+            </button>
+          )}
           <button
             onClick={() => open("People")}
             className="people-button"
@@ -1069,9 +1100,15 @@ function App() {
       >
         <section className={panel === "Decision" ? "sheet deciding" : "sheet"}>
           <div className="top">
-            {screens[panel] && <Glyph name={covers[panel]} />}
+            {screens[panel] && (
+              <Glyph name={panel === "Desk" ? desk?.art : covers[panel]} />
+            )}
             <h3 id="title">
-              {panel === "Decision" ? c && say(c.title) : panel}
+              {panel === "Decision"
+                ? c && say(c.title)
+                : panel === "Desk"
+                  ? desk?.title(s)
+                  : panel}
             </h3>
             <button
               ref={closeButton}
@@ -1531,6 +1568,22 @@ function App() {
                 ])}
               </>
             ))}
+          {panel === "Desk" && desk && (
+            <DeskScreen
+              key={desk.id}
+              life={s}
+              desks={desks}
+              desk={desk}
+              pick={(id) => {
+                setDesk(id);
+                setDeskNews([]);
+              }}
+              play={playDesk}
+              decide={() => show("Decision")}
+              say={(text) => say(text)}
+              news={deskNews}
+            />
+          )}
           {panel === "Work" && (
             <>
               <Hero

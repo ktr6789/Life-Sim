@@ -1,6 +1,6 @@
 import { chefNote } from "./chef/state";
 import { oddNote } from "./odd/state";
-import { type CSSProperties, type ReactNode, useState, useRef } from "react";
+import { type ReactNode, useState, useRef } from "react";
 import {
   Heart,
   HeartPulse,
@@ -36,7 +36,7 @@ import { orbitNote } from "./orbit/story";
 import { post, ship } from "./sea/state";
 import { pitchNote } from "./pitch/story";
 
-// Which part of life each activity belongs to, with its colour and icon.
+// Which part of life each activity belongs to, with its icon.
 const groups: Record<string, string[]> = {
   "Love and friends": ["heart", "mates", "interests", "groupDinner", "shelter"],
   "Home and family": ["kids", "athome", "roof:home", "birth:family", "late"],
@@ -111,16 +111,16 @@ const groups: Record<string, string[]> = {
     "prison",
   ],
 };
-const styles: Record<string, [colour: string, icon: LucideIcon]> = {
-  "Love and friends": ["#b0356b", Heart],
-  "Home and family": ["#3c6a8f", House],
-  "Look after yourself": ["#1b7a4b", HeartPulse],
-  Sport: ["#b03a48", Medal],
-  "Make something": ["#5546b5", Palette],
-  "Get away": ["#25719f", TentTree],
-  "Out in the world": ["#1c6f80", Landmark],
-  "After dark": ["#4a3f8f", MoonStar],
-  "Outside the law": ["#4b5563", VenetianMask],
+const icons: Record<string, LucideIcon> = {
+  "Love and friends": Heart,
+  "Home and family": House,
+  "Look after yourself": HeartPulse,
+  Sport: Medal,
+  "Make something": Palette,
+  "Get away": TentTree,
+  "Out in the world": Landmark,
+  "After dark": MoonStar,
+  "Outside the law": VenetianMask,
 };
 // The ones you could spend a whole life on, with a line for anybody who hasn’t tried them.
 const paths: Record<string, string> = {
@@ -184,10 +184,8 @@ export function pathNote(s: Life, id: string) {
 }
 const groupOf = (id: string) =>
   Object.keys(groups).find((name) => groups[name].includes(id)) ?? "";
-const colour = (group: string) =>
-  ({ "--c": styles[group]?.[0] ?? "var(--stage)" }) as CSSProperties;
 function Icon({ group }: { group: string }) {
-  const Drawn = styles[group]?.[1];
+  const Drawn = icons[group];
   return Drawn ? <Drawn size={20} aria-hidden="true" /> : null;
 }
 // The same groups beside your journal, when there’s room.
@@ -204,7 +202,7 @@ export function GroupLinks({
       {Object.keys(groups)
         .filter((name) => groups[name].some((id) => options[id]))
         .map((name) => (
-          <button key={name} style={colour(name)} onClick={() => pick(name)}>
+          <button key={name}>
             <span className="badge">
               <Icon group={name} />
             </span>
@@ -629,7 +627,7 @@ export function ActivityFinder({
       ),
     }))
     .filter((row) => row.ids.length);
-  const chips = term ? [] : sections.filter((row) => styles[row.group]);
+  const chips = term ? [] : sections.filter((row) => icons[row.group]);
   const whole = Object.keys(paths).filter(
     (id) => options[id] && (id !== "nights:home" || s.nsfw),
   );
@@ -686,7 +684,6 @@ export function ActivityFinder({
         <div className="chips" role="group" aria-label="Show">
           {whole.length > 2 && (
             <button
-              style={colour("")}
               aria-pressed={only === allPaths}
               onClick={() => setOnly(only === allPaths ? "" : allPaths)}
             >
@@ -694,12 +691,11 @@ export function ActivityFinder({
               {allPaths}
             </button>
           )}
-          {(only ? Object.keys(styles) : chips.map((row) => row.group))
+          {(only ? Object.keys(icons) : chips.map((row) => row.group))
             .filter((name) => groups[name].some((id) => options[id]))
             .map((name) => (
               <button
                 key={name}
-                style={colour(name)}
                 aria-pressed={only === name}
                 aria-label={"Only " + name}
                 title={name}
@@ -715,16 +711,16 @@ export function ActivityFinder({
           <section key={group} className="mine">
             <h4>{group}</h4>
             {ids.map((id) => (
-              <div key={id} style={colour(groupOf(id))}>
+              <div key={id}>
                 <Icon group={groupOf(id)} />
                 {buttons([id])}
               </div>
             ))}
           </section>
         ) : (
-          <section key={group} className="group" style={colour(group)}>
+          <section key={group} className="group">
             <h4>
-              {styles[group] && (
+              {icons[group] && (
                 <span className="badge">
                   <Icon group={group} />
                 </span>

@@ -684,6 +684,7 @@ import {
 } from "./medic/state";
 import { medicBirthday } from "./medic/events";
 import { tvAction, tvBirthday, tvPlan } from "./tv";
+import { chartYear, type Charts } from "./desk/charts";
 import { canTv, onTv, reconcileTv, tvYear, type Tv } from "./tv/state";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canPen, penAction, penBirthday, penYear, type Pen } from "./pen";
@@ -981,6 +982,8 @@ export type Life = {
   rule?: Rule;
   medic?: Medic;
   tv?: Tv;
+  // How the things you run have gone, a number a year.
+  charts?: Charts;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1704,6 +1707,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   medicYear(s);
   tvYear(s);
   richYear(s, netWorth(s));
+  chartYear(s);
   s.used = [];
   if (fallen(s)) {
     // Killed on duty. The farm still has to go to somebody.
@@ -3496,7 +3500,9 @@ export function actions(s: Life) {
     for (const id of dayJob) delete options[id];
   // The Office has your weekdays, and it isn’t the job in your career record.
   if (onStaff(s) || onChef(s) || onOdd(s) || onRounds(s) || onTv(s))
-    for (const id of ["hours", "relocate", "empire"]) delete options[id];
+    for (const id of ["hours", "relocate", "empire"])
+      // A company you already own still has to be run.
+      if (id !== "empire" || !s.empire) delete options[id];
   if (
     atSea(s) ||
     offWorld(s) ||

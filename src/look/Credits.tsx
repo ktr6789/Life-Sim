@@ -26,9 +26,9 @@ const human = [
   },
   {
     what: "Headings",
-    who: "Bricolage Grotesque, a typeface by Mathieu Triay",
+    who: "Archivo, a typeface by Omnibus-Type",
     terms: "SIL Open Font Licence",
-    link: "https://fonts.google.com/specimen/Bricolage+Grotesque",
+    link: "https://fonts.google.com/specimen/Archivo",
   },
   {
     what: "Text",
