@@ -17,6 +17,8 @@ import { Label, Prose } from "./look/Label";
 import { Line, MoneyTop } from "./look/Ledger";
 import { menuPicture } from "./look/menuPictures";
 import { isStat, Meters, StatPanel } from "./look/StatPanel";
+import { rebate } from "./traits";
+import { Details } from "./traits/Details";
 import { Tips } from "./look/Tips";
 import { startTips } from "./look/tipList";
 import { TitleScreen } from "./look/TitleScreen";
@@ -709,14 +711,18 @@ function App() {
   const housing = panel === "Money" && housingOutlook(s);
   const nextDoor = neighbourSummary(s);
   const review = panel === "Money" && !s.choice && housingReview(s);
-  function buttons(keys: string[], labels = options) {
+  function buttons(keys: string[], labels = options, scope = "") {
     const available = keys.filter((k) => labels[k]);
     // Under a decision, “them” is whoever the decision is about.
     const who =
       c && labels === c.options ? about(c.title + " " + c.text) : null;
     return available.length ? (
       available.map((k) => {
-        const preview = actionPreview(s, k) ?? pathNote(s, k);
+        const hint = actionPreview(s, k) ?? pathNote(s, k);
+        const bonus = rebate(s, k);
+        const preview = bonus
+          ? (hint ?? "20 energy") + " · " + bonus.text
+          : hint;
         const label = say(labels[k], who);
         const icon =
           labels === c?.options ? menuPicture(k, labels[k]) : glyphOf(k);
@@ -726,13 +732,15 @@ function App() {
             key={k}
             onClick={() => play(k)}
             aria-label={label}
-            aria-describedby={preview === null ? undefined : "preview-" + k}
+            aria-describedby={
+              preview === null ? undefined : "preview-" + scope + k
+            }
           >
             <Glyph name={icon} />
             <span>
               <Label text={label} />
               {preview !== null && (
-                <small id={"preview-" + k}>
+                <small id={"preview-" + scope + k}>
                   <Label text={preview} />
                 </small>
               )}
@@ -1084,10 +1092,19 @@ function App() {
           {panel && <AwardNotice won={won} />}
           {isStat(panel) && (
             <StatPanel
+              open={open}
               life={s}
               stat={panel}
               options={options}
               buttons={buttons}
+            />
+          )}
+          {panel === "Everything about you" && s.traits && (
+            <Details
+              traits={s.traits}
+              options={options}
+              buttons={buttons}
+              open={open}
             />
           )}
           {panel === "Search journal" && (

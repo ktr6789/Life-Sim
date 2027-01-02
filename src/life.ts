@@ -1,3 +1,4 @@
+import { develop, type Traits } from "./traits";
 import { chefAction, chefPlan, chefBirthday } from "./chef";
 import { oddAction, oddPlan, oddBirthday } from "./odd";
 import {
@@ -873,6 +874,7 @@ export type Choice = {
   options: Record<string, string>;
 };
 export type Life = {
+  traits?: Traits;
   trail?: Trail;
   summers?: Summers;
   birthright?: Birthright;
@@ -2188,6 +2190,7 @@ export function act(prev: Life, id: string): Life {
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
+  if (next !== prev && prev.traits) develop(prev, next, id);
   return next;
 }
 function applyAction(prev: Life, id: string): Life {

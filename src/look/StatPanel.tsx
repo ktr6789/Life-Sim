@@ -6,6 +6,7 @@ import { mindSummary } from "../wellbeing";
 import { personalitySummary } from "../personality";
 import { summary as schoolSummary } from "../schoolResults";
 import { Prose } from "./Label";
+import { Details } from "../traits/Details";
 
 export const stats = {
   Energy: "energy",
@@ -79,11 +80,17 @@ export function StatPanel({
   stat,
   options,
   buttons,
+  open: navigate,
 }: {
   life: Life;
   stat: Stat;
   options: Record<string, string>;
-  buttons: (keys: string[]) => ReactNode;
+  buttons: (
+    keys: string[],
+    labels?: Record<string, string>,
+    scope?: string,
+  ) => ReactNode;
+  open: (name: string) => void;
 }) {
   const value = s[stats[stat]];
   const today = now(s, stat);
@@ -100,6 +107,15 @@ export function StatPanel({
         {words[stat].find(([from]) => value >= from)![1]}
       </p>
       <p>{about[stat]}</p>
+      {s.traits && (
+        <Details
+          traits={s.traits}
+          stat={stat}
+          options={options}
+          buttons={buttons}
+          open={navigate}
+        />
+      )}
       {today && (
         <section className="contact-update">
           <strong>Right now</strong>

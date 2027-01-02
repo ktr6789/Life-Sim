@@ -1,4 +1,5 @@
 import { born } from "./birthright/state";
+import { newTraits } from "./traits";
 import type { Life } from "./life";
 import { freshLiving } from "./lifestyle/state";
 
@@ -64,6 +65,7 @@ function chance(story: Story, last?: string[]) {
 export function mixStories(s: Life, last?: string[], family = "random") {
   s.missing = stories.filter((id) => roll(s.seed, id) >= chance(id, last));
   born(s, family);
+  if (s.seed !== 42) s.traits ??= newTraits(s.seed);
   // Lives that begin here use the newer pay, tax and living costs. Saves from before keep theirs.
   s.living ??= freshLiving();
   return s;
