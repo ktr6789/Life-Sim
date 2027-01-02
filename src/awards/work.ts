@@ -201,5 +201,26 @@ export const callings: AwardGroup = {
         (s) => times(s.nights?.deeds, "coop"),
       ),
     ),
+    rare(
+      "desk",
+      "Good evening",
+      "Read the evening news on television.",
+      "megaphone",
+      (s) => s.tv?.jobs.includes("anchor"),
+    ),
+    top(
+      "fixer",
+      "Everybody home",
+      "Get your fixer out of a war.",
+      "globe-hemisphere-east",
+      (s) => Object.values(s.tv?.fixers ?? {}).some((f) => f.fate === "here"),
+    ),
+    top(
+      "cellar",
+      "Proof of life",
+      "Come home after being held captive.",
+      "lock-key",
+      (s) => (s.tv?.held ?? 0) > 0 && !s.tv?.trip,
+    ),
   ],
 };

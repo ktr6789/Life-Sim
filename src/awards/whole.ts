@@ -23,6 +23,7 @@ const paths = [
   "eye",
   "haul",
   "press",
+  "tv",
   "chef",
   "odd",
   "lab",
