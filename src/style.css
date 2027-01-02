@@ -1,9 +1,10 @@
 /* Typefaces are drawn by people and shipped with the game. See docs/art-credits.md. */
 @font-face {
-  font-family: Bricolage;
-  font-weight: 200 800;
+  font-family: Archivo;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-display: swap;
-  src: url("../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2")
+  src: url("../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2")
     format("woff2");
 }
 @font-face {
@@ -18,64 +19,92 @@
 }
 :root {
   color-scheme: light;
-  --display: Bricolage, system-ui, sans-serif;
-  --page: #e3e5eb;
-  --paper: #fbfbfd;
-  --raised: #ffffff;
-  --ink: #1b1f2a;
-  --soft: #565c6c;
-  --line: #1b1f2a24;
-  --gain: #1b7a4b;
-  --loss: #b3372f;
-  --spark: #6e6000;
-  --luck: #5546b5;
-  /* The main button is ink on paper, or paper on ink. Colour belongs to the stage of life or the screen. */
-  --act: #1f2430;
-  --act-ink: #ffffff;
-  --act-edge: #00000066;
+  --display: Archivo, system-ui, sans-serif;
+  --gain: #1b6b45;
+  --loss: #a5352e;
   --focus: #3f83f0;
-  --stage: #14594c;
-  /* How far coloured words move towards the ink, so they stay readable. */
-  --lift: white 0%;
-  --wash: 11%;
+  /* Lightness and strength of each shade. See docs/design/look.md. */
+  --l-page: 91%;
+  --l-paper: 98.5%;
+  --l-raised: 100%;
+  --l-tint: 94%;
+  --l-ink: 22%;
+  --l-soft: 45%;
+  --l-lift: 42%;
+  --l-act: 27%;
+  --l-act-ink: 97%;
+  --s-paper: 0.005;
+  --s-tint: 0.016;
+  --s-lift: 0.085;
+  --s-act: 0.045;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0d12;
-  --paper: #14171e;
-  --raised: #1f232d;
-  --ink: #eef0f5;
-  --soft: #adb3c1;
-  --line: #ffffff24;
-  --gain: #6fd6a0;
-  --loss: #ff9d92;
-  --spark: #f0dc7c;
-  --luck: #b9b0ff;
-  --act: #f3f4f8;
-  --act-ink: #171a22;
-  --act-edge: #b9bfcd;
-  --lift: white 58%;
-  --wash: 30%;
+  --gain: #86cfa6;
+  --loss: #eda79c;
+  --l-page: 14%;
+  --l-paper: 20%;
+  --l-raised: 25%;
+  --l-tint: 27.5%;
+  --l-ink: 95%;
+  --l-soft: 77%;
+  --l-lift: 79%;
+  --l-act: 90%;
+  --l-act-ink: 21%;
+  --s-paper: 0.016;
+  --s-tint: 0.027;
+  --s-lift: 0.07;
+  --s-act: 0.04;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="device"] {
     color-scheme: dark;
-    --page: #0b0d12;
-    --paper: #14171e;
-    --raised: #1f232d;
-    --ink: #eef0f5;
-    --soft: #adb3c1;
-    --line: #ffffff24;
-    --gain: #6fd6a0;
-    --loss: #ff9d92;
-    --spark: #f0dc7c;
-    --luck: #b9b0ff;
-    --act: #f3f4f8;
-    --act-ink: #171a22;
-    --act-edge: #b9bfcd;
-    --lift: white 58%;
-    --wash: 30%;
+    --gain: #86cfa6;
+    --loss: #eda79c;
+    --l-page: 14%;
+    --l-paper: 20%;
+    --l-raised: 25%;
+    --l-tint: 27.5%;
+    --l-ink: 95%;
+    --l-soft: 77%;
+    --l-lift: 79%;
+    --l-act: 90%;
+    --l-act-ink: 21%;
+    --s-paper: 0.016;
+    --s-tint: 0.027;
+    --s-lift: 0.07;
+    --s-act: 0.04;
   }
+}
+/* Every colour on a screen is a shade of one hue: --h, and --s for how strong it is. */
+:root,
+.app,
+.screen {
+  --page: oklch(var(--l-page) 0.01 var(--h));
+  --paper: oklch(var(--l-paper) calc(var(--s-paper) * var(--s)) var(--h));
+  --raised: oklch(var(--l-raised) calc(var(--s-paper) * var(--s)) var(--h));
+  --tint: oklch(var(--l-tint) calc(var(--s-tint) * var(--s)) var(--h));
+  --ink: oklch(var(--l-ink) 0.012 var(--h));
+  --soft: oklch(var(--l-soft) 0.022 var(--h));
+  --line: color-mix(in srgb, var(--ink) 15%, transparent);
+  --stage: oklch(38.5% calc(0.058 * var(--s)) var(--h));
+  --top: var(--stage);
+  --c: oklch(50% calc(0.07 * var(--s)) var(--h));
+  /* Coloured words, bars and lines lean a little towards the next hue along. */
+  --stage-ink: oklch(
+    var(--l-lift) calc(var(--s-lift) * var(--s)) calc(var(--h) - 15)
+  );
+  /* The next thing to press: as light as the screen is dark, or the other way round. */
+  --act: oklch(var(--l-act) calc(var(--s-act) * var(--s)) calc(var(--h) - 15));
+  --act-ink: oklch(var(--l-act-ink) 0.02 var(--h));
+  --cash: var(--stage-ink);
+  --spark: var(--ink);
+  --luck: var(--ink);
+  color: var(--ink);
+}
+:root {
+  --h: 250;
+  --s: 1;
 }
 body {
   background: var(--page);
@@ -99,8 +128,6 @@ body {
   margin: 0;
 }
 .app {
-  --stage-ink: color-mix(in srgb, var(--stage), var(--lift));
-  --tint: color-mix(in srgb, var(--stage) var(--wash), var(--paper));
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -176,7 +203,6 @@ a {
   min-height: 54px;
   padding: 10px 14px 13px;
   width: 100%;
-  box-shadow: inset 0 -4px var(--act-edge);
 }
 :is(.act, .age, .early button:first-of-type):hover {
   background: color-mix(in srgb, var(--act) 90%, var(--focus));
@@ -349,7 +375,7 @@ main b.kin {
   color: var(--spark);
 }
 main b.love {
-  color: color-mix(in srgb, #b0356b, var(--lift));
+  color: var(--stage-ink);
 }
 main b.pal {
   color: var(--luck);
@@ -388,7 +414,7 @@ b.down {
   margin-block: 14px 2px;
   padding: 12px 14px 6px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--focus) 16%, transparent);
+  background: var(--tint);
 }
 .tip div {
   display: flex;
@@ -438,7 +464,7 @@ nav {
   margin-bottom: 6px;
 }
 .tabs button {
-  --c: #2f63b5;
+  --c: var(--stage);
   justify-content: flex-start;
   flex-direction: column;
   font: 600 0.86rem/1.15 var(--display);
@@ -448,22 +474,13 @@ nav {
 .people-button {
   position: relative;
 }
-.tabs .people-button {
-  --c: #b0356b;
-}
-.tabs .to-money {
-  --c: #1b7a4b;
-}
-.tabs .to-do {
-  --c: #7a45ad;
-}
 .tabs svg,
 .badge {
   width: 38px;
   height: 32px;
   padding: 5px 8px;
   border-radius: 11px;
-  color: color-mix(in srgb, var(--c), var(--lift));
+  color: var(--stage-ink);
   background: color-mix(in srgb, var(--c) 16%, var(--raised));
 }
 .badge {
@@ -574,7 +591,7 @@ h4 {
   margin: 10px 0 14px;
 }
 .chips button {
-  color: color-mix(in srgb, var(--c), var(--lift));
+  color: var(--stage-ink);
   background: color-mix(in srgb, var(--c) 16%, var(--raised));
   border-radius: 12px;
 }
@@ -583,7 +600,7 @@ h4 {
   background: var(--c);
 }
 .group {
-  background: color-mix(in srgb, var(--c) var(--wash), var(--paper));
+  background: var(--tint);
   border-radius: 16px;
   padding: 11px 13px 4px;
   margin-top: 11px;
@@ -596,7 +613,7 @@ h4 {
   color: color-mix(in srgb, var(--c) 82%, var(--ink));
 }
 :root:not([data-theme="light"]) .group h4 {
-  color: color-mix(in srgb, var(--c), var(--lift));
+  color: var(--stage-ink);
 }
 .group .row {
   border-color: color-mix(in srgb, var(--c) 28%, transparent);
@@ -606,19 +623,12 @@ h4 {
   position: relative;
   margin-top: 8px;
 }
-.mine > div > svg {
-  position: absolute;
-  left: 14px;
-  top: calc(50% - 10px);
-  color: white;
-  pointer-events: none;
-}
 .mine .row {
   background: var(--c);
   color: white;
   border: 0;
   border-radius: 14px;
-  padding: 11px 13px 11px 46px;
+  padding: 11px 13px;
 }
 .mine .row:hover {
   background: color-mix(in srgb, var(--c) 88%, white);
@@ -1055,7 +1065,7 @@ legend {
     .close-bar i {
       display: block;
       height: 100%;
-      background: #d0467f;
+      background: var(--stage-ink);
     }
     .title {
       padding-top: clamp(12px, 5vh, 48px);
@@ -1067,6 +1077,19 @@ legend {
     .tabs button {
       font-size: 0.82rem;
     }
+    .more .face + span {
+      flex: none;
+      max-width: 60%;
+    }
+    .more .close-bar {
+      flex: 0 1 4.5rem;
+    }
+  }
+}
+@media (min-width: 40em) and (max-width: 62em) and (orientation: landscape) {
+  :where([data-layout="landscape"]) .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }
 @media (min-width: 40em) and (min-height: 32em) and (orientation: landscape) {
@@ -1151,6 +1174,7 @@ legend {
   gap: 7px;
 }
 .fact {
+  align-content: center;
   padding: 5px 11px 7px;
   border-radius: 11px;
   background: color-mix(in srgb, var(--stage-ink) 13%, transparent);
@@ -1176,7 +1200,7 @@ legend {
   height: 42px;
   padding: 7px;
   border-radius: 13px;
-  color: color-mix(in srgb, var(--c, var(--stage)), var(--lift));
+  color: var(--stage-ink);
   background: color-mix(in srgb, var(--c, var(--stage)) 20%, var(--raised));
   transition: transform 0.16s;
 }
@@ -1236,7 +1260,7 @@ legend {
 .close-bar i {
   display: block;
   height: 100%;
-  background: #d0467f;
+  background: var(--stage-ink);
 }
 .contact .close-bar {
   margin-top: 8px;
@@ -1252,32 +1276,23 @@ dialog.screen {
   margin: 0 auto;
 }
 .screen.work {
-  --c: #2f63b5;
-  --top: #264f92;
+  --h: 250;
 }
 .screen.people {
-  --c: #b0356b;
-  --top: #96285a;
+  --h: 355;
 }
 .screen.money {
-  --c: #1b7a4b;
-  --top: #14603a;
+  --h: 162;
 }
 .screen.todo {
-  --c: #7a45ad;
-  --top: #623590;
+  --h: 205;
 }
 .screen.settings {
-  --c: #59647d;
-  --top: #3b4357;
+  --h: 266;
+  --s: 0.65;
 }
 .screen.birth {
-  --c: #25719f;
-  --top: #25719f;
-}
-.screen {
-  --stage-ink: color-mix(in srgb, var(--c), var(--lift));
-  --tint: color-mix(in srgb, var(--c) var(--wash), var(--paper));
+  --h: 230;
 }
 .screen .sheet {
   padding-top: 0;
@@ -1370,16 +1385,16 @@ button.meter {
   border-radius: 6px;
 }
 .energy {
-  --m: #dcb62c;
+  --m: var(--stage-ink);
 }
 .mood {
-  --m: #d0467f;
+  --m: var(--stage-ink);
 }
 .skills {
-  --m: #6f61d8;
+  --m: var(--stage-ink);
 }
 .fitness {
-  --m: #2f9e68;
+  --m: var(--stage-ink);
 }
 .meter:is(.energy, .mood, .skills, .fitness) i,
 .stat-hero .meter i {
@@ -1391,7 +1406,7 @@ button.meter {
 .stat-hero > b {
   font: 800 6rem/1 var(--display);
   letter-spacing: -0.05em;
-  color: color-mix(in srgb, var(--m), var(--lift));
+  color: var(--stage-ink);
 }
 .sheet .stat-word {
   font: 700 1.25rem/1.3 var(--display);
@@ -1434,7 +1449,6 @@ button:active {
 }
 .age:active {
   transform: translateY(3px);
-  box-shadow: inset 0 -1px var(--act-edge);
 }
 .row > svg:last-child {
   transition: transform 0.16s;
@@ -1845,6 +1859,444 @@ fieldset .help {
   }
 }
 
+/* Money. Green comes to you, red leaves you, and blue is just an amount. */
+b.sum {
+  color: var(--cash);
+  font-variant-numeric: tabular-nums;
+}
+b.sum.up {
+  color: var(--gain);
+}
+b.sum.down {
+  color: var(--loss);
+}
+.mine .row b.sum,
+.act b.sum {
+  color: inherit;
+}
+header .balance.owed {
+  color: #ffd0ca;
+}
+
+/* A season that has to finish first */
+.age.held {
+  background: color-mix(in srgb, var(--act) 62%, var(--paper));
+}
+
+/* Match day */
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 2px 12px;
+  text-align: center;
+  font: 700 1rem/1.2 var(--display);
+  margin-bottom: 8px;
+}
+.scoreboard > span {
+  overflow-wrap: anywhere;
+}
+.scoreboard > b {
+  font: 800 2.1rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.scoreboard > small {
+  grid-column: 1 / -1;
+}
+.field {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+}
+/* A phone on its side is short, so the pitch sits beside your choices. */
+@media (min-width: 40em) and (max-height: 32em) and (orientation: landscape) {
+  dialog:has(.matchday) {
+    width: min(96%, 860px);
+  }
+  .matchday {
+    display: grid;
+    grid-template: auto auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 18px;
+  }
+  .matchday > * {
+    grid-column: 1;
+  }
+  .matchday > .below {
+    grid-area: 1 / 2 / 5 / 3;
+  }
+}
+.field .turf {
+  fill: #22603f;
+}
+.field .stripe {
+  fill: #286b47;
+}
+.field .wood {
+  fill: #d8b98c;
+}
+.field .plank {
+  stroke: #b9976a;
+  stroke-width: 0.25;
+}
+.field .key {
+  fill: #2f4f8f;
+  opacity: 0.85;
+}
+.field .lines {
+  fill: none;
+  stroke: #ffffffb8;
+  stroke-width: 0.5;
+}
+.field .net {
+  stroke: white;
+  stroke-width: 1.3;
+}
+.field .rim {
+  fill: none;
+  stroke: #c8242f;
+  stroke-width: 0.9;
+}
+.field :is(.us, .them, .me, .ball) {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+.field .us {
+  fill: #ffffff;
+  stroke: #10203a;
+  stroke-width: 0.5;
+}
+.field .them {
+  fill: #161a24;
+  stroke: #ffffff;
+  stroke-width: 0.45;
+}
+.field .me {
+  fill: #ffe14d;
+  stroke: #10131a;
+  stroke-width: 0.6;
+}
+.field .halo {
+  fill: none;
+  stroke: #ffe14d;
+  stroke-width: 0.7;
+}
+.field .ball {
+  fill: white;
+  stroke: #10131a;
+  stroke-width: 0.45;
+}
+.field.basketball .ball {
+  fill: #c9501c;
+}
+.field .aim {
+  stroke: white;
+  fill: white;
+  transition: opacity 0.15s;
+}
+.field.basketball .aim {
+  stroke: #10203a;
+  fill: #10203a;
+}
+.field .aim path {
+  fill: none;
+  stroke-width: 0.55;
+  stroke-dasharray: 1.6 1.2;
+}
+.field .aim path.run {
+  stroke-dasharray: 0.3 1.3;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+.field .aim.dim {
+  opacity: 0.35;
+}
+.field .aim.hot path {
+  stroke-width: 1.1;
+}
+.field .aim .spot {
+  fill: #10131a;
+  stroke: white;
+  stroke-width: 0.45;
+}
+.field .aim text {
+  fill: white;
+  stroke: none;
+  font: 800 4.2px/1 var(--display);
+  text-anchor: middle;
+}
+.field .flash {
+  fill: none;
+  stroke-width: 1.1;
+  stroke: white;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flare 0.7s ease-out both;
+}
+.field .flash.in {
+  stroke: #ffe14d;
+  stroke-width: 2;
+}
+@keyframes flare {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.sheet .key-to {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  color: var(--soft);
+  font-size: 0.85rem;
+  margin: 6px 2px 8px;
+}
+.key-to i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid #8a90a0;
+  margin-left: 8px;
+}
+.key-to i:first-child {
+  margin-left: 0;
+}
+.k-me {
+  background: #ffe14d;
+}
+.k-us {
+  background: white;
+}
+.key-to .k-them {
+  background: #161a24;
+  border-radius: 3px;
+}
+.sheet .said {
+  font-weight: 700;
+  border-left: 4px solid var(--loss);
+  padding-left: 10px;
+}
+.sheet .said.good {
+  border-color: var(--gain);
+}
+/* Seen the moment the ball lands. */
+.moving .below .said {
+  visibility: visible;
+}
+.moving .below .said:empty {
+  visibility: hidden;
+}
+/* Keeps its place while the ball’s moving, so nothing jumps. */
+.moving .below {
+  visibility: hidden;
+}
+.moving .stage {
+  cursor: pointer;
+}
+.matchday .stage {
+  position: relative;
+}
+.skip-play {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  min-width: 64px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #10131ad9;
+  color: white;
+  font-weight: 700;
+}
+.row.pick > b {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font: 800 1rem/1 var(--display);
+}
+
+/* Your numbers */
+.player-card {
+  --team: #2f9e62;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px 18px;
+  align-items: center;
+  background: color-mix(in srgb, var(--team) 16%, var(--paper));
+  border-radius: 20px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.player-card.basketball {
+  --team: #3f6fd1;
+}
+.overall {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 5.6rem;
+  height: 5.6rem;
+  border-radius: 50%;
+  border: 6px solid var(--team);
+}
+.overall b {
+  font: 800 2.2rem/1 var(--display);
+}
+.overall span {
+  font-size: 0.8rem;
+}
+.ability {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+  font-size: 0.95rem;
+}
+.ability > i {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  margin-bottom: 7px;
+}
+.ability > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--team);
+}
+.player-card dl {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.player-card dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  text-align: center;
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 8px 4px;
+}
+.player-card dd {
+  margin: 0;
+  font: 800 1.45rem/1.1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.player-card dt {
+  font-size: 0.8rem;
+  color: var(--soft);
+}
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.form li {
+  --r: var(--soft);
+  min-width: 2.9rem;
+  text-align: center;
+  border-radius: 10px;
+  padding: 5px 4px;
+  border: 2px solid var(--r);
+}
+.form li.next {
+  border-style: dashed;
+  opacity: 0.5;
+  min-height: 3rem;
+}
+.form .w {
+  --r: var(--gain);
+}
+.form .l {
+  --r: var(--loss);
+}
+.form b {
+  color: var(--r);
+  font-family: var(--display);
+}
+.standings {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+.standings caption {
+  text-align: left;
+  font: 700 1.05rem/1.3 var(--display);
+  padding-bottom: 4px;
+}
+.standings :is(th, td) {
+  padding: 7px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.standings thead :is(th, td) {
+  font-size: 0.82rem;
+  color: var(--soft);
+}
+.standings th:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.standings abbr {
+  text-decoration: none;
+}
+.standings th i {
+  font-style: normal;
+  color: var(--soft);
+  display: inline-block;
+  min-width: 1.4em;
+}
+.standings tr.mine > * {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.standings tr.won th {
+  font-weight: 700;
+}
+.career summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .field :is(.us, .them, .me, .ball) {
+    transition: none;
+  }
+  .field .flash {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.field .camera {
+  transition: transform 0.5s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .field .camera {
+    transition: none;
+  }
+}
+
 /* Achievements. Paper on charcoal: the rarer it is, the brighter its tile. */
 .awards ul {
   list-style: none;
@@ -2043,4 +2495,528 @@ dialog .award-notice {
   .roomy {
     display: none;
   }
+}
+/* A path’s own screens, such as a company or the prime minister’s office. */
+.screen.desk {
+  --h: 325;
+}
+.tabs:has(> :nth-child(5)) {
+  grid-template-columns: repeat(5, 1fr);
+}
+.tabs .glyph {
+  width: 38px;
+  height: 32px;
+  padding: 2px 5px;
+  border-radius: 0;
+  color: var(--stage-ink);
+  background: color-mix(in srgb, var(--c) 16%, var(--raised));
+}
+.tabs .glyph svg {
+  all: unset;
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+.desk-tabs,
+.desk-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 16px;
+}
+.desk-tabs button,
+.desk-switch button {
+  padding: 8px 14px;
+  border-radius: 0;
+  background: var(--raised);
+  font: 600 1rem/1.2 var(--display);
+}
+.desk-tabs button[aria-pressed="true"] {
+  background: var(--stage-ink);
+  color: var(--paper);
+}
+.desk-switch button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--stage-ink);
+}
+.desk-page > * {
+  margin: 0 0 16px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 8px;
+}
+.figures > div {
+  padding: 12px 14px;
+  border-radius: 0;
+  background: var(--raised);
+}
+.figures dt {
+  opacity: 0.75;
+}
+.figures dd {
+  margin: 2px 0 0;
+  font: 800 1.35rem/1.15 var(--display);
+}
+.figures .down {
+  color: var(--loss);
+}
+.gauge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  margin: 12px 0;
+}
+.gauge > i,
+.gauge > small {
+  grid-column: 1 / -1;
+}
+.gauge > i {
+  height: 10px;
+  border-radius: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.gauge i i {
+  display: block;
+  height: 100%;
+  border-radius: 0;
+  background: var(--stage-ink);
+}
+.gauge.bad i i {
+  background: var(--loss);
+}
+.chart {
+  padding: 14px 16px;
+  border-radius: 0;
+  background: var(--raised);
+}
+.chart figcaption {
+  font: 700 1.05rem/1.3 var(--display);
+}
+.chart small {
+  display: block;
+  font-weight: 400;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 110px;
+  margin: 10px 0 4px;
+  overflow: visible;
+}
+.chart polyline {
+  fill: none;
+  stroke: var(--stage-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.chart polygon {
+  fill: color-mix(in srgb, var(--c) 30%, transparent);
+}
+.chart > div {
+  display: flex;
+  justify-content: space-between;
+  opacity: 0.75;
+}
+.staff {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+.staff > span:not(.face) {
+  flex: 1;
+  min-width: 0;
+}
+.staff small {
+  display: block;
+}
+.staff .close-bar {
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.staff .close-bar i {
+  display: block;
+  height: 100%;
+  background: var(--stage-ink);
+}
+.card.urgent {
+  box-shadow: inset 0 0 0 2px var(--loss);
+}
+
+/* The look. See docs/design/look.md: one quiet colour a screen, in a few shades,
+   with panels that hold a whole group and a few very large words and numbers. */
+.app,
+.screen {
+  --gutter: clamp(14px, 5vw, 22px);
+}
+h1,
+h2,
+h3,
+.numeral,
+.purse,
+.balance,
+.figures dd {
+  font-stretch: 78%;
+}
+button:hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+/* The diary */
+.numeral {
+  right: 8px;
+  bottom: -0.17em;
+  font: 900 9.2rem/1 var(--display);
+  font-stretch: 62%;
+  letter-spacing: -0.04em;
+  color: #0000003b;
+}
+.balance {
+  font-weight: 800;
+  font-size: 1.9rem;
+}
+article > h2 {
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 0.95;
+}
+article.now {
+  margin-top: 18px;
+  padding-top: 14px;
+  background: none;
+  border-top: 4px solid var(--stage-ink);
+}
+article.now > h2 {
+  font-size: 2.9rem;
+  font-weight: 900;
+  font-stretch: 62%;
+}
+article.now > p {
+  font-size: 1.1rem;
+}
+article[data-moment] {
+  box-shadow: none;
+}
+
+/* The dividers: cut from the same card, edge to edge */
+nav {
+  padding: 0;
+  border: 0;
+}
+.tabs {
+  margin: 0;
+}
+.tabs button,
+.age,
+article.now {
+  border-radius: 0;
+}
+.tabs button {
+  color: white;
+  background: var(--c);
+  padding: 9px 2px 8px;
+  justify-content: center;
+}
+.tabs button:hover {
+  background: color-mix(in srgb, var(--c) 82%, black);
+}
+.tabs svg,
+.tabs .glyph {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  color: white;
+  background: none;
+}
+.tabs .glyph svg {
+  width: 27px;
+  height: 27px;
+  fill: currentColor;
+}
+.age {
+  min-height: 62px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  box-shadow: none;
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-stretch: 78%;
+}
+.age:active {
+  box-shadow: none;
+}
+
+/* A divider opens to its own page, with the same drawing cropped large */
+.screen .top {
+  overflow: hidden;
+  min-height: 92px;
+  margin: 0 calc(-1 * var(--gutter)) 18px;
+  padding: 14px var(--gutter);
+}
+.screen .top h3 {
+  font-size: min(2.7rem, 11vw);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.screen .top > * {
+  position: relative;
+  z-index: 1;
+}
+.screen .top > .glyph {
+  position: absolute;
+  z-index: 0;
+  right: 44px;
+  top: -14px;
+  width: 132px;
+  height: 132px;
+  color: #0000004d;
+}
+.screen .top > .glyph svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Something is waiting for you, so the birthday button steps back until you’ve dealt with it. */
+article.now {
+  margin-right: -16px;
+}
+.decision {
+  padding: 18px 14px;
+  color: var(--act-ink);
+  background: var(--act);
+}
+.decision strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.05;
+}
+.decision button {
+  color: var(--act);
+  background: var(--act-ink);
+  padding: 11px 16px;
+}
+.decision button:hover {
+  background: color-mix(in srgb, var(--act-ink) 85%, var(--act));
+}
+.deciding > .top {
+  margin: -16px calc(-1 * var(--gutter)) 16px;
+  padding: 18px var(--gutter);
+  color: var(--act-ink);
+  background: var(--act);
+}
+.deciding > .top h3 {
+  color: inherit;
+}
+.deciding > .row {
+  padding: 14px;
+  border: 0;
+  color: var(--ink);
+  background: var(--tint);
+  font-size: 1.08rem;
+}
+.card.urgent {
+  color: var(--act-ink);
+  background: var(--act);
+  box-shadow: none;
+}
+.card.urgent h4 {
+  color: inherit;
+}
+
+/* Lists */
+.screen .row > .glyph,
+.badge {
+  color: white;
+  background: var(--c);
+}
+.tag {
+  padding: 0;
+  margin-right: 10px;
+  font-weight: 700;
+  background: none;
+}
+
+/* One panel for each group, in a shade of the screen’s own colour */
+.card,
+.group {
+  margin: 0 0 14px;
+  padding: 16px 16px 8px;
+  background: var(--tint);
+  border-radius: 18px;
+}
+.card > h4 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  color: var(--ink);
+}
+.group h4,
+:root:not([data-theme="light"]) .group h4 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  color: var(--ink);
+}
+
+/* Money and a job carry on the colour of the header above them */
+.hero {
+  margin: -18px calc(-1 * var(--gutter)) 20px;
+  padding: 4px var(--gutter) 20px;
+  color: white;
+  background: var(--top, var(--stage));
+  border-radius: 0;
+}
+.hero :is(small, .purse, .purse.owed, b, .fact-name) {
+  color: white;
+}
+.purse {
+  font-size: min(4.2rem, 17vw);
+  font-weight: 900;
+}
+.hero .fact {
+  padding: 0 18px 0 0;
+  background: none;
+}
+.hero .fact b {
+  font-size: 1.35rem;
+}
+.hero .in-out i {
+  background: white;
+}
+.hero .in-out .out {
+  background: #00000066;
+}
+
+/* Career screens */
+.desk-tabs,
+.desk-switch {
+  gap: 0;
+  margin: 0 0 16px;
+  border-bottom: 2px solid var(--line);
+}
+.desk-tabs button,
+.desk-switch button {
+  padding: 10px 12px;
+  background: none;
+}
+.desk-switch button[aria-pressed="true"],
+.desk-tabs button[aria-pressed="true"] {
+  color: var(--stage-ink);
+  background: none;
+  box-shadow: inset 0 -4px var(--stage-ink);
+}
+.desk-tabs {
+  margin-left: -12px;
+}
+.desk .desk-switch {
+  margin: -18px calc(-1 * var(--gutter)) 10px;
+  padding-inline: calc(var(--gutter) - 12px);
+  color: white;
+  background: color-mix(in srgb, var(--top) 78%, black);
+  border: 0;
+}
+.desk .desk-switch button[aria-pressed="true"] {
+  color: white;
+  box-shadow: inset 0 -4px white;
+}
+.figures {
+  display: block;
+}
+.figures > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 12px;
+  padding: 9px 0;
+  background: none;
+  border-bottom: 1px solid var(--line);
+}
+.figures dt {
+  opacity: 1;
+}
+.figures dd {
+  font-size: 1.3rem;
+}
+.figures > :first-child {
+  display: block;
+  padding-top: 0;
+}
+.figures > :first-child dd {
+  font-size: min(3.6rem, 15vw);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--stage-ink);
+}
+.figures > :first-child .down {
+  color: var(--loss);
+}
+.gauge > i,
+.meter i,
+.meter:after,
+.close-bar,
+.staff .close-bar {
+  height: 6px;
+}
+.gauge > b {
+  font-family: var(--display);
+}
+.chart {
+  padding: 0;
+  background: none;
+}
+.chart figcaption {
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-stretch: 78%;
+}
+.chart small {
+  font-stretch: 100%;
+}
+
+/* Nothing on a screen uses a colour from another family. Green and red only mean gain and loss. */
+.tabs button + button {
+  border-left: 1px solid #ffffff33;
+}
+main :is(b.name, b.kin, b.love, b.pal) {
+  color: var(--stage-ink);
+}
+article {
+  --moment: var(--stage-ink) !important;
+}
+article.now h2 .glyph,
+article h2 .glyph {
+  color: var(--stage-ink);
+}
+.tag:is(.energy, .odds) {
+  --t: var(--ink);
+}
+.screen .mine .row > .glyph {
+  background: #ffffff26;
+}
+.desk-page > .figures,
+.desk-page > .chart {
+  padding: 16px;
+  background: var(--tint);
+  border-radius: 18px;
+}
+.figures > :last-child {
+  border-bottom: 0;
+}
+.figures > :first-child dd {
+  color: var(--ink);
+}
+.app:has(main > .decision) .age {
+  color: var(--ink);
+  background: var(--tint);
+}
+.mine {
+  margin-bottom: 20px;
 }

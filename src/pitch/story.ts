@@ -1,8 +1,7 @@
 import type { Life } from "../life";
+import { count } from "../common";
 import { clubs, did, roles, type Pitch } from "./state";
 
-const count = (n: number, thing: string) =>
-  `${n} ${n === 1 ? thing : thing + "s"}`;
 // What a life in football came to. The first that fits is the one people remember.
 const legacies: [
   string,

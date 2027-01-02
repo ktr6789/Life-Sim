@@ -1,3 +1,4 @@
+import { whole } from "./common";
 import { away, inside } from "./crime";
 import type { Choice, Life } from "./life";
 import { luck } from "./luck";
@@ -45,8 +46,6 @@ const fromAge = 18,
   handFrom = 60;
 const energy = { care: 20, homes: 30, fete: 30, shed: 25 };
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validRescue(s: Life) {
   const r = s.rescue;
   if (r === undefined) return true;

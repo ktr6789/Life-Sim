@@ -72,6 +72,8 @@ describe("whose turn it is", () => {
     let due = 0;
     const waits = ["heart", "kid", "mate", "work", "roof", "life", "late"];
     const callers = ["faith", "mask", "land"];
+    // Invitations and old flames, which ask again another year.
+    const keeps = ["ex", "flirt", "date", "peer"];
     for (const n of [101, 104, 107, 110, 113, 116, 119, 122]) {
       let s = life(n, { age: 18, pace: "quiet" });
       for (let i = 0; i < 900 && s.age < s.end - 1; i++) {
@@ -102,8 +104,12 @@ describe("whose turn it is", () => {
         const id = Object.keys(open.choice?.options ?? {})[0];
         if (id && !rested.choice) {
           held++;
+          // An offer that’s made again every year you’re short of money.
+          if (id === "crime:ev:drive") continue;
           const [head, , key] = id.split(":");
-          expect([...waits, ...callers]).toContain(head);
+          expect([...waits, ...callers, ...keeps]).toContain(head);
+          // A partner who won’t wait another year.
+          expect(open.choice!.title).not.toBe("Two separate lives");
           expect(promises).not.toContain(key);
           const story =
             head === "heart"

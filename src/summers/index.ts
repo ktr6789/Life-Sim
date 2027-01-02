@@ -1,4 +1,5 @@
 import type { Choice, Life } from "../life";
+import { up } from "../common";
 import { clamp, money } from "../relationships/shared";
 import { answerScene, arrival, prefix, summerBirthday } from "./events";
 import {
@@ -206,7 +207,6 @@ export function summerPlan(s: Life, place?: Place): Choice {
     options: { ...options, ...back },
   };
 }
-const up = (t: string) => t[0].toUpperCase() + t.slice(1);
 
 const firsts: Record<Place, string> = {
   bay: "You’d only booked it because it was cheap. There was a reason that it was cheap, and it was the sea.",

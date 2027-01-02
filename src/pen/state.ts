@@ -1,11 +1,10 @@
 import type { Life } from "../life";
-import { elsewhere } from "../land/state";
-import { offWorld } from "../orbit/state";
-import { clamp, familyParents, known } from "../relationships/shared";
-import { atSea } from "../sea/state";
+import { here, partner, whole } from "../common";
+import { clamp, familyParents } from "../relationships/shared";
 import { roll, yearRoll } from "../storyMix";
 import { validTie, type Tie } from "../ties";
 import { scenes } from "./scenes";
+export { here, note, partner } from "../common";
 
 // A life in writing: long books, and the people in them, after the first one in src/books.ts.
 export const subjects = {
@@ -63,7 +62,6 @@ export const youngest = 18,
   started = 20,
   enough = 60;
 
-export const here = (s: Life) => !elsewhere(s) && !atSea(s) && !offWorld(s);
 export const canPen = (s: Life) =>
   s.age >= youngest &&
   s.age < s.end &&
@@ -78,10 +76,6 @@ export const begin = (s: Life): Pen => ({
   ghosts: 0,
   deeds: [],
 });
-export const note = (s: Life, text: string, mood = 0) => {
-  s.log.push({ age: s.age, text });
-  s.mood = clamp(s.mood + mood);
-};
 export const chance = (s: Life, tag: string) => yearRoll(s, "pen:" + tag);
 // Works through the whole list before a line comes round again.
 export const pick = (s: Life, tag: string, lines: string[]) =>
@@ -90,8 +84,6 @@ export const did = (q: Pen | undefined, key: string, answer?: number) =>
   q?.deeds.find(
     (d) => d.key === key && (answer === undefined || d.answer === answer),
   );
-export const partner = (s: Life) =>
-  s.dating && known(s, "peer") ? s.people.peer : null;
 export const book = (q: Pen, about: About) =>
   q.books.find((b) => b.about === about);
 export const title = (b: { about: About }) => `“${subjects[b.about]}”`;
@@ -119,8 +111,6 @@ export const yesOdds = (s: Life, w: Work) =>
     Math.min(95, Math.max(8, quality(s, w) * 0.85 + s.pen!.name * 0.25)),
   );
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validPen(s: Life) {
   const q = s.pen;
   if (q === undefined) return true;

@@ -156,4 +156,5 @@ export function known(s: Life, id: Contact) {
     return s.age >= 19 && !s.memories.some((k) => k.startsWith("peer:lost:"));
   return familyParents(s).includes(id);
 }
-export const money = (n: number) => "$" + n.toLocaleString("en-AU");
+export const money = (n: number) =>
+  (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-AU");

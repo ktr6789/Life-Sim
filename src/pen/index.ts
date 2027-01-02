@@ -1,4 +1,5 @@
 import type { Choice, Life } from "../life";
+import { up } from "../common";
 import { clamp, money, parentLabel } from "../relationships/shared";
 import { answerTie, tieMenu, tieYear, type Voice } from "../ties";
 import { answerScene, penBirthday, prefix } from "./events";
@@ -160,7 +161,6 @@ export function penPlan(s: Life): Choice {
     options: { ...options, "pen:back": "Back to life" },
   };
 }
-const up = (t: string) => t[0].toUpperCase() + t.slice(1);
 function aboutPlan(s: Life, about: About): Choice {
   const name = whom(s, about);
   return {

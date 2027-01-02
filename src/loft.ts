@@ -1,4 +1,5 @@
 import type { Choice, Life } from "./life";
+import { whole } from "./common";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
 import {
@@ -57,8 +58,6 @@ const names = [
 ];
 const called = (n: number) => names[n % names.length];
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validLoft(s: Life) {
   const l = s.loft;
   if (l === undefined) return true;

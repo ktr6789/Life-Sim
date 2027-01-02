@@ -15,6 +15,8 @@ export type Basketball = {
   earnings: number;
   tour: boolean;
   games: { won: boolean; text: string }[];
+  // What the last possession looked like.
+  last?: { read: number; play: string };
 };
 const fresh: Basketball = {
   drills: 0,
@@ -29,11 +31,11 @@ const fresh: Basketball = {
   games: [],
 };
 const rounds = ["Quarter-final", "Semi-final", "Final"];
-const plays = ["shoot", "pass", "drive"];
+export const plays = ["shoot", "pass", "drive"];
 const defence = [
-  "Their centre is guarding the paint. You have space beyond the arc.",
-  "They double team you. Your teammate is free under the basket.",
-  "Your defender charges out to the arc. The lane opens up.",
+  "Their centre is guarding the paint, so you have space beyond the arc.",
+  "They double team you, so your teammate is free under the basket.",
+  "Your defender charges out to the arc and the lane opens up.",
 ];
 const back = { "hoop:back": "Back to life" };
 export function validBasketball(s: Life) {
@@ -74,6 +76,10 @@ export function validBasketball(s: Life) {
     b.titles * 3 <= b.wins &&
     b.points + 2 * b.assists <= 2 * b.wins &&
     typeof b.tour === "boolean" &&
+    (b.last === undefined ||
+      (!!b.last &&
+        [0, 1, 2].includes(b.last.read) &&
+        plays.includes(b.last.play))) &&
     Array.isArray(b.games) &&
     b.games.length <= 3 &&
     b.games.every(
@@ -95,7 +101,7 @@ function canCoach(s: Life) {
   );
 }
 export function canHoop(s: Life) {
-  if (canCoach(s)) return true;
+  if (canCoach(s) || (s.basketball && active(s, s.basketball))) return true;
   return (
     s.age >= 12 &&
     s.basketball?.age !== s.age &&
@@ -129,7 +135,8 @@ export function courtRecord(s: Life) {
 }
 const invited = (s: Life, b: Basketball) =>
   s.age >= 18 && b.wins >= 2 && b.drills > 0;
-const read = (s: Life, b: Basketball) => (s.seed + s.age + b.games.length) % 3;
+export const read = (s: Life, b: Basketball) =>
+  (s.seed + s.age + b.games.length) % 3;
 const active = (s: Life, b: Basketball) =>
   b.age === s.age && b.games.length < 3 && b.games.at(-1)?.won !== false;
 export function cupPlan(s: Life): Choice {
@@ -142,14 +149,14 @@ export function cupPlan(s: Life): Choice {
         (b.tour ? "Coast Tour" : city(s) + " 3x3"),
       text:
         (b.games.at(-1)?.text ?? "") +
-        " Tied at 19. One possession each before the buzzer. " +
-        defence[read(s, b)] +
-        " A loss ends your cup.",
+        " It’s tied at 19, with one possession each before the buzzer, and losing ends your cup. " +
+        defence[read(s, b)],
       options: {
         "hoop:shoot": "Shoot for two",
         "hoop:pass": "Pass inside",
         "hoop:drive": "Drive to the basket",
         "hoop:simulate": "Simulate remaining games",
+        "hoop:back": "Leave it for now",
       },
     };
   const options: Record<string, string> = {};
@@ -172,12 +179,12 @@ export function cupPlan(s: Life): Choice {
   return {
     title: "3x3 basketball",
     text:
-      "Three knockout games in " +
+      "It’s three knockout games in " +
       city(s) +
-      ". Practice builds skill and fitness. Read the defence or simulate each possession. " +
+      ", and each one comes down to the last possession. Read the defence and choose the play yourself, or let it play out. Practice makes you better and fitter" +
       (s.age < 18
-        ? "A junior title earns a single $1,200 study grant at 18. "
-        : "A city title pays $300. Practise and win two games across your career for a tougher Coast Tour invitation worth $1,800 to the winners. ") +
+        ? ". Junior title · $1,200 grant at 18. "
+        : ", and once you’ve practised and won two games, the tougher Coast Tour will have you. City prize $300 · Coast Tour prize $1,800. ") +
       courtRecord(s),
     options: { ...options, ...back },
   };
@@ -266,6 +273,7 @@ function possession(s: Life, b: Basketball, play: string) {
     : pass
       ? "They intercepted your pass."
       : "Your shot rattled out.";
+  b.last = { read: read(s, b), play };
   b.games.push({ won, text: rounds[i] + " · " + score + " " + detail });
   if (!won) return;
   b.wins++;
@@ -314,6 +322,7 @@ export function playCup(s: Life, id: string) {
     b.age = s.age;
     b.cups++;
     b.games = [];
+    delete b.last;
     b.tour = id === "hoop:tour";
   } else {
     do {

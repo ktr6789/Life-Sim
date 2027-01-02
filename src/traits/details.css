@@ -1,0 +1,74 @@
+.sheet:has(.details-page) .stat-hero > b {
+  font-size: min(6rem, 28vw);
+}
+.details-page {
+  overflow-wrap: anywhere;
+}
+.traits-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.45rem;
+  margin-block: 1rem;
+}
+.traits-summary div {
+  padding: 0.7rem;
+  border-radius: 14px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+.traits-summary b {
+  display: block;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.trait-group {
+  margin-block: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--raised);
+  padding: 0.75rem;
+}
+.trait-group h4 {
+  margin: 0 0 0.4rem;
+  color: var(--ink);
+}
+.trait-group .glyph,
+.trait-gift .glyph {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.5em;
+  height: 1.5em;
+  color: color-mix(in srgb, var(--m, var(--luck)) 65%, var(--ink));
+}
+.trait-group details + details {
+  border-top: 1px solid var(--line);
+}
+.trait-group summary {
+  padding: 0.7rem 0;
+  cursor: pointer;
+}
+.trait-group summary::marker {
+  color: var(--soft);
+  font-size: 0.75em;
+}
+.trait-group summary span {
+  font-size: 0.87em;
+  color: var(--soft);
+}
+.trait-bar {
+  margin-top: 0.4rem;
+  border-radius: 1rem;
+  height: 0.4rem;
+  background: var(--line);
+}
+.trait-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--m);
+}
+.trait-group .row {
+  padding-inline: 0;
+}

@@ -337,7 +337,8 @@ it("plays seeded whole lives through birthdays and resume", async () => {
     expect(pressNotice(s)).toContain("Reporter");
   }
   console.log("Reporter birthdays", calls, years);
-  expect(calls[0] / years[0]).toBeGreaterThan(0.24);
+  // Chosen paths rest on Normal too, after a few full years (D143).
+  expect(calls[0] / years[0]).toBeGreaterThan(0.15);
   expect(calls[0] / years[0]).toBeLessThan(0.31);
   expect(calls[1] / years[1]).toBeLessThan(0.1);
 }, 60000);

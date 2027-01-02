@@ -3,7 +3,8 @@ import { act, actions, start } from "../src/life";
 import { about } from "../src/look/about";
 import { drawn } from "../src/look/Glyph";
 import { menuPicture, menus } from "../src/look/menuPictures";
-import { pieces, split } from "../src/look/parts";
+import { sumClass } from "../src/look/Label";
+import { kindOf, pieces, split } from "../src/look/parts";
 import { kindsOf, money } from "../src/look/Words";
 import { contacts } from "../src/relationships/shared";
 import { mixStories } from "../src/storyMix";
@@ -34,6 +35,12 @@ it("pulls an option apart into a name, a detail and tags", () => {
     { text: "reach +9", tag: "gain", join: " · " },
     { text: "strain +16", tag: "loss", join: ", " },
   ]);
+});
+it("knows when more, or a monthly sum, is bad news", () => {
+  expect(kindOf("damage +1 or +2 if you lose")).toBe("loss");
+  expect(kindOf("−2 damage")).toBe("gain");
+  expect(kindOf("$80/mo to keep")).toBe("cost");
+  expect(kindOf("$3,100/mo")).toBe("gain");
 });
 it("never loses or changes a word, in anything a life can say", () => {
   for (const seed of [3, 91, 700]) {
@@ -84,4 +91,11 @@ it("breaks a long read into short paragraphs without cutting anybody off", () =>
   expect(together(plain)).toBe(plain);
   const speech = "“" + "I saw the van. It was blue. ".repeat(12) + "So there.”";
   expect(pieces(speech)).toEqual([{ say: speech }]);
+});
+it("colours money by whole words, so rental income isn’t a bill", () => {
+  expect(sumClass("Net rental income", "$400/mo")).toBe("sum up");
+  expect(sumClass("Rent", "$400/mo")).toBe("sum down");
+  expect(sumClass("Debts", "$400")).toBe("sum down");
+  expect(sumClass("Income", "-$400")).toBe("sum down");
+  expect(sumClass("Coffee", "$4")).toBe("sum");
 });

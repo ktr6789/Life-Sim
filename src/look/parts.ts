@@ -11,13 +11,14 @@ export type Parts = {
 const amount = /\$[\d,]/;
 // More of these is worse.
 const worse =
-  /strain|scandal|suspicion|exposure|heat|risk|wear|debt|stress|trouble/i;
+  /strain|scandal|suspicion|exposure|heat|risk|wear|debt|stress|trouble|damage/i;
 export function kindOf(text: string): Kind {
   if (/^-?\d+ energy( a year)?$/i.test(text)) return "energy";
   if (/%/.test(text)) return "odds";
   const sign = /^[a-z’ ]*([+−-])\d/i.exec(text)?.[1];
   if (sign && !amount.test(text))
     return (sign === "+") !== worse.test(text) ? "gain" : "loss";
+  if (/\/mo (to keep|rent)\b/.test(text)) return "cost";
   if (amount.test(text))
     return /^(\+|earn|receive|pays?\b.*\$|get back|win|worth|keep)|\/mo\b|left\b|for you/i.test(
       text,

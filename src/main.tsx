@@ -17,6 +17,8 @@ import { Label, Prose } from "./look/Label";
 import { Line, MoneyTop } from "./look/Ledger";
 import { menuPicture } from "./look/menuPictures";
 import { isStat, Meters, StatPanel } from "./look/StatPanel";
+import { rebate } from "./traits";
+import { Details } from "./traits/Details";
 import { Tips } from "./look/Tips";
 import { startTips } from "./look/tipList";
 import { TitleScreen } from "./look/TitleScreen";
@@ -36,6 +38,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { ChallengeLibrary } from "./ChallengeLibrary";
 import { challengeSummary } from "./challenges";
+import { DeskScreen } from "./desk/DeskScreen";
+import { openDesks, settle, take } from "./desk";
 import { Achievements, AwardNotice, type Won } from "./AchievementShelf";
 import { earnedBadges, newlyEarned } from "./achievements";
 import { businessEquity, ownership } from "./business";
@@ -79,10 +83,12 @@ import {
   money,
   nextRole,
   jobSearch,
+  heldUp,
   retirementAge,
   careerPath,
   type Life,
 } from "./life";
+import { SportScreen, sportOf, wayOut } from "./matchday/SportScreen";
 import { menuStories } from "./menu";
 import { festivalSummary } from "./finance";
 import { nightShowSummary } from "./nightShow";
@@ -280,7 +286,7 @@ function WorkOutlook({ life }: { life: Life }) {
     return (
       <section className="contact-update">
         <strong>
-          {search.title} · {money(search.pay)} a month
+          {search.title} · <b className="sum up">{money(search.pay)}</b> a month
         </strong>
         <p>{search.guidance}</p>
         <p>
@@ -302,7 +308,9 @@ function WorkOutlook({ life }: { life: Life }) {
   return (
     <section className="contact-update">
       <strong>Next role · {role.title}</strong>
-      <div>{money(role.pay)} per month</div>
+      <div>
+        <b className="sum up">{money(role.pay)}</b> per month
+      </div>
       {role.qualifyAt ? (
         <p>You qualify automatically at {role.qualifyAt}.</p>
       ) : reviewed && life.age + 1 === retirementAge ? (
@@ -343,11 +351,13 @@ function Hero({
           <span className="fact" key={label}>
             {label === "per month" ? (
               <>
-                <b>{value}</b> <span className="fact-name">{label}</span>
+                <b className="sum up">{value}</b>{" "}
+                <span className="fact-name">{label}</span>
               </>
             ) : (
               <>
-                <span className="fact-name">{label}</span> <b>{value}</b>
+                <span className="fact-name">{label}</span>{" "}
+                <b className={/^\$/.test(value) ? "sum" : undefined}>{value}</b>
               </>
             )}
           </span>
@@ -359,6 +369,7 @@ function Hero({
 // Each of these takes the whole window, in a colour of its own.
 const screens: Record<string, string> = {
   Work: "work",
+  Desk: "desk",
   School: "work",
   People: "people",
   Money: "money",
@@ -385,9 +396,17 @@ function App() {
   const [panel, show] = useState("");
   const [group, setGroup] = useState("");
   const [title, setTitle] = useState(showTitle);
+  const [deskId, setDesk] = useState("");
+  const [deskNews, setDeskNews] = useState<string[]>([]);
+  // A decision that came up at your desk goes back there when it’s made.
+  const atDesk = useRef(false);
   const open = (next: string, activities = "") => {
+    atDesk.current = next === "Desk";
+    setDeskNews([]);
     setGroup(activities);
     show(next);
+    // Whatever it was about, you’ve moved on.
+    if (next) notify("");
   };
   const modal = useRef<HTMLDialogElement>(null),
     closeButton = useRef<HTMLButtonElement>(null),
@@ -395,6 +414,7 @@ function App() {
     destination = useRef(""),
     ageButton = useRef<HTMLButtonElement>(null),
     nextDecision = useRef<HTMLButtonElement>(null),
+    seasonCard = useRef<HTMLElement>(null),
     restoreFocus = useRef(false),
     busy = useRef(false),
     saving = useRef<Promise<void>>(undefined);
@@ -490,10 +510,19 @@ function App() {
     c = s.choice?.options["weekend:teach"]
       ? (weekendOffer(s) ?? s.choice)
       : s.choice;
+  const options = actions(s);
+  const desks = openDesks(s, options);
+  const desk = desks.find((d) => d.id === deskId) ?? desks[0];
   // A press during a save is ignored, but whoever pressed can still wait for that save.
   function play(id: string, next: Life = act(s, id), keepStory = false) {
     if (busy.current) return saving.current;
+    if (desk && atDesk.current) next = settle(desk, next);
     return (saving.current = record(id, next, keepStory));
+  }
+  // Takes the same steps you’d take through the menus, in one press.
+  function playDesk(steps: string[]) {
+    const next = take(s, steps);
+    if (next) void play(steps.at(-1)!, next);
   }
   async function record(id: string, next: Life, keepStory: boolean) {
     if (!slot || busy.current || next === s) return;
@@ -513,9 +542,23 @@ function App() {
       set(saved);
       const list = newlyEarned(slot.unlocks, saved.unlocks, !!next.sandbox);
       if (list.length) setWon({ key: Date.now(), list });
-      hear(s, next);
+      // A match makes its own sounds when the ball lands, so nothing gives the result away.
+      if (
+        !/^(kick|side:\w+):(do|rest|play|next|skip|finish)|^hoop:(shoot|pass|drive)/.test(
+          id,
+        )
+      )
+        hear(s, next);
       notify("");
-      if (id !== "toggle" && id !== "frank" && !id.startsWith("pace:"))
+      if (atDesk.current && openDesks(next, actions(next)).includes(desk!)) {
+        setDeskNews(
+          next.log
+            .slice(s.log.length)
+            .filter((e) => !e.private)
+            .map((e) => e.text),
+        );
+        show(next.choice ? "Decision" : "Desk");
+      } else if (id !== "toggle" && id !== "frank" && !id.startsWith("pace:"))
         open(
           (panel === "People" ||
             id === "move" ||
@@ -532,6 +575,7 @@ function App() {
             id.startsWith("city:") ||
             id === "basketball" ||
             id.startsWith("hoop:") ||
+            id.startsWith("side:") ||
             id === "football" ||
             id === "publicLife" ||
             id === "books" ||
@@ -566,6 +610,7 @@ function App() {
             id.startsWith("odd:") ||
             id.startsWith("lab:") ||
             id.startsWith("rule:") ||
+            id.startsWith("fashion:") ||
             id.startsWith("medic:") ||
             id.startsWith("tv:") ||
             id.startsWith("newsroom:") ||
@@ -691,7 +736,6 @@ function App() {
     }
   }
   const earned = earnedBadges(slot.unlocks, !!s.sandbox);
-  const options = actions(s);
   const highSchool = campus(s);
   const mailCount = Object.keys(options).filter((id) =>
     id.startsWith("mail:"),
@@ -710,14 +754,18 @@ function App() {
   const housing = panel === "Money" && housingOutlook(s);
   const nextDoor = neighbourSummary(s);
   const review = panel === "Money" && !s.choice && housingReview(s);
-  function buttons(keys: string[], labels = options) {
+  function buttons(keys: string[], labels = options, scope = "") {
     const available = keys.filter((k) => labels[k]);
     // Under a decision, “them” is whoever the decision is about.
     const who =
       c && labels === c.options ? about(c.title + " " + c.text) : null;
     return available.length ? (
       available.map((k) => {
-        const preview = actionPreview(s, k) ?? pathNote(s, k);
+        const hint = actionPreview(s, k) ?? pathNote(s, k);
+        const bonus = rebate(s, k);
+        const preview = bonus
+          ? (hint ?? "20 energy") + " · " + bonus.text
+          : hint;
         const label = say(labels[k], who);
         const icon =
           labels === c?.options ? menuPicture(k, labels[k]) : glyphOf(k);
@@ -727,13 +775,15 @@ function App() {
             key={k}
             onClick={() => play(k)}
             aria-label={label}
-            aria-describedby={preview === null ? undefined : "preview-" + k}
+            aria-describedby={
+              preview === null ? undefined : "preview-" + scope + k
+            }
           >
             <Glyph name={icon} />
             <span>
               <Label text={label} />
               {preview !== null && (
-                <small id={"preview-" + k}>
+                <small id={"preview-" + scope + k}>
                   <Label text={preview} />
                 </small>
               )}
@@ -755,6 +805,28 @@ function App() {
     );
   }
   const decision = () => open("Decision");
+  const held = ended ? null : heldUp(s);
+  const toPlay =
+    held && `${held.left} ${held.left === 1 ? "match" : "matches"} to go`;
+  // Shakes its head, and says why.
+  function refuse() {
+    if (!held) return;
+    notify(`Finish your ${held.name} before you turn ${s.age + 1}. ${toPlay}.`);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const el of [ageButton.current, seasonCard.current])
+      el?.animate(
+        [0, -7, 7, -5, 5, -2, 0].map((x) => ({
+          transform: `translateX(${x}px)`,
+        })),
+        { duration: 420, easing: "ease-out" },
+      );
+  }
+  // Closing a sports page puts it down, so the rest of your year stays open.
+  function shut() {
+    const out = panel === "Decision" ? wayOut(c) : undefined;
+    if (out) void play(out);
+    else open("");
+  }
   function openedPath(next: NonNullable<typeof slot>) {
     restoreFocus.current = true;
     set(next);
@@ -797,7 +869,7 @@ function App() {
     .sort((a, b) => s.people[b].closeness - s.people[a].closeness)
     .slice(0, 4);
   return (
-    <div className="app" style={{ "--stage": stage.colour } as CSSProperties}>
+    <div className="app" style={{ "--h": stage.hue } as CSSProperties}>
       <header>
         <h1 className="hidden">Years Between</h1>
         <button className="profile" onClick={() => open("Profile")}>
@@ -831,7 +903,10 @@ function App() {
             <Settings size={22} />
           </button>
         </div>
-        <button className="balance" onClick={() => open("Money")}>
+        <button
+          className={s.cash < 0 ? "balance owed" : "balance"}
+          onClick={() => open("Money")}
+        >
           {money(onRun(s) ? s.crime!.stash : s.cash)}
         </button>
         {!ended && (
@@ -920,6 +995,16 @@ function App() {
             </button>
           </section>
         )}
+        {held && (
+          <section className="decision" ref={seasonCard}>
+            <strong>
+              {held.club} · {toPlay}
+            </strong>
+            <button ref={nextDecision} onClick={() => play(held.id)}>
+              Play on <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
         {news && (
           <section className="decision">
             <strong>{say(news.text)}</strong>
@@ -997,6 +1082,12 @@ function App() {
               {child ? "School" : "Work"}
             </button>
           )}
+          {desk && (
+            <button className="to-desk" onClick={() => open("Desk")}>
+              <Glyph name={desk.art} />
+              {desk.tab}
+            </button>
+          )}
           <button
             onClick={() => open("People")}
             className="people-button"
@@ -1022,10 +1113,16 @@ function App() {
           </button>
         </div>
         <button
-          className="age"
+          className={held ? "age held" : "age"}
           ref={ageButton}
           onClick={() =>
-            ended ? open("New life") : c ? decision() : play("age")
+            ended
+              ? open("New life")
+              : c
+                ? decision()
+                : held
+                  ? refuse()
+                  : play("age")
           }
         >
           {ended ? "New life" : `Turn ${s.age + 1}`}
@@ -1060,24 +1157,34 @@ function App() {
       </section>
       <dialog
         ref={modal}
+        style={
+          panel === "Desk" && desk?.hue
+            ? ({ "--h": desk.hue } as CSSProperties)
+            : undefined
+        }
         className={screens[panel] ? "screen " + screens[panel] : undefined}
         aria-labelledby="title"
-        onCancel={() => open("")}
+        onCancel={(e) => {
+          e.preventDefault();
+          shut();
+        }}
         onClick={(e) => {
-          if (e.target === modal.current) open("");
+          if (e.target === modal.current) shut();
         }}
       >
         <section className={panel === "Decision" ? "sheet deciding" : "sheet"}>
           <div className="top">
-            {screens[panel] && <Glyph name={covers[panel]} />}
+            {screens[panel] && (
+              <Glyph name={panel === "Desk" ? desk?.art : covers[panel]} />
+            )}
             <h3 id="title">
-              {panel === "Decision" ? c && say(c.title) : panel}
+              {panel === "Decision"
+                ? c && say(c.title)
+                : panel === "Desk"
+                  ? desk?.title(s)
+                  : panel}
             </h3>
-            <button
-              ref={closeButton}
-              aria-label="Close"
-              onClick={() => open("")}
-            >
+            <button ref={closeButton} aria-label="Close" onClick={shut}>
               <X />
             </button>
           </div>
@@ -1085,10 +1192,19 @@ function App() {
           {panel && <AwardNotice won={won} />}
           {isStat(panel) && (
             <StatPanel
+              open={open}
               life={s}
               stat={panel}
               options={options}
               buttons={buttons}
+            />
+          )}
+          {panel === "Everything about you" && s.traits && (
+            <Details
+              traits={s.traits}
+              options={options}
+              buttons={buttons}
+              open={open}
             />
           )}
           {panel === "Search journal" && (
@@ -1101,7 +1217,15 @@ function App() {
               }}
             />
           )}
-          {panel === "Decision" && c && (
+          {panel === "Decision" && c && sportOf(c) && (
+            <SportScreen
+              life={s}
+              choice={c}
+              play={(id) => void play(id)}
+              buttons={(keys) => buttons(keys, c.options)}
+            />
+          )}
+          {panel === "Decision" && c && !sportOf(c) && (
             <>
               <Prose text={say(c.text)} />
               {buttons(Object.keys(c.options), c.options)}
@@ -1531,6 +1655,22 @@ function App() {
                 ])}
               </>
             ))}
+          {panel === "Desk" && desk && (
+            <DeskScreen
+              key={desk.id}
+              life={s}
+              desks={desks}
+              desk={desk}
+              pick={(id) => {
+                setDesk(id);
+                setDeskNews([]);
+              }}
+              play={playDesk}
+              decide={() => show("Decision")}
+              say={(text) => say(text)}
+              news={deskNews}
+            />
+          )}
           {panel === "Work" && (
             <>
               <Hero

@@ -157,7 +157,8 @@ describe("lives spent on the land", () => {
     console.table(each);
     console.log({ busy, later, ends, seen: seen.size, all: all.length });
     console.log("never:", all.filter((k) => !seen.has(k)).join(" "));
-    expect(busy).toBeGreaterThan(0.45);
+    // Chosen paths rest on Normal too, after a few full years (D143).
+    expect(busy).toBeGreaterThan(0.3);
     expect(busy).toBeLessThan(1.1);
     expect(later).toBeGreaterThan(0.02);
     expect(later).toBeLessThan(0.3);

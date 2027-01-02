@@ -1,4 +1,5 @@
 import type { Choice, Life } from "./life";
+import { whole } from "./common";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
 import {
@@ -68,8 +69,6 @@ const fromAge = 16,
   lastShow = 75;
 const energy = { rehearse: 20, local: 25, tour: 45, album: 30, off: 10 };
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validBand(s: Life) {
   const b = s.band;
   if (b === undefined) return true;

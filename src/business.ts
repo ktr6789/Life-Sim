@@ -107,7 +107,7 @@ function delegate(b: Business) {
 }
 // Leaves enough for next year's bills after spending from Tideway's cash.
 function canPay(b: Business) {
-  return (amount: number) => b.cash >= amount && forecast(b).closing >= amount;
+  return (amount: number) => b.cash >= amount && outlook(b).closing >= amount;
 }
 
 export function validBusiness(s: Life) {
@@ -150,7 +150,7 @@ function bookings(b: Business, price = b.price) {
     demand[price] - (shortOfClients(b) ? 3 : 0),
   );
 }
-function forecast(b: Business) {
+export function outlook(b: Business) {
   const jobs = bookings(b);
   const wages = b.staffed ? (b.mina ? partnerWage : 3600) : 0;
   const profit =
@@ -167,7 +167,7 @@ function forecast(b: Business) {
   return { jobs, wages, profit, late, closing: closing - payout, payout };
 }
 export function payrollRisk(s: Life) {
-  return !!s.business && forecast(s.business).closing < 0;
+  return !!s.business && outlook(s.business).closing < 0;
 }
 const back = { "firm:back": "Back to life" };
 type Review = "books" | "close" | "capital" | "sell" | "product" | "mina";
@@ -186,7 +186,7 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
           ? { "firm:open": "Start Tideway · $2,000", ...back }
           : back,
     };
-  const { jobs, wages, profit, late, closing, payout } = forecast(b);
+  const { jobs, wages, profit, late, closing, payout } = outlook(b);
   const options: Record<string, string> = {};
   if (!b.managed && !b.lost && b.rival === "offer") {
     options["firm:service"] =
@@ -292,7 +292,7 @@ export function businessPlan(s: Life, review: Review = "books"): Choice {
       : "Seek outside investment";
   if (
     b.stake === 60 &&
-    forecast({ ...b, managed: true, staffed: true, price: 1200 }).closing >= 0
+    outlook({ ...b, managed: true, staffed: true, price: 1200 }).closing >= 0
   )
     options["firm:delegate"] =
       "Let Rowan manage · $600/yr · 5 sites · keep Mina";
@@ -466,7 +466,7 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
         : "You knocked on doors along the high street. ") +
       "Three shops asked for quotes.";
   } else if (id === "firm:fund" || id === "firm:draw") {
-    const amount = id === "firm:draw" ? -1000 : -forecast(b).closing;
+    const amount = id === "firm:draw" ? -1000 : -outlook(b).closing;
     s.cash += amount < 0 ? share(b, -amount) : -amount;
     b.cash += amount;
     if (amount > 0) text = "You put " + money(amount) + " into Tideway.";
@@ -527,7 +527,7 @@ export function changeBusiness(s: Life, id: string, previous: Choice) {
 export function tradeYear(s: Life) {
   const b = s.business;
   if (!b) return;
-  const { jobs, wages, profit, late, closing, payout } = forecast(b);
+  const { jobs, wages, profit, late, closing, payout } = outlook(b);
   s.cash += share(b, payout);
   // An ordinary year is in the books. The journal keeps the first, the bad and the unusual ones.
   if (

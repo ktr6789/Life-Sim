@@ -1,44 +1,19 @@
+import type { CareerScene, SceneAnswer, SceneFx } from "../careerScenes";
 import type { Life } from "../life";
 import { brood, isOwn, shift } from "../raising/state";
 import { roll } from "../storyMix";
 import { join, move, partner, playing, stop, type Pitch } from "./state";
 
 // What an answer changes. Money, energy and odds are written on the button by events.ts.
-export type Fx = {
-  cash?: number;
-  energy?: number;
-  mood?: number;
+export type Fx = SceneFx & {
   knee?: number;
   name?: number;
   room?: number;
-  fit?: number;
-  // How close you are to your partner, if you have one.
-  love?: number;
   squad?: number;
   board?: number;
-  do?: () => void;
 };
-export type Answer = Fx & {
-  label: string;
-  line: string;
-  // The chance it works, and what happens when it doesn’t.
-  odds?: number;
-  // You can agree to pay it even if that leaves you in debt.
-  owe?: true;
-  lose?: Fx & { line: string };
-};
-export type Scene = {
-  // The share of lives that could ever see it. Follow-ups always arrive.
-  odds?: number;
-  // Can’t wait for a free year.
-  soon?: true;
-  after?: { key: string; years: number; answers?: number[]; won?: boolean };
-  when?: (s: Life, q: Pitch) => boolean;
-  scene: (
-    s: Life,
-    q: Pitch,
-  ) => { title: string; text: string; answers: Answer[] };
-};
+export type Answer = SceneAnswer<Fx>;
+export type Scene = CareerScene<Pitch, Fx>;
 const seasons = (s: Life) => s.football?.seasons ?? 0;
 const answer = (q: Pitch, key: string) =>
   q.deeds.find((d) => d.key === key)?.answer;
@@ -1300,6 +1275,7 @@ const afterwards: Record<string, Scene> = {
     }),
   },
   nine: {
+    late: true,
     odds: 1,
     when: (s, q) => s.age >= 64 && !!q.stopped && seasons(s) >= 4,
     scene: () => ({
@@ -1328,6 +1304,7 @@ const afterwards: Record<string, Scene> = {
     }),
   },
   good: {
+    late: true,
     odds: 1,
     when: (s, q) => s.age >= 71 && !!q.stopped,
     scene: (s, q) => {

@@ -2,7 +2,7 @@ import type { Choice, Life } from "../life";
 import { children } from "../relationships/parenting";
 import { endRelationship } from "../relationships/romance";
 import { clamp, money } from "../relationships/shared";
-import { leftOut } from "../storyMix";
+import { leftOut, restYear } from "../storyMix";
 import { arrest } from "./law";
 import { kinOptions } from "./family";
 import {
@@ -176,6 +176,7 @@ export function crewBirthday(s: Life): Choice | null {
       s.age > 55 ||
       s.cash >= 3000 ||
       s.memories.includes("crime:refused") ||
+      restYear(s) ||
       chance(s, "tempt") > 0.5
     )
       return null;

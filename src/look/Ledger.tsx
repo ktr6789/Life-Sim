@@ -1,5 +1,6 @@
 import { Children, type ReactNode } from "react";
 import { money, netWorth, type Life } from "../life";
+import { sumClass } from "./Label";
 
 // One line of the bank book: what it is on the left, how much on the right.
 export function Line({ children }: { children: ReactNode }) {
@@ -12,7 +13,7 @@ export function Line({ children }: { children: ReactNode }) {
     <p className="ledger">
       <span>{a}</span>
       <span className="hidden"> · </span>
-      <b className={/^-/.test(b) ? "down" : undefined}>{b}</b>
+      <b className={sumClass(a, b)}>{b}</b>
     </p>
   );
 }

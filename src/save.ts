@@ -11,11 +11,13 @@ import { validTerrace } from "./terrace";
 import { validProperty } from "./property";
 import { validNeighbour } from "./neighbours";
 import { mixStories, validMix } from "./storyMix";
-import { validAsked } from "./turns";
+import { validTraits } from "./traits";
+import { validAsked, validAsker } from "./turns";
 import { validPortfolio } from "./invest";
 import { validBasketball } from "./basketball";
 import { validBoxing } from "./boxing";
 import { validFootball } from "./football";
+import { validSides } from "./matchday/side";
 import { validParliament } from "./parliament";
 import { validCivic } from "./publicLife";
 import { validBooks } from "./books";
@@ -75,8 +77,10 @@ import { nightChoice } from "./nights";
 import { validNights } from "./nights/validate";
 import { validHaul } from "./haul/state";
 import { validLab } from "./lab/validate";
+import { validCharts } from "./desk/charts";
 import { validTv } from "./tv/validate";
 import { validRule } from "./rule/validate";
+import { validFashion } from "./fashion/validate";
 import { validMedic } from "./medic/validate";
 import { validOrbit } from "./orbit/validate";
 import { validRooms } from "./rooms";
@@ -191,10 +195,13 @@ function valid(s: Life | null): s is Life {
     validProperty(s) &&
     validNeighbour(s) &&
     validMix(s) &&
+    validTraits(s) &&
     validAsked(s) &&
+    validAsker(s) &&
     validBoxing(s) &&
     validPortfolio(s) &&
     validBasketball(s) &&
+    validSides(s) &&
     validActing(s) &&
     validFootball(s) &&
     validParliament(s) &&
@@ -250,8 +257,10 @@ function valid(s: Life | null): s is Life {
     validOdd(s) &&
     validLab(s) &&
     validRule(s) &&
+    validFashion(s) &&
     validMedic(s) &&
     validTv(s) &&
+    validCharts(s) &&
     validRooms(s) &&
     validHabits(s) &&
     validBirthright(s) &&

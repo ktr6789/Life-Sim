@@ -1,8 +1,7 @@
 import type { Life } from "../life";
+import { count } from "../common";
 import { alive, book, did, subjects, title, type Pen } from "./state";
 
-const count = (n: number, thing: string) =>
-  `${n} ${n === 1 ? thing : thing + "s"}`;
 // What a life in writing came to. The first that fits is the one people remember.
 const legacies: [
   (q: Pen, s: Life) => unknown,

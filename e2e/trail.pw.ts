@@ -11,7 +11,7 @@ test("buy the map and resume the first stretch offline", async ({
   await expect(main).toContainText("Unfolded, it covered the table");
   await click("Things to do", "The Long Edge");
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("You are 0 stretches along, out of 12");
+  await expect(dialog).toContainText("Walked 0/12");
   await page.reload();
   await page.addStyleTag({ content: "html{font-size:200%}" });
   await button("Decide").press("Enter");

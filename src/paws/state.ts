@@ -1,4 +1,5 @@
 import type { Life } from "../life";
+import { whole } from "../common";
 import { elsewhere } from "../land/state";
 import { inCare } from "../lateLife/state";
 import { offWorld } from "../orbit/state";
@@ -11,10 +12,11 @@ import {
   shift,
   type Ctx as Child,
 } from "../raising/state";
-import { clamp, currentHousing, known } from "../relationships/shared";
+import { currentHousing } from "../relationships/shared";
 import { atSea } from "../sea/state";
 import { yearRoll } from "../storyMix";
 import { scenes } from "./scenes";
+export { note, partner, up } from "../common";
 
 export type Deed = {
   key: string;
@@ -50,10 +52,6 @@ export type Ctx = {
 export const vet = (c: Ctx) =>
   did(c.q, "cards") ? "the new vet" : did(c.q, "first") ? "Oriel" : "the vet";
 
-export const note = (s: Life, text: string, mood = 0) => {
-  s.log.push({ age: s.age, text });
-  s.mood = clamp(s.mood + mood);
-};
 export const chance = (s: Life, tag: string) => yearRoll(s, "paws:" + tag);
 export const canPaws = (s: Life) =>
   !!s.pets?.length &&
@@ -72,8 +70,6 @@ export const room = (s: Life) =>
   !companion(s) &&
   ended(s.pets!.at(-1)!) < s.age &&
   currentHousing(s) !== "temporary";
-export const partner = (s: Life) =>
-  s.dating && known(s, "peer") ? s.people.peer : null;
 // Still speaking to you, and not away somewhere.
 export const kids = (s: Life) =>
   brood(s).filter(
@@ -126,7 +122,6 @@ const words =
   );
 export const count = (n: number) => words[n] ?? String(n);
 export const spell = (n: number) => (n === 1 ? "a year" : count(n) + " years");
-export const up = (t: string) => t[0].toUpperCase() + t.slice(1);
 
 // The tortoise. Ninety-one the day you met, if you believe the box.
 export const shellAge = (c: Ctx) => 91 + ago(c, "shell");
@@ -134,8 +129,6 @@ export const hasShell = (q: Paws) =>
   !!did(q, "shell", 0) && (did(q, "gone")?.won !== false || !!did(q, "back"));
 export const she = (q: Paws) => !!did(q, "egg");
 
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 const named = (x: unknown) =>
   x === undefined || (typeof x === "string" && !!x && x.length <= 60);
 export function validPaws(s: Life) {

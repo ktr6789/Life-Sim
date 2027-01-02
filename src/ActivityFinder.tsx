@@ -1,6 +1,6 @@
 import { chefNote } from "./chef/state";
 import { oddNote } from "./odd/state";
-import { type CSSProperties, type ReactNode, useState, useRef } from "react";
+import { type ReactNode, useState, useRef } from "react";
 import {
   Heart,
   HeartPulse,
@@ -19,7 +19,7 @@ import { trainingYears, raceMemory } from "./running";
 import { parseCode } from "./challenges";
 import { penNote } from "./pen/story";
 import { ActivityProgress } from "./ActivityProgress";
-import { footballStory } from "./football";
+import { sideNote } from "./matchday/story";
 import { awaitingFestival } from "./film";
 import { activeAmbition } from "./ambitions";
 import { enrolled } from "./student";
@@ -30,13 +30,14 @@ import { nightNote } from "./nights/story";
 import { labNotice } from "./lab/state";
 import { tvNote } from "./tv/state";
 import { ruleNote } from "./rule";
+import { fashionNote } from "./fashion/state";
 import { medicNote } from "./medic/state";
 import { summerNote } from "./summers/story";
 import { orbitNote } from "./orbit/story";
 import { post, ship } from "./sea/state";
 import { pitchNote } from "./pitch/story";
 
-// Which part of life each activity belongs to, with its colour and icon.
+// Which part of life each activity belongs to, with its icon.
 const groups: Record<string, string[]> = {
   "Love and friends": ["heart", "mates", "interests", "groupDinner", "shelter"],
   "Home and family": ["kids", "athome", "roof:home", "birth:family", "late"],
@@ -44,9 +45,9 @@ const groups: Record<string, string[]> = {
   Sport: [
     "fiveK",
     "run",
-    "football",
+    "side:football",
     "pitch:home",
-    "basketball",
+    "side:basketball",
     "boxing",
     "terrace",
   ],
@@ -69,6 +70,7 @@ const groups: Record<string, string[]> = {
     "chef:home",
     "odd:home",
     "lab:home",
+    "fashion:home",
     "medic:home",
     "tv:home",
     "newsroom:home",
@@ -111,16 +113,16 @@ const groups: Record<string, string[]> = {
     "prison",
   ],
 };
-const styles: Record<string, [colour: string, icon: LucideIcon]> = {
-  "Love and friends": ["#b0356b", Heart],
-  "Home and family": ["#3c6a8f", House],
-  "Look after yourself": ["#1b7a4b", HeartPulse],
-  Sport: ["#b03a48", Medal],
-  "Make something": ["#5546b5", Palette],
-  "Get away": ["#25719f", TentTree],
-  "Out in the world": ["#1c6f80", Landmark],
-  "After dark": ["#4a3f8f", MoonStar],
-  "Outside the law": ["#4b5563", VenetianMask],
+const icons: Record<string, LucideIcon> = {
+  "Love and friends": Heart,
+  "Home and family": House,
+  "Look after yourself": HeartPulse,
+  Sport: Medal,
+  "Make something": Palette,
+  "Get away": TentTree,
+  "Out in the world": Landmark,
+  "After dark": MoonStar,
+  "Outside the law": VenetianMask,
 };
 // The ones you could spend a whole life on, with a line for anybody who hasn’t tried them.
 const paths: Record<string, string> = {
@@ -133,6 +135,7 @@ const paths: Record<string, string> = {
   "odd:home": "Call bids, keep a light or read fortunes",
   "lab:home": "Follow one question from a shed or a research lab",
   "rule:home": "Plots, coalitions, a cabinet and a way out",
+  "fashion:home": "Stand in the clothes or make them",
   "medic:home": "Go to medical school or bluff your way onto the ward",
   "newsroom:home": "Chase a lead or run a paper",
   "tv:home": "Fetch the coffee, read the news or report a war",
@@ -168,10 +171,12 @@ export function pathNote(s: Life, id: string) {
   if (id === "odd:home" && s.odd) return oddNote(s);
   if (id === "lab:home" && s.lab) return labNotice(s);
   if (id === "rule:home" && ruleNote(s)) return ruleNote(s);
+  if (id === "fashion:home" && s.fashion) return fashionNote(s);
   if (id === "medic:home" && s.medic) return medicNote(s);
   if (id === "tv:home" && s.tv) return tvNote(s);
   if (id === "orbit:home" && orbitNote(s)) return orbitNote(s);
   if (id === "pitch:home" && pitchNote(s)) return pitchNote(s);
+  if (id.startsWith("side:")) return sideNote(s, id);
   const on = s.quest?.on;
   if (id === "pen:home" && penNote(s)) return penNote(s);
   if (id === "sea:home" && sea)
@@ -182,12 +187,8 @@ export function pathNote(s: Life, id: string) {
   if (id === "good:home" && good) return `You run ${causes[good.kind][1]}`;
   return takenUp(s).includes(id) ? null : (paths[id] ?? null);
 }
-const groupOf = (id: string) =>
-  Object.keys(groups).find((name) => groups[name].includes(id)) ?? "";
-const colour = (group: string) =>
-  ({ "--c": styles[group]?.[0] ?? "var(--stage)" }) as CSSProperties;
 function Icon({ group }: { group: string }) {
-  const Drawn = styles[group]?.[1];
+  const Drawn = icons[group];
   return Drawn ? <Drawn size={20} aria-hidden="true" /> : null;
 }
 // The same groups beside your journal, when there’s room.
@@ -204,7 +205,7 @@ export function GroupLinks({
       {Object.keys(groups)
         .filter((name) => groups[name].some((id) => options[id]))
         .map((name) => (
-          <button key={name} style={colour(name)} onClick={() => pick(name)}>
+          <button key={name} onClick={() => pick(name)}>
             <span className="badge">
               <Icon group={name} />
             </span>
@@ -231,6 +232,7 @@ function takenUp(s: Life) {
     "odd:home": !!s.odd?.trade,
     "lab:home": s.lab && !s.lab.end,
     "rule:home": s.rule,
+    "fashion:home": s.fashion && !s.fashion.end,
     "medic:home": s.medic && !s.medic.end,
     "tv:home": s.tv?.post,
     "newsroom:home": s.press && !s.press.end,
@@ -252,9 +254,9 @@ function takenUp(s: Life) {
     "muse:home": s.muse && s.muse.left === undefined,
     social: s.channel,
     game: s.project,
-    football: s.football,
+    "side:football": s.football || s.sides?.football,
     "pitch:home": s.pitch && s.pitch.left === undefined,
-    basketball: s.basketball,
+    "side:basketball": s.basketball || s.sides?.basketball,
     acting: s.acting && s.acting.left === undefined,
     boxing: s.boxing && s.boxing.status !== "retired",
     band: s.band && s.band.split === undefined,
@@ -334,9 +336,10 @@ const keywords: Record<string, string> = {
   boxing: "sport fight gym title coach fitness",
   fiveK: "running race volunteer",
   run: "jog fitness exercise",
-  basketball: "sport hoop court junior scholarship coast tour cup",
+  "side:basketball":
+    "3x3 train club sport hoop court junior scholarship coast tour cup",
   acting: "film movie television series audition fame agent",
-  football: "soccer league club transfer",
+  "side:football": "play local train academy soccer league club transfer",
   "pitch:home":
     "soccer football manager coach pundit agent career captain national retire",
   game: "developer release project",
@@ -393,6 +396,8 @@ const keywords: Record<string, string> = {
     "auctioneer undertaker funeral lighthouse keeper fortune teller cards repossession agent bailiff",
   "lab:home":
     "science scientist research laboratory doctorate experiment grant professor fossils seeds sleep weather deep sea",
+  "fashion:home":
+    "fashion model modelling runway catwalk catalogue agency campaign designer design sewing tailor alterations label collection clothes coat muse",
   "medic:home":
     "doctor medicine medical school surgeon surgery specialist vet hospital gp nurse nursing psychiatry emergency coroner patient diagnosis clinic",
   "orbit:home":
@@ -476,6 +481,7 @@ const later: Record<string, [string, number]> = {
   "chef:home": ["Kitchens", 18],
   "odd:home": ["Odd trades", 18],
   "lab:home": ["Science", 18],
+  "fashion:home": ["Fashion", 18],
   "medic:home": ["Medicine", 18],
   "tv:home": ["Television", 18],
   "orbit:home": ["The long way up", 18],
@@ -496,9 +502,9 @@ const later: Record<string, [string, number]> = {
   schools: ["Compare high schools", 10],
   subjects: ["Choose subjects", 12],
   social: ["Social media", 13],
-  basketball: ["3x3 basketball", 12],
+  "side:basketball": ["Basketball", 6],
   boxing: ["Boxing gym", 16],
-  football: ["Play local football", 16],
+  "side:football": ["Football", 6],
   "pitch:home": ["Life in football", 18],
   game: ["Work on your game", 18],
   trail: ["The Long Edge", 18],
@@ -629,7 +635,7 @@ export function ActivityFinder({
       ),
     }))
     .filter((row) => row.ids.length);
-  const chips = term ? [] : sections.filter((row) => styles[row.group]);
+  const chips = term ? [] : sections.filter((row) => icons[row.group]);
   const whole = Object.keys(paths).filter(
     (id) => options[id] && (id !== "nights:home" || s.nsfw),
   );
@@ -686,7 +692,6 @@ export function ActivityFinder({
         <div className="chips" role="group" aria-label="Show">
           {whole.length > 2 && (
             <button
-              style={colour("")}
               aria-pressed={only === allPaths}
               onClick={() => setOnly(only === allPaths ? "" : allPaths)}
             >
@@ -694,12 +699,11 @@ export function ActivityFinder({
               {allPaths}
             </button>
           )}
-          {(only ? Object.keys(styles) : chips.map((row) => row.group))
+          {(only ? Object.keys(icons) : chips.map((row) => row.group))
             .filter((name) => groups[name].some((id) => options[id]))
             .map((name) => (
               <button
                 key={name}
-                style={colour(name)}
                 aria-pressed={only === name}
                 aria-label={"Only " + name}
                 title={name}
@@ -715,16 +719,13 @@ export function ActivityFinder({
           <section key={group} className="mine">
             <h4>{group}</h4>
             {ids.map((id) => (
-              <div key={id} style={colour(groupOf(id))}>
-                <Icon group={groupOf(id)} />
-                {buttons([id])}
-              </div>
+              <div key={id}>{buttons([id])}</div>
             ))}
           </section>
         ) : (
-          <section key={group} className="group" style={colour(group)}>
+          <section key={group} className="group">
             <h4>
-              {styles[group] && (
+              {icons[group] && (
                 <span className="badge">
                   <Icon group={group} />
                 </span>
@@ -735,7 +736,6 @@ export function ActivityFinder({
           </section>
         ),
       )}
-      {!term && s.football && <p>{footballStory(s)}</p>}
       {!term && s.age >= 5 && <ActivityProgress life={s} />}
       <label>
         <input

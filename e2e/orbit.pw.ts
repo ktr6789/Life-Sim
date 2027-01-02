@@ -61,9 +61,10 @@ test("take a seat, live aboard, come down a year older, by keyboard at 320px wit
     expect(
       await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
     ).toBe(true);
-    const label = (await answers.first().textContent())!;
+    // Wait for this answer to be saved, or the next press is ignored.
+    const was = await dialog.textContent();
     await answers.first().press("Enter");
-    await expect(button(label)).toHaveCount(0);
+    if (n < 4) await expect.poll(() => dialog.textContent()).not.toBe(was);
   }
   await expect(dialog).toBeHidden();
   // Up there, there’s only the station and the telephone.

@@ -183,6 +183,47 @@ export function source(d: Desk, p: Spy, i: number) {
   }
   if (!alive(a))
     return d.choice(name, "File closed. Last entry — " + a.state + ".");
+  if (s.cash >= 300 && a.trust < 5)
+    d.work("rent", "Cover a month’s rent · $300, +2 trust", () => {
+      s.cash -= 300;
+      a.trust = Math.min(5, a.trust + 2);
+      note(
+        s,
+        name +
+          " asked if you wanted a receipt. You got a drawing of the flat instead.",
+      );
+    });
+  if (a.risk && a.state !== "frightened")
+    d.work(
+      "omit",
+      "Leave their account out · clear their risk, +1 suspicion",
+      () => {
+        a.risk = 0;
+        p.heat++;
+        note(
+          s,
+          "You left a gap in the report. Your director circled it twice. " +
+            name +
+            " slept well.",
+        );
+      },
+    );
+  if (a.trust >= 3 && a.state === "working")
+    d.work(
+      "credit",
+      "Give them the credit · +1 trust, +1 risk, −1 suspicion",
+      () => {
+        a.trust = Math.min(5, a.trust + 1);
+        a.risk = Math.min(2, a.risk + 1);
+        if (a.risk === 2) a.state = "frightened";
+        p.heat = Math.max(0, p.heat - 1);
+        note(
+          s,
+          name +
+            " kept the letter of thanks. Then they asked how many people had read it.",
+        );
+      },
+    );
   const row = stories[(i + a.reports) % stories.length];
   const truth = roll(s.seed, "spy:fact:" + i + ":" + a.reports) < 0.5;
   const lie =

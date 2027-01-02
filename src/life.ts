@@ -1,3 +1,4 @@
+import { develop, type Traits } from "./traits";
 import { chefAction, chefPlan, chefBirthday } from "./chef";
 import { oddAction, oddPlan, oddBirthday } from "./odd";
 import {
@@ -88,7 +89,15 @@ import {
 } from "./personality";
 import { leftOut, yearRoll, paces } from "./storyMix";
 import { ordinaryYear } from "./ordinary";
-import { owed, rememberYear, restYear, takeTurns, type Turn } from "./turns";
+import { passingYear } from "./passing";
+import {
+  owed,
+  rememberYear,
+  restYear,
+  pathTurns,
+  takeTurns,
+  type Turn,
+} from "./turns";
 import { lately, vary } from "./wording";
 import {
   bigWorth,
@@ -470,6 +479,8 @@ import {
   type Basketball,
 } from "./basketball";
 import { canSign, footballPlan, playFootball, type Football } from "./football";
+import { sideAction, sideActions, sideYear, unfinished } from "./matchday";
+import type { Sides } from "./matchday/side";
 import { relocation, changeCity, localPay } from "./relocation";
 import {
   abroadPlan,
@@ -674,6 +685,14 @@ import {
   settled,
   type Rule,
 } from "./rule";
+import {
+  canFashion,
+  fashionAction,
+  fashionBirthday,
+  fashionPlan,
+  fashionYear,
+  type Fashion,
+} from "./fashion";
 import { medicAction, medicPlan } from "./medic";
 import {
   canMedic,
@@ -684,6 +703,7 @@ import {
 } from "./medic/state";
 import { medicBirthday } from "./medic/events";
 import { tvAction, tvBirthday, tvPlan } from "./tv";
+import { chartYear, type Charts } from "./desk/charts";
 import { canTv, onTv, reconcileTv, tvYear, type Tv } from "./tv/state";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canPen, penAction, penBirthday, penYear, type Pen } from "./pen";
@@ -873,6 +893,7 @@ export type Choice = {
   options: Record<string, string>;
 };
 export type Life = {
+  traits?: Traits;
   trail?: Trail;
   summers?: Summers;
   birthright?: Birthright;
@@ -901,6 +922,7 @@ export type Life = {
   portfolio?: Portfolio;
   basketball?: Basketball;
   football?: Football;
+  sides?: Sides;
   pitch?: Pitch;
   parliament?: Parliament;
   civic?: Civic;
@@ -943,6 +965,8 @@ export type Life = {
   pace?: "quiet" | "busy";
   // The last few birthdays that wanted a decision, by age.
   asked?: number[];
+  // Which part of life asked last birthday, so another can go first this time.
+  asker?: string;
   toys?: Toy[];
   bed?: Bed;
   loveLife?: LoveLife;
@@ -979,8 +1003,11 @@ export type Life = {
   odd?: Odd;
   lab?: Lab;
   rule?: Rule;
+  fashion?: Fashion;
   medic?: Medic;
   tv?: Tv;
+  // How the things you run have gone, a number a year.
+  charts?: Charts;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1564,6 +1591,7 @@ function advance(s: Life, housingConfirmed = false) {
   const was = s.age;
   turnYear(s, housingConfirmed);
   if (s.age === was || s.age >= s.end) return;
+  passingYear(s);
   if (!s.choice) ordinaryYear(s);
   rememberYear(s);
 }
@@ -1602,6 +1630,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   if (s.age < 18) {
     schoolResults(s);
     s.age++;
+    sideYear(s);
     siblingYear(s);
     birthYear(s);
     goodYear(s);
@@ -1701,9 +1730,12 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   chefYear(s);
   oddYear(s);
   labYear(s);
+  fashionYear(s);
   medicYear(s);
   tvYear(s);
   richYear(s, netWorth(s));
+  chartYear(s);
+  sideYear(s);
   s.used = [];
   if (fallen(s)) {
     // Killed on duty. The farm still has to go to somebody.
@@ -1971,6 +2003,8 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   }
   s.choice = crimeBirthday(s);
   const wait = packed(s);
+  // Invitations and second thoughts keep. They’ll still be there after a rest.
+  const rest = restYear(s);
   const { love, kids, mates, work, street, living, late } = homely(s, wait);
   if (!s.choice && !away(s))
     s.choice =
@@ -1980,6 +2014,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       ruleBirthday(s) ??
       politicsBirthday(s) ??
       serviceBirthday(s) ??
+      dated(s) ??
       (overlooked(s) ? raisingBirthday(s, "fresh") : null) ??
       // A course and a home that both want the year take turns at going first.
       (s.roof?.active && yearRoll(s, "home:campus") < 0.4
@@ -1988,30 +2023,32 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       studentBirthday(s, wait) ??
       conBirthday(s, wait) ??
       landBirthday(s, wait) ??
-      eyeBirthday(s) ??
-      haulBirthday(s) ??
-      teachBirthday(s) ??
-      chefBirthday(s) ??
-      oddBirthday(s) ??
-      labBirthday(s) ??
-      medicBirthday(s) ??
-      tvBirthday(s) ??
-      pressBirthday(s) ??
-      summerBirthday(s) ??
-      marketBirthday(s) ??
-      spyBirthday(s) ??
-      pathBirthday(s) ??
-      penBirthday(s) ??
-      richBirthday(s) ??
-      nightBirthday(s) ??
-      orbitBirthday(s) ??
-      pitchBirthday(s) ??
+      pathTurns(s, [
+        ["eye", () => eyeBirthday(s)],
+        ["haul", () => haulBirthday(s)],
+        ["teach", () => teachBirthday(s)],
+        ["chef", () => chefBirthday(s)],
+        ["odd", () => oddBirthday(s)],
+        ["lab", () => labBirthday(s)],
+        ["fashion", () => fashionBirthday(s)],
+        ["medic", () => medicBirthday(s)],
+        ["tv", () => tvBirthday(s)],
+        ["newsroom", () => pressBirthday(s)],
+        ["same", () => summerBirthday(s)],
+        ["market", () => marketBirthday(s)],
+        ["spy", () => spyBirthday(s)],
+        ["sea|quest|good|cross", () => pathBirthday(s)],
+        ["pen", () => penBirthday(s)],
+        ["rich", () => richBirthday(s)],
+        ["nights", () => nightBirthday(s)],
+        ["orbit", () => orbitBirthday(s)],
+        ["pitch", () => pitchBirthday(s)],
+      ]) ??
       (wait ? null : roomsBirthday(s)) ??
       (s.roof?.active ? roofBirthday(s) : null) ??
       museBirthday(s) ??
       loveBirthday(s) ??
-      flirtBirthday(s) ??
-      exBirthday(s) ??
+      (rest ? null : (flirtBirthday(s) ?? exBirthday(s))) ??
       pawsBirthday(s) ??
       closeToHome(s, love, kids, mates) ??
       beliefBirthday(s) ??
@@ -2023,21 +2060,18 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       familyRequest(s) ??
       writingRequest(s) ??
       partnerCheckIn(s) ??
-      (wait
+      (wait || rest
         ? null
         : (returnInvitation(s) ??
           dinnerInvitation(s) ??
           activityInvitation(s))) ??
-      reviewOffer(s) ??
-      playerFeedback(s) ??
+      (rest ? null : (reviewOffer(s) ?? playerFeedback(s))) ??
       owed([work]) ??
       lifestyleBirthday(s, "owed") ??
       (wait ? null : (wrongedBirthday(s) ?? notice(s))) ??
       // Everything above is owed to you, or can’t wait. What’s left takes turns.
       takeTurns(s, [love, kids, mates, work, street, living, late]) ??
-      (wait || restYear(s)
-        ? null
-        : (calling(s) ?? conBrush(s) ?? landBrush(s)));
+      (wait || rest ? null : (calling(s) ?? conBrush(s) ?? landBrush(s)));
   // Letters still get through.
   if (!s.choice && inside(s))
     s.choice = owed([love, mates]) ?? takeTurns(s, [love, mates]);
@@ -2085,6 +2119,7 @@ const homely = (s: Life, wait: boolean) =>
   ({
     love: {
       last: s.loveLife?.last,
+      mine: !!s.loveLife?.way,
       close: (s.dating ? 4 : 0) + (s.loveLife?.way ? 4 : 0),
       ask: (pass) => heartBirthday(s, wait, pass),
     },
@@ -2099,11 +2134,13 @@ const homely = (s: Life, wait: boolean) =>
     },
     mates: {
       last: s.friends?.last,
+      mine: !!s.friends?.way,
       close: s.friends?.way ? 5 : 2,
       ask: (pass) => mateBirthday(s, wait, pass),
     },
     work: {
       last: s.working?.last,
+      mine: !!s.working?.way,
       close: s.working?.way ? 4 : 0,
       ask: (pass) => workBirthday(s, pass),
     },
@@ -2115,6 +2152,16 @@ const homely = (s: Life, wait: boolean) =>
     late: { last: s.late?.last, ask: (pass) => lateBirthday(s, pass) },
     living: { last: s.age - 1, ask: (pass) => lifestyleBirthday(s, pass) },
   }) satisfies Record<string, Turn>;
+// Scenes that belong to one birthday, and a partner who won’t wait for another. If a path took the
+// place, they’d be lost. Whatever the path had will keep.
+const dated = (s: Life) =>
+  s.missing === undefined || s.seed === 42
+    ? null
+    : (partnerCheckIn(s) ??
+      farBirthday(s) ??
+      familyRequest(s) ??
+      writingRequest(s) ??
+      laterBirthday(s));
 // What love, children and friends have already promised. They take turns at going first.
 function closeToHome(s: Life, love: Turn, kids: Turn, mates: Turn) {
   const far = s.missing && s.seed !== 42 ? farBirthday(s) : null;
@@ -2131,7 +2178,13 @@ const packed = (s: Life) =>
     (s.crime?.rank ?? 0) > 0 ||
     (!!s.empire?.firm && !s.empire.firm.heir)) &&
   yearRoll(s, "packed") < 0.5;
+// A season you’ve started and can still get to. It has to be finished before your birthday.
+export const heldUp = (s: Life) =>
+  s.choice || (!s.sides && !s.football && !s.basketball)
+    ? null
+    : unfinished(s, actions(s));
 export function canSkipYears(s: Life) {
+  if (heldUp(s)) return false;
   if (away(s)) return !s.choice && s.age < s.end - 1;
   if (aloft(s)) return false;
   return (
@@ -2188,6 +2241,7 @@ export function act(prev: Life, id: string): Life {
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
   if (next !== prev && next.challenge && id !== "toggle") checkRun(next);
+  if (next !== prev && prev.traits) develop(prev, next, id);
   return next;
 }
 function applyAction(prev: Life, id: string): Life {
@@ -2347,6 +2401,7 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("odd:")) return oddAction(s, id) ? s : prev;
     if (id.startsWith("lab:")) return labAction(s, id) ? s : prev;
     if (id.startsWith("rule:")) return ruleAction(s, id) ? s : prev;
+    if (id.startsWith("fashion:")) return fashionAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
     if (id.startsWith("tv:")) {
       if (!tvAction(s, id)) return prev;
@@ -2412,6 +2467,7 @@ function applyAction(prev: Life, id: string): Life {
       return politicsAction(s, id) ? settled(s, prev) : prev;
     if (id.startsWith("clinic:")) return runClinic(s, id) ? s : prev;
     if (id.startsWith("hoop:")) return playCup(s, id) ? s : prev;
+    if (id.startsWith("side:")) return sideAction(s, id) ? s : prev;
     if (id.startsWith("kick:")) return playFootball(s, id) ? s : prev;
     if (id.startsWith("city:"))
       return changeCity(s, id, commitments(s)) ? s : prev;
@@ -2839,8 +2895,10 @@ function applyAction(prev: Life, id: string): Life {
     if (id === "map" || id === "race") shareGame(s, id);
     if (s.age < 18) s.memories.push(id);
     if (s.age <= 18) s.choice = marketCheckIn(s);
-  } else if (id === "age") advance(s);
-  else {
+  } else if (id === "age") {
+    if (heldUp(s)) return prev;
+    advance(s);
+  } else {
     if (!Object.hasOwn(actions(s), id)) return prev;
     if (id === "abroad") {
       s.choice = abroadPlan(s);
@@ -3210,6 +3268,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = labPlan(s);
       return s;
     }
+    if (id === "fashion:home" && canFashion(s)) {
+      s.choice = fashionPlan(s);
+      return s;
+    }
     if (id === "medic:home" && canMedic(s)) {
       s.choice = medicPlan(s);
       return s;
@@ -3218,6 +3280,7 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = tvPlan(s);
       return s;
     }
+    if (id.startsWith("side:")) return sideAction(s, id) ? s : prev;
     if (id === "pitch:home") return pitchAction(s, id) ? s : prev;
     if (id === "newsroom:home" && canPress(s)) {
       s.choice = pressPlan(s);
@@ -3496,7 +3559,9 @@ export function actions(s: Life) {
     for (const id of dayJob) delete options[id];
   // The Office has your weekdays, and it isn’t the job in your career record.
   if (onStaff(s) || onChef(s) || onOdd(s) || onRounds(s) || onTv(s))
-    for (const id of ["hours", "relocate", "empire"]) delete options[id];
+    for (const id of ["hours", "relocate", "empire"])
+      // A company you already own still has to be run.
+      if (id !== "empire" || !s.empire) delete options[id];
   if (
     atSea(s) ||
     offWorld(s) ||
@@ -3564,6 +3629,7 @@ function available(s: Life) {
   if (canChef(s)) options["chef:home"] = "Kitchens";
   if (canOdd(s)) options["odd:home"] = "Odd trades";
   if (canLab(s)) options["lab:home"] = "Science";
+  if (canFashion(s)) options["fashion:home"] = "Fashion";
   if (canMedic(s)) options["medic:home"] = "Medicine";
   if (canTv(s)) options["tv:home"] = "Television";
   if (canPress(s)) options["newsroom:home"] = "Reporter";
@@ -3677,6 +3743,7 @@ function available(s: Life) {
         : "Public life";
   if (canEnter(s)) options.politics = politicsLabel(s);
   if (canRule(s)) options["rule:home"] = ruleLabel(s);
+  Object.assign(options, sideActions(s));
   if (canHoop(s)) options.basketball = "3x3 basketball";
   if (canSign(s)) options.football = "Play local football";
   if (canPitch(s)) options["pitch:home"] = "Life in football";

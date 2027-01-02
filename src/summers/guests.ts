@@ -1,4 +1,5 @@
 import type { Life } from "../life";
+import { up } from "../common";
 import { known } from "../relationships/shared";
 import type { Scene } from "./scenes";
 import {
@@ -16,7 +17,6 @@ import {
   type Summers,
 } from "./state";
 
-const up = (t: string) => t[0].toUpperCase() + t.slice(1);
 const brought = (q: Summers, g: Group) => latest(q).who.includes(g);
 const aged = (s: Life, low: number, high: number) =>
   kids(s).find((c) => c.age >= low && c.age <= high);

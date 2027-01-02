@@ -1,3 +1,4 @@
+import { traitStory } from "./traits";
 import { spoken } from "./persona/pronouns";
 import { chefStories } from "./chef/state";
 import { oddStories } from "./odd/state";
@@ -48,6 +49,7 @@ import { equity } from "./property";
 import { investmentStory } from "./invest";
 import { courtRecord } from "./basketball";
 import { footballStory } from "./football";
+import { sideStories } from "./matchday/story";
 import { civicStories } from "./publicLife";
 import { hearingStory } from "./hearing";
 import { bookStory } from "./books";
@@ -99,6 +101,7 @@ import { haulStories } from "./haul/story";
 import { labStories } from "./lab/state";
 import { tvStories } from "./tv/state";
 import { ruleStories } from "./rule/story";
+import { fashionStories } from "./fashion/state";
 import { medicStories } from "./medic/state";
 import { orbitStories } from "./orbit/story";
 import { roomsStories } from "./rooms";
@@ -110,6 +113,7 @@ import { caseStory, recoveryStory } from "./justice";
 // Both the screen and download use these public details, never the raw journal.
 export function storyDetails(life: Life) {
   const work = [
+    ...traitStory(life),
     ...homeStories(life),
     careerPath(life).join(" → "),
     homeLabel(life) +
@@ -125,6 +129,7 @@ export function storyDetails(life: Life) {
   const gossiped = gossipStory(life);
   if (gossiped) work.push(gossiped);
   const sport = footballStory(life);
+  work.push(...sideStories(life));
   if (life.lineage)
     work.push(
       "Generation " +
@@ -205,6 +210,7 @@ export function storyDetails(life: Life) {
   work.push(...chefStories(life));
   work.push(...oddStories(life));
   work.push(...labStories(life));
+  work.push(...fashionStories(life));
   work.push(...medicStories(life));
   work.push(...tvStories(life));
   work.push(...orbitStories(life));

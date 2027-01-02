@@ -1,4 +1,5 @@
 import type { Choice, Life } from "./life";
+import { whole } from "./common";
 import { luck } from "./luck";
 import { clamp, money } from "./relationships/shared";
 import {
@@ -79,8 +80,6 @@ type Tactic = keyof typeof tactics;
 
 // How good a boxer this life can become, from 7 to 10.
 const potential = (s: Life) => 7 + (luck({ seed: s.seed, age: 0 }, 49) % 4);
-const whole = (n: unknown, low: number, high: number) =>
-  Number.isInteger(n) && (n as number) >= low && (n as number) <= high;
 export function validBoxing(s: Life) {
   const b = s.boxing;
   if (b === undefined) return true;
@@ -199,9 +198,17 @@ export function boxingPlan(s: Life): Choice {
   if (!b)
     return {
       title: "Tully’s Boxing Gym",
-      text: "Marge Tully runs a gym above a carpet shop. She teaches anyone who sweeps up afterwards. You can train and fight once a year until 40. Fights are won on skill, tactics and luck. Damage adds up and slows you down.",
+      text: "Marge Tully runs a gym above a carpet shop and teaches anyone who sweeps up afterwards. Skill and tactics win most fights and luck wins the rest, but every punch you take adds up and slows you down. Train and fight · Once a year. Last fight · At 40.",
       options: { "box:join": "Pick up a broom and join", ...back },
     };
+  const standingText =
+    b.rank === 0
+      ? "You’re the champion, and everybody would like a word about it."
+      : b.rank !== undefined
+        ? `You’re ranked ${b.rank} of 10, ${b.rank <= titleRank ? "which is close enough to ask for a title fight" : `and the top ${titleRank} get a title fight`}.`
+        : b.wins >= winsForPro
+          ? `You’ve won enough as an amateur to turn professional${s.age < 18 ? " once you’re 18" : ""}.`
+          : `You’re an amateur, and ${winsForPro - b.wins}${b.wins ? " more" : ""} ${winsForPro - b.wins === 1 ? "win" : "wins"} would let you turn professional.`;
   const record = `${b.wins} ${b.wins === 1 ? "win" : "wins"} and ${b.losses} ${b.losses === 1 ? "loss" : "losses"}`;
   const text = [];
   if (b.status === "retired") {
@@ -236,7 +243,8 @@ export function boxingPlan(s: Life): Choice {
     }
   } else {
     text.push(
-      `You are ${b.rank === undefined ? "an amateur" : standing(b)} with ${record}. Skill ${b.skill} of 10. Damage ${b.damage} of ${limit}.`,
+      standingText,
+      `Wins ${b.wins} · Losses ${b.losses} · Skill ${b.skill}/10 · Damage ${b.damage}/${limit}.`,
     );
     if (b.damage >= worry)
       text.push(
@@ -250,8 +258,9 @@ export function boxingPlan(s: Life): Choice {
       text.push(
         "Marge says this is as good as you’ll get. She means it kindly.",
       );
-    if (b.trained === s.age) text.push("You have trained this year.");
-    else {
+    if (b.trained === s.age) {
+      if (b.fought !== s.age) text.push("You’ve done your training this year.");
+    } else {
       if (s.energy >= trainCost && b.skill < potential(s))
         options["box:train"] = `Train · ${trainCost} energy · +1 skill`;
       if (b.damage && s.cash >= physio)
@@ -259,8 +268,13 @@ export function boxingPlan(s: Life): Choice {
           `See a physio instead · ${money(physio)} · −2 damage`;
     }
     if (banned(s))
-      text.push(`You are banned from fighting until you are ${b.bannedTo}.`);
-    else if (b.fought === s.age) text.push("Your next fight is next year.");
+      text.push(`You’re banned from fighting until you’re ${b.bannedTo}.`);
+    else if (b.fought === s.age)
+      text.push(
+        b.trained === s.age
+          ? "You’ve trained and fought this year, so the rest of it is for ice."
+          : "You’ve had your fight this year.",
+      );
     else if (s.energy < fightCost)
       text.push(`A fight takes ${fightCost} energy.`);
     else {
@@ -272,12 +286,9 @@ export function boxingPlan(s: Life): Choice {
       }
     }
     if (b.rank === undefined) {
-      if (b.wins < winsForPro)
-        text.push(`Win ${winsForPro} amateur fights to turn professional.`);
-      else if (s.age >= 18) options["box:turn"] = "Turn professional";
-      else text.push("You can turn professional at 18.");
-    } else if (b.rank > titleRank)
-      text.push(`Reach rank ${titleRank} for a title fight.`);
+      if (b.wins >= winsForPro && s.age >= 18)
+        options["box:turn"] = "Turn professional";
+    }
     if (b.wins + b.losses) options["box:retire"] = "Retire from boxing";
   }
   return {
@@ -305,13 +316,11 @@ export function fightPlan(s: Life, title: boolean): Choice {
     options[`box:${title ? "belt" : "go"}:${key}`] =
       `${label} · ${chance(s, b, title, key)}% · damage +${win + hurt} or +${loss + hurt} if you lose`;
   }
-  let text = `Your opponent is ${name}, who ${rushes ? "rushes in" : "waits for mistakes"}. `;
-  if (b.rank !== undefined)
-    text += `You earn ${money(purse(b, title, true))} for a win and ${money(purse(b, title, false))} for a loss. `;
+  let text = `You’re up against ${name}, who ${rushes ? "rushes in" : "waits for mistakes"}. `;
   if (b.damage >= worry)
     text += `${s.people.friend.name} won’t come to watch. `;
   if (!title && b.manager === "vic" && !b.dive) {
-    text += `Vic offers ${money(diveFee)} if you lose on purpose. There is a ${diveRisk}% chance of being found out and banned for ${banYears} years. `;
+    text += `Vic offers ${money(diveFee)} if you lose on purpose, with a ${diveRisk}% chance of being found out and banned for ${banYears} years. `;
     options["box:dive"] = `Lose on purpose · ${money(diveFee)}`;
   }
   return {
@@ -322,7 +331,9 @@ export function fightPlan(s: Life, title: boolean): Choice {
       : "Fight night",
     text:
       text +
-      `The fight takes ${fightCost} energy.${b.rank === undefined ? "" : workHint(s)}`,
+      (b.rank === undefined
+        ? `The fight takes ${fightCost} energy.`
+        : `Pay if you win ${money(purse(b, title, true))} · Pay if you lose ${money(purse(b, title, false))} · ${fightCost} energy.${workHint(s)}`),
     options: { ...options, "box:back": "Not this week" },
   };
 }
