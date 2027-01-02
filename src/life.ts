@@ -673,6 +673,8 @@ import {
   type Medic,
 } from "./medic/state";
 import { medicBirthday } from "./medic/events";
+import { tvAction, tvBirthday, tvPlan } from "./tv";
+import { canTv, onTv, reconcileTv, tvYear, type Tv } from "./tv/state";
 import { bookAction, bookPlan, bookYear, type Books } from "./books";
 import { canPen, penAction, penBirthday, penYear, type Pen } from "./pen";
 import { canVisitClinic, clinicPlan, runClinic } from "./clinic";
@@ -967,6 +969,7 @@ export type Life = {
   odd?: Odd;
   lab?: Lab;
   medic?: Medic;
+  tv?: Tv;
   rooms?: Rooms;
   habits?: Habits;
   exes?: Ex[];
@@ -1154,7 +1157,14 @@ export function nextRole(s: Life) {
   if (overseasStay(s)) return null;
   if (s.dropout || jobSearch(s) || serving(s) || s.job === homeJob || atHome(s))
     return null;
-  if (vocation(s) || onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
+  if (
+    vocation(s) ||
+    onStaff(s) ||
+    onChef(s) ||
+    onOdd(s) ||
+    onRounds(s) ||
+    onTv(s)
+  )
     return null;
   const next = careers[s.track]?.[s.rank + 1];
   if (!next || s.age >= retirementAge || isBranch(s.track)) return null;
@@ -1680,6 +1690,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
   oddYear(s);
   labYear(s);
   medicYear(s);
+  tvYear(s);
   richYear(s, netWorth(s));
   s.used = [];
   if (fallen(s)) {
@@ -1719,6 +1730,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     !onChef(s) &&
     !onOdd(s) &&
     !onRounds(s) &&
+    !onTv(s) &&
     (s.track === "tech" || s.track === "trade") &&
     !away(s) &&
     !atHome(s)
@@ -1923,6 +1935,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
     !onChef(s) &&
     !onOdd(s) &&
     !onRounds(s) &&
+    !onTv(s) &&
     !serving(s)
   ) {
     s.choice = {
@@ -1969,6 +1982,7 @@ function turnYear(s: Life, housingConfirmed: boolean) {
       oddBirthday(s) ??
       labBirthday(s) ??
       medicBirthday(s) ??
+      tvBirthday(s) ??
       pressBirthday(s) ??
       summerBirthday(s) ??
       marketBirthday(s) ??
@@ -2156,6 +2170,7 @@ export function act(prev: Life, id: string): Life {
   if (next !== prev && next.chef) reconcileChef(next);
   if (next !== prev && next.odd) reconcileOdd(next);
   if (next !== prev && next.medic) reconcileMedic(next);
+  if (next !== prev && next.tv) reconcileTv(next);
   if (next !== prev) reconcileRooms(prev, next);
   // After the land, because a farm changes where you live.
   if (next !== prev && next.roof) reconcileRoof(next);
@@ -2319,6 +2334,15 @@ function applyAction(prev: Life, id: string): Life {
     if (id.startsWith("odd:")) return oddAction(s, id) ? s : prev;
     if (id.startsWith("lab:")) return labAction(s, id) ? s : prev;
     if (id.startsWith("medic:")) return medicAction(s, id) ? s : prev;
+    if (id.startsWith("tv:")) {
+      if (!tvAction(s, id)) return prev;
+      if (s.tv?.exits.at(-1)?.how === "lost" && s.age === s.end)
+        buried(
+          s,
+          "The programme ended that night without any music. People at home sat and looked at the names, and nobody got up to put the kettle on.",
+        );
+      return s;
+    }
     if (id.startsWith("newsroom:")) {
       if (!pressAction(s, id)) return prev;
       if (s.press?.end === "lost" && s.age === s.end)
@@ -3171,6 +3195,10 @@ function applyAction(prev: Life, id: string): Life {
       s.choice = medicPlan(s);
       return s;
     }
+    if (id === "tv:home" && canTv(s)) {
+      s.choice = tvPlan(s);
+      return s;
+    }
     if (id === "pitch:home") return pitchAction(s, id) ? s : prev;
     if (id === "newsroom:home" && canPress(s)) {
       s.choice = pressPlan(s);
@@ -3443,11 +3471,12 @@ export function actions(s: Life) {
     onStaff(s) ||
     onChef(s) ||
     onOdd(s) ||
-    onRounds(s)
+    onRounds(s) ||
+    onTv(s)
   )
     for (const id of dayJob) delete options[id];
   // The Office has your weekdays, and it isn’t the job in your career record.
-  if (onStaff(s) || onChef(s) || onOdd(s) || onRounds(s))
+  if (onStaff(s) || onChef(s) || onOdd(s) || onRounds(s) || onTv(s))
     for (const id of ["hours", "relocate", "empire"]) delete options[id];
   if (
     atSea(s) ||
@@ -3455,7 +3484,8 @@ export function actions(s: Life) {
     onStaff(s) ||
     onChef(s) ||
     onOdd(s) ||
-    onRounds(s)
+    onRounds(s) ||
+    onTv(s)
   )
     for (const id of ["apply", "assignment", "raise", "working", "service"])
       delete options[id];
@@ -3516,6 +3546,7 @@ function available(s: Life) {
   if (canOdd(s)) options["odd:home"] = "Odd trades";
   if (canLab(s)) options["lab:home"] = "Science";
   if (canMedic(s)) options["medic:home"] = "Medicine";
+  if (canTv(s)) options["tv:home"] = "Television";
   if (canPress(s)) options["newsroom:home"] = "Reporter";
   if (canEye(s)) options["eye:home"] = "Private eye";
   if (canMarket(s)) options["market:home"] = "Playing the markets";

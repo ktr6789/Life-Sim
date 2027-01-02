@@ -73,6 +73,7 @@ export function profile(s: Life) {
     (s.music?.catalogue.length ? 1 + Math.floor(s.music.fans / 500) : 0) +
     (s.football?.nationalSeasons ?? 0) * 2 +
     Math.floor((s.pitch?.name ?? 0) / 25) +
+    Math.floor((s.tv?.name ?? 0) / 20) +
     s.memories.filter((m) => m.startsWith("aim:") && m.endsWith(":public"))
       .length *
       3 +
