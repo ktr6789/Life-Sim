@@ -62,9 +62,9 @@ test("run a company from its own screens by keyboard at 320px with double text",
   );
   await button(/^Open another site/).press("Enter");
   // The result shows at the desk, which stays open.
-  await expect(dialog.getByRole("status").first()).toContainText(
-    "You opened site 2",
-  );
+  await expect(
+    dialog.getByRole("status").filter({ hasText: "site" }),
+  ).toContainText("You opened site 2");
   await expect(dialog).toContainText("You’ve made this year’s big decision");
   await page.reload();
   await button("Company").press("Enter");

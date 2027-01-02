@@ -413,7 +413,7 @@ b.down {
   margin-block: 14px 2px;
   padding: 12px 14px 6px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--focus) 16%, transparent);
+  background: var(--tint);
 }
 .tip div {
   display: flex;
@@ -1370,16 +1370,16 @@ button.meter {
   border-radius: 6px;
 }
 .energy {
-  --m: #dcb62c;
+  --m: var(--stage-ink);
 }
 .mood {
-  --m: #d0467f;
+  --m: var(--stage-ink);
 }
 .skills {
-  --m: #6f61d8;
+  --m: var(--stage-ink);
 }
 .fitness {
-  --m: #2f9e68;
+  --m: var(--stage-ink);
 }
 .meter:is(.energy, .mood, .skills, .fitness) i,
 .stat-hero .meter i {

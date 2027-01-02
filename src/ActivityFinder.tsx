@@ -204,7 +204,7 @@ export function GroupLinks({
       {Object.keys(groups)
         .filter((name) => groups[name].some((id) => options[id]))
         .map((name) => (
-          <button key={name}>
+          <button key={name} onClick={() => pick(name)}>
             <span className="badge">
               <Icon group={name} />
             </span>
