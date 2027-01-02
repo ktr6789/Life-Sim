@@ -7,7 +7,7 @@ import { arrest } from "../crime/law";
 import type { Choice, Life } from "../life";
 import { children } from "../relationships/parenting";
 import { clamp, familyParents, money } from "../relationships/shared";
-import { yearRoll } from "../storyMix";
+import { restYear, yearRoll } from "../storyMix";
 import { contestPlan, electionPlan } from "./elections";
 import { breakStory } from "./scandal";
 import {
@@ -58,9 +58,7 @@ export function politicsBirthday(s: Life): Choice | null {
     breakStory(s) ??
     offer(s, p) ??
     governing(s, p) ??
-    tempted(s, p) ??
-    home(s, p) ??
-    afterwards(s, p)
+    (restYear(s) ? null : (tempted(s, p) ?? home(s, p) ?? afterwards(s, p)))
   );
 }
 

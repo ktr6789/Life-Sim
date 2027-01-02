@@ -4,12 +4,14 @@
 // node .balance.cjs save everything 40 busy.json   a save to load in the game
 // node .balance.cjs pace                how many birthdays ask for a decision, and who asks
 // node .balance.cjs money               what a year at sea, a pursuit and an ordinary job pay
+// node .balance.cjs rhythm              how often each pace interrupts, and what the journal hears about
 // Delete .balance.cjs afterwards.
 import { execFile } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { promisify } from "node:util";
 import { act, netWorth, start, type Life } from "../src/life";
 import { exportBackup, readBackup } from "../src/save";
+import { children } from "../src/relationships/parenting";
 import { mixStories, roll } from "../src/storyMix";
 import { berths, type Berth } from "../src/sea/state";
 
@@ -24,7 +26,7 @@ type Plan = {
 const quiet =
   /(:back|:later|:keep|:no|:leave|:refuse|:pass|:defer|:decline|:wait|:quiet|:drop)$|^(rest|passFair|passLunch|advise|letter|keepPrivate|decline|transfer|wait|takeRepayment)$/;
 const never =
-  /^(drift|corp|svc:recruit|svc:leave|svc:quit|hearth:begin|city|unit:sell|reviewBudget|cancelMove|uni:withdraw|land:do:(walk|sell|burn|baron|mine)|(sea|quest|good):quit)/;
+  /^((medic|tv|chef|odd|teach|newsroom|lab|eye|spy|market):(leave|retired?|withdraw|out|home:exit)$|drift|corp|svc:recruit|svc:leave|svc:quit|hearth:begin|city|unit:sell|reviewBudget|cancelMove|uni:withdraw|land:do:(walk|sell|burn|baron|mine)|(sea|quest|good):quit)/;
 
 export class Player {
   asked: string[] = [];
@@ -107,7 +109,8 @@ export class Player {
       const before = Object.fromEntries(
         Object.entries(homely).map(([k, f]) => [k, f(this.s)?.length ?? 0]),
       );
-      for (let i = 0; this.s.age === was; i++) {
+      // Some jobs can kill you before the birthday.
+      for (let i = 0; this.s.age === was && was < this.s.end; i++) {
         if (i > 60) throw Error("Can’t get past " + was);
         if (this.s.choice) this.answer(i);
         else this.do("age");
@@ -520,6 +523,186 @@ async function pace(count: number) {
     }
   }
 }
+// The rhythm of a life: how often a birthday stops to ask something, and what else gets a mention.
+const jobs: Record<string, [string, ...RegExp[]][]> = {
+  medic: [
+    ["medic:home", /^medic:(join:exam|post:)/],
+    ["medic:home", /^medic:round$/, /./],
+  ],
+  chef: [
+    ["chef:home", /^chef:join:pots$/],
+    ["chef:home", /^chef:shift$/, /./],
+  ],
+  odd: [
+    ["odd:home", /^odd:join:light$/],
+    ["odd:home", /^odd:shift$/, /./],
+  ],
+  press: [
+    ["newsroom:home", /^newsroom:join:local$/],
+    ["newsroom:home", /^newsroom:take:/, /./],
+  ],
+  tv: [
+    ["tv:home", /^tv:join:runner$/],
+    ["tv:home", /^tv:work$/, /./],
+  ],
+  teach: [
+    ["teach:home", /^teach:permit$/],
+    ["teach:home", /^teach:(mark|pupil)$/, /./],
+  ],
+  lab: [["lab:home", /^lab:(field:sea|work|run)/, /^lab:join:phd/]],
+  eye: [["eye:home", /^eye:(open|take:)/, /./]],
+  market: [["market:home", /^market:(start:room|put:1000)$/]],
+  spy: [["spy:home", /^spy:(join:desk|home:source)/, /./]],
+  haul: [["haul:home", /^haul:route:/, /^haul:load:/]],
+};
+const sides = [
+  sea("fish"),
+  cause("kitchen"),
+  chase("beast"),
+  farm("bees"),
+  jobs.eye,
+  jobs.market,
+  jobs.spy,
+  jobs.haul,
+];
+const main = ["medic", "chef", "odd", "press", "tv", "teach", "lab"];
+const mine = (s: Life) => jobs[main[s.seed % main.length]];
+const side = (s: Life, n: number) =>
+  sides[(Math.floor(s.seed / 7) + n * 3) % sides.length];
+export const rhythms: Record<string, Plan["year"]> = {
+  "One path": (s) => from(s, 20, mine(s)),
+  "Three paths": (s) => from(s, 20, mine(s), side(s, 0), side(s, 1)),
+  "Family and a career": (s) => [
+    ...family(s),
+    ...(s.age % 2 ? ([["raise"]] as [string][]) : []),
+  ],
+  "Family and one path": (s) => [...family(s), ...from(s, 22, mine(s))],
+  "Family and three paths": (s) => [
+    ...family(s),
+    ...from(s, 20, mine(s), side(s, 0), side(s, 1)),
+  ],
+};
+type Beat = {
+  years: number;
+  asked: number;
+  again: number;
+  // The longest run in each life.
+  runs: number[];
+  by: Record<string, number>;
+  lines: Record<string, number>;
+  repeats: number;
+};
+// Who a journal line is about, by the names in it.
+function about(s: Life, text: string) {
+  const has = (names: (string | undefined)[]) =>
+    names.some((n) => n && new RegExp(`\\b${n}\\b`).test(text));
+  const { mum, dad, friend, peer } = s.people;
+  if (
+    has([mum.name, dad.name, "Mum", "Dad", s.sibling?.name]) ||
+    has(children(s).map((c) => c.name)) ||
+    has([peer.name])
+  )
+    return "family";
+  if (has([friend.name, ...(s.friends?.mates ?? []).map((m) => m.name)]))
+    return "friends";
+  if (
+    has((s.working?.people ?? []).map((p) => p.name.split(" ")[0])) ||
+    /\b(at|from) work\b|colleague/i.test(text)
+  )
+    return "work";
+  if (/neighbour|next door|your street|upstairs/i.test(text)) return "street";
+  return "paths and the rest";
+}
+function beat(count: number, pace: Pace, kind: string): Beat {
+  const t: Beat = {
+    years: 0,
+    asked: 0,
+    again: 0,
+    runs: [],
+    by: {},
+    lines: {},
+    repeats: 0,
+  };
+  for (let i = 0; i < count; i++) {
+    const seed = 17 * (i + 1);
+    const track = kind === "Family and a career" ? "tech" : "food";
+    const s = act(mixStories(start(seed, "Jo", 18)), track);
+    const p = new Player(act(s, "pace:" + pace), {
+      seed,
+      year: rhythms[kind],
+    });
+    let last = "";
+    let run = 0;
+    let longest = 0;
+    const told = new Set<string>();
+    p.turned = () => {
+      const { s } = p;
+      if (s.age > 75 || s.age >= s.end) return;
+      t.years++;
+      for (const x of s.log) {
+        if (x.age !== s.age || x.saved !== undefined) continue;
+        const who = about(s, x.text);
+        t.lines[who] = (t.lines[who] ?? 0) + 1;
+        if (told.has(x.text)) t.repeats++;
+        told.add(x.text);
+      }
+      if (!s.choice) {
+        last = "";
+        run = 0;
+        return;
+      }
+      t.asked++;
+      longest = Math.max(longest, ++run);
+      const head = Object.keys(s.choice.options)[0].split(":");
+      const who = head.length > 1 ? (prefixes[head[0]] ?? head[0]) : "";
+      t.by[who || "milestone"] = (t.by[who || "milestone"] ?? 0) + 1;
+      if (who && who === last) t.again++;
+      last = who;
+    };
+    p.live(76, false);
+    t.runs.push(longest);
+  }
+  return t;
+}
+async function rhythm(count: number) {
+  const all: Record<string, Record<string, Beat>> = {};
+  const queue = [...paceNames];
+  const work = async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      const { stdout } = await promisify(execFile)(
+        process.execPath,
+        [process.argv[1], "beat", String(count), job],
+        { maxBuffer: 1e8 },
+      );
+      all[job] = JSON.parse(stdout);
+    }
+  };
+  await Promise.all([work(), work()]);
+  const share = (n: number, of: number) =>
+    Math.round((100 * n) / (of || 1)) + "%";
+  for (const p of paceNames) {
+    console.log(
+      `\n${p}\n| Life | Asks | Longest run, middle / most | Same path twice running | Journal lines a year |\n| --- | --- | --- | --- | --- |`,
+    );
+    for (const [kind, t] of Object.entries(all[p])) {
+      const lines = Object.entries(t.lines)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, n]) => `${k} ${(n / t.years).toFixed(2)}`)
+        .join(", ");
+      console.log(
+        `| ${kind} | ${share(t.asked, t.years)} | ${at(t.runs, 0.5)} / ${Math.max(...t.runs)} | ${share(t.again, t.asked)} | ${lines} (${t.repeats} repeats) |`,
+      );
+    }
+  }
+  console.log("\nnormal: who asked, in every 100 birthdays");
+  for (const [kind, t] of Object.entries(all.normal))
+    console.log(
+      `  ${kind}: ${Object.entries(t.by)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, n]) => `${k} ${((100 * n) / t.years).toFixed(1)}`)
+        .join(", ")}`,
+    );
+}
 const at = (list: number[], q: number) =>
   Math.round(
     [...list].sort((a, b) => a - b)[Math.floor((list.length - 1) * q)],
@@ -633,6 +816,18 @@ else if (mode === "tally")
     JSON.stringify(
       Object.fromEntries(
         Object.keys(kinds).map((k) => [k, tally(Number(arg), more as Pace, k)]),
+      ),
+    ),
+  );
+else if (mode === "rhythm") void rhythm(Number(arg ?? 10));
+else if (mode === "beat")
+  console.log(
+    JSON.stringify(
+      Object.fromEntries(
+        Object.keys(rhythms).map((k) => [
+          k,
+          beat(Number(arg), more as Pace, k),
+        ]),
       ),
     ),
   );

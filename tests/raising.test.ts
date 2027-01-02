@@ -504,7 +504,7 @@ describe("the scenes", () => {
       orders.add(run.s.raising!.seen.slice(0, 4).join());
     }
     // Children go first, but a year can rest and a partner’s promises come before them (D143).
-    expect(scenes / years).toBeGreaterThan(0.27);
+    expect(scenes / years).toBeGreaterThan(0.24);
     expect(scenes / years).toBeLessThan(0.55);
     expect(orders.size).toBeGreaterThan(36);
   }, 180000);

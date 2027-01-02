@@ -316,7 +316,8 @@ it("counts decisions that actually reach the player across whole lives", async (
     }
   }
   console.log("Teacher birthdays", calls, years);
-  expect(calls[0] / years[0]).toBeGreaterThan(0.2);
+  // Chosen paths rest on Normal too, after a few full years (D143).
+  expect(calls[0] / years[0]).toBeGreaterThan(0.14);
   expect(calls[0] / years[0]).toBeLessThan(0.27);
   expect(calls[1] / years[1]).toBeLessThan(0.08);
 }, 60000);

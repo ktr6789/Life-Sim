@@ -104,7 +104,8 @@ it("reloads every year of lives that play the markets at random, and leaves ever
   }
   console.log("Markets", count, [...seen].sort(), [...ends].sort(), children);
   expect(count.others).toBe(0);
-  expect(count.scenes).toBeGreaterThan(60);
+  // Chosen paths rest on Normal too, after a few full years (D143).
+  expect(count.scenes).toBeGreaterThan(45);
   expect(count.later).toBeGreaterThan(0);
   expect(seen.size).toBeGreaterThan(10);
   expect(ends.size).toBeGreaterThan(3);

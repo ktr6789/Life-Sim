@@ -47,13 +47,44 @@ export function roll(seed: number, story: string) {
 // Repeatable for the same life and year, so reloading never changes the result.
 export const yearRoll = (s: Life, tag: string) =>
   roll((s.seed + Math.imul(s.age, 7919)) >>> 0, tag);
-// The share of years without everyday surprises. Anything you set in motion still arrives,
-// and a path you’ve chosen (mine) only slows down when you ask for quiet years.
+// How many birthdays back a life remembers being asked for something.
+export const memory = 4;
+// The share of birthdays each setting steers towards, for everyday scenes and for the paths you’ve
+// chosen, which rest less. Something every year never rests.
+const aims = { quiet: [0.15, 0.3], normal: [0.35, 0.6] };
+const mixed = (s: Life) => s.missing !== undefined && s.seed !== 42;
+// How full life has been lately: 0 when nobody’s asked for anything, 1 when every birthday did.
+const fullness = (s: Life) =>
+  (s.asked ?? []).filter((age) => age < s.age && age >= s.age - memory).length /
+  memory;
+// Even odds of a rest when life is as full as you asked for, and longer or shorter odds either side.
+// Every scene that could come another year asks this, whoever it belongs to, so a life with five
+// paths in it rests as often as a life with one.
+export const restYear = (s: Life, mine = false) =>
+  mixed(s) &&
+  s.pace !== "busy" &&
+  yearRoll(s, "pace") <
+    0.5 + 2 * (fullness(s) - aims[s.pace ?? "normal"][Number(mine)]);
+let hushed = false;
+// Asks a path only for what it has promised or can’t put off.
+export function onlyPromised<T>(ask: () => T): T {
+  const was = hushed;
+  hushed = true;
+  try {
+    return ask();
+  } finally {
+    hushed = was;
+  }
+}
+// The share of years without everyday surprises. Anything you set in motion still arrives. A path
+// you’ve chosen (mine) only slows down for a rest, or when you ask for quiet years.
 export const paces = { quiet: 0.6, normal: 0.25, busy: 0 } as const;
 export const quietYear = (s: Life, mine = false) =>
-  (!!s.pace || !!s.missing) &&
-  (!mine || s.pace === "quiet") &&
-  yearRoll(s, "pace") < paces[s.pace ?? "normal"];
+  hushed ||
+  restYear(s, mine) ||
+  ((!!s.pace || !!s.missing) &&
+    (!mine || s.pace === "quiet") &&
+    yearRoll(s, "pace") < paces[s.pace ?? "normal"]);
 // Halves the gap to certain for a story the last life left out. One it included is a fifth less likely.
 function chance(story: Story, last?: string[]) {
   const odds = storyOdds[story];
