@@ -41,7 +41,9 @@ test("choose a gender, a face and who you fall for by keyboard, then get to know
   await radio("Men").check();
   await fits();
   await button("Start this life").press("Enter");
-  // A press is ignored while the game is still saving the new life.
+  // The game moves focus to the next step once the new life is saved. Wait for that, or Enter can
+  // land on it instead of the button we meant.
+  await expect(button("Start school at 5")).toBeFocused();
   await expect(async () => {
     if (await button("Skip to 18").isVisible())
       await button("Skip to 18").press("Enter", { timeout: 1000 });

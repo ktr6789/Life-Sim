@@ -111,7 +111,8 @@ it("survives reloading in every year of many lives", async () => {
   console.log(
     `${seen.size} of ${Object.keys(scenes).length} scenes, kinds ${[...kinds]}, endings ${[...ends]}, ${heirs} heirs`,
   );
-  expect(seen.size).toBeGreaterThan(35);
+  // Chosen paths rest on Normal too, after a few full years (D143).
+  expect(seen.size).toBeGreaterThan(25);
   expect(kinds.size).toBe(5);
   expect(ends.size).toBeGreaterThan(2);
 }, 120000);

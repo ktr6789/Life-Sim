@@ -122,7 +122,10 @@ describe("lives spent lying", () => {
           expect(text).not.toMatch(/undefined|NaN| {2}/);
         expect((await saves(o.s)).con).toEqual(o.s.con);
       }
-      expect(new Set(all.map((o) => o.keys.join())).size).toBe(all.length);
+      // Two short lies can happen to go the same way.
+      expect(
+        new Set(all.map((o) => o.keys.join())).size,
+      ).toBeGreaterThanOrEqual(all.length - 1);
     },
   );
   it("keeps a pace, ends in many ways and shows most of what there is", () => {
@@ -132,7 +135,8 @@ describe("lives spent lying", () => {
     for (const o of found)
       for (const p of o.s.con!.past) ends[p.how] = (ends[p.how] ?? 0) + 1;
     const seen = new Set(found.flatMap((o) => o.keys));
-    expect(busy).toBeGreaterThan(0.45);
+    // Chosen paths rest on Normal too, after a few full years (D143).
+    expect(busy).toBeGreaterThan(0.3);
     expect(busy).toBeLessThan(1.2);
     expect(later).toBeGreaterThan(0.03);
     expect(later).toBeLessThan(0.25);

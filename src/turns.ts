@@ -1,5 +1,6 @@
 import type { Choice, Life } from "./life";
-import { yearRoll } from "./storyMix";
+import { memory, onlyPromised, restYear, yearRoll } from "./storyMix";
+export { restYear };
 
 // Whose turn it is (D143). Love, children, work, friends and the street share one place in the year
 // for scenes nobody asked for. Whoever has waited longest goes first, and the place is more likely
@@ -13,24 +14,39 @@ export type Turn = {
   // whatever sort of year it is. Children only grow up once, so they count for most.
   // Choosing how to love, work or be a friend is asking to hear more about it.
   close?: number;
+  // You’ve chosen how to go about it, which makes it a path of yours, so it rests as little as one.
+  mine?: boolean;
   ask: (pass: Pass) => Choice | null;
 };
-const memory = 4;
-// The share of birthdays each setting steers towards, and how long a silence it puts up with.
-// Something every year never rests.
-const aims = { quiet: 0.35, normal: 0.75 };
-const patience = { quiet: 72, normal: 24 };
+// How long a silence each setting puts up with.
+const patience = { quiet: 72, normal: 60 };
 const mixed = (s: Life) => s.missing !== undefined && s.seed !== 42;
 
-// How full life has been lately: 0 when nobody’s asked for anything, 1 when every birthday did.
-const fullness = (s: Life) =>
-  (s.asked ?? []).filter((age) => age < s.age && age >= s.age - memory).length /
-  memory;
-// Even odds of a rest when life is as full as you asked for, and longer or shorter odds either side.
-export const restYear = (s: Life) =>
-  mixed(s) &&
-  s.pace !== "busy" &&
-  yearRoll(s, "pace") < 0.5 + 2 * (fullness(s) - aims[s.pace ?? "normal"]);
+// The paths you’ve chosen also share one place. What any of them promised comes first, in a fixed
+// order. Then, unless it’s a year to rest, each year draws its own order, and the one that
+// asked last time waits behind the others. Whatever is put off stays in its path and comes round again.
+// An ID is what the path’s answers start with. Paths that already share a place list them all.
+export type Path = [id: string, ask: () => Choice | null];
+export function pathTurns(s: Life, paths: Path[]) {
+  const first = (list: Path[], ask: (path: Path[1]) => Choice | null) => {
+    for (const [, path] of list) {
+      const choice = ask(path);
+      if (choice) return choice;
+    }
+    return null;
+  };
+  if (!mixed(s)) return first(paths, (path) => path());
+  const promised = first(paths, onlyPromised);
+  if (promised || restYear(s, true)) return promised;
+  const order = paths
+    .map((path) => ({ path, draw: yearRoll(s, "paths:" + path[0]) }))
+    .sort((a, b) => a.draw - b.draw)
+    .map(({ path }) => path);
+  const again = order.filter(([id]) => id.split("|").includes(s.asker ?? ""));
+  return first([...order.filter((p) => !again.includes(p)), ...again], (path) =>
+    path(),
+  );
+}
 
 export function owed(turns: Turn[]) {
   for (const { ask } of turns) {
@@ -43,13 +59,17 @@ export function takeTurns(s: Life, turns: Turn[]) {
   if (!mixed(s)) return null;
   const waited = (t: Turn) => s.age - (t.last ?? 18);
   const rest = restYear(s);
+  const mine = restYear(s, true);
   const limit = patience[s.pace === "quiet" ? "quiet" : "normal"];
   const list = turns
     .map((t, i) => ({
       t,
       silence: waited(t) * (t.close || 1) + yearRoll(s, "turn:" + i),
     }))
-    .filter(({ t, silence }) => !rest || (t.close && silence >= limit))
+    .filter(
+      ({ t, silence }) =>
+        !(t.mine ? mine : rest) || (t.close && silence >= limit),
+    )
     .sort((a, b) => b.silence - a.silence);
   for (const { t } of list) {
     const choice = t.ask("fresh");
@@ -65,7 +85,15 @@ export function rememberYear(s: Life) {
   if (s.choice) asked.push(s.age);
   if (asked.length) s.asked = asked;
   else delete s.asked;
+  // Every path’s answers start with its own name.
+  const [id, more] = Object.keys(s.choice?.options ?? {})[0]?.split(":") ?? [];
+  if (more !== undefined && isAsker(id)) s.asker = id;
+  else delete s.asker;
 }
+const isAsker = (id: unknown) =>
+  typeof id === "string" && /^[a-zA-Z]{1,20}$/.test(id);
+export const validAsker = (s: Life) =>
+  s.asker === undefined || (s.age >= 18 && isAsker(s.asker));
 export function validAsked(s: Life) {
   const list = s.asked;
   return (

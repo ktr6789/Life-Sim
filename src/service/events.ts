@@ -2,6 +2,7 @@ import type { Choice, Life } from "../life";
 import { onDuty, serving, type Branch } from "./state";
 import { afterStories } from "./after";
 import { homeStories } from "./home";
+import { restYear } from "../storyMix";
 import { workStories } from "./work";
 
 // A null label hides an answer that isn’t possible in this life.
@@ -69,7 +70,12 @@ export function nextScene(
     return present(s, key);
   }
   // Quiet years are part of the job.
-  if (v.under || (v.last !== undefined && s.age - v.last < 2)) return null;
+  if (
+    v.under ||
+    restYear(s, true) ||
+    (v.last !== undefined && s.age - v.last < 2)
+  )
+    return null;
   const open = Object.entries(all).filter(
     ([key, story]) =>
       !story.forced &&

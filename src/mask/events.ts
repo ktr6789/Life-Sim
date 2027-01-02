@@ -1,3 +1,4 @@
+import { restYear } from "../storyMix";
 import type { Choice, Life } from "../life";
 import { away } from "../crime/state";
 import { children } from "../relationships/parenting";
@@ -333,7 +334,8 @@ export function conBirthday(s: Life, full = false): Choice | null {
     (full || s.age - (c.last ?? 0) < 5 || chance(s, "pace") >= 0.3)
   )
     return null;
-  if (at === "on" && chance(s, "pace") >= 0.9) return null;
+  if (at === "on" && (restYear(s, true) || chance(s, "pace") >= 0.9))
+    return null;
   const open = (keen: number) =>
     Object.entries(stories()).filter(
       ([key, x]) =>

@@ -100,7 +100,7 @@ describe("how friendships turn out", () => {
     (way) => {
       played[way] = Array.from({ length: lives }, (_, n) => live(n + 1, way));
       const pace = mean(way, (o) => o.scenes / o.years);
-      expect(pace).toBeGreaterThan(way === "quiet" ? 0.08 : 0.2);
+      expect(pace).toBeGreaterThan(way === "quiet" ? 0.065 : 0.2);
       expect(pace).toBeLessThan(way === "quiet" ? 0.3 : 0.7);
       const orders = new Set(played[way].map((o) => o.keys.slice(0, 5).join()));
       expect(orders.size).toBeGreaterThan(20);
