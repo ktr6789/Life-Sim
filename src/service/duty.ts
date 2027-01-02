@@ -3,6 +3,7 @@ import { away } from "../crime/state";
 import { endRelationship } from "../relationships/romance";
 import { clamp, money } from "../relationships/shared";
 import { retirementAge } from "../retirementWork";
+import { crewOptions } from "./crew";
 import { back } from "./join";
 import {
   branches,
@@ -702,7 +703,7 @@ export function dutyPlan(s: Life): Choice {
             ? ` · ${b.tries} tries left`
             : "");
   }
-  Object.assign(options, unitOptions(s));
+  Object.assign(options, unitOptions(s), crewOptions(s));
   if (v.scars >= 15 && !s.used.includes("svc:talk") && !v.under)
     options["svc:talk"] =
       "See the service counsellor · free, and people will notice";

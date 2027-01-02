@@ -1,5 +1,6 @@
 import type { Life } from "../life";
 import { stake, value } from "../empire/state";
+import { serving } from "../service/state";
 import { governing } from "../rule/state";
 
 // One number a year for each big thing you run, so its screen can draw how it’s gone.
@@ -13,6 +14,8 @@ export function sources(s: Life): Source[] {
       key: "company",
       now: Math.floor((value(firm) * stake(firm)) / 100),
     });
+  if (serving(s)) out.push({ key: "service", now: s.service!.standing });
+  if (s.spy && !s.spy.end) out.push({ key: "spy", now: s.spy.briefs });
   if (s.business)
     out.push({ key: "tideway", now: s.business.cash + s.business.due });
   if (s.tv?.post) out.push({ key: "tv", now: s.tv.name });
