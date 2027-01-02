@@ -142,11 +142,15 @@ The first batch under D138 builds a whole path.
 
 **People and colours, 2 January 2027 (D146, D147).** New life asks for a gender, who you’ll fall for and a matching look. Profiles show a gender, birthday, habit, likes and dislikes. Keep writing stories with “they”: [pronouns.ts](src/persona/pronouns.ts) turns it into she or he on screen. Name the person in the sentence before, so it can tell who’s meant, and add a new character to [the list](src/persona/characters.ts). [Gender](src/persona/gender.ts) · [Tastes and presents](src/persona/tastes.ts) · [New life](src/look/NewLife.tsx) · [Settings](src/look/SettingsPanel.tsx) · [Tests](tests/persona.test.ts)
 
+**Match day, 2 January 2027.** Football and basketball run on one [match engine](src/matchday/index.ts) from age 6, built by timothyC-777. You can train between paid matches, a season you can’t get to is recorded without a place, and about half of devoted academy players reach the National League.
+
+**Browser focus.** The game moves focus to the next step after a save. A keyboard test that presses another button straight away can press the wrong one, so wait for that focus first.
+
 **Suggested next.** Start with any playtest notes from the owner. Then build these in order.
 
 1. More depth for the rare jobs the design promises.
 2. The three next steps in [a screen that feels alive](docs/design/play.md#a-screen-that-feels-alive).
-3. A life with several paths at once still asks for a decision on about 88–92% of birthdays on Normal, and hears little from work and friends.
+3. Calmer birthdays need a playtest. Busy lives now stop on about 53–69% of birthdays on Normal, and `restYear` in [storyMix.ts](src/storyMix.ts) decides which are free (D143). Every new path joins `pathTurns` in life.ts.
 4. Build on the first-life tips in [Tips](src/look/Tips.tsx), then whatever is still missing from [the design](docs/design/play.md).
 
 ## Where to look
